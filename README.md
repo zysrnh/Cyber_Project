@@ -107,3 +107,16 @@ flowchart TD
 - `Pertanyaan_Wawancara_Perusahaan_IT.pdf` — Daftar pertanyaan wawancara analisis kebutuhan sistem informasi.
 - `Konsep_Sistem_PKL_Cyberlabs.pdf` — Ringkasan latar belakang masalah dan konsep solusi yang ditawarkan.
 - `Flowchart_Sistem_PKL_Cyberlabs.pdf` — Diagram visual alur *Traveler*, 5 peran pengelola, dan kamus metafora RPG.
+
+---
+
+## 6. Menjalankan Proyek Secara Lokal
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan serve
+npm run dev
+```
