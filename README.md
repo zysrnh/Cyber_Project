@@ -69,11 +69,10 @@ flowchart TD
     C6 -- "Belum" --> C7["Lanjut Kerjakan Quest"]
     C6 -- "Sudah 100%" --> C8["9. Ajukan Judgement Day -> Buka Minigame Arena (+EXP)"]
 
-    C8 --> D1["10. Hari-H Judgement Day (Boss Battle)"]
-    D1 --> D2{"Lulus Evaluasi?"}
-    D2 -- "Revisi" --> D3["% Quest Turun -> Bimbingan & ACC Trainer -> 100%"]
-    D2 -- "Layak (Basic/Adv)" --> D4["Class Upgrade (Evolusi) -> Lanjut Level Berikutnya"]
-    D2 -- "Layak (Expert/Final)" --> D5{"Golden Ticket?"}
+    C8 --> D1["10. Hari-H Judgement Day (Boss Battle - Sekali Evaluasi)"]
+    D1 --> D2{"Tingkatan Saat Ini?"}
+    D2 -- "Basic / Advance" --> D4["Class Upgrade (Evolusi) -> Lanjut Level Berikutnya"]
+    D2 -- "Expert (Final Boss)" --> D5{"Golden Ticket?"}
     D5 -- "Yes" --> D6["Lulus PKL + Golden Ticket Cyberlabs"]
     D5 -- "No" --> D7["Lulus PKL Reguler (Sertifikat)"]
 ```
@@ -87,9 +86,9 @@ flowchart TD
 3. **Quest Master (Pembina Cyberlabs):**
    `Pilih Guild & Periode` → `Buat Jadwal Pelatihan (Weekly Side Quest)` → `Monitoring Lintas Guild (Daily Report, Pelatihan, Main Quest)`.
 4. **Trainer (Mentor):**
-   `Pilih Guild Binaan` → (`Cek Upload SS Milestone: ACC [% Naik] / Revisi` & `Terima Bimbingan: Langsung / Tiket Online`) → `Verifikasi Quest 100%` → `Jadwalkan Hari-H Judgement Day`.
+   `Pilih Guild Binaan` → (`Cek Upload SS Milestone: ACC [% Naik] / Revisi` & `Terima Bimbingan: Langsung / Tiket Online`) → `Verifikasi Quest 100%` → `Jadwalkan Hari-H Judgement Day`. *(Catatan: revisi hanya terjadi di tahap Trainer sebelum 100%).*
 5. **Main Boss / Final Boss (CEO / Penilai Utama):**
-   `Lihat Jadwal Boss Battle` → `Uji Project, UI/UX & Input Nilai` → `Keputusan`: **Revisi** (% Quest turun) / **Class Upgrade** (Basic/Advance) / **Golden Ticket Yes or No** (Expert).
+   `Lihat Jadwal Boss Battle` → `Uji Project, UI/UX & Input Nilai (Sekali Evaluasi, Tanpa Revisi)` → `Keputusan`: **Class Upgrade** (Basic/Advance) / **Golden Ticket Yes or No** (Expert).
 
 ---
 
