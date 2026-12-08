@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
+@import "@fontsource/cinzel/600.css";
+@import "@fontsource/cinzel/700.css";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/cormorant-garamond/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+:root {
+  --color-primary: #477495;
+  --color-secondary: #63A3B4;
+  --color-muted: #92ABB1;
+  --color-accent: #CC6058;
+  --color-deep-accent: #8B4263;
+  --color-ink: #51395B;
+
+  --color-bg: #F2F6F8;
+  --color-surface: #FAFDFE;
+  --color-surface-alt: #E8EFF3;
+  --color-ink-strong: #34233C;
+  --color-text-muted: #556D75;
+  --color-border: rgba(146, 171, 177, 0.45);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: 'Cinzel', Georgia, serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-strong);
+  }
+}
+
+/* Subtle mist drift for Login parallax background */
+@keyframes mistDriftSlow {
+  0% {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.5%, -1%, 0);
+  }
+  100% {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+}
+
+.mist-layer-slow {
+  animation: mistDriftSlow 28s ease-in-out infinite;
+}
