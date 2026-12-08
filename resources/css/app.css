@@ -44,6 +44,22 @@
     text-transform: uppercase;
     color: var(--color-ink-strong);
   }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
 }
 
 /* Subtle mist drift for Login parallax background */
@@ -61,4 +77,14 @@
 
 .mist-layer-slow {
   animation: mistDriftSlow 28s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mist-layer-slow {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }
