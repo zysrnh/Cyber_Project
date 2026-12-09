@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @config "../../tailwind.config.js";
+@import "lenis/dist/lenis.css";
 
 @import "@fontsource/cinzel/600.css";
 @import "@fontsource/cinzel/700.css";
@@ -100,6 +101,11 @@
 .landing-scroll-root {
   scroll-snap-type: y proximity;
   scroll-behavior: smooth;
+}
+
+.landing-scroll-root.lenis {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
 }
 
 .landing-theme {

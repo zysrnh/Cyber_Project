@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { ParallaxState } from '@/hooks/useParallax';
-import { ParallaxLayer } from './ParallaxLayer';
 import { Petals } from './Petals';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface HeroProps {
     mode: LandingMode;
@@ -82,17 +85,102 @@ const HERO_LAYERS: LayerAssetConfig[] = [
 
 export function Hero({ mode, parallax }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
+    const sectionRef = useRef<HTMLElement | null>(null);
+    const veilRef = useRef<HTMLDivElement | null>(null);
+    const textRef = useRef<HTMLDivElement | null>(null);
+    const scrollLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
+    const mouseLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-    const scrollProgress = parallax.reducedMotion
-        ? 0
-        : Math.min(1, Math.max(0, parallax.scrollY / 680));
+    useEffect(() => {
+        const section = sectionRef.current;
+        if (!section || parallax.reducedMotion) {
+            return;
+        }
 
-    const textTranslateY = parallax.reducedMotion ? 0 : Math.min(90, parallax.scrollY * 0.28);
-    const textOpacity = Math.max(0, 1 - scrollProgress * 1.25);
+        const ctx = gsap.context(() => {
+            HERO_LAYERS.forEach((layer, index) => {
+                const el = scrollLayerRefs.current[index];
+                if (!el) return;
+
+                gsap.to(el, {
+                    y: -Math.round(layer.scrollFactor * 520),
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top top',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                });
+            });
+
+            if (veilRef.current) {
+                gsap.fromTo(
+                    veilRef.current,
+                    { opacity: 0 },
+                    {
+                        opacity: 0.65,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: section,
+                            start: 'top top',
+                            end: 'bottom top',
+                            scrub: true,
+                        },
+                    }
+                );
+            }
+
+            if (textRef.current) {
+                gsap.to(textRef.current, {
+                    y: -90,
+                    opacity: 0,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top top',
+                        end: '75% top',
+                        scrub: true,
+                    },
+                });
+            }
+        }, section);
+
+        const xSetters = HERO_LAYERS.map((layer, index) => {
+            const el = mouseLayerRefs.current[index];
+            return el
+                ? {
+                      factor: layer.mouseFactor,
+                      xTo: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
+                      yTo: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
+                  }
+                : null;
+        });
+
+        const handleMouseMove = (event: MouseEvent) => {
+            const normX = event.clientX / window.innerWidth - 0.5;
+            const normY = event.clientY / window.innerHeight - 0.5;
+            const maxShift = 28;
+
+            xSetters.forEach((setter) => {
+                if (!setter) return;
+                setter.xTo(normX * maxShift * setter.factor);
+                setter.yTo(normY * maxShift * setter.factor);
+            });
+        };
+
+        window.addEventListener('mousemove', handleMouseMove, { passive: true });
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            ctx.revert();
+        };
+    }, [parallax.reducedMotion]);
 
     return (
         <section
             id="hero"
+            ref={sectionRef}
             className="relative min-h-screen w-full overflow-hidden snap-start flex items-center"
             style={{
                 background:
@@ -119,32 +207,39 @@ export function Hero({ mode, parallax }: HeroProps) {
                 }}
             />
 
-            {/* 7 Parallax Illustration Layers */}
-            {HERO_LAYERS.map((layer) => (
-                <ParallaxLayer
+            {/* 7 Parallax Illustration Layers driven by GSAP ScrollTrigger + quickTo */}
+            {HERO_LAYERS.map((layer, index) => (
+                <div
                     key={layer.key}
-                    parallax={parallax}
-                    scrollFactor={layer.scrollFactor}
-                    mouseFactor={layer.mouseFactor}
-                    className="absolute inset-0"
+                    ref={(el) => {
+                        scrollLayerRefs.current[index] = el;
+                    }}
+                    className="pointer-events-none absolute inset-0 will-change-transform"
                 >
-                    {!missingLayers[layer.key] ? (
-                        <picture>
-                            <img
-                                src={layer.src}
-                                alt={layer.alt}
-                                loading={layer.eager ? 'eager' : 'lazy'}
-                                fetchPriority={layer.highPriority ? 'high' : undefined}
-                                onError={() =>
-                                    setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
-                                }
-                                className="h-full w-full object-cover object-bottom select-none"
-                            />
-                        </picture>
-                    ) : (
-                        <HeroLayerSvgFallback layerKey={layer.key} />
-                    )}
-                </ParallaxLayer>
+                    <div
+                        ref={(el) => {
+                            mouseLayerRefs.current[index] = el;
+                        }}
+                        className="h-full w-full will-change-transform"
+                    >
+                        {!missingLayers[layer.key] ? (
+                            <picture>
+                                <img
+                                    src={layer.src}
+                                    alt={layer.alt}
+                                    loading={layer.eager ? 'eager' : 'lazy'}
+                                    fetchPriority={layer.highPriority ? 'high' : undefined}
+                                    onError={() =>
+                                        setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
+                                    }
+                                    className="h-full w-full object-cover object-bottom select-none"
+                                />
+                            </picture>
+                        ) : (
+                            <HeroLayerSvgFallback layerKey={layer.key} />
+                        )}
+                    </div>
+                </div>
             ))}
 
             {/* 14 drifting sakura petals */}
@@ -152,22 +247,20 @@ export function Hero({ mode, parallax }: HeroProps) {
 
             {/* Darkening veil when scrolling out toward --l-night */}
             <div
+                ref={veilRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-150"
+                className="pointer-events-none absolute inset-0 z-20"
                 style={{
                     backgroundColor: 'var(--l-night)',
-                    opacity: scrollProgress * 0.65,
+                    opacity: 0,
                 }}
             />
 
             {/* Hero Text Column (right-center ~38% on desktop) */}
             <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 pt-16 flex justify-center md:justify-end">
                 <div
-                    className="w-full md:w-[38%] text-center flex flex-col items-center"
-                    style={{
-                        transform: `translate3d(0, ${-textTranslateY}px, 0)`,
-                        opacity: textOpacity,
-                    }}
+                    ref={textRef}
+                    className="w-full md:w-[38%] text-center flex flex-col items-center will-change-transform"
                 >
                     <div className="relative inline-flex items-center justify-center px-6 py-3">
                         {/* Irregular tilted red stamp SVG */}
