@@ -23,7 +23,6 @@ export interface ClassCardItem {
     imageBg?: string;
     imageChar?: string;
     imageFrame?: string;
-    depthParallax?: boolean;
     lineId?: number;
     rank?: ClassRank;
     stars?: 1 | 2 | 3 | 4;
@@ -38,6 +37,15 @@ const EXISTING_CARD_STATS: Record<string, CardStats> = {
 };
 
 const UNKNOWN_STATS: CardStats = { top: '?', right: '?', bottom: '?', left: '?' };
+
+function cardLayers(id: string): Pick<ClassCardItem, 'imageFront' | 'imageBg' | 'imageChar' | 'imageFrame'> {
+    return {
+        imageFront: `/landing/cards/${id}.png`,
+        imageBg: `/landing/cards/layers/${id}-bg.png`,
+        imageChar: `/landing/cards/layers/${id}-char.png`,
+        imageFrame: `/landing/cards/layers/${id}-frame.png`,
+    };
+}
 
 export function buildLineCards(lineId: number): ClassCardItem[] {
     const line = getClassLine(lineId);
@@ -133,8 +141,7 @@ export const landingContent = {
                     rpg: 'Membangun fondasi CRUD web dan merancang antarmuka mandiri sebelum menghadapi Boss pertama.',
                     normal: 'Mengerjakan proyek web dasar dan desain antarmuka secara mandiri sebelum evaluasi tahap awal.',
                 },
-                imageFront: '/landing/cards/warrior.png',
-                depthParallax: true,
+                ...cardLayers('warrior'),
             },
             {
                 id: 'swordsman',
@@ -146,10 +153,7 @@ export const landingContent = {
                     rpg: 'Mengasah struktur alur fitur, interaksi antarmuka, dan ketepatan logika kode pada misi awal.',
                     normal: 'Mengembangkan alur fitur aplikasi yang terstruktur serta logika dasar bersama pembimbing.',
                 },
-                imageFront: '/landing/cards/swordsman.png',
-                imageBg: '/landing/cards/layers/swordsman-bg.png',
-                imageChar: '/landing/cards/layers/swordsman-char.png',
-                imageFrame: '/landing/cards/layers/swordsman-frame.png',
+                ...cardLayers('swordsman'),
             },
             {
                 id: 'squire',
@@ -161,7 +165,7 @@ export const landingContent = {
                     rpg: 'Menyiapkan pertahanan sistem, validasi data dasar, dan konsistensi proyek sebelum naik kelas.',
                     normal: 'Mempelajari pengelolaan data, validasi input, dan standar kerapian kode pada proyek awal.',
                 },
-                imageFront: '/landing/cards/squire.png',
+                ...cardLayers('squire'),
             },
             {
                 id: 'guard',
@@ -173,7 +177,7 @@ export const landingContent = {
                     rpg: 'Menjaga stabilitas struktur backend, hak akses dasar, dan keandalan alur input data.',
                     normal: 'Memahami kontrol akses dasar, penanganan error, dan stabilitas fitur aplikasi web.',
                 },
-                imageFront: '/landing/cards/guard.png',
+                ...cardLayers('guard'),
             },
             {
                 id: 'apprentice',
@@ -185,7 +189,7 @@ export const landingContent = {
                     rpg: 'Memulai eksperimen komponen interaktif dan tata letak halaman web dari dasar.',
                     normal: 'Belajar membangun komponen frontend yang rapi, responsif, dan mudah dipahami pengguna.',
                 },
-                imageFront: '/landing/cards/apprentice.png',
+                ...cardLayers('apprentice'),
             },
             {
                 id: 'scholar',
@@ -197,7 +201,7 @@ export const landingContent = {
                     rpg: 'Mencatat progres harian dengan rapi serta menyusun skema basis data yang bersih.',
                     normal: 'Berfokus pada perancangan skema tabel, relasi sederhana, dan dokumentasi progres proyek.',
                 },
-                imageFront: '/landing/cards/scholar.png',
+                ...cardLayers('scholar'),
             },
             {
                 id: 'archer',
@@ -209,7 +213,7 @@ export const landingContent = {
                     rpg: 'Menyelesaikan target milestone tepat waktu dengan fokus pada ketepatan tiap fungsi.',
                     normal: 'Menargetkan penyelesaian fitur inti secara presisi sesuai checklist bimbingan mentor.',
                 },
-                imageFront: '/landing/cards/archer.png',
+                ...cardLayers('archer'),
             },
             {
                 id: 'scout',
@@ -221,7 +225,7 @@ export const landingContent = {
                     rpg: 'Menjelajahi referensi desain antarmuka dan menyusun prototipe awal proyek web.',
                     normal: 'Melakukan riset kebutuhan pengguna dan membuat rancangan prototipe halaman awal.',
                 },
-                imageFront: '/landing/cards/scout.png',
+                ...cardLayers('scout'),
             },
             {
                 id: 'thief',
@@ -233,7 +237,7 @@ export const landingContent = {
                     rpg: 'Bergerak cepat menuntaskan tugas harian dan mengoptimalkan alur kerja aplikasi.',
                     normal: 'Mengutamakan kecepatan eksekusi fitur ringan dan penyederhanaan langkah pengguna.',
                 },
-                imageFront: '/landing/cards/thief.png',
+                ...cardLayers('thief'),
             },
             {
                 id: 'rogue',
@@ -245,7 +249,7 @@ export const landingContent = {
                     rpg: 'Lincah menyelesaikan revisi Trainer dan menembus hambatan teknis di tahap awal.',
                     normal: 'Tanggap merespons masukan mentor serta memperbaiki detail teknis secara cepat.',
                 },
-                imageFront: '/landing/cards/rogue.png',
+                ...cardLayers('rogue'),
             },
             {
                 id: 'acolyte',
@@ -257,7 +261,7 @@ export const landingContent = {
                     rpg: 'Menjaga ritme Daily Quest dan pelatihan mingguan dengan konsisten sejak hari pertama.',
                     normal: 'Menjaga kedisiplinan laporan harian, kehadiran pelatihan, dan kerapian hasil kerja.',
                 },
-                imageFront: '/landing/cards/acolyte.png',
+                ...cardLayers('acolyte'),
             },
             {
                 id: 'brawler',
@@ -269,7 +273,7 @@ export const landingContent = {
                     rpg: 'Menerjang tantangan ngoding langsung lewat praktik berulang dan perbaikan cepat.',
                     normal: 'Mengutamakan praktik langsung dalam membangun fitur CRUD dan pengujian manual.',
                 },
-                imageFront: '/landing/cards/brawler.png',
+                ...cardLayers('brawler'),
             },
             {
                 id: 'lancer',
@@ -281,7 +285,7 @@ export const landingContent = {
                     rpg: 'Menembus milestone demi milestone secara terarah menuju Boss Battle pertama.',
                     normal: 'Menyelesaikan tahapan proyek secara runtut dari awal hingga siap dievaluasi.',
                 },
-                imageFront: '/landing/cards/lancer.png',
+                ...cardLayers('lancer'),
             },
             {
                 id: 'conjurer',
@@ -293,7 +297,7 @@ export const landingContent = {
                     rpg: 'Meramu elemen visual dan interaksi dinamis menjadi proyek web yang berkarakter.',
                     normal: 'Menggabungkan estetika antarmuka mandiri dengan fungsionalitas web yang utuh.',
                 },
-                imageFront: '/landing/cards/conjurer.png',
+                ...cardLayers('conjurer'),
             },
             {
                 id: 'higher-tier',
