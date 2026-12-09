@@ -268,7 +268,7 @@ export function Hero({ mode, parallax }: HeroProps) {
             />
 
             {/* Hero Title & CTA Block (Centered in upper sky area above mountain peaks) */}
-            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 -mt-40 sm:-mt-44 md:-mt-48 flex justify-center">
+            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 -mt-32 sm:-mt-36 md:-mt-36 flex justify-center">
                 <div
                     ref={textRef}
                     className="relative w-full max-w-2xl text-center flex flex-col items-center will-change-transform"
