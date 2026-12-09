@@ -166,6 +166,42 @@ function FretworkFrameOverlay() {
     );
 }
 
+/**
+ * Idle diagonal sheen sweep + cursor-tracking radial gold glint overlay for card fronts.
+ */
+function CardFoilOverlay({
+    showSheen,
+    zOffset,
+}: {
+    showSheen: boolean;
+    zOffset: number;
+}) {
+    return (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+            style={{ transform: `translateZ(${zOffset}px)` }}
+        >
+            {showSheen && (
+                <div
+                    className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
+                    style={{
+                        background:
+                            'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
+                    }}
+                />
+            )}
+            <div
+                className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                style={{
+                    background:
+                        'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.18) 0%, rgba(226,120,47,0.06) 45%, transparent 72%)',
+                }}
+            />
+        </div>
+    );
+}
+
 export function FlipCard({
     card,
     mode,
@@ -253,6 +289,7 @@ export function FlipCard({
     const isLocked = Boolean(card.locked);
     const hasLayeredArt = Boolean(card.imageBg && card.imageChar && card.imageFrame);
     const hasArtwork = Boolean(card.imageFront);
+    const hasDepthParallax = hasArtwork && Boolean(card.depthParallax);
     const showFront = isLocked || (isCenter && flipped);
 
     // Gentle staggered RPG idle levitation, 3D breathing sway, and active seal aura
@@ -526,12 +563,19 @@ export function FlipCard({
 
         // Separate 3 depth planes: deep halo+weapons back, mid character bust, elevated gold frame+badge front
         if (hasLayeredArt) {
-            setters.bgX(-nx * 16 * intensity);
-            setters.bgY(-ny * 14 * intensity);
-            setters.artX(nx * 4 * intensity);
-            setters.artY(ny * 3 * intensity);
-            setters.metaX(nx * 12 * intensity);
-            setters.metaY(ny * 10 * intensity);
+            setters.bgX(-nx * 14 * intensity);
+            setters.bgY(-ny * 12 * intensity);
+            setters.artX(nx * 5 * intensity);
+            setters.artY(ny * 4 * intensity);
+            setters.metaX(nx * 9 * intensity);
+            setters.metaY(ny * 8 * intensity);
+        } else if (hasDepthParallax) {
+            setters.bgX(-nx * 8 * intensity);
+            setters.bgY(-ny * 7 * intensity);
+            setters.artX(nx * 6 * intensity);
+            setters.artY(ny * 5 * intensity);
+            setters.metaX(nx * 9 * intensity);
+            setters.metaY(ny * 8 * intensity);
         } else if (hasArtwork) {
             setters.artX(-nx * 5 * intensity);
             setters.artY(-ny * 4 * intensity);
@@ -749,7 +793,7 @@ export function FlipCard({
                             />
                         ) : hasLayeredArt ? (
                             <div
-                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/70 bg-[#181316] ${
+                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/70 bg-[#1D120C] ${
                                     showFront ? 'pointer-events-auto' : 'pointer-events-none'
                                 }`}
                                 style={{ transform: 'rotateY(0deg)' }}
@@ -757,17 +801,17 @@ export function FlipCard({
                                 {/* Layer 1 (Deep): Weapons silhouette + golden halo backdrop shifting opposite tilt */}
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] bg-[#181316]"
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] bg-[#1D120C]"
                                     style={{ transform: 'translateZ(2px)' }}
                                 >
-                                    <div ref={bgLayerRef} className="h-full w-full will-change-transform">
+                                    <div ref={bgLayerRef} className="h-full w-full p-[3px] will-change-transform">
                                         <img
                                             src={card.imageBg}
                                             alt=""
-                                            width={768}
-                                            height={1024}
+                                            width={1086}
+                                            height={1448}
                                             draggable={false}
-                                            className="h-full w-full object-cover object-center scale-[1.07] select-none pointer-events-none"
+                                            className="h-full w-full object-contain object-center scale-[1.06] select-none pointer-events-none"
                                         />
                                     </div>
                                 </div>
@@ -777,51 +821,39 @@ export function FlipCard({
                                     className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
                                     style={{ transform: 'translateZ(24px)' }}
                                 >
-                                    <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                                    <div ref={artLayerRef} className="h-full w-full p-[3px] will-change-transform">
                                         <img
                                             src={card.imageChar}
                                             alt={cardName}
-                                            width={768}
-                                            height={1024}
+                                            width={1086}
+                                            height={1448}
                                             draggable={false}
-                                            className="h-full w-full object-cover object-center scale-[1.03] drop-shadow-[0_12px_18px_rgba(0,0,0,0.82)] select-none pointer-events-none"
+                                            className="h-full w-full object-contain object-center drop-shadow-[0_12px_18px_rgba(0,0,0,0.85)] select-none pointer-events-none"
                                         />
                                     </div>
                                 </div>
 
-                                {/* Subtle foil light sweep tucked between character and outer frame */}
-                                {isCenter && showFront && !isRevealing && (
-                                    <div
-                                        aria-hidden="true"
-                                        className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
-                                        style={{ transform: 'translateZ(34px)' }}
-                                    >
-                                        <div
-                                            className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
-                                            }}
-                                        />
-                                    </div>
-                                )}
+                                {/* Subtle foil light sweep + cursor-tracking glint between character and frame */}
+                                <CardFoilOverlay showSheen={isCenter && showFront && !isRevealing} zOffset={32} />
 
-                                {/* Layer 3 (Foreground): Ornate gold border, C rank badge & nameplate floating above bust */}
+                                {/* Layer 3 (Foreground): Card gold border, C badge, nameplate & fretwork rim */}
                                 <div
+                                    ref={metaLayerRef}
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-[6px]"
-                                    style={{ transform: 'translateZ(48px)' }}
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] text-[#F7D475]/40 transition-colors duration-300 group-hover:text-[#F7D475]/70 landing-preserve-3d will-change-transform"
+                                    style={{ transform: 'translateZ(42px)' }}
                                 >
-                                    <div ref={metaLayerRef} className="h-full w-full will-change-transform">
+                                    <div className="h-full w-full p-[3px]">
                                         <img
                                             src={card.imageFrame}
                                             alt=""
-                                            width={768}
-                                            height={1024}
+                                            width={1086}
+                                            height={1448}
                                             draggable={false}
-                                            className="h-full w-full object-cover object-center scale-[1.05] drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)] select-none pointer-events-none"
+                                            className="h-full w-full object-contain object-center drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)] select-none pointer-events-none"
                                         />
                                     </div>
+                                    <FretworkFrameOverlay />
                                 </div>
                             </div>
                         ) : hasArtwork ? (
@@ -831,61 +863,96 @@ export function FlipCard({
                                 }`}
                                 style={{ transform: 'rotateY(0deg)' }}
                             >
-                                {/* Base dark matte backing slab matching card edge (#1D120C) */}
-                                <div
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute inset-[2px] rounded-[5px] bg-[#1D120C]"
-                                    style={{ transform: 'translateZ(2px)' }}
-                                />
+                                {/* Layer 1 (Deep): Base matte backing or deep parallax backdrop */}
+                                {hasDepthParallax ? (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] bg-[#1D120C]"
+                                        style={{ transform: 'translateZ(4px)' }}
+                                    >
+                                        <div ref={bgLayerRef} className="h-full w-full p-[3px] will-change-transform">
+                                            <img
+                                                src={card.imageFront}
+                                                alt=""
+                                                width={1086}
+                                                height={1448}
+                                                draggable={false}
+                                                className="h-full w-full object-contain object-center scale-[1.03] select-none pointer-events-none"
+                                            />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-[2px] rounded-[5px] bg-[#1D120C]"
+                                        style={{ transform: 'translateZ(2px)' }}
+                                    />
+                                )}
 
-                                {/* Mid parallax full artwork layer — unclipped with 4px breathing cushion */}
+                                {/* Layer 2 (Mid): Full artwork or masked bust pop-out for Opsi 2 */}
                                 <div
-                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] bg-[#1D120C]"
-                                    style={{ transform: 'translateZ(18px)' }}
+                                    className={`pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] ${
+                                        hasDepthParallax ? '' : 'bg-[#1D120C]'
+                                    }`}
+                                    style={{ transform: `translateZ(${hasDepthParallax ? 24 : 18}px)` }}
                                 >
-                                    <div ref={artLayerRef} className="h-full w-full p-[3px] will-change-transform">
+                                    <div
+                                        ref={artLayerRef}
+                                        className="h-full w-full p-[3px] will-change-transform"
+                                        style={
+                                            hasDepthParallax
+                                                ? {
+                                                      WebkitMaskImage:
+                                                          'radial-gradient(ellipse 46% 42% at 50% 51%, #000 56%, rgba(0,0,0,0.65) 70%, transparent 84%)',
+                                                      maskImage:
+                                                          'radial-gradient(ellipse 46% 42% at 50% 51%, #000 56%, rgba(0,0,0,0.65) 70%, transparent 84%)',
+                                                  }
+                                                : undefined
+                                        }
+                                    >
                                         <img
                                             src={card.imageFront}
                                             alt={cardName}
                                             width={1086}
                                             height={1448}
                                             draggable={false}
-                                            className="h-full w-full object-contain object-center select-none pointer-events-none"
+                                            className={`h-full w-full object-contain object-center select-none pointer-events-none ${
+                                                hasDepthParallax ? 'drop-shadow-[0_14px_18px_rgba(0,0,0,0.85)]' : ''
+                                            }`}
                                         />
                                     </div>
                                 </div>
 
                                 {/* Subtle idle foil light sweep + cursor-tracking glint across revealed center card */}
-                                <div
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
-                                    style={{ transform: 'translateZ(26px)' }}
-                                >
-                                    {isCenter && showFront && !isRevealing && (
-                                        <div
-                                            className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
-                                            }}
-                                        />
-                                    )}
-                                    <div
-                                        className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                                        style={{
-                                            background:
-                                                'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.18) 0%, rgba(226,120,47,0.06) 45%, transparent 72%)',
-                                        }}
-                                    />
-                                </div>
+                                <CardFoilOverlay showSheen={isCenter && showFront && !isRevealing} zOffset={28} />
 
-                                {/* Elevated foreground rim with stepped geometric fretwork for 3D parallax separation */}
+                                {/* Layer 3 (Foreground): Fretwork rim (+ outer frame punch-out mask in Opsi 2) */}
                                 <div
                                     ref={metaLayerRef}
                                     aria-hidden="true"
                                     className="pointer-events-none absolute inset-[2px] text-[#F7D475]/40 transition-colors duration-300 group-hover:text-[#F7D475]/70 landing-preserve-3d will-change-transform"
                                     style={{ transform: 'translateZ(38px)' }}
                                 >
+                                    {hasDepthParallax && (
+                                        <div
+                                            className="absolute inset-0 p-[3px]"
+                                            style={{
+                                                WebkitMaskImage:
+                                                    'radial-gradient(ellipse 40% 35% at 50% 48%, transparent 56%, rgba(0,0,0,0.45) 70%, #000 84%)',
+                                                maskImage:
+                                                    'radial-gradient(ellipse 40% 35% at 50% 48%, transparent 56%, rgba(0,0,0,0.45) 70%, #000 84%)',
+                                            }}
+                                        >
+                                            <img
+                                                src={card.imageFront}
+                                                alt=""
+                                                width={1086}
+                                                height={1448}
+                                                draggable={false}
+                                                className="h-full w-full object-contain object-center select-none pointer-events-none"
+                                            />
+                                        </div>
+                                    )}
                                     <FretworkFrameOverlay />
                                 </div>
                             </div>

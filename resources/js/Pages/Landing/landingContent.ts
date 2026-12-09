@@ -23,6 +23,7 @@ export interface ClassCardItem {
     imageBg?: string;
     imageChar?: string;
     imageFrame?: string;
+    depthParallax?: boolean;
     lineId?: number;
     rank?: ClassRank;
     stars?: 1 | 2 | 3 | 4;
@@ -133,6 +134,7 @@ export const landingContent = {
                     normal: 'Mengerjakan proyek web dasar dan desain antarmuka secara mandiri sebelum evaluasi tahap awal.',
                 },
                 imageFront: '/landing/cards/warrior.png',
+                depthParallax: true,
             },
             {
                 id: 'swordsman',
@@ -145,6 +147,9 @@ export const landingContent = {
                     normal: 'Mengembangkan alur fitur aplikasi yang terstruktur serta logika dasar bersama pembimbing.',
                 },
                 imageFront: '/landing/cards/swordsman.png',
+                imageBg: '/landing/cards/layers/swordsman-bg.png',
+                imageChar: '/landing/cards/layers/swordsman-char.png',
+                imageFrame: '/landing/cards/layers/swordsman-frame.png',
             },
             {
                 id: 'squire',
