@@ -496,37 +496,42 @@ export function FlipCard({
         >
             {/* RPG Idle Float & 3D Breathing Wrapper */}
             <div ref={idleRef} className="landing-preserve-3d relative h-full w-full will-change-transform">
-                {/* Stage VFX Layers for Gacha Reveal (Aura, Shockwave Ring, Angular Shards) */}
+                {/* Stage VFX Layers for Gacha Reveal (Aura pushed behind tilt plane, Shockwave & Shards in front) */}
             <div
                 ref={auraRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-6 z-0 rounded-[18px] opacity-0"
                 style={{
+                    transform: 'translateZ(-60px)',
                     background:
                         'radial-gradient(circle, rgba(247,212,117,0.52) 0%, rgba(226,120,47,0.28) 46%, rgba(26,20,46,0) 74%)',
                 }}
             />
             <div
-                ref={ringRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--l-gold)] opacity-0"
-            />
-            <div
-                ref={shardsRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2"
+                className="pointer-events-none absolute inset-0 z-40"
+                style={{ transform: 'translateZ(60px)', transformStyle: 'preserve-3d' }}
             >
-                {GACHA_SHARDS.map((shard, index) => (
-                    <svg
-                        key={index}
-                        viewBox="0 0 24 24"
-                        width={shard.size}
-                        height={shard.size}
-                        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 text-[var(--l-gold)] opacity-0"
-                    >
-                        <polygon points="12,1 16,12 12,23 8,12" fill="currentColor" />
-                    </svg>
-                ))}
+                <div
+                    ref={ringRef}
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--l-gold)] opacity-0"
+                />
+                <div
+                    ref={shardsRef}
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                >
+                    {GACHA_SHARDS.map((shard, index) => (
+                        <svg
+                            key={index}
+                            viewBox="0 0 24 24"
+                            width={shard.size}
+                            height={shard.size}
+                            className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 text-[var(--l-gold)] opacity-0"
+                        >
+                            <polygon points="12,1 16,12 12,23 8,12" fill="currentColor" />
+                        </svg>
+                    ))}
+                </div>
             </div>
 
             {/* Gacha Charge/Impact Wrapper */}
@@ -617,7 +622,7 @@ export function FlipCard({
                         </div>
 
                         {/* FRONT FACE (0deg) — Multi-Layer 3D Depth Parallax */}
-                        {isLocked ? (
+                        {isLocked && !hasArtwork ? (
                             <LockedHigherCardFace
                                 showFront={showFront}
                                 artLayerRef={artLayerRef}
