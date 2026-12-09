@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import type { ClassCardItem, LandingMode } from '@/Pages/Landing/landingContent';
 import { pickText } from '@/Pages/Landing/landingContent';
 import {
@@ -46,56 +47,120 @@ export function FlipCard({
     const resolvedRank: ClassRank = card.rank ?? matchedClass?.rank ?? 'C';
     const resolvedStats = stats ?? card.stats ?? EXISTING_CARD_STATS[card.id] ?? UNKNOWN_STATS;
     const resolvedRarity = rarity ?? card.stars ?? RANK_STARS[resolvedRank];
+    const cardName = pickText(card.name, mode);
 
-    // Two-stage 3D flip sequence: 250ms to 90deg -> swap face -> 350ms to 0deg
-    const [phase, setPhase] = useState<'idle' | 'closing' | 'opening'>('idle');
-    const [shownSide, setShownSide] = useState<'front' | 'back'>(flipped ? 'front' : 'back');
+    const cardRef = useRef<HTMLButtonElement | null>(null);
+    const tiltRef = useRef<HTMLDivElement | null>(null);
+    const artLayerRef = useRef<HTMLDivElement | null>(null);
+    const metaLayerRef = useRef<HTMLDivElement | null>(null);
+
+    const settersRef = useRef<{
+        rotX: (value: number) => void;
+        rotY: (value: number) => void;
+        liftY: (value: number) => void;
+        artX: (value: number) => void;
+        artY: (value: number) => void;
+        metaX: (value: number) => void;
+        metaY: (value: number) => void;
+    } | null>(null);
 
     useEffect(() => {
-        const targetSide = flipped ? 'front' : 'back';
-        if (targetSide === shownSide) return;
+        const tiltEl = tiltRef.current;
+        const artEl = artLayerRef.current;
+        const metaEl = metaLayerRef.current;
+        if (!tiltEl) return;
 
-        setPhase('closing');
-        const midTimer = window.setTimeout(() => {
-            setShownSide(targetSide);
-            setPhase('opening');
-        }, 250);
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+            gsap.set(tiltEl, { transformPerspective: 1200, rotationX: 0, rotationY: 0, y: 0 });
+            if (artEl) gsap.set(artEl, { x: 0, y: 0 });
+            if (metaEl) gsap.set(metaEl, { x: 0, y: 0 });
+            return;
+        }
 
-        const endTimer = window.setTimeout(() => {
-            setPhase('idle');
-        }, 600);
+        gsap.set(tiltEl, { transformPerspective: 1200, rotationX: 0, rotationY: 0, y: 0 });
+        const opts = { duration: 0.45, ease: 'power3.out' };
+        settersRef.current = {
+            rotX: gsap.quickTo(tiltEl, 'rotationX', opts),
+            rotY: gsap.quickTo(tiltEl, 'rotationY', opts),
+            liftY: gsap.quickTo(tiltEl, 'y', opts),
+            artX: artEl ? gsap.quickTo(artEl, 'x', opts) : () => {},
+            artY: artEl ? gsap.quickTo(artEl, 'y', opts) : () => {},
+            metaX: metaEl ? gsap.quickTo(metaEl, 'x', opts) : () => {},
+            metaY: metaEl ? gsap.quickTo(metaEl, 'y', opts) : () => {},
+        };
 
         return () => {
-            window.clearTimeout(midTimer);
-            window.clearTimeout(endTimer);
+            settersRef.current = null;
+            gsap.killTweensOf([tiltEl, artEl, metaEl].filter(Boolean));
         };
-    }, [flipped, shownSide]);
+    }, []);
 
-    const rotateY = phase === 'closing' ? 'rotateY(90deg)' : 'rotateY(0deg)';
-    const duration = phase === 'closing' ? '250ms' : '350ms';
-    const cardName = pickText(card.name, mode);
+    const handleMouseMove = (event: React.MouseEvent<HTMLButtonElement>) => {
+        const setters = settersRef.current;
+        const el = cardRef.current;
+        if (!setters || !el) return;
+
+        const rect = el.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        const intensity = isCenter ? 1 : 0.65;
+
+        setters.rotX(-ny * 18 * intensity);
+        setters.rotY(nx * 20 * intensity);
+        setters.liftY(isCenter ? -6 : -3);
+
+        // Counter-shift inner illustration and forward-shift HUD/stats for layered 3D parallax
+        setters.artX(-nx * 14 * intensity);
+        setters.artY(-ny * 12 * intensity);
+        setters.metaX(nx * 8 * intensity);
+        setters.metaY(ny * 8 * intensity);
+    };
+
+    const handleMouseLeave = () => {
+        const setters = settersRef.current;
+        if (!setters) return;
+        setters.rotX(0);
+        setters.rotY(0);
+        setters.liftY(0);
+        setters.artX(0);
+        setters.artY(0);
+        setters.metaX(0);
+        setters.metaY(0);
+    };
+
+    const showFront = isCenter && flipped;
 
     return (
         <button
+            ref={cardRef}
             type="button"
             onClick={onClick}
-            className={`landing-perspective [container-type:inline-size] group relative aspect-[5/7] w-[72vw] min-w-[160px] max-w-[300px] sm:w-[250px] md:w-[296px] shrink-0 rounded-[6px] transition-[transform,opacity,filter,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-tavern-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream ${
-                isCenter
-                    ? 'scale-100 opacity-100 z-20'
-                    : 'scale-[0.82] opacity-90 brightness-75 z-10 hover:opacity-100'
-            }`}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            className="landing-perspective [container-type:inline-size] group relative aspect-[5/7] w-[72vw] min-w-[160px] max-w-[300px] sm:w-[250px] md:w-[296px] shrink-0 rounded-[6px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream"
             aria-label={cardName}
+            aria-pressed={showFront}
         >
+            {/* Interactive 3D Tilt Wrapper (GSAP quickTo) */}
             <div
-                className="landing-preserve-3d relative h-full w-full rounded-[6px] shadow-tavern transition-transform motion-reduce:transition-none"
-                style={{
-                    transform: rotateY,
-                    transitionDuration: duration,
-                    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
+                ref={tiltRef}
+                className="landing-preserve-3d relative h-full w-full rounded-[6px] transition-shadow duration-300 group-hover:shadow-tavern-glow shadow-tavern"
             >
-                {shownSide === 'back' ? (
-                    <div className="landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border border-tavern-mauve/65 bg-tavern-night">
+                {/* True Double-Sided 3D Flip Wrapper (no timers, no 90deg freeze bug) */}
+                <div
+                    className="landing-preserve-3d relative h-full w-full transition-transform duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                    style={{
+                        transform: showFront ? 'rotateY(0deg)' : 'rotateY(180deg)',
+                    }}
+                >
+                    {/* BACK FACE (180deg) */}
+                    <div
+                        className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border border-tavern-mauve/65 bg-tavern-night ${
+                            showFront ? 'pointer-events-none' : 'pointer-events-auto'
+                        }`}
+                        style={{ transform: 'rotateY(180deg)' }}
+                    >
                         <CardBackVector />
                         <KronosDoubleFrame />
 
@@ -119,31 +184,54 @@ export function FlipCard({
                             </div>
                         </div>
                     </div>
-                ) : (
-                    <div className="landing-backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-[6px] border border-tavern-mauve/75 bg-tavern-night">
-                        {/* Solid flat-vector background panel inside inner frame */}
+
+                    {/* FRONT FACE (0deg) — Layered Z-depth parallax */}
+                    <div
+                        className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-tavern-mauve/75 bg-tavern-night ${
+                            showFront ? 'pointer-events-auto' : 'pointer-events-none'
+                        }`}
+                        style={{ transform: 'rotateY(0deg)' }}
+                    >
+                        {/* Deep layer: flat background panel inside inner frame */}
                         <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-x-[calc(7.5%+8px)] inset-y-[calc(6%+8px)] bg-tavern-dusk/35"
+                            style={{ transform: 'translateZ(2px)' }}
                         />
 
-                        {/* Central pure flat-vector illustration area */}
-                        <div className="absolute inset-x-[calc(7.5%+9px)] top-[calc(6%+9px)] bottom-[21%] overflow-hidden">
-                            <ClassArt line={resolvedLine} rank={resolvedRank} label={cardName} />
+                        {/* Mid layer: Clipped pure flat-vector illustration with pointer parallax */}
+                        <div
+                            className="pointer-events-none absolute inset-x-[calc(7.5%+9px)] top-[calc(6%+9px)] bottom-[21%] overflow-hidden"
+                            style={{ transform: 'translateZ(16px)' }}
+                        >
+                            <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                                <ClassArt line={resolvedLine} rank={resolvedRank} label={cardName} />
+                            </div>
                         </div>
 
-                        <KronosDoubleFrame />
+                        {/* Frame layer */}
+                        <div
+                            className="pointer-events-none absolute inset-0 landing-preserve-3d"
+                            style={{ transform: 'translateZ(28px)' }}
+                        >
+                            <KronosDoubleFrame />
+                        </div>
 
-                        {/* 4 stat circles overlapping each frame side */}
-                        <StatOrb side="top" value={resolvedStats.top} />
-                        <StatOrb side="right" value={resolvedStats.right} />
-                        <StatOrb side="bottom" value={resolvedStats.bottom} />
-                        <StatOrb side="left" value={resolvedStats.left} />
+                        {/* Foreground HUD layer: 4 stat orbs + emblem + name + stars */}
+                        <div
+                            ref={metaLayerRef}
+                            className="pointer-events-none absolute inset-0 flex flex-col landing-preserve-3d will-change-transform"
+                            style={{ transform: 'translateZ(42px)' }}
+                        >
+                            <StatOrb side="top" value={resolvedStats.top} />
+                            <StatOrb side="right" value={resolvedStats.right} />
+                            <StatOrb side="bottom" value={resolvedStats.bottom} />
+                            <StatOrb side="left" value={resolvedStats.left} />
 
-                        {/* Bottom crest, wide-tracked name panel, and 4-star rarity strip */}
-                        <KronosBottomMeta name={cardName} rarity={resolvedRarity} />
+                            <KronosBottomMeta name={cardName} rarity={resolvedRarity} />
+                        </div>
                     </div>
-                )}
+                </div>
             </div>
         </button>
     );

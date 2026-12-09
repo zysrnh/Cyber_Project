@@ -336,9 +336,28 @@ export function Hero({ mode, parallax }: HeroProps) {
 
                         <Link
                             href="/login"
-                            className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/35 backdrop-blur-[4px] text-[#FFF8F1] font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-[#FFF8F1]/75 shadow-[0_4px_16px_rgba(36,27,28,0.3)] transition-all duration-200 hover:bg-[var(--l-plum)]/65 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                            className="group relative mt-5 inline-flex min-h-[44px] items-center justify-center gap-3 rounded-[3px] border border-[var(--l-gold)]/75 bg-[var(--l-night)]/85 px-8 py-3 font-cinzel text-[12px] font-semibold uppercase tracking-[0.22em] text-[#FFF8F1] shadow-[0_8px_22px_rgba(36,27,28,0.48)] transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--l-gold)] hover:bg-[var(--l-plum)]/95 hover:shadow-[0_10px_26px_rgba(247,212,117,0.2)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-night)]"
                         >
-                            {pickText(landingContent.hero.cta, mode)}
+                            {/* Concentric inner frame matching the RPG card motif */}
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-gold)]/35 transition-colors duration-200 group-hover:border-[var(--l-gold)]/70"
+                            />
+                            {/* Corner diamond ticks */}
+                            <span aria-hidden="true" className="pointer-events-none absolute -top-[3px] -left-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
+                            <span aria-hidden="true" className="pointer-events-none absolute -top-[3px] -right-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
+                            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3px] -left-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
+                            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3px] -right-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
+
+                            <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rotate-45 border border-[var(--l-gold)] bg-[var(--l-amber)]/75 transition-transform duration-200 group-hover:scale-125"
+                            />
+                            <span className="relative">{pickText(landingContent.hero.cta, mode)}</span>
+                            <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rotate-45 border border-[var(--l-gold)] bg-[var(--l-amber)]/75 transition-transform duration-200 group-hover:scale-125"
+                            />
                         </Link>
                     </div>
                 </div>

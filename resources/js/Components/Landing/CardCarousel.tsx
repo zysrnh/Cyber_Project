@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { FlipCard } from './FlipCard';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
@@ -15,35 +15,40 @@ export function CardCarousel({ mode }: CardCarouselProps) {
     });
     const touchStartX = useRef<number | null>(null);
 
-    const goTo = (nextIndex: number) => {
-        const normalized = (nextIndex + cards.length) % cards.length;
-        setActiveIndex(normalized);
-        const targetId = cards[normalized].id;
-        setFlippedMap((prev) => ({ ...prev, [targetId]: true }));
-    };
+    const goTo = useCallback(
+        (nextIndex: number) => {
+            const normalized = ((nextIndex % cards.length) + cards.length) % cards.length;
+            setActiveIndex(normalized);
+            const targetId = cards[normalized].id;
+            setFlippedMap((prev) => ({ ...prev, [targetId]: true }));
+        },
+        [cards]
+    );
 
-    const toggleCenterFlip = (cardId: string) => {
+    const toggleCenterFlip = useCallback((cardId: string) => {
         setFlippedMap((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
-    };
+    }, []);
 
-    // Keyboard arrow support
+    // Keyboard arrow support with proper dependency list
     useEffect(() => {
         const handleKey = (event: KeyboardEvent) => {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            const tag = (event.target as HTMLElement | null)?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
             if (event.key === 'ArrowLeft') goTo(activeIndex - 1);
             if (event.key === 'ArrowRight') goTo(activeIndex + 1);
         };
         window.addEventListener('keydown', handleKey);
         return () => window.removeEventListener('keydown', handleKey);
-    });
+    }, [activeIndex, goTo]);
 
-    // Order the 3 cards so activeIndex is always centered: [left, center, right]
-    const leftIdx = (activeIndex - 1 + cards.length) % cards.length;
-    const rightIdx = (activeIndex + 1) % cards.length;
-    const ordered = [
-        { card: cards[leftIdx], index: leftIdx, isCenter: false },
-        { card: cards[activeIndex], index: activeIndex, isCenter: true },
-        { card: cards[rightIdx], index: rightIdx, isCenter: false },
-    ];
+    const getCircularOffset = (index: number) => {
+        let offset = index - activeIndex;
+        if (offset > cards.length / 2) offset -= cards.length;
+        if (offset < -cards.length / 2) offset += cards.length;
+        return offset;
+    };
 
     return (
         <section
@@ -75,59 +80,80 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     </h2>
                 </header>
 
-                {/* Carousel Stage with Dark Table Surface */}
+                {/* 3D Carousel Stage with Dark Table Surface */}
                 <div className="relative flex items-center justify-center py-6">
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[66%] rounded-[8px] bg-black/20"
                     />
 
-                    {/* Mobile: center card full with 12% peek on sides; Desktop: 3 cards centered */}
-                    <div className="relative z-10 flex items-center justify-center gap-3 sm:gap-8 md:gap-12 w-full overflow-visible">
-                        {ordered.map(({ card, index, isCenter }) => (
-                            <div
-                                key={card.id}
-                                className={
-                                    isCenter
-                                        ? 'shrink-0'
-                                        : 'shrink-0 -mx-[10vw] sm:mx-0'
-                                }
-                            >
-                                <FlipCard
-                                    card={card}
-                                    mode={mode}
-                                    isCenter={isCenter}
-                                    flipped={isCenter ? Boolean(flippedMap[card.id]) : false}
-                                    onClick={() => {
-                                        if (isCenter) {
-                                            toggleCenterFlip(card.id);
-                                        } else {
-                                            goTo(index);
-                                        }
+                    {/* Stable keyed cards positioned in 3D space so left/center/right glide smoothly */}
+                    <div
+                        className="landing-card-stage relative z-10 w-full h-[395px] sm:h-[370px] md:h-[435px] overflow-visible"
+                        style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
+                    >
+                        {cards.map((card, index) => {
+                            const offset = getCircularOffset(index);
+                            const isCenter = offset === 0;
+                            const isAdjacent = Math.abs(offset) <= 1;
+
+                            const slotTransform = isCenter
+                                ? 'translate3d(-50%, -50%, 90px) scale(1) rotateY(0deg)'
+                                : offset < 0
+                                  ? 'translate3d(calc(-50% - var(--card-spread)), -50%, 0px) scale(0.84) rotateY(15deg)'
+                                  : 'translate3d(calc(-50% + var(--card-spread)), -50%, 0px) scale(0.84) rotateY(-15deg)';
+
+                            return (
+                                <div
+                                    key={card.id}
+                                    className={`absolute left-1/2 top-1/2 transition-[transform,opacity,filter] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                                        isCenter
+                                            ? 'z-30 opacity-100 brightness-100'
+                                            : isAdjacent
+                                              ? 'z-20 opacity-90 brightness-75 hover:opacity-100 hover:brightness-90'
+                                              : 'z-10 opacity-0 pointer-events-none'
+                                    }`}
+                                    style={{
+                                        transform: slotTransform,
+                                        transformStyle: 'preserve-3d',
                                     }}
-                                />
-                            </div>
-                        ))}
+                                >
+                                    <FlipCard
+                                        card={card}
+                                        mode={mode}
+                                        isCenter={isCenter}
+                                        flipped={isCenter ? Boolean(flippedMap[card.id]) : false}
+                                        onClick={() => {
+                                            if (isCenter) {
+                                                toggleCenterFlip(card.id);
+                                            } else {
+                                                goTo(index);
+                                            }
+                                        }}
+                                    />
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
 
                 {/* Bottom Carousel Controls */}
-                <div className="mt-10 flex items-center justify-between gap-4 max-w-3xl mx-auto">
+                <div className="mt-10 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto">
                     <button
                         type="button"
                         onClick={() => goTo(activeIndex - 1)}
-                        className="inline-flex items-center gap-3 text-white/85 hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0"
                     >
-                        <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors">
+                        <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors shrink-0">
                             <ArrowLeft className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                         </span>
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em]">
+                        <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em]">
                             {pickText(landingContent.classes.prev, mode)}
                         </span>
                     </button>
 
-                    {/* 3 thin indicator lines */}
-                    <div className="flex items-center gap-2.5" role="tablist" aria-label="Pilih kelas">
+                    {/* Indicator tabs with full 44px touch target */}
+                    <div className="flex items-center gap-1 sm:gap-2" role="tablist" aria-label="Pilih kelas">
                         {cards.map((card, idx) => {
                             const isCurrent = idx === activeIndex;
                             return (
@@ -138,13 +164,17 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                     aria-selected={isCurrent}
                                     aria-label={pickText(card.name, mode)}
                                     onClick={() => goTo(idx)}
-                                    className="h-[2px] w-10 transition-colors duration-200 cursor-pointer"
-                                    style={{
-                                        backgroundColor: isCurrent
-                                            ? 'var(--l-magenta)'
-                                            : 'rgba(255, 255, 255, 0.25)',
-                                    }}
-                                />
+                                    className="inline-flex min-h-[44px] items-center justify-center px-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream rounded-sm"
+                                >
+                                    <span
+                                        className="block h-[2px] w-5 sm:w-10 transition-colors duration-200"
+                                        style={{
+                                            backgroundColor: isCurrent
+                                                ? 'var(--l-magenta)'
+                                                : 'rgba(255, 255, 255, 0.25)',
+                                        }}
+                                    />
+                                </button>
                             );
                         })}
                     </div>
@@ -152,12 +182,12 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     <button
                         type="button"
                         onClick={() => goTo(activeIndex + 1)}
-                        className="inline-flex items-center gap-3 text-white/85 hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0"
                     >
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em]">
+                        <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em]">
                             {pickText(landingContent.classes.next, mode)}
                         </span>
-                        <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors">
+                        <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors shrink-0">
                             <ArrowRight className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                         </span>
                     </button>

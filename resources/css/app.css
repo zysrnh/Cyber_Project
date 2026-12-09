@@ -34,6 +34,13 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   h1,
@@ -234,6 +241,23 @@
 
 .landing-backface-hidden {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.landing-card-stage {
+  --card-spread: 52vw;
+}
+
+@media (min-width: 640px) {
+  .landing-card-stage {
+    --card-spread: 235px;
+  }
+}
+
+@media (min-width: 768px) {
+  .landing-card-stage {
+    --card-spread: 315px;
+  }
 }
 
 /* SceneLayout & Auth Dark Form Animations */

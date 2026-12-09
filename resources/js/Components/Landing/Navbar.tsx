@@ -11,16 +11,16 @@ export interface NavbarProps {
 
 export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: NavbarProps) {
     return (
-        <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-6 md:px-12 flex items-center justify-between bg-gradient-to-b from-[rgba(36,27,28,0.52)] to-transparent">
+        <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.52)] to-transparent">
             <button
                 type="button"
                 onClick={() => onNavigate('hero')}
-                className="font-cinzel text-[20px] font-bold uppercase tracking-[0.14em] text-white cursor-pointer"
+                className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-white cursor-pointer shrink-0"
             >
                 {landingContent.brand}
             </button>
 
-            <div className="flex items-center gap-4 md:gap-10">
+            <div className="flex items-center gap-2 sm:gap-4 md:gap-10">
                 <nav className="hidden md:flex items-center gap-10" aria-label="Navigasi halaman">
                     {landingContent.nav.links.map((item) => {
                         const isActive = activeSection === item.id;
@@ -52,9 +52,9 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
 
                 <Link
                     href="/login"
-                    className="inline-flex items-center gap-2 border border-white rounded-[4px] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/10 transition-colors"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 border border-white rounded-[4px] px-2.5 sm:px-4 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
                 >
-                    <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                    <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{pickText(landingContent.nav.login, mode)}</span>
                 </Link>
             </div>
