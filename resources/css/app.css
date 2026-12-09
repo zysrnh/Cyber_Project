@@ -86,8 +86,13 @@
   .landing-candle-glow,
   .landing-lantern-sway,
   .landing-float-card,
-  .landing-firefly {
+  .landing-firefly,
+  .scene-fade-in,
+  .scene-card-enter,
+  .scene-card-shake,
+  .scene-stagger {
     animation: none !important;
+    transition: none !important;
   }
 
   html {
@@ -220,4 +225,71 @@
 
 .landing-backface-hidden {
   backface-visibility: hidden;
+}
+
+/* SceneLayout & Auth Dark Form Animations */
+@keyframes sceneFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sceneCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sceneCardShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40% {
+    transform: translate3d(6px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  80% {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+.scene-fade-in {
+  animation: sceneFadeIn 400ms ease-out forwards;
+}
+
+.scene-card-enter {
+  animation: sceneCardEnter 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.scene-card-shake {
+  animation: sceneCardShake 300ms ease-in-out;
+}
+
+.scene-stagger {
+  opacity: 0;
+  animation: sceneCardEnter 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Dark theme autofill override */
+.scene-input:-webkit-autofill,
+.scene-input:-webkit-autofill:hover,
+.scene-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px rgba(27, 20, 48, 0.92) inset;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #ffffff;
 }

@@ -15,10 +15,16 @@ const PETALS = [
     { left: '48%', size: 10, duration: '17s', delay: '-14s' },
 ];
 
-export function Petals() {
+export interface PetalsProps {
+    count?: number;
+}
+
+export function Petals({ count = PETALS.length }: PetalsProps) {
+    const visiblePetals = PETALS.slice(0, Math.max(0, Math.min(PETALS.length, count)));
+
     return (
         <div className="pointer-events-none absolute inset-0 overflow-hidden z-20" aria-hidden="true">
-            {PETALS.map((petal, idx) => (
+            {visiblePetals.map((petal, idx) => (
                 <span
                     key={idx}
                     className="landing-petal absolute -top-6 block rounded-tl-full rounded-br-full bg-[var(--l-sky-top)]/80"
