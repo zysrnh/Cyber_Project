@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import { useParallax } from '@/hooks/useParallax';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { Navbar } from '@/Components/Landing/Navbar';
+import { CloudEntranceOverlay } from '@/Components/Landing/CloudEntranceOverlay';
 import { Hero } from '@/Components/Landing/Hero';
 import { Features } from '@/Components/Landing/Features';
 import { CardCarousel } from '@/Components/Landing/CardCarousel';
@@ -80,6 +81,7 @@ export default function Landing() {
             <Head title="Cyber_Project" />
 
             <div className="landing-theme min-h-screen w-full overflow-x-hidden font-sans">
+                <CloudEntranceOverlay />
                 <Navbar
                     mode={mode}
                     onToggleMode={toggleMode}
