@@ -107,6 +107,7 @@ flowchart TD
 - `Pertanyaan_Wawancara_Perusahaan_IT.pdf` — Daftar pertanyaan wawancara analisis kebutuhan sistem informasi.
 - `Konsep_Sistem_PKL_Cyberlabs.pdf` — Ringkasan latar belakang masalah dan konsep solusi yang ditawarkan.
 - `Flowchart_Sistem_PKL_Cyberlabs.pdf` — Diagram visual alur *Traveler*, 5 peran pengelola, dan kamus metafora RPG.
+- `docs/ROLE_PROGRESSION.md` — Tabel 14 jalur *Class* & 4 tingkatan *Rank* (`Rank C` hingga `Rank S`) untuk evolusi *Traveler*.
 
 ---
 

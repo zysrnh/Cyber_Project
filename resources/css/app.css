@@ -90,7 +90,12 @@
   .scene-fade-in,
   .scene-card-enter,
   .scene-card-shake,
-  .scene-stagger {
+  .scene-stagger,
+  .cloud-part-left-back,
+  .cloud-part-left-front,
+  .cloud-part-right-back,
+  .cloud-part-right-front,
+  .cloud-backdrop-fade {
     animation: none !important;
     transition: none !important;
   }
@@ -292,4 +297,90 @@
   -webkit-box-shadow: 0 0 0 1000px rgba(27, 20, 48, 0.92) inset;
   transition: background-color 5000s ease-in-out 0s;
   caret-color: #ffffff;
+}
+
+/* Landing Cloud Parting Entrance */
+@keyframes cloudPartLeftBack {
+  0% {
+    transform: translate3d(8%, 0, 0) scale(1.06);
+    opacity: 0.96;
+  }
+  32% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(-56%, -2%, 0) scale(1.14);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudPartLeftFront {
+  0% {
+    transform: translate3d(6%, 0, 0) scale(1.02);
+    opacity: 0.94;
+  }
+  28% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(-78%, 2%, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudPartRightBack {
+  0% {
+    transform: translate3d(-8%, 0, 0) scale(1.06);
+    opacity: 0.96;
+  }
+  32% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(56%, -2%, 0) scale(1.14);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudPartRightFront {
+  0% {
+    transform: translate3d(-6%, 0, 0) scale(1.02);
+    opacity: 0.94;
+  }
+  28% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(78%, 2%, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudBackdropFade {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cloud-part-left-back {
+  animation: cloudPartLeftBack 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cloud-part-left-front {
+  animation: cloudPartLeftFront 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cloud-part-right-back {
+  animation: cloudPartRightBack 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cloud-part-right-front {
+  animation: cloudPartRightFront 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cloud-backdrop-fade {
+  animation: cloudBackdropFade 1.3s ease-out forwards;
 }
