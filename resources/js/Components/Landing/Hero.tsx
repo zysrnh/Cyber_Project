@@ -267,63 +267,28 @@ export function Hero({ mode, parallax }: HeroProps) {
                 }}
             />
 
-            {/* Hero Text Column (right-center ~38% on desktop) */}
-            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 pt-16 flex justify-center md:justify-end">
+            {/* Hero Title & CTA Block (Centered in upper sky/mountain area above bridge) */}
+            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 -mt-24 sm:-mt-28 md:-mt-32 flex justify-center">
                 <div
                     ref={textRef}
-                    className="relative w-full md:w-[38%] text-center flex flex-col items-center will-change-transform"
+                    className="relative w-full max-w-xl text-center flex flex-col items-center will-change-transform"
                 >
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-full blur-2xl"
+                    <h1
+                        className="font-cinzel font-bold uppercase text-white tracking-[0.18em] leading-none drop-shadow-[0_6px_22px_rgba(27,20,48,0.6)]"
                         style={{
-                            background:
-                                'radial-gradient(ellipse 75% 65% at 50% 58%, rgba(27, 20, 48, 0.42), transparent 72%)',
+                            fontSize: 'clamp(52px, 8.5vw, 112px)',
+                            textShadow: '0 2px 18px rgba(27, 20, 48, 0.45)',
                         }}
-                    />
-                    <div className="relative inline-flex items-center justify-center px-6 py-3">
-                        {/* Irregular tilted red stamp SVG */}
-                        <svg
-                            viewBox="0 0 260 120"
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 w-full h-full -rotate-6 opacity-[0.55]"
-                        >
-                            <polygon
-                                points="12,14 248,6 254,108 6,114"
-                                fill="var(--l-stamp)"
-                            />
-                        </svg>
-                        <h1
-                            className="relative font-cinzel font-bold uppercase text-white tracking-[0.12em] leading-none"
-                            style={{
-                                fontSize: 'clamp(56px, 9vw, 120px)',
-                                textShadow: '0 4px 24px rgba(27, 20, 48, 0.35)',
-                            }}
-                        >
-                            {landingContent.hero.title}
-                        </h1>
-                    </div>
-
-                    <p
-                        className="mt-3 font-cormorant italic text-[18px] tracking-[0.2em] text-white"
-                        style={{ textShadow: '0 2px 12px rgba(27, 20, 48, 0.8)' }}
                     >
-                        {pickText(landingContent.hero.subtitle, mode)}
-                    </p>
+                        {landingContent.hero.title}
+                    </h1>
 
                     <Link
                         href="/login"
-                        className="mt-7 inline-flex items-center justify-center bg-white text-[var(--l-night)] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] rounded-[8px] px-7 py-3.5 shadow-[0_8px_24px_rgba(27,20,48,0.28)] hover:bg-white/90 transition-colors"
+                        className="mt-7 inline-flex items-center justify-center px-10 py-3.5 sm:px-12 sm:py-4 rounded-[6px] bg-[var(--l-night)]/88 text-white font-cinzel text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] border border-[var(--l-gold)]/75 shadow-[0_12px_28px_rgba(27,20,48,0.45)] transition-all duration-200 hover:bg-[var(--l-night-2)] hover:border-[var(--l-gold)] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(27,20,48,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
                     >
                         {pickText(landingContent.hero.cta, mode)}
                     </Link>
-
-                    <p
-                        className="mt-3 text-[10px] tracking-[0.08em] text-white/85"
-                        style={{ textShadow: '0 1px 8px rgba(27, 20, 48, 0.85)' }}
-                    >
-                        {pickText(landingContent.hero.caption, mode)}
-                    </p>
                 </div>
             </div>
         </section>
