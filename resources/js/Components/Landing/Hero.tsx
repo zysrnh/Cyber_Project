@@ -388,22 +388,24 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    {/* Left stone hill + fantasy castle silhouette (P2 stones + P1 wood/lantern) */}
+                    {/* Left stone hill + tall spire fantasy castle silhouette (P2 stones + P1 wood/lantern) */}
                     <path d="M0,1080 L0,690 Q240,650 470,830 L640,1080 Z" fill="#3D3539" fillOpacity="0.92" />
-                    {/* Main stone keep & rampart */}
-                    <rect x="175" y="545" width="155" height="140" fill="#4F484F" />
-                    {/* Left & right turrets */}
-                    <rect x="165" y="505" width="40" height="180" fill="#3D3539" />
-                    <polygon points="158,505 185,455 212,505" fill="#241B1C" />
-                    <rect x="295" y="515" width="40" height="170" fill="#3D3539" />
-                    <polygon points="288,515 315,468 342,515" fill="#241B1C" />
-                    {/* Upper timber gable */}
-                    <rect x="215" y="475" width="75" height="70" fill="#4A230E" />
-                    <polygon points="205,475 252,430 300,475" fill="#872408" />
-                    {/* Arched doorway & glowing lantern */}
-                    <path d="M236,685 L236,625 A16,16 0 0,1 268,625 L268,685 Z" fill="#4A230E" />
-                    <rect x="242" y="492" width="20" height="24" rx="4" fill="#F7D475" fillOpacity="0.9" />
-                    <circle cx="282" cy="632" r="6" fill="#F0B569" fillOpacity="0.95" />
+                    {/* Left steep wing */}
+                    <rect x="135" y="575" width="75" height="110" fill="#4F484F" />
+                    <polygon points="125,575 172,505 220,575" fill="#3D3539" />
+                    {/* Central tall tower & steep spire with twin finials */}
+                    <rect x="210" y="455" width="66" height="230" fill="#766058" />
+                    <polygon points="200,455 243,315 286,455" fill="#3D3539" />
+                    <line x1="238" y1="318" x2="238" y2="282" stroke="#241B1C" strokeWidth="2.5" />
+                    <line x1="248" y1="318" x2="248" y2="282" stroke="#241B1C" strokeWidth="2.5" />
+                    {/* Right timber overhanging gable & chimney */}
+                    <rect x="276" y="535" width="85" height="150" fill="#4A230E" />
+                    <polygon points="270,535 318,455 368,535" fill="#872408" />
+                    <rect x="305" y="425" width="16" height="50" fill="#4F484F" />
+                    {/* Arched wooden doorway & warm lantern */}
+                    <path d="M226,685 L226,635 A17,17 0 0,1 260,635 L260,685 Z" fill="#4A230E" />
+                    <rect x="236" y="485" width="14" height="24" rx="4" fill="#F7D475" fillOpacity="0.9" />
+                    <circle cx="272" cy="642" r="6" fill="#F0B569" fillOpacity="0.95" />
                 </svg>
             );
         case 'bridge':
