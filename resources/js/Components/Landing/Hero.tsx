@@ -56,7 +56,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'temple',
         src: '/landing/hero-temple.png',
-        alt: 'Kuil pagoda di bukit',
+        alt: 'Kastil fantasi di atas bukit',
         scrollFactor: 0.21,
         mouseFactor: 0.55,
         eager: true,
@@ -388,13 +388,22 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    {/* Left stone hill (P2) + wooden pagoda (P1) */}
+                    {/* Left stone hill + fantasy castle silhouette (P2 stones + P1 wood/lantern) */}
                     <path d="M0,1080 L0,690 Q240,650 470,830 L640,1080 Z" fill="#3D3539" fillOpacity="0.92" />
-                    <rect x="210" y="540" width="90" height="145" fill="#4A230E" />
-                    <polygon points="180,545 255,500 330,545" fill="#872408" />
-                    <polygon points="195,505 255,465 315,505" fill="#872408" />
-                    <rect x="242" y="610" width="26" height="45" fill="#F7D475" fillOpacity="0.88" />
-                    <circle cx="335" cy="575" r="7" fill="#F7D475" fillOpacity="0.92" />
+                    {/* Main stone keep & rampart */}
+                    <rect x="175" y="545" width="155" height="140" fill="#4F484F" />
+                    {/* Left & right turrets */}
+                    <rect x="165" y="505" width="40" height="180" fill="#3D3539" />
+                    <polygon points="158,505 185,455 212,505" fill="#241B1C" />
+                    <rect x="295" y="515" width="40" height="170" fill="#3D3539" />
+                    <polygon points="288,515 315,468 342,515" fill="#241B1C" />
+                    {/* Upper timber gable */}
+                    <rect x="215" y="475" width="75" height="70" fill="#4A230E" />
+                    <polygon points="205,475 252,430 300,475" fill="#872408" />
+                    {/* Arched doorway & glowing lantern */}
+                    <path d="M236,685 L236,625 A16,16 0 0,1 268,625 L268,685 Z" fill="#4A230E" />
+                    <rect x="242" y="492" width="20" height="24" rx="4" fill="#F7D475" fillOpacity="0.9" />
+                    <circle cx="282" cy="632" r="6" fill="#F0B569" fillOpacity="0.95" />
                 </svg>
             );
         case 'bridge':
