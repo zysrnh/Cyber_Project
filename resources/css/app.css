@@ -119,19 +119,19 @@
 }
 
 .landing-theme {
-  --l-sky-top: #F2B5B0;
-  --l-sky-mid: #C9A3C4;
-  --l-sky-low: #8E7FB0;
-  --l-night: #1B1430;
-  --l-night-2: #2A1F45;
-  --l-plum: #3A2A55;
-  --l-magenta: #8B4263;
-  --l-magenta-hover: #A4557B;
-  --l-magenta-light: #D98AB0;
-  --l-stamp: #CC6058;
-  --l-gold: #E8B65A;
-  --l-text: #FFFFFF;
-  --l-text-dim: rgba(255, 255, 255, 0.68);
+  --l-sky-top: #F9C69F;
+  --l-sky-mid: #E89B7C;
+  --l-sky-low: #B57268;
+  --l-night: #211412;
+  --l-night-2: #311E1A;
+  --l-plum: #432822;
+  --l-magenta: #B85A3A;
+  --l-magenta-hover: #CC6D4A;
+  --l-magenta-light: #F0A878;
+  --l-stamp: #D66849;
+  --l-gold: #F2C166;
+  --l-text: #FFF8F1;
+  --l-text-dim: rgba(255, 244, 232, 0.74);
   color: var(--l-text);
   background-color: var(--l-night);
 }

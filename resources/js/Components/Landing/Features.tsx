@@ -31,7 +31,7 @@ export function Features({ mode }: FeaturesProps) {
             className="relative min-h-screen w-full overflow-hidden snap-start flex items-center py-24 px-6 md:px-12"
             style={{
                 background:
-                    'radial-gradient(ellipse 90% 80% at 68% 50%, #2A1F45 0%, var(--l-night) 72%)',
+                    'radial-gradient(ellipse 90% 80% at 68% 50%, var(--l-night-2) 0%, var(--l-night) 72%)',
             }}
         >
             <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 items-center">

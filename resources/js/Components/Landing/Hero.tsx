@@ -278,6 +278,16 @@ export function Hero({ mode, parallax }: HeroProps) {
             {/* 14 drifting sakura petals */}
             <Petals />
 
+            {/* Warm golden-hour atmospheric glaze across illustration */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20"
+                style={{
+                    background:
+                        'radial-gradient(ellipse 85% 75% at 72% 24%, rgba(255,204,128,0.26) 0%, rgba(240,146,94,0.14) 48%, rgba(33,20,18,0.14) 100%)',
+                }}
+            />
+
             {/* Bottom seam vignette fusing hero pond/banks cleanly into Features (--l-night) */}
             <div
                 aria-hidden="true"
@@ -307,10 +317,10 @@ export function Hero({ mode, parallax }: HeroProps) {
                         }`}
                     >
                         <h1
-                            className="font-cinzel font-bold uppercase text-white tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(27,20,48,0.55)]"
+                            className="font-cinzel font-bold uppercase text-[#FFF8F1] tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(33,20,18,0.55)]"
                             style={{
                                 fontSize: 'clamp(36px, 6vw, 84px)',
-                                textShadow: '0 2px 16px rgba(27, 20, 48, 0.42)',
+                                textShadow: '0 2px 16px rgba(33, 20, 18, 0.45)',
                             }}
                         >
                             {landingContent.hero.title}
@@ -318,7 +328,7 @@ export function Hero({ mode, parallax }: HeroProps) {
 
                         <Link
                             href="/login"
-                            className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/25 backdrop-blur-[4px] text-white font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-white/75 shadow-[0_4px_16px_rgba(27,20,48,0.25)] transition-all duration-200 hover:bg-[var(--l-night)]/45 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                            className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/30 backdrop-blur-[4px] text-[#FFF8F1] font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-[#FFF8F1]/75 shadow-[0_4px_16px_rgba(33,20,18,0.28)] transition-all duration-200 hover:bg-[var(--l-night)]/50 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
                         >
                             {pickText(landingContent.hero.cta, mode)}
                         </Link>

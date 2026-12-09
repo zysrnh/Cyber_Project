@@ -17,7 +17,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
             className="relative min-h-[88vh] w-full overflow-hidden snap-start flex items-center py-24 px-6 md:px-12"
             style={{
                 background:
-                    'linear-gradient(180deg, var(--l-night-2) 0%, #1E2440 60%, var(--l-night) 100%)',
+                    'linear-gradient(180deg, var(--l-night-2) 0%, #3A221D 60%, var(--l-night) 100%)',
             }}
         >
             <Fireflies />
@@ -43,7 +43,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
                     <div className="pt-2">
                         <Link
                             href="/login"
-                            className="inline-flex items-center justify-center bg-white text-[var(--l-night)] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] rounded-[8px] px-7 py-3.5 shadow-[0_8px_24px_rgba(27,20,48,0.28)] hover:bg-white/90 transition-colors"
+                            className="inline-flex items-center justify-center bg-[#FFF8F1] text-[var(--l-night)] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] rounded-[8px] px-7 py-3.5 shadow-[0_8px_24px_rgba(33,20,18,0.32)] hover:bg-[#FFF8F1]/90 transition-colors"
                         >
                             {pickText(landingContent.cta.button, mode)}
                         </Link>
