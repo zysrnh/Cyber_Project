@@ -94,6 +94,7 @@
   .landing-lantern-sway,
   .landing-float-card,
   .landing-card-sheen,
+  .landing-seal-orbit,
   .landing-firefly,
   .scene-fade-in,
   .scene-card-enter,
@@ -222,6 +223,19 @@
     transform: translate3d(14px, -18px, 0);
     opacity: 0.95;
   }
+}
+
+@keyframes landingSealOrbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.landing-seal-orbit {
+  animation: landingSealOrbit 26s linear infinite;
 }
 
 .landing-petal {

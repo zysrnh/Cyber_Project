@@ -390,9 +390,16 @@ export function FlipCard({
         if (!setters || !el) return;
 
         const rect = el.getBoundingClientRect();
+        const px = ((event.clientX - rect.left) / rect.width) * 100;
+        const py = ((event.clientY - rect.top) / rect.height) * 100;
         const nx = (event.clientX - rect.left) / rect.width - 0.5;
         const ny = (event.clientY - rect.top) / rect.height - 0.5;
         const intensity = isCenter ? 1 : 0.65;
+
+        if (tiltRef.current) {
+            tiltRef.current.style.setProperty('--glint-x', `${px.toFixed(1)}%`);
+            tiltRef.current.style.setProperty('--glint-y', `${py.toFixed(1)}%`);
+        }
 
         setters.rotX(-ny * 20 * intensity);
         setters.rotY(nx * 22 * intensity);
@@ -524,23 +531,25 @@ export function FlipCard({
 
             {/* Gacha Charge/Impact Wrapper */}
             <div ref={gachaRef} className="landing-preserve-3d relative z-10 h-full w-full">
-                {/* Interactive 3D Tilt Wrapper (GSAP quickTo) */}
+                {/* Interactive 3D Tilt & Press Wrapper (GSAP quickTo + tactile hover/active feedback) */}
                 <div
                     ref={tiltRef}
-                    className={`landing-preserve-3d relative h-full w-full rounded-[6px] transition-shadow duration-300 shadow-tavern ${
+                    className={`landing-preserve-3d relative h-full w-full rounded-[6px] transition-[box-shadow,transform] duration-250 ease-out shadow-tavern ${
                         isCenter && !revealed
-                            ? 'ring-1 ring-[var(--l-gold)]/45 group-hover:ring-[var(--l-gold)] group-hover:shadow-tavern-glow'
-                            : 'group-hover:shadow-tavern-glow'
+                            ? 'group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_46px_-8px_rgba(247,212,117,0.32),0_12px_26px_rgba(0,0,0,0.8)] group-active:scale-[0.97] group-active:translate-y-0'
+                            : isCenter
+                              ? 'group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_-8px_rgba(240,181,105,0.24),0_12px_24px_rgba(0,0,0,0.75)] group-active:scale-[0.98] group-active:translate-y-0'
+                              : 'group-hover:shadow-[0_14px_30px_-6px_rgba(240,181,105,0.18),0_10px_22px_rgba(0,0,0,0.7)]'
                     }`}
                 >
                     {/* True Double-Sided 3D Flip Wrapper (GSAP controlled) */}
                     <div ref={flipRef} className="landing-preserve-3d relative h-full w-full">
-                        {/* BACK FACE (180deg) — Clean vector card-back.png */}
+                        {/* BACK FACE (180deg) — Clean vector card-back.png with hover seal awakening & cursor glint */}
                         <div
-                            className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border bg-[#1D120C] transition-colors duration-200 ${
+                            className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border bg-[#1D120C] transition-colors duration-300 ${
                                 isCenter && !revealed
-                                    ? 'border-[var(--l-gold)]/75 group-hover:border-[var(--l-gold)]'
-                                    : 'border-[#C89B54]/45'
+                                    ? 'border-[#C89B54]/55 group-hover:border-[#F7D475]/85'
+                                    : 'border-[#C89B54]/35 group-hover:border-[#C89B54]/65'
                             } ${showFront ? 'pointer-events-none' : 'pointer-events-auto'}`}
                             style={{ transform: 'rotateY(180deg)' }}
                         >
@@ -552,12 +561,59 @@ export function FlipCard({
                                 draggable={false}
                                 className="h-full w-full object-contain object-center select-none pointer-events-none"
                             />
+
+                            {/* Awakening Compass Seal Glow & Rotating Arcane Ring when hovering sealed center card */}
                             {isCenter && !revealed && (
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 rounded-[6px] ring-1 ring-inset ring-[var(--l-gold)]/35"
-                                />
+                                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                                >
+                                    <div
+                                        className="h-[58cqw] w-[58cqw] rounded-full opacity-25 scale-95 transition-all duration-300 ease-out group-hover:opacity-90 group-hover:scale-105 group-active:scale-95"
+                                        style={{
+                                            background:
+                                                'radial-gradient(circle, rgba(247,212,117,0.28) 0%, rgba(226,120,47,0.12) 44%, transparent 72%)',
+                                        }}
+                                    />
+                                    <svg
+                                        viewBox="0 0 160 160"
+                                        className="landing-seal-orbit absolute h-[54cqw] w-[54cqw] text-[#F7D475] opacity-20 scale-95 transition-all duration-300 ease-out group-hover:opacity-80 group-hover:scale-105 group-active:scale-95"
+                                    >
+                                        <circle
+                                            cx="80"
+                                            cy="80"
+                                            r="72"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="0.9"
+                                            strokeDasharray="6 6"
+                                        />
+                                        <circle
+                                            cx="80"
+                                            cy="80"
+                                            r="64"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeOpacity="0.45"
+                                            strokeWidth="0.6"
+                                        />
+                                        <polygon points="80,3 83,9 80,15 77,9" fill="currentColor" />
+                                        <polygon points="80,145 83,151 80,157 77,151" fill="currentColor" />
+                                        <polygon points="3,80 9,77 15,80 9,83" fill="currentColor" />
+                                        <polygon points="145,80 151,77 157,80 151,83" fill="currentColor" />
+                                    </svg>
+                                </div>
                             )}
+
+                            {/* Cursor-tracking specular warm-gold glint */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                                style={{
+                                    background:
+                                        'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.2) 0%, rgba(226,120,47,0.08) 45%, transparent 72%)',
+                                }}
+                            />
                         </div>
 
                         {/* FRONT FACE (0deg) — Multi-Layer 3D Depth Parallax */}
@@ -675,13 +731,13 @@ export function FlipCard({
                                     </div>
                                 </div>
 
-                                {/* Subtle idle foil light sweep across revealed center card */}
-                                {isCenter && showFront && !isRevealing && (
-                                    <div
-                                        aria-hidden="true"
-                                        className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
-                                        style={{ transform: 'translateZ(26px)' }}
-                                    >
+                                {/* Subtle idle foil light sweep + cursor-tracking glint across revealed center card */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+                                    style={{ transform: 'translateZ(26px)' }}
+                                >
+                                    {isCenter && showFront && !isRevealing && (
                                         <div
                                             className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
                                             style={{
@@ -689,8 +745,15 @@ export function FlipCard({
                                                     'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
                                             }}
                                         />
-                                    </div>
-                                )}
+                                    )}
+                                    <div
+                                        className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                                        style={{
+                                            background:
+                                                'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.18) 0%, rgba(226,120,47,0.06) 45%, transparent 72%)',
+                                        }}
+                                    />
+                                </div>
 
                                 {/* Elevated foreground rim for real 3D parallax separation */}
                                 <div
