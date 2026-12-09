@@ -22,6 +22,7 @@ export interface ClassCardItem {
     imageFront: string;
     lineId?: number;
     rank?: ClassRank;
+    stars?: 1 | 2 | 3 | 4;
     stats?: CardStats;
 }
 
@@ -44,6 +45,7 @@ export function buildLineCards(lineId: number): ClassCardItem[] {
             id,
             lineId,
             rank,
+            stars: RANK_STARS[rank],
             name: { rpg: className.toUpperCase(), normal: `${className.toUpperCase()} · RANK ${rank}` },
             tier: { rpg: `Rank ${rank}`, normal: `Jalur ${lineId} · Rank ${rank}` },
             summary: { rpg: '', normal: '' },

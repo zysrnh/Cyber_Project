@@ -1,8 +1,8 @@
 export interface CardStats {
-    top: number;
-    right: number;
-    bottom: number;
-    left: number;
+    top: number | string;
+    right: number | string;
+    bottom: number | string;
+    left: number | string;
 }
 
 export type CornerPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -23,7 +23,7 @@ export function CornerOrnament({ position }: { position: CornerPosition }) {
         <svg
             viewBox="0 0 48 48"
             aria-hidden="true"
-            className={`pointer-events-none absolute z-20 w-[13cqw] h-[13cqw] text-kronos-cream ${CORNER_TRANSFORM[position]}`}
+            className={`pointer-events-none absolute z-20 w-[13cqw] h-[13cqw] text-tavern-cream ${CORNER_TRANSFORM[position]}`}
         >
             {/* Outer stepped bracket & curled finial */}
             <path
@@ -54,29 +54,29 @@ export function CornerOrnament({ position }: { position: CornerPosition }) {
                 cx="10.5"
                 cy="10.5"
                 r="2.6"
-                className="fill-kronos-black stroke-kronos-cream"
+                className="fill-tavern-night stroke-tavern-cream"
                 strokeWidth="1.6"
             />
-            {/* Decorative olive accent dots */}
-            <circle cx="29" cy="11" r="1.6" className="fill-kronos-olive" />
-            <circle cx="11" cy="29" r="1.6" className="fill-kronos-olive" />
+            {/* Decorative mauve accent dots */}
+            <circle cx="29" cy="11" r="1.6" className="fill-tavern-mauve" />
+            <circle cx="11" cy="29" r="1.6" className="fill-tavern-mauve" />
         </svg>
     );
 }
 
 /**
- * Double concentric frame (outer cream, inner muted olive ~8px inset) with 4 corner ornaments.
+ * Double concentric frame (outer cream, inner muted mauve ~8px inset) with 4 corner ornaments.
  */
 export function KronosDoubleFrame() {
     return (
         <>
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[7.5%] inset-y-[6%] z-10 rounded-[3px] border border-kronos-cream/85"
+                className="pointer-events-none absolute inset-x-[7.5%] inset-y-[6%] z-10 rounded-[3px] border border-tavern-cream/85"
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[calc(7.5%+8px)] inset-y-[calc(6%+8px)] z-10 rounded-[2px] border border-kronos-olive/65"
+                className="pointer-events-none absolute inset-x-[calc(7.5%+8px)] inset-y-[calc(6%+8px)] z-10 rounded-[2px] border border-tavern-mauve/70"
             />
             <CornerOrnament position="top-left" />
             <CornerOrnament position="top-right" />
@@ -103,11 +103,11 @@ const ORB_LABEL: Record<StatSide, string> = {
 /**
  * Dark cream-bordered stat orb centered on one frame side and overlapping the double frame lines.
  */
-export function StatOrb({ side, value }: { side: StatSide; value: number }) {
+export function StatOrb({ side, value }: { side: StatSide; value: number | string }) {
     return (
         <span
             aria-label={`${ORB_LABEL[side]}: ${value}`}
-            className={`absolute z-30 inline-flex items-center justify-center w-[12.6cqw] h-[12.6cqw] rounded-full bg-kronos-black border border-kronos-cream ring-[2px] ring-kronos-slate font-sans font-semibold tabular-nums text-kronos-cream leading-none select-none ${ORB_POSITION[side]}`}
+            className={`absolute z-30 inline-flex items-center justify-center w-[12.6cqw] h-[12.6cqw] rounded-full bg-tavern-night border border-tavern-cream ring-[2px] ring-tavern-dusk font-sans font-semibold tabular-nums text-tavern-cream leading-none select-none ${ORB_POSITION[side]}`}
             style={{ fontSize: 'clamp(9px, 6cqw, 19px)' }}
         >
             {value}
@@ -117,7 +117,7 @@ export function StatOrb({ side, value }: { side: StatSide; value: number }) {
 
 function FlankBastionIcon() {
     return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="w-[6.4cqw] h-[6.4cqw] text-kronos-olive shrink-0">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="w-[6.4cqw] h-[6.4cqw] text-tavern-mauve shrink-0">
             <path
                 d="M4 5 H7 V8 H10.5 V5 H13.5 V8 H17 V5 H20 V11 L17 14 V16 L12 20 L7 16 V14 L4 11 Z"
                 fill="none"
@@ -134,9 +134,9 @@ function CenterCrestEmblem() {
     return (
         <div
             aria-hidden="true"
-            className="mx-auto -mb-[8cqw] relative z-20 flex items-center justify-center w-[17cqw] h-[17cqw] rounded-full bg-kronos-black border-[1.5px] border-kronos-cream ring-[2px] ring-kronos-olive/60"
+            className="mx-auto -mb-[8cqw] relative z-20 flex items-center justify-center w-[17cqw] h-[17cqw] rounded-full bg-tavern-night border-[1.5px] border-tavern-cream ring-[2px] ring-tavern-mauve/65"
         >
-            <svg viewBox="0 0 36 36" className="w-[10.8cqw] h-[10.8cqw] text-kronos-cream">
+            <svg viewBox="0 0 36 36" className="w-[10.8cqw] h-[10.8cqw] text-tavern-cream">
                 <circle cx="18" cy="5.5" r="1.8" fill="currentColor" />
                 <polygon
                     points="18,9.5 27,15.5 18,26 9,15.5"
@@ -164,8 +164,8 @@ function RarityStar({ filled }: { filled: boolean }) {
             aria-hidden="true"
             className={`inline-flex items-center justify-center w-[5.4cqw] h-[5.4cqw] rounded-full border ${
                 filled
-                    ? 'bg-kronos-slate/85 border-kronos-olive/70 text-kronos-cream'
-                    : 'bg-kronos-black/95 border-kronos-olive/45 text-kronos-olive'
+                    ? 'bg-tavern-dusk border-tavern-blush/85 text-tavern-cream'
+                    : 'bg-tavern-night/95 border-tavern-mauve/45 text-tavern-mauve'
             }`}
         >
             <svg viewBox="0 0 16 16" className="w-[3.2cqw] h-[3.2cqw]">
@@ -198,10 +198,10 @@ export function KronosBottomMeta({ name, rarity }: KronosBottomMetaProps) {
             <CenterCrestEmblem />
 
             {/* Name panel flanked by two small icons */}
-            <div className="relative flex items-center justify-between gap-1 rounded-t-[3px] border-t border-x border-kronos-olive/60 bg-kronos-black/95 px-[4cqw] pt-[9cqw] pb-[3.2cqw]">
+            <div className="relative flex items-center justify-between gap-1 rounded-t-[3px] border-t border-x border-tavern-mauve/65 bg-tavern-night/95 px-[4cqw] pt-[9cqw] pb-[3.2cqw]">
                 <FlankBastionIcon />
                 <h3
-                    className="font-sans font-medium uppercase tracking-[0.2em] text-kronos-cream text-center leading-tight truncate"
+                    className="font-sans font-medium uppercase tracking-[0.2em] text-tavern-cream text-center leading-tight truncate"
                     style={{ fontSize: 'clamp(7.5px, 4.4cqw, 14px)' }}
                 >
                     {name}
