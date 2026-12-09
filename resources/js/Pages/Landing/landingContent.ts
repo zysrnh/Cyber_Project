@@ -1,8 +1,17 @@
+import { getClassLine, RANK_STARS, type ClassRank } from '../../../../src/data/classLines.js';
+
 export type LandingMode = 'rpg' | 'normal';
 
 export interface DualText {
     rpg: string;
     normal: string;
+}
+
+export interface CardStats {
+    top: number | string;
+    right: number | string;
+    bottom: number | string;
+    left: number | string;
 }
 
 export interface ClassCardItem {
@@ -11,6 +20,37 @@ export interface ClassCardItem {
     tier: DualText;
     summary: DualText;
     imageFront: string;
+    lineId?: number;
+    rank?: ClassRank;
+    stats?: CardStats;
+}
+
+const EXISTING_CARD_STATS: Record<string, CardStats> = {
+    warrior: { top: 6, right: 4, bottom: 5, left: 5 },
+    knight: { top: 8, right: 2, bottom: 7, left: 6 },
+    grandmaster: { top: 9, right: 7, bottom: 8, left: 8 },
+};
+
+const UNKNOWN_STATS: CardStats = { top: '?', right: '?', bottom: '?', left: '?' };
+
+export function buildLineCards(lineId: number): ClassCardItem[] {
+    const line = getClassLine(lineId);
+    if (!line) return [];
+    const ranks: ClassRank[] = ['C', 'B', 'A', 'S'];
+    return ranks.map((rank) => {
+        const className = line.ranks[rank].name;
+        const id = className.toLowerCase();
+        return {
+            id,
+            lineId,
+            rank,
+            name: { rpg: className.toUpperCase(), normal: `${className.toUpperCase()} · RANK ${rank}` },
+            tier: { rpg: `Rank ${rank}`, normal: `Jalur ${lineId} · Rank ${rank}` },
+            summary: { rpg: '', normal: '' },
+            imageFront: '',
+            stats: EXISTING_CARD_STATS[id] ?? UNKNOWN_STATS,
+        };
+    });
 }
 
 export const landingContent = {
@@ -67,6 +107,9 @@ export const landingContent = {
         items: [
             {
                 id: 'warrior',
+                lineId: 1,
+                rank: 'C' as ClassRank,
+                stats: EXISTING_CARD_STATS.warrior,
                 name: { rpg: 'WARRIOR', normal: 'TINGKAT BASIC' },
                 tier: { rpg: 'Tingkat Basic', normal: 'Web & CRUD Dasar' },
                 summary: {
@@ -77,6 +120,9 @@ export const landingContent = {
             },
             {
                 id: 'knight',
+                lineId: 3,
+                rank: 'B' as ClassRank,
+                stats: EXISTING_CARD_STATS.knight,
                 name: { rpg: 'KNIGHT', normal: 'TINGKAT ADVANCE' },
                 tier: { rpg: 'Tingkat Advance', normal: 'Sistem Terintegrasi' },
                 summary: {
@@ -87,6 +133,8 @@ export const landingContent = {
             },
             {
                 id: 'grandmaster',
+                rank: 'S' as ClassRank,
+                stats: EXISTING_CARD_STATS.grandmaster,
                 name: { rpg: 'GRANDMASTER', normal: 'TINGKAT EXPERT' },
                 tier: { rpg: 'Tingkat Expert', normal: 'Proyek Skala Lanjut' },
                 summary: {

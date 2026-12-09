@@ -6,6 +6,7 @@ export default {
     './resources/views/**/*.blade.php',
     './resources/js/**/*.tsx',
     './resources/js/**/*.ts',
+    './src/**/*.{js,jsx,ts,tsx}',
   ],
   theme: {
     extend: {
@@ -24,6 +25,20 @@ export default {
           alt: '#E8EFF3',
           line: '#D4E0E5',
         },
+        kronos: {
+          black: '#0d0d0b',
+          cream: '#efe9c8',
+          olive: '#8a8560',
+          slate: '#2a2a25',
+        },
+        tavern: {
+          night: '#1a142e',
+          dusk: '#31273e',
+          mauve: '#957d96',
+          blush: '#efb9a5',
+          vermilion: '#914a3d',
+          cream: '#faf0de',
+        },
       },
       fontFamily: {
         cinzel: ['Cinzel', 'Georgia', 'serif'],
@@ -39,6 +54,10 @@ export default {
       boxShadow: {
         mist: '0 2px 10px rgba(81, 57, 91, 0.05)',
         'mist-lg': '0 10px 30px rgba(81, 57, 91, 0.10)',
+        kronos: '0 16px 36px rgba(13, 13, 11, 0.65)',
+        'kronos-glow': '0 12px 28px rgba(239, 233, 200, 0.22)',
+        tavern: '0 16px 36px rgba(26, 20, 46, 0.72)',
+        'tavern-glow': '0 12px 28px rgba(250, 240, 222, 0.22)',
       },
     },
   },
