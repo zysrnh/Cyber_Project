@@ -251,7 +251,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     </button>
 
                     {/* Indicator tabs with full 44px touch target */}
-                    <div className="flex items-center gap-1 sm:gap-2" role="tablist" aria-label="Pilih kelas">
+                    <div className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1" role="tablist" aria-label="Pilih kelas">
                         {cards.map((card, idx) => {
                             const isCurrent = idx === activeIndex;
                             const tabLabel = card.locked
@@ -267,10 +267,10 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                     aria-selected={isCurrent}
                                     aria-label={tabLabel}
                                     onClick={() => goTo(idx)}
-                                    className="inline-flex min-h-[44px] items-center justify-center px-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream rounded-sm"
+                                    className="inline-flex min-h-[44px] items-center justify-center px-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream rounded-sm"
                                 >
                                     <span
-                                        className="block h-[2px] w-5 sm:w-10 transition-colors duration-200"
+                                        className="block h-[2px] w-2.5 sm:w-4 md:w-5 transition-colors duration-200"
                                         style={{
                                             backgroundColor: isCurrent
                                                 ? card.locked

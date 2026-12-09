@@ -406,6 +406,11 @@ export function FlipCard({
             setters.artY(ny * 3 * intensity);
             setters.metaX(nx * 12 * intensity);
             setters.metaY(ny * 10 * intensity);
+        } else if (hasArtwork) {
+            setters.artX(-nx * 5 * intensity);
+            setters.artY(-ny * 4 * intensity);
+            setters.metaX(nx * 6 * intensity);
+            setters.metaY(ny * 6 * intensity);
         } else {
             setters.artX(-nx * 11 * intensity);
             setters.artY(-ny * 10 * intensity);
@@ -530,47 +535,29 @@ export function FlipCard({
                 >
                     {/* True Double-Sided 3D Flip Wrapper (GSAP controlled) */}
                     <div ref={flipRef} className="landing-preserve-3d relative h-full w-full">
-                        {/* BACK FACE (180deg) */}
+                        {/* BACK FACE (180deg) — Clean vector card-back.png */}
                         <div
-                            className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border bg-tavern-night transition-colors duration-200 ${
+                            className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border bg-[#1D120C] transition-colors duration-200 ${
                                 isCenter && !revealed
-                                    ? 'border-[var(--l-amber)]/75 group-hover:border-[var(--l-gold)]'
-                                    : 'border-tavern-mauve/65'
+                                    ? 'border-[var(--l-gold)]/75 group-hover:border-[var(--l-gold)]'
+                                    : 'border-[#C89B54]/45'
                             } ${showFront ? 'pointer-events-none' : 'pointer-events-auto'}`}
                             style={{ transform: 'rotateY(180deg)' }}
                         >
-                            <CardBackVector activeSeal={isCenter && !revealed} />
-                            <KronosDoubleFrame />
-
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
-                            >
+                            <img
+                                src="/landing/card-back.png"
+                                alt=""
+                                width={864}
+                                height={1152}
+                                draggable={false}
+                                className="h-full w-full object-contain object-center select-none pointer-events-none"
+                            />
+                            {isCenter && !revealed && (
                                 <div
-                                    className={`flex h-[24cqw] w-[24cqw] items-center justify-center rounded-full border bg-tavern-night transition-transform duration-300 ${
-                                        isCenter && !revealed
-                                            ? 'border-[var(--l-gold)] ring-2 ring-[var(--l-amber)]/65 group-hover:scale-105'
-                                            : 'border-tavern-cream/90 ring-2 ring-tavern-mauve/60'
-                                    }`}
-                                >
-                                    <svg
-                                        viewBox="0 0 36 36"
-                                        className={`h-[14cqw] w-[14cqw] ${
-                                            isCenter && !revealed
-                                                ? 'text-[var(--l-gold)]'
-                                                : 'text-tavern-cream'
-                                        }`}
-                                    >
-                                        <polygon
-                                            points="18,4 28,18 18,32 8,18"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.8"
-                                        />
-                                        <circle cx="18" cy="18" r="3" className="fill-tavern-blush" />
-                                    </svg>
-                                </div>
-                            </div>
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 rounded-[6px] ring-1 ring-inset ring-[var(--l-gold)]/35"
+                                />
+                            )}
                         </div>
 
                         {/* FRONT FACE (0deg) — Multi-Layer 3D Depth Parallax */}
@@ -659,31 +646,31 @@ export function FlipCard({
                             </div>
                         ) : hasArtwork ? (
                             <div
-                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/70 bg-[#181316] ${
+                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/70 bg-[#1D120C] ${
                                     showFront ? 'pointer-events-auto' : 'pointer-events-none'
                                 }`}
                                 style={{ transform: 'rotateY(0deg)' }}
                             >
-                                {/* Base dark matte backing slab */}
+                                {/* Base dark matte backing slab matching card edge (#1D120C) */}
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-[2px] rounded-[5px] bg-[#181316]"
+                                    className="pointer-events-none absolute inset-[2px] rounded-[5px] bg-[#1D120C]"
                                     style={{ transform: 'translateZ(2px)' }}
                                 />
 
-                                {/* Mid parallax full artwork layer */}
+                                {/* Mid parallax full artwork layer — unclipped with 4px breathing cushion */}
                                 <div
-                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] bg-[#1D120C]"
                                     style={{ transform: 'translateZ(18px)' }}
                                 >
-                                    <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                                    <div ref={artLayerRef} className="h-full w-full p-[3px] will-change-transform">
                                         <img
                                             src={card.imageFront}
                                             alt={cardName}
-                                            width={768}
-                                            height={1024}
+                                            width={1086}
+                                            height={1448}
                                             draggable={false}
-                                            className="h-full w-full object-cover object-center scale-[1.06] select-none pointer-events-none"
+                                            className="h-full w-full object-contain object-center select-none pointer-events-none"
                                         />
                                     </div>
                                 </div>
@@ -924,32 +911,4 @@ function LockedHigherCardFace({
     );
 }
 
-function CardBackVector({ activeSeal = false }: { activeSeal?: boolean }) {
-    return (
-        <svg
-            viewBox="0 0 300 400"
-            className={`h-full w-full bg-tavern-night ${
-                activeSeal ? 'text-[var(--l-amber)]/80' : 'text-tavern-mauve'
-            }`}
-            aria-hidden="true"
-        >
-            <rect width="300" height="400" className="fill-tavern-night" />
-            <polygon
-                points="150,46 254,200 150,354 46,200"
-                className={`fill-tavern-dusk ${
-                    activeSeal ? 'stroke-[var(--l-gold)]/70' : 'stroke-tavern-mauve/65'
-                }`}
-                strokeWidth="1.5"
-            />
-            <line x1="72" y1="292" x2="228" y2="108" stroke="currentColor" strokeWidth="1.5" />
-            <line x1="228" y1="292" x2="72" y2="108" stroke="currentColor" strokeWidth="1.5" />
-            <polygon
-                points="150,114 206,200 150,286 94,200"
-                className={`fill-tavern-night ${
-                    activeSeal ? 'stroke-[var(--l-gold)]/85' : 'stroke-tavern-cream/70'
-                }`}
-                strokeWidth="1.5"
-            />
-        </svg>
-    );
-}
+
