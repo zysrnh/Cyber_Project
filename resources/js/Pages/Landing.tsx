@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { LogIn, Menu, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogIn, Menu, X } from 'lucide-react';
 import { Button, Divider, ProgressBar, Tabs } from '@/Components/ui';
 
 type LanguageMode = 'rpg' | 'normal';
@@ -18,14 +18,14 @@ interface FlowStep {
 }
 
 interface ProjectTier {
-    order: string;
+    indexLabel: string;
     name: string;
+    badge: DualLabel;
     focus: string;
     examples: string;
     outcome: DualLabel;
     progressValue: number;
     tone: 'secondary' | 'accent' | 'deep-accent';
-    featured?: boolean;
 }
 
 interface SystemRole {
@@ -142,8 +142,9 @@ const FLOW_STEPS: FlowStep[] = [
 
 const PROJECT_TIERS: ProjectTier[] = [
     {
-        order: 'Tingkat 01',
+        indexLabel: '01 / 03',
         name: 'Basic',
+        badge: { rpg: 'Boss 1 · Syarat Lulus Reguler', normal: 'Evaluasi 1 · Syarat Lulus Reguler' },
         focus: 'Web dan CRUD sederhana sesuai materi dasar Cyberlabs.',
         examples: 'Company Profile (restoran, hotel, klinik), katalog produk, pendataan sederhana, atau blog mini.',
         outcome: {
@@ -154,8 +155,9 @@ const PROJECT_TIERS: ProjectTier[] = [
         tone: 'secondary',
     },
     {
-        order: 'Tingkat 02',
+        indexLabel: '02 / 03',
         name: 'Advance',
+        badge: { rpg: 'Boss 2 · Class Upgrade', normal: 'Evaluasi 2 · Tingkat Lanjut' },
         focus: 'Aplikasi web kompleks dengan alur transaksi dan manajemen multi-role.',
         examples: 'E-Commerce, sistem transaksi operasional, atau pengelolaan banyak peran pengguna.',
         outcome: {
@@ -166,8 +168,9 @@ const PROJECT_TIERS: ProjectTier[] = [
         tone: 'accent',
     },
     {
-        order: 'Tingkat 03',
+        indexLabel: '03 / 03',
         name: 'Expert',
+        badge: { rpg: 'Final Boss · Golden Ticket', normal: 'Sidang Utama · Golden Ticket' },
         focus: 'Proyek skala lanjut yang menguji arsitektur, integrasi, dan kualitas UI/UX menyeluruh.',
         examples: 'Studi kasus khusus Cyberlabs yang dirancang mandiri oleh peserta.',
         outcome: {
@@ -176,7 +179,6 @@ const PROJECT_TIERS: ProjectTier[] = [
         },
         progressValue: 100,
         tone: 'deep-accent',
-        featured: true,
     },
 ];
 
@@ -321,10 +323,54 @@ const SYSTEM_ROLES: SystemRole[] = [
 
 export default function Landing() {
     const [mode, setMode] = useState<LanguageMode>('rpg');
+    const [activeTierIndex, setActiveTierIndex] = useState<number>(1);
     const [activeRoleId, setActiveRoleId] = useState<string>(SYSTEM_ROLES[0].id);
     const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+    const [scrollY, setScrollY] = useState<number>(0);
+    const [pointer, setPointer] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+    const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+    const rafRef = useRef<number | null>(null);
 
     const activeRole = SYSTEM_ROLES.find((role) => role.id === activeRoleId) ?? SYSTEM_ROLES[0];
+    const activeTier = PROJECT_TIERS[activeTierIndex] ?? PROJECT_TIERS[0];
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        setReducedMotion(mediaQuery.matches);
+
+        const handleMotionChange = (event: MediaQueryListEvent) => {
+            setReducedMotion(event.matches);
+        };
+        mediaQuery.addEventListener('change', handleMotionChange);
+        return () => mediaQuery.removeEventListener('change', handleMotionChange);
+    }, []);
+
+    useEffect(() => {
+        if (reducedMotion) {
+            setScrollY(0);
+            return;
+        }
+
+        const updateScroll = () => {
+            setScrollY(window.scrollY);
+            rafRef.current = null;
+        };
+
+        const handleScroll = () => {
+            if (rafRef.current === null) {
+                rafRef.current = window.requestAnimationFrame(updateScroll);
+            }
+        };
+
+        updateScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            if (rafRef.current !== null) {
+                window.cancelAnimationFrame(rafRef.current);
+            }
+        };
+    }, [reducedMotion]);
 
     useEffect(() => {
         if (!mobileMenuOpen) {
@@ -339,17 +385,44 @@ export default function Landing() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [mobileMenuOpen]);
 
+    const handleHeroMouseMove = (event: React.MouseEvent<HTMLElement>) => {
+        if (reducedMotion) {
+            return;
+        }
+        const rect = event.currentTarget.getBoundingClientRect();
+        const normX = (event.clientX - rect.left) / rect.width - 0.5;
+        const normY = (event.clientY - rect.top) / rect.height - 0.5;
+        setPointer({ x: normX, y: normY });
+    };
+
+    const handleHeroMouseLeave = () => {
+        setPointer({ x: 0, y: 0 });
+    };
+
     const toggleMode = () => {
         setMode((current) => (current === 'rpg' ? 'normal' : 'rpg'));
     };
 
+    const handlePrevTier = () => {
+        setActiveTierIndex((idx) => (idx === 0 ? PROJECT_TIERS.length - 1 : idx - 1));
+    };
+
+    const handleNextTier = () => {
+        setActiveTierIndex((idx) => (idx === PROJECT_TIERS.length - 1 ? 0 : idx + 1));
+    };
+
     const navItems = [
-        { href: '#alur', label: mode === 'rpg' ? 'Alur Quest' : 'Alur PKL' },
+        { href: '#mode', label: 'Dual Mode' },
         { href: '#tingkatan', label: 'Tingkatan' },
+        { href: '#alur', label: mode === 'rpg' ? 'Alur Quest' : 'Alur PKL' },
         { href: '#peran', label: 'Peran Sistem' },
     ];
 
     const loginCtaLabel = mode === 'rpg' ? 'Masuk ke Tavern' : 'Masuk ke Sistem';
+
+    // Clamp parallax scroll travel to the hero band so transforms stay crisp and bounded
+    const heroScroll = reducedMotion ? 0 : Math.min(scrollY, 900);
+    const isScrolledPastHero = scrollY > 40;
 
     return (
         <>
@@ -363,8 +436,14 @@ export default function Landing() {
                     Lewati ke konten utama
                 </a>
 
-                {/* Header */}
-                <header className="sticky top-0 z-40 border-b border-muted/45 bg-mist-surface/95 backdrop-blur-xs">
+                {/* Header: transitions from mist-translucent over hero to solid surface on scroll */}
+                <header
+                    className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
+                        isScrolledPastHero
+                            ? 'border-b border-muted/45 bg-mist-surface/95 backdrop-blur-xs'
+                            : 'border-b border-muted/25 bg-mist-bg/80'
+                    }`}
+                >
                     <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                         <a
                             href="#beranda"
@@ -391,7 +470,7 @@ export default function Landing() {
                                 role="switch"
                                 aria-checked={mode === 'rpg'}
                                 onClick={toggleMode}
-                                className="inline-flex min-h-[44px] items-center gap-2 rounded border border-muted/60 bg-mist-bg px-3.5 text-xs font-medium text-ink-strong hover:border-primary/60 hover:bg-mist-alt transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded border border-muted/60 bg-mist-surface px-3.5 text-xs font-medium text-ink-strong hover:border-primary/60 hover:bg-mist-alt transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                             >
                                 <span className="text-text-muted">Bahasa:</span>
                                 <span className="font-semibold text-primary">
@@ -415,7 +494,7 @@ export default function Landing() {
                                 role="switch"
                                 aria-checked={mode === 'rpg'}
                                 onClick={toggleMode}
-                                className="inline-flex min-h-[44px] items-center rounded border border-muted/60 bg-mist-bg px-3 text-xs font-semibold text-primary hover:bg-mist-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                className="inline-flex min-h-[44px] items-center rounded border border-muted/60 bg-mist-surface px-3 text-xs font-semibold text-primary hover:bg-mist-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                             >
                                 {mode === 'rpg' ? 'RPG' : 'Normal'}
                             </button>
@@ -437,7 +516,6 @@ export default function Landing() {
                         </div>
                     </div>
 
-                    {/* Mobile menu panel */}
                     {mobileMenuOpen && (
                         <nav
                             id="menu-navigasi-mobile"
@@ -469,112 +547,389 @@ export default function Landing() {
                 </header>
 
                 <main id="konten-utama" className="flex-1">
-                    {/* Section 1: Hero (Asymmetric split with atmospheric mist layers) */}
+                    {/* Section 1: Multi-Layer Scroll & Pointer Parallax Fantasy Mist Hero */}
                     <section
                         id="beranda"
-                        className="relative overflow-hidden border-b border-muted/40"
+                        onMouseMove={handleHeroMouseMove}
+                        onMouseLeave={handleHeroMouseLeave}
+                        className="relative overflow-hidden pt-28 pb-36 sm:pt-36 sm:pb-48 lg:pt-40 lg:pb-56"
+                        style={{
+                            background:
+                                'linear-gradient(180deg, #F2F6F8 0%, #E8EFF3 48%, #D4E0E5 100%)',
+                        }}
                     >
-                        {/* Subtle mist backdrop matching Login.tsx palette */}
+                        {/* Parallax Layer 0: Distant atmospheric sky mist + subtle sun halo */}
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute -inset-12 mist-layer-slow"
+                            className="pointer-events-none absolute -inset-10 will-change-transform transition-transform duration-300 ease-out"
                             style={{
+                                transform: reducedMotion
+                                    ? 'none'
+                                    : `translate3d(${pointer.x * -10}px, ${heroScroll * 0.12 + pointer.y * -8}px, 0)`,
                                 background:
-                                    'radial-gradient(ellipse 75% 55% at 18% 18%, rgba(146, 171, 177, 0.30), transparent 68%), radial-gradient(ellipse 65% 50% at 85% 75%, rgba(99, 163, 180, 0.18), transparent 72%)',
+                                    'radial-gradient(ellipse 65% 48% at 72% 24%, rgba(250, 253, 254, 0.92), transparent 68%), radial-gradient(ellipse 70% 50% at 20% 20%, rgba(146, 171, 177, 0.34), transparent 72%)',
                             }}
                         />
 
-                        <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-                            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-                                {/* Left: Primary message and actions */}
-                                <div className="lg:col-span-7 space-y-6">
-                                    <h1
-                                        className="font-cinzel font-bold uppercase tracking-[0.1em] text-ink-strong leading-tight"
-                                        style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.85rem)' }}
+                        {/* Parallax Layer 1: Far Mountain Peaks */}
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 1440 420"
+                            preserveAspectRatio="xMidYMax slice"
+                            className="pointer-events-none absolute inset-x-0 bottom-20 sm:bottom-24 w-full h-56 sm:h-72 lg:h-88 will-change-transform"
+                            style={{
+                                transform: reducedMotion
+                                    ? 'none'
+                                    : `translate3d(${pointer.x * -16}px, ${heroScroll * 0.24 + pointer.y * -6}px, 0)`,
+                            }}
+                        >
+                            <path
+                                d="M0 320 L160 190 L310 250 L500 130 L680 235 L860 145 L1070 230 L1260 115 L1440 210 L1440 420 L0 420 Z"
+                                fill="#92ABB1"
+                                fillOpacity="0.42"
+                            />
+                            <path
+                                d="M0 350 L220 230 L410 280 L610 175 L790 270 L990 190 L1180 260 L1440 165 L1440 420 L0 420 Z"
+                                fill="#63A3B4"
+                                fillOpacity="0.28"
+                            />
+                        </svg>
+
+                        {/* Parallax Layer 2: Mid-ground Mist Veil & Tavern Pavilion Silhouette */}
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 1440 420"
+                            preserveAspectRatio="xMidYMax slice"
+                            className="pointer-events-none absolute inset-x-0 bottom-8 sm:bottom-12 w-full h-52 sm:h-68 lg:h-80 will-change-transform"
+                            style={{
+                                transform: reducedMotion
+                                    ? 'none'
+                                    : `translate3d(${pointer.x * 18}px, ${heroScroll * 0.38 + pointer.y * 8}px, 0)`,
+                            }}
+                        >
+                            {/* Mid ridge */}
+                            <path
+                                d="M0 320 Q210 220 430 275 T900 265 T1440 235 L1440 420 L0 420 Z"
+                                fill="#477495"
+                                fillOpacity="0.45"
+                            />
+                            {/* Tavern pavilion on left hill (links to Cyber_Project Tavern motif) */}
+                            <g transform="translate(155, 165)">
+                                {/* Roof */}
+                                <path
+                                    d="M-12 42 Q55 24 85 0 Q115 24 182 42 L154 48 L16 48 Z"
+                                    fill="#51395B"
+                                />
+                                <rect x="82" y="-12" width="6" height="16" fill="#51395B" />
+                                {/* Pillars & body */}
+                                <rect x="28" y="48" width="114" height="58" fill="#51395B" />
+                                {/* Warm lantern window in DESIGN.md accent (#CC6058) */}
+                                <rect x="70" y="64" width="30" height="32" rx="3" fill="#CC6058" fillOpacity="0.88" />
+                                <rect x="77" y="71" width="16" height="18" rx="2" fill="#FAFDFE" fillOpacity="0.72" />
+                                {/* Stone base */}
+                                <rect x="14" y="106" width="142" height="16" rx="2" fill="#34233C" />
+                            </g>
+                            {/* Distant bridge silhouette on right */}
+                            <path
+                                d="M950 305 Q1070 250 1190 305 L1190 322 Q1070 272 950 322 Z"
+                                fill="#51395B"
+                                fillOpacity="0.75"
+                            />
+                        </svg>
+
+                        {/* Parallax Layer 3: Mid-plane Hero Content (scrolls slower so foreground hill rises past it) */}
+                        <div
+                            className="relative z-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 will-change-transform"
+                            style={{
+                                transform: reducedMotion
+                                    ? 'none'
+                                    : `translate3d(0, ${heroScroll * 0.28}px, 0)`,
+                            }}
+                        >
+                            <div className="max-w-2xl lg:ml-auto lg:mr-4 rounded-lg border border-muted/45 bg-mist-surface/90 p-6 sm:p-8 lg:p-10 shadow-mist">
+                                <h1
+                                    className="font-cinzel font-bold uppercase tracking-[0.1em] text-ink-strong leading-tight"
+                                    style={{ fontSize: 'clamp(1.75rem, 3.6vw, 2.75rem)' }}
+                                >
+                                    {mode === 'rpg'
+                                        ? 'Kelola PKL Cyberlabs dalam Satu Tavern'
+                                        : 'Pantau Progres PKL Cyberlabs Secara Terstruktur'}
+                                </h1>
+
+                                <Divider className="max-w-xs my-5" />
+
+                                <p className="text-sm sm:text-base leading-relaxed text-ink">
+                                    {mode === 'rpg'
+                                        ? 'Gantikan laporan progres lewat WhatsApp dengan alur Main Quest, Daily Quest, verifikasi milestone dari Trainer, hingga evaluasi Boss Battle dalam satu platform.'
+                                        : 'Gantikan pelaporan progres lewat WhatsApp dengan pencatatan proyek utama, laporan harian, verifikasi milestone oleh Mentor, hingga sidang evaluasi akhir dalam satu sistem.'}
+                                </p>
+
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-6">
+                                    <Link
+                                        href="/login"
+                                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded border border-primary bg-primary px-6 py-2.5 text-sm font-medium tracking-wide text-mist-surface hover:bg-secondary hover:border-secondary transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                                     >
-                                        {mode === 'rpg'
-                                            ? 'Kelola PKL Cyberlabs dalam Satu Tavern'
-                                            : 'Pantau Progres PKL Cyberlabs Secara Terstruktur'}
-                                    </h1>
+                                        <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                        <span>{loginCtaLabel}</span>
+                                    </Link>
 
-                                    <Divider className="max-w-xs" />
+                                    <a
+                                        href="#mode"
+                                        className="inline-flex min-h-[44px] items-center justify-center rounded border border-muted/70 bg-mist-bg px-5 py-2.5 text-sm font-medium text-ink-strong hover:bg-mist-alt hover:border-primary/60 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                    >
+                                        {mode === 'rpg' ? 'Lihat Dual Mode Bahasa' : 'Lihat Cara Kerja'}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
 
-                                    <p className="max-w-xl text-base leading-relaxed text-ink">
-                                        {mode === 'rpg'
-                                            ? 'Gantikan setor progres lewat WhatsApp dengan alur Main Quest, Daily Quest, dan verifikasi milestone dari Trainer. Guild Leader, Quest Master, hingga Main Boss memantau perkembangan peserta secara real-time.'
-                                            : 'Gantikan pelaporan progres lewat WhatsApp dengan pencatatan proyek utama, laporan harian, dan verifikasi milestone oleh Mentor. Pembina sekolah, pembina Cyberlabs, hingga Penilai Utama memantau perkembangan secara real-time.'}
+                        {/* Parallax Layer 4: Foreground Ink Ridge (anchored at bottom, rises cleanly into dark section) */}
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 1440 240"
+                            preserveAspectRatio="none"
+                            className="pointer-events-none absolute inset-x-0 -bottom-px z-30 w-full h-28 sm:h-36 lg:h-44 will-change-transform"
+                            style={{
+                                transform: reducedMotion
+                                    ? 'none'
+                                    : `translate3d(${pointer.x * 24}px, 0, 0) scaleX(1.04)`,
+                            }}
+                        >
+                            <path
+                                d="M0 110 C220 35, 420 170, 720 125 C1020 80, 1220 20, 1440 95 L1440 240 L0 240 Z"
+                                fill="#51395B"
+                                fillOpacity="0.65"
+                            />
+                            <path
+                                d="M0 155 C280 95, 520 190, 840 145 C1100 108, 1280 85, 1440 135 L1440 240 L0 240 Z"
+                                fill="#34233C"
+                            />
+                        </svg>
+                    </section>
+
+                    {/* Section 2: Deep-Ink Editorial Band (Seamless transition from foreground ridge, like reference video) */}
+                    <section
+                        id="mode"
+                        className="relative bg-ink-strong text-mist-surface py-16 sm:py-24"
+                    >
+                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+                                <div className="lg:col-span-5 space-y-5">
+                                    <h2
+                                        className="font-cinzel font-semibold uppercase tracking-[0.09em] text-mist-surface"
+                                        style={{ fontSize: 'clamp(1.35rem, 2.5vw, 1.9rem)', color: '#FAFDFE' }}
+                                    >
+                                        Dual Mode Bahasa dalam Satu Tampilan
+                                    </h2>
+                                    <p className="text-sm sm:text-base leading-relaxed text-mist-line">
+                                        Siswa PKL dapat memilih Mode RPG untuk menjaga ritme pengerjaan proyek, sementara pembina sekolah atau pembina perusahaan dapat beralih ke Mode Normal kapan saja tanpa mengubah struktur fitur.
                                     </p>
-
-                                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-                                        <Link
-                                            href="/login"
-                                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded border border-primary bg-primary px-6 py-2.5 text-sm font-medium tracking-wide text-mist-surface hover:bg-secondary hover:border-secondary transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                                    <div className="pt-2">
+                                        <Button
+                                            variant="secondary"
+                                            size="lg"
+                                            onClick={toggleMode}
+                                            className="min-h-[44px]"
                                         >
-                                            <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                            <span>{loginCtaLabel}</span>
-                                        </Link>
-
-                                        <a
-                                            href="#alur"
-                                            className="inline-flex min-h-[44px] items-center justify-center rounded border border-muted/70 bg-mist-surface px-5 py-2.5 text-sm font-medium text-ink-strong hover:bg-mist-alt hover:border-primary/60 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                                        >
-                                            {mode === 'rpg' ? 'Pelajari Alur Quest' : 'Lihat Alur PKL'}
-                                        </a>
+                                            {mode === 'rpg'
+                                                ? 'Pratinjau Mode Normal'
+                                                : 'Kembali ke Mode RPG'}
+                                        </Button>
                                     </div>
                                 </div>
 
-                                {/* Right: Live Dual-Mode Glossary Panel */}
-                                <aside
-                                    aria-label="Pratinjau Dual Mode Bahasa"
-                                    className="lg:col-span-5 rounded-lg border border-muted/50 bg-mist-surface shadow-mist"
-                                >
-                                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-muted/35 px-5 py-4">
-                                        <div>
-                                            <h2 className="font-cinzel text-sm font-semibold uppercase tracking-[0.08em] text-ink-strong">
-                                                Dual Mode Bahasa
-                                            </h2>
-                                            <p className="text-xs text-text-muted mt-0.5">
-                                                Tampilan dan fitur identik, hanya istilah yang berubah.
-                                            </p>
-                                        </div>
-                                        <Button
-                                            variant="secondary"
-                                            size="sm"
-                                            onClick={toggleMode}
-                                            className="min-h-[44px] px-3.5"
-                                        >
-                                            {mode === 'rpg' ? 'Ubah ke Normal' : 'Ubah ke RPG'}
-                                        </Button>
+                                <div className="lg:col-span-7 rounded-lg border border-muted/35 bg-ink p-5 sm:p-7">
+                                    <div className="flex items-center justify-between gap-4 border-b border-muted/30 pb-4 mb-2">
+                                        <span className="font-cinzel text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] text-mist-surface">
+                                            {mode === 'rpg' ? 'Istilah Aktif: Mode RPG' : 'Istilah Aktif: Mode Normal'}
+                                        </span>
+                                        <span className="text-xs text-mist-line">
+                                            {mode === 'rpg' ? 'Padanan Normal' : 'Padanan RPG'}
+                                        </span>
                                     </div>
 
-                                    <dl className="divide-y divide-muted/30 px-5">
+                                    <dl className="divide-y divide-muted/25">
                                         {MODE_GLOSSARY.map((item) => (
-                                            <div key={item.rpg} className="py-3.5 space-y-1">
-                                                <dt className="flex items-baseline justify-between gap-3">
-                                                    <span className="font-cormorant text-lg font-bold text-ink-strong">
+                                            <div key={item.rpg} className="py-4 space-y-1">
+                                                <dt className="flex items-baseline justify-between gap-4">
+                                                    <span className="font-cormorant text-xl font-bold text-mist-surface">
                                                         {mode === 'rpg' ? item.rpg : item.normal}
                                                     </span>
-                                                    <span className="text-xs text-text-muted">
-                                                        {mode === 'rpg'
-                                                            ? `Normal: ${item.normal}`
-                                                            : `RPG: ${item.rpg}`}
+                                                    <span className="text-xs font-medium text-secondary">
+                                                        {mode === 'rpg' ? item.normal : item.rpg}
                                                     </span>
                                                 </dt>
-                                                <dd className="text-xs leading-relaxed text-text-muted">
+                                                <dd className="text-xs sm:text-sm leading-relaxed text-mist-line">
                                                     {item.note}
                                                 </dd>
                                             </div>
                                         ))}
                                     </dl>
-                                </aside>
+                                </div>
                             </div>
                         </div>
                     </section>
 
-                    {/* Section 2: 5-Stage Editorial Ledger (RHYTHM 3 contrast from Hero) */}
+                    {/* Section 3: Interactive 3-Card Tier Deck (Inspired by reference 3-card showcase) */}
+                    <section
+                        id="tingkatan"
+                        className="relative bg-ink text-mist-surface py-16 sm:py-24 border-t border-muted/25"
+                    >
+                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                            <div className="max-w-2xl mx-auto text-center space-y-3 mb-10 sm:mb-12">
+                                <h2
+                                    className="font-cinzel font-semibold uppercase tracking-[0.1em] text-mist-surface"
+                                    style={{ fontSize: 'clamp(1.35rem, 2.5vw, 1.9rem)', color: '#FAFDFE' }}
+                                >
+                                    Tiga Tingkatan Proyek PKL
+                                </h2>
+                                <p className="text-sm sm:text-base text-mist-line leading-relaxed">
+                                    Durasi periode tersedia 1, 3, 6 bulan, atau custom. Minimal menyelesaikan Basic sudah berstatus Lulus PKL Reguler bersertifikat; UI/UX dirancang mandiri tanpa AI.
+                                </p>
+                            </div>
+
+                            {/* 3-Card Deck: side cards clickable, center card expanded */}
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:items-stretch">
+                                {PROJECT_TIERS.map((tier, index) => {
+                                    const isActive = index === activeTierIndex;
+                                    return (
+                                        <article
+                                            key={tier.name}
+                                            className={`rounded-lg border p-6 flex flex-col justify-between transition-all duration-300 ${
+                                                isActive
+                                                    ? 'border-secondary bg-mist-surface text-ink shadow-mist-lg md:-translate-y-2'
+                                                    : 'border-muted/35 bg-ink-strong/85 text-mist-surface hover:border-secondary/60'
+                                            }`}
+                                        >
+                                            <div className="space-y-4">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span
+                                                        className={`font-cormorant text-lg font-bold ${
+                                                            isActive ? 'text-primary' : 'text-secondary'
+                                                        }`}
+                                                    >
+                                                        {tier.indexLabel}
+                                                    </span>
+                                                    <span
+                                                        className={`rounded-sm px-2.5 py-1 text-xs font-medium ${
+                                                            isActive
+                                                                ? 'bg-deep-accent text-mist-surface'
+                                                                : 'bg-ink text-mist-line border border-muted/30'
+                                                        }`}
+                                                    >
+                                                        {mode === 'rpg' ? tier.badge.rpg : tier.badge.normal}
+                                                    </span>
+                                                </div>
+
+                                                <h3
+                                                    className="font-cinzel text-xl font-bold uppercase tracking-[0.09em]"
+                                                    style={{ color: isActive ? '#34233C' : '#FAFDFE' }}
+                                                >
+                                                    {tier.name}
+                                                </h3>
+
+                                                <p
+                                                    className={`text-sm font-medium leading-relaxed ${
+                                                        isActive ? 'text-ink-strong' : 'text-mist-surface'
+                                                    }`}
+                                                >
+                                                    {tier.focus}
+                                                </p>
+
+                                                <p
+                                                    className={`text-xs sm:text-sm leading-relaxed ${
+                                                        isActive ? 'text-text-muted' : 'text-mist-line'
+                                                    }`}
+                                                >
+                                                    Contoh tema: {tier.examples}
+                                                </p>
+                                            </div>
+
+                                            <div className="pt-6 space-y-4">
+                                                {isActive ? (
+                                                    <ProgressBar
+                                                        value={tier.progressValue}
+                                                        label={
+                                                            mode === 'rpg'
+                                                                ? tier.outcome.rpg
+                                                                : tier.outcome.normal
+                                                        }
+                                                        tone={tier.tone}
+                                                    />
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setActiveTierIndex(index)}
+                                                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded border border-muted/45 bg-ink px-4 text-xs font-medium text-mist-surface hover:border-secondary hover:bg-ink-strong transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                                                    >
+                                                        Buka Detail {tier.name}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Deck Controls (Previous / Indicators / Next, responsive wrap on narrow screens) */}
+                            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-muted/25 pt-6">
+                                <button
+                                    type="button"
+                                    onClick={handlePrevTier}
+                                    className="order-1 inline-flex min-h-[44px] items-center gap-1.5 rounded border border-muted/45 bg-ink-strong px-3 sm:px-4 text-xs font-medium uppercase tracking-wider text-mist-surface hover:border-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                                >
+                                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span>Sebelumnya</span>
+                                </button>
+
+                                <div
+                                    className="order-3 sm:order-2 flex w-full sm:w-auto items-center justify-center gap-1"
+                                    role="group"
+                                    aria-label="Pilih tingkatan proyek"
+                                >
+                                    {PROJECT_TIERS.map((tier, index) => {
+                                        const isCurrent = index === activeTierIndex;
+                                        return (
+                                            <button
+                                                key={tier.name}
+                                                type="button"
+                                                aria-label={`Tampilkan tingkat ${tier.name}`}
+                                                aria-current={isCurrent ? 'true' : undefined}
+                                                onClick={() => setActiveTierIndex(index)}
+                                                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded"
+                                            >
+                                                <span
+                                                    className={`block h-1.5 rounded-sm transition-all duration-200 ${
+                                                        isCurrent
+                                                            ? 'w-8 bg-secondary'
+                                                            : 'w-4 bg-muted/45'
+                                                    }`}
+                                                />
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleNextTier}
+                                    className="order-2 sm:order-3 inline-flex min-h-[44px] items-center gap-1.5 rounded border border-muted/45 bg-ink-strong px-3 sm:px-4 text-xs font-medium uppercase tracking-wider text-mist-surface hover:border-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                                >
+                                    <span>Berikutnya</span>
+                                    <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                </button>
+                            </div>
+
+                            <p className="sr-only" aria-live="polite">
+                                Menampilkan tingkat {activeTier.name}: {activeTier.focus}
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* Section 4: 5-Stage Editorial Ledger (Returns to calm mist-bg) */}
                     <section
                         id="alur"
-                        className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
+                        className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
                     >
                         <div className="max-w-2xl space-y-3 mb-10 sm:mb-12">
                             <h2
@@ -621,159 +976,79 @@ export default function Landing() {
                         </ol>
                     </section>
 
-                    {/* Section 3: 3 Tingkatan Project (Asymmetric sticky rules + progressive bands) */}
-                    <section
-                        id="tingkatan"
-                        className="border-y border-muted/40 bg-mist-surface"
-                    >
-                        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-                            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-                                <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-24 lg:self-start">
-                                    <h2
-                                        className="font-cinzel font-semibold uppercase tracking-[0.09em] text-ink-strong"
-                                        style={{ fontSize: 'clamp(1.25rem, 2.2vw, 1.55rem)' }}
-                                    >
-                                        Aturan Periode dan Tiga Tingkatan
-                                    </h2>
-                                    <Divider />
-                                    <p className="text-sm leading-relaxed text-ink">
-                                        Periode PKL dapat diatur untuk 1 bulan, 3 bulan, 6 bulan, atau durasi custom sesuai kontrak sekolah. Peserta wajib menyelesaikan minimal tingkat Basic agar tercatat Lulus PKL Reguler bersertifikat.
-                                    </p>
-                                    <div className="rounded border border-muted/45 bg-mist-bg p-4 space-y-1.5">
-                                        <h3 className="font-cinzel text-xs font-semibold uppercase tracking-[0.08em] text-ink-strong">
-                                            Catatan Desain UI/UX
-                                        </h3>
-                                        <p className="text-xs leading-relaxed text-text-muted">
-                                            Desain antarmuka tidak di-generate oleh AI dan tidak dibebankan ke tim UI/UX internal. Peserta merancang UI/UX sendiri lalu dinilai oleh{' '}
-                                            {mode === 'rpg' ? 'Trainer dan Main Boss.' : 'Mentor dan Penilai Utama.'}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="lg:col-span-8 space-y-5">
-                                    {PROJECT_TIERS.map((tier) => (
-                                        <article
-                                            key={tier.name}
-                                            className={`rounded-lg border p-5 sm:p-6 space-y-4 ${
-                                                tier.featured
-                                                    ? 'border-deep-accent/60 bg-mist-bg shadow-mist'
-                                                    : 'border-muted/45 bg-mist-surface'
-                                            }`}
-                                        >
-                                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                                <div className="flex items-baseline gap-3">
-                                                    <span
-                                                        className={`font-cormorant text-lg font-bold ${
-                                                            tier.featured ? 'text-deep-accent' : 'text-primary'
-                                                        }`}
-                                                    >
-                                                        {tier.order}
-                                                    </span>
-                                                    <h3 className="font-cinzel text-base sm:text-lg font-bold uppercase tracking-[0.08em] text-ink-strong">
-                                                        {tier.name}
-                                                    </h3>
-                                                </div>
-                                                {tier.featured && (
-                                                    <span className="rounded-sm bg-deep-accent px-2.5 py-1 text-xs font-medium text-mist-surface">
-                                                        {mode === 'rpg' ? 'Final Boss' : 'Jalur Golden Ticket'}
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <p className="text-sm font-medium text-ink-strong">{tier.focus}</p>
-                                            <p className="text-sm leading-relaxed text-text-muted">
-                                                Contoh tema: {tier.examples}
-                                            </p>
-
-                                            <div className="pt-1 space-y-2">
-                                                <ProgressBar
-                                                    value={tier.progressValue}
-                                                    label={
-                                                        mode === 'rpg'
-                                                            ? tier.outcome.rpg
-                                                            : tier.outcome.normal
-                                                    }
-                                                    tone={tier.tone}
-                                                />
-                                            </div>
-                                        </article>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Section 4: Interactive Role Explorer (Uses real Tabs component) */}
+                    {/* Section 5: Interactive 6-Role Explorer */}
                     <section
                         id="peran"
-                        className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
+                        className="border-y border-muted/40 bg-mist-surface"
                     >
-                        <div className="max-w-2xl space-y-3 mb-8">
-                            <h2
-                                className="font-cinzel font-semibold uppercase tracking-[0.09em] text-ink-strong"
-                                style={{ fontSize: 'clamp(1.25rem, 2.4vw, 1.65rem)' }}
+                        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+                            <div className="max-w-2xl space-y-3 mb-8">
+                                <h2
+                                    className="font-cinzel font-semibold uppercase tracking-[0.09em] text-ink-strong"
+                                    style={{ fontSize: 'clamp(1.25rem, 2.4vw, 1.65rem)' }}
+                                >
+                                    Enam Peran dalam Satu Alur Kerja
+                                </h2>
+                                <p className="text-sm sm:text-base text-text-muted leading-relaxed">
+                                    Pilih peran di bawah untuk melihat tanggung jawab dan aksesnya di dalam sistem.
+                                </p>
+                            </div>
+
+                            <Tabs
+                                tabs={SYSTEM_ROLES.map((role) => ({
+                                    id: role.id,
+                                    label: mode === 'rpg' ? role.name.rpg : role.name.normal,
+                                }))}
+                                activeTab={activeRole.id}
+                                onChange={setActiveRoleId}
+                                className="flex-wrap gap-x-5 gap-y-2"
+                            />
+
+                            <div
+                                role="tabpanel"
+                                aria-label={mode === 'rpg' ? activeRole.name.rpg : activeRole.name.normal}
+                                className="mt-6 rounded-lg border border-muted/45 bg-mist-bg p-6 sm:p-8"
                             >
-                                Enam Peran dalam Satu Alur Kerja
-                            </h2>
-                            <p className="text-sm sm:text-base text-text-muted leading-relaxed">
-                                Pilih peran di bawah untuk melihat tanggung jawab dan aksesnya di dalam sistem.
-                            </p>
-                        </div>
+                                <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+                                    <div className="md:col-span-4 space-y-3">
+                                        <h3 className="font-cinzel text-lg font-bold uppercase tracking-[0.08em] text-ink-strong">
+                                            {mode === 'rpg' ? activeRole.name.rpg : activeRole.name.normal}
+                                        </h3>
+                                        <p className="text-xs font-medium text-primary">
+                                            {mode === 'rpg'
+                                                ? activeRole.counterpart.rpg
+                                                : activeRole.counterpart.normal}
+                                        </p>
+                                        <p className="text-sm leading-relaxed text-text-muted">
+                                            {mode === 'rpg' ? activeRole.scope.rpg : activeRole.scope.normal}
+                                        </p>
+                                    </div>
 
-                        <Tabs
-                            tabs={SYSTEM_ROLES.map((role) => ({
-                                id: role.id,
-                                label: mode === 'rpg' ? role.name.rpg : role.name.normal,
-                            }))}
-                            activeTab={activeRole.id}
-                            onChange={setActiveRoleId}
-                            className="flex-wrap gap-x-5 gap-y-2"
-                        />
-
-                        <div
-                            role="tabpanel"
-                            aria-label={mode === 'rpg' ? activeRole.name.rpg : activeRole.name.normal}
-                            className="mt-6 rounded-lg border border-muted/45 bg-mist-surface p-6 sm:p-8 shadow-mist"
-                        >
-                            <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-                                <div className="md:col-span-4 space-y-3">
-                                    <h3 className="font-cinzel text-lg font-bold uppercase tracking-[0.08em] text-ink-strong">
-                                        {mode === 'rpg' ? activeRole.name.rpg : activeRole.name.normal}
-                                    </h3>
-                                    <p className="text-xs font-medium text-primary">
-                                        {mode === 'rpg'
-                                            ? activeRole.counterpart.rpg
-                                            : activeRole.counterpart.normal}
-                                    </p>
-                                    <p className="text-sm leading-relaxed text-text-muted">
-                                        {mode === 'rpg' ? activeRole.scope.rpg : activeRole.scope.normal}
-                                    </p>
-                                </div>
-
-                                <div className="md:col-span-8">
-                                    <ol className="space-y-3">
-                                        {(mode === 'rpg'
-                                            ? activeRole.tasks.rpg
-                                            : activeRole.tasks.normal
-                                        ).map((task, index) => (
-                                            <li
-                                                key={task}
-                                                className="flex items-start gap-3.5 text-sm leading-relaxed text-ink"
-                                            >
-                                                <span className="font-cormorant text-lg font-bold text-primary leading-snug shrink-0">
-                                                    {String(index + 1).padStart(2, '0')}
-                                                </span>
-                                                <span>{task}</span>
-                                            </li>
-                                        ))}
-                                    </ol>
+                                    <div className="md:col-span-8">
+                                        <ol className="space-y-3">
+                                            {(mode === 'rpg'
+                                                ? activeRole.tasks.rpg
+                                                : activeRole.tasks.normal
+                                            ).map((task, index) => (
+                                                <li
+                                                    key={task}
+                                                    className="flex items-start gap-3.5 text-sm leading-relaxed text-ink"
+                                                >
+                                                    <span className="font-cormorant text-lg font-bold text-primary leading-snug shrink-0">
+                                                        {String(index + 1).padStart(2, '0')}
+                                                    </span>
+                                                    <span>{task}</span>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    {/* Section 5: Focused Closing Action */}
-                    <section className="border-t border-muted/40 bg-mist-surface">
+                    {/* Section 6: Focused Closing Action */}
+                    <section className="bg-mist-bg">
                         <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16 text-center space-y-5">
                             <h2
                                 className="font-cinzel font-semibold uppercase tracking-[0.1em] text-ink-strong"
@@ -800,14 +1075,14 @@ export default function Landing() {
                     </section>
                 </main>
 
-                {/* Compact Footer (uses --color-ink per DESIGN.md) */}
-                <footer className="bg-ink text-mist-surface">
+                {/* Compact Footer */}
+                <footer className="bg-ink-strong text-mist-surface">
                     <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
                         <div className="space-y-1">
                             <p className="font-cinzel text-sm font-semibold uppercase tracking-[0.12em] text-mist-surface">
                                 Cyber_Project
                             </p>
-                            <p className="text-xs text-mist-alt">
+                            <p className="text-xs text-mist-line">
                                 Sistem Informasi Manajemen PKL Cyberlabs.
                             </p>
                         </div>
@@ -817,14 +1092,14 @@ export default function Landing() {
                                 <a
                                     key={item.href}
                                     href={item.href}
-                                    className="py-2 text-mist-surface hover:text-mist-alt underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-mist-surface rounded-sm"
+                                    className="py-2 text-mist-surface hover:text-mist-line underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-mist-surface rounded-sm"
                                 >
                                     {item.label}
                                 </a>
                             ))}
                             <Link
                                 href="/login"
-                                className="py-2 text-mist-surface hover:text-mist-alt underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-mist-surface rounded-sm"
+                                className="py-2 text-mist-surface hover:text-mist-line underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-mist-surface rounded-sm"
                             >
                                 {loginCtaLabel}
                             </Link>
