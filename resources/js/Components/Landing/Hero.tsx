@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 export interface HeroProps {
     mode: LandingMode;
     parallax: ParallaxState;
+    entranceReady?: boolean;
 }
 
 export interface LayerAssetConfig {
@@ -90,13 +91,15 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
 ];
 
-// Overscan enough for max downward scroll lag (+84px) and pointer shift without over-zooming 16:9 artwork
-const HERO_LAYER_OVERSCAN = { top: '-14%', left: '-3%', right: '-3%', bottom: '-28px' } as const;
+// Overscan enough for max downward scroll lag (+84px), pointer shift, and entrance zoom-in (0.92 -> 1.0)
+const HERO_LAYER_OVERSCAN = { top: '-15%', left: '-4.5%', right: '-4.5%', bottom: '-36px' } as const;
 
-export function Hero({ mode, parallax }: HeroProps) {
+export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
     const [heroReady, setHeroReady] = useState<boolean>(() => parallax.reducedMotion);
     const sectionRef = useRef<HTMLElement | null>(null);
+    const worldZoomRef = useRef<HTMLDivElement | null>(null);
+    const titleZoomRef = useRef<HTMLDivElement | null>(null);
     const veilRef = useRef<HTMLDivElement | null>(null);
     const textRef = useRef<HTMLDivElement | null>(null);
     const scrollLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -128,6 +131,51 @@ export function Hero({ mode, parallax }: HeroProps) {
             window.clearTimeout(fallbackTimer);
         };
     }, [parallax.reducedMotion]);
+
+    useEffect(() => {
+        const worldEl = worldZoomRef.current;
+        const titleEl = titleZoomRef.current;
+        if (!worldEl) return;
+
+        if (parallax.reducedMotion) {
+            gsap.set(worldEl, { scale: 1 });
+            if (titleEl) gsap.set(titleEl, { scale: 1, opacity: 1 });
+            return;
+        }
+
+        if (!entranceReady) {
+            gsap.set(worldEl, { scale: 0.92, transformOrigin: '50% 54%' });
+            if (titleEl) gsap.set(titleEl, { scale: 0.86, opacity: 0 });
+            return;
+        }
+
+        const ctx = gsap.context(() => {
+            gsap.fromTo(
+                worldEl,
+                { scale: 0.92, transformOrigin: '50% 54%' },
+                {
+                    scale: 1,
+                    duration: 2.1,
+                    ease: 'power3.out',
+                }
+            );
+            if (titleEl) {
+                gsap.fromTo(
+                    titleEl,
+                    { scale: 0.86, opacity: 0 },
+                    {
+                        scale: 1,
+                        opacity: 1,
+                        duration: 1.5,
+                        delay: 0.22,
+                        ease: 'power3.out',
+                    }
+                );
+            }
+        }, sectionRef);
+
+        return () => ctx.revert();
+    }, [entranceReady, parallax.reducedMotion]);
 
     useEffect(() => {
         const section = sectionRef.current;
@@ -246,42 +294,44 @@ export function Hero({ mode, parallax }: HeroProps) {
                 }}
             />
 
-            {/* 7 Parallax Illustration Layers driven by GSAP ScrollTrigger + quickTo */}
-            {HERO_LAYERS.map((layer, index) => (
-                <div
-                    key={layer.key}
-                    ref={(el) => {
-                        scrollLayerRefs.current[index] = el;
-                    }}
-                    className="pointer-events-none absolute will-change-transform"
-                    style={HERO_LAYER_OVERSCAN}
-                >
+            {/* 7 Parallax Illustration Layers inside camera zoom-in stage */}
+            <div ref={worldZoomRef} className="pointer-events-none absolute inset-0 will-change-transform">
+                {HERO_LAYERS.map((layer, index) => (
                     <div
+                        key={layer.key}
                         ref={(el) => {
-                            mouseLayerRefs.current[index] = el;
+                            scrollLayerRefs.current[index] = el;
                         }}
-                        className="h-full w-full will-change-transform"
+                        className="pointer-events-none absolute will-change-transform"
+                        style={HERO_LAYER_OVERSCAN}
                     >
-                        {!missingLayers[layer.key] ? (
-                            <picture className="block h-full w-full">
-                                <img
-                                    src={layer.src}
-                                    alt={layer.alt}
-                                    loading={layer.eager ? 'eager' : 'lazy'}
-                                    fetchPriority={layer.highPriority ? 'high' : undefined}
-                                    onError={() =>
-                                        setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
-                                    }
-                                    className="block h-full w-full object-cover object-bottom select-none"
-                                    style={layer.filter ? { filter: layer.filter } : undefined}
-                                />
-                            </picture>
-                        ) : (
-                            <HeroLayerSvgFallback layerKey={layer.key} />
-                        )}
+                        <div
+                            ref={(el) => {
+                                mouseLayerRefs.current[index] = el;
+                            }}
+                            className="h-full w-full will-change-transform"
+                        >
+                            {!missingLayers[layer.key] ? (
+                                <picture className="block h-full w-full">
+                                    <img
+                                        src={layer.src}
+                                        alt={layer.alt}
+                                        loading={layer.eager ? 'eager' : 'lazy'}
+                                        fetchPriority={layer.highPriority ? 'high' : undefined}
+                                        onError={() =>
+                                            setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
+                                        }
+                                        className="block h-full w-full object-cover object-bottom select-none"
+                                        style={layer.filter ? { filter: layer.filter } : undefined}
+                                    />
+                                </picture>
+                            ) : (
+                                <HeroLayerSvgFallback layerKey={layer.key} />
+                            )}
+                        </div>
                     </div>
-                </div>
-            ))}
+                ))}
+            </div>
 
             {/* 14 drifting sakura petals */}
             <Petals />
@@ -320,8 +370,9 @@ export function Hero({ mode, parallax }: HeroProps) {
                     className="relative w-full max-w-2xl text-center flex flex-col items-center will-change-transform"
                 >
                     <div
-                        className={`w-full flex flex-col items-center transition-[opacity,transform] duration-700 ease-out ${
-                            heroReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+                        ref={titleZoomRef}
+                        className={`w-full flex flex-col items-center will-change-transform transition-opacity duration-500 ease-out ${
+                            heroReady ? 'opacity-100' : 'opacity-0'
                         }`}
                     >
                         <h1

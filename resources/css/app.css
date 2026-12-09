@@ -102,6 +102,7 @@
   .cloud-part-left-front,
   .cloud-part-right-back,
   .cloud-part-right-front,
+  .cloud-part-center-mist,
   .cloud-backdrop-fade {
     animation: none !important;
     transition: none !important;
@@ -327,66 +328,83 @@
   caret-color: #ffffff;
 }
 
-/* Landing Cloud Parting Entrance */
+/* Landing Cloud Parting Entrance — thick volumetric mist rushing past the camera */
 @keyframes cloudPartLeftBack {
   0% {
-    transform: translate3d(8%, 0, 0) scale(1.06);
-    opacity: 0.96;
+    transform: translate3d(20%, 0, 0) scale(1.06);
+    opacity: 0.98;
   }
-  30% {
-    opacity: 0.86;
+  28% {
+    opacity: 0.94;
   }
   100% {
-    transform: translate3d(-58%, -2%, 0) scale(1.14);
+    transform: translate3d(-78%, -4%, 0) scale(1.52);
     opacity: 0;
   }
 }
 
 @keyframes cloudPartLeftFront {
   0% {
-    transform: translate3d(6%, 0, 0) scale(1.02);
-    opacity: 0.94;
+    transform: translate3d(18%, 0, 0) scale(1.08);
+    opacity: 0.98;
   }
-  25% {
-    opacity: 0.8;
+  22% {
+    opacity: 0.9;
   }
   100% {
-    transform: translate3d(-80%, 2%, 0) scale(1.1);
+    transform: translate3d(-96%, 4%, 0) scale(1.82);
     opacity: 0;
   }
 }
 
 @keyframes cloudPartRightBack {
   0% {
-    transform: translate3d(-8%, 0, 0) scale(1.06);
-    opacity: 0.96;
+    transform: translate3d(-20%, 0, 0) scale(1.06);
+    opacity: 0.98;
   }
-  30% {
-    opacity: 0.86;
+  28% {
+    opacity: 0.94;
   }
   100% {
-    transform: translate3d(58%, -2%, 0) scale(1.14);
+    transform: translate3d(78%, -4%, 0) scale(1.52);
     opacity: 0;
   }
 }
 
 @keyframes cloudPartRightFront {
   0% {
-    transform: translate3d(-6%, 0, 0) scale(1.02);
-    opacity: 0.94;
+    transform: translate3d(-18%, 0, 0) scale(1.08);
+    opacity: 0.98;
   }
-  25% {
-    opacity: 0.8;
+  22% {
+    opacity: 0.9;
   }
   100% {
-    transform: translate3d(80%, 2%, 0) scale(1.1);
+    transform: translate3d(96%, 4%, 0) scale(1.82);
+    opacity: 0;
+  }
+}
+
+@keyframes cloudPartCenterMist {
+  0% {
+    transform: scale(1);
+    opacity: 0.96;
+  }
+  24% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.15);
     opacity: 0;
   }
 }
 
 @keyframes cloudBackdropFade {
   0% {
-    opacity: 0.9;
+    opacity: 0.96;
+  }
+  30% {
+    opacity: 0.82;
   }
   100% {
     opacity: 0;
@@ -394,21 +412,25 @@
 }
 
 .cloud-part-left-back {
-  animation: cloudPartLeftBack 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cloudPartLeftBack 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .cloud-part-left-front {
-  animation: cloudPartLeftFront 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cloudPartLeftFront 2.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .cloud-part-right-back {
-  animation: cloudPartRightBack 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cloudPartRightBack 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .cloud-part-right-front {
-  animation: cloudPartRightFront 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cloudPartRightFront 2.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cloud-part-center-mist {
+  animation: cloudPartCenterMist 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .cloud-backdrop-fade {
-  animation: cloudBackdropFade 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: cloudBackdropFade 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

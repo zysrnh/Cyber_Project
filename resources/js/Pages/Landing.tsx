@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import { useParallax } from '@/hooks/useParallax';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { Navbar } from '@/Components/Landing/Navbar';
+import { TeleportLoader } from '@/Components/Landing/TeleportLoader';
 import { CloudEntranceOverlay } from '@/Components/Landing/CloudEntranceOverlay';
 import { Hero } from '@/Components/Landing/Hero';
 import { Features } from '@/Components/Landing/Features';
@@ -20,9 +21,17 @@ const SECTION_IDS = ['hero', 'features', 'classes', 'cta'];
 
 export default function Landing() {
     const [mode, setMode] = useState<LandingMode>('rpg');
+    const [portalDone, setPortalDone] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return true;
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    });
     const parallax = useParallax();
     const activeSection = useActiveSection(SECTION_IDS);
     const lenisRef = useRef<Lenis | null>(null);
+
+    const handlePortalComplete = useCallback(() => {
+        setPortalDone(true);
+    }, []);
 
     useEffect(() => {
         document.documentElement.classList.add('landing-scroll-root');
@@ -50,12 +59,25 @@ export default function Landing() {
         gsap.ticker.add(onTick);
         gsap.ticker.lagSmoothing(0);
 
+        if (!portalDone) {
+            lenis.stop();
+        }
+
         return () => {
             gsap.ticker.remove(onTick);
             lenis.destroy();
             lenisRef.current = null;
         };
     }, [parallax.reducedMotion]);
+
+    useEffect(() => {
+        if (!lenisRef.current || parallax.reducedMotion) return;
+        if (portalDone) {
+            lenisRef.current.start();
+        } else {
+            lenisRef.current.stop();
+        }
+    }, [portalDone, parallax.reducedMotion]);
 
     const handleNavigate = (sectionId: string) => {
         const target = document.getElementById(sectionId);
@@ -81,7 +103,8 @@ export default function Landing() {
             <Head title="Cyber_Project" />
 
             <div className="landing-theme min-h-screen w-full overflow-x-hidden font-sans">
-                <CloudEntranceOverlay />
+                <TeleportLoader mode={mode} onComplete={handlePortalComplete} />
+                <CloudEntranceOverlay active={portalDone} />
                 <Navbar
                     mode={mode}
                     onToggleMode={toggleMode}
@@ -90,7 +113,7 @@ export default function Landing() {
                 />
 
                 <main>
-                    <Hero mode={mode} parallax={parallax} />
+                    <Hero mode={mode} parallax={parallax} entranceReady={portalDone} />
                     <Features mode={mode} />
                     <CardCarousel mode={mode} />
                     <FinalCta mode={mode} />

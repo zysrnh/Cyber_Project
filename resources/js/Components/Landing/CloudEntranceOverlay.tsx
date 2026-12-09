@@ -119,6 +119,24 @@ const RIGHT_FRONT_PUFFS: CloudPuff[] = [
     },
 ];
 
+const CENTER_MIST_PUFFS: CloudPuff[] = [
+    {
+        className: '-top-[10%] left-[15%] h-[65%] w-[70%]',
+        gradient:
+            'radial-gradient(ellipse at 50% 48%, rgba(255,248,241,0.92) 0%, rgba(247,212,117,0.72) 26%, rgba(226,120,47,0.34) 52%, transparent 74%)',
+    },
+    {
+        className: 'top-[22%] left-[8%] h-[62%] w-[84%]',
+        gradient:
+            'radial-gradient(ellipse at 50% 50%, rgba(240,181,105,0.88) 0%, rgba(135,36,8,0.52) 32%, rgba(74,35,14,0.22) 56%, transparent 76%)',
+    },
+    {
+        className: 'top-[46%] left-[14%] h-[64%] w-[72%]',
+        gradient:
+            'radial-gradient(ellipse at 50% 52%, rgba(74,35,14,0.92) 0%, rgba(61,53,57,0.68) 32%, rgba(36,27,28,0.28) 58%, transparent 76%)',
+    },
+];
+
 function CloudBank({ className, puffs }: { className: string; puffs: CloudPuff[] }) {
     return (
         <div
@@ -136,21 +154,25 @@ function CloudBank({ className, puffs }: { className: string; puffs: CloudPuff[]
     );
 }
 
-export function CloudEntranceOverlay() {
+export interface CloudEntranceOverlayProps {
+    active?: boolean;
+}
+
+export function CloudEntranceOverlay({ active = true }: CloudEntranceOverlayProps) {
     const [visible, setVisible] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
 
     useEffect(() => {
-        if (!visible) return;
+        if (!visible || !active) return;
 
         const timer = window.setTimeout(() => {
             setVisible(false);
-        }, 1900);
+        }, 2450);
 
         return () => window.clearTimeout(timer);
-    }, [visible]);
+    }, [visible, active]);
 
     if (!visible) return null;
 
@@ -159,32 +181,39 @@ export function CloudEntranceOverlay() {
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-[60] overflow-hidden"
         >
-            {/* Lightweight warm sunset veil (P1 Jasmine/Cocoa Brown -> P2 Kurobeni) */}
+            {/* Rich warm sunset veil (P1 Jasmine/Cocoa Brown -> P2 Kurobeni) */}
             <div
-                className="cloud-backdrop-fade absolute inset-0 will-change-[opacity]"
+                className={`${active ? 'cloud-backdrop-fade' : ''} absolute inset-0 will-change-[opacity]`}
                 style={{
                     background:
-                        'linear-gradient(180deg, rgba(247,212,117,0.64) 0%, rgba(226,120,47,0.58) 46%, rgba(36,27,28,0.82) 100%)',
+                        'linear-gradient(180deg, rgba(247,212,117,0.78) 0%, rgba(226,120,47,0.72) 44%, rgba(36,27,28,0.92) 100%)',
+                    opacity: active ? undefined : 0.96,
                 }}
             />
 
             {/* Back mist banks */}
             <CloudBank
-                className="cloud-part-left-back absolute inset-y-0 -left-[18%] w-[84%]"
+                className={`${active ? 'cloud-part-left-back' : ''} absolute inset-y-0 -left-[18%] w-[88%]`}
                 puffs={LEFT_BACK_PUFFS}
             />
             <CloudBank
-                className="cloud-part-right-back absolute inset-y-0 -right-[18%] w-[84%]"
+                className={`${active ? 'cloud-part-right-back' : ''} absolute inset-y-0 -right-[18%] w-[88%]`}
                 puffs={RIGHT_BACK_PUFFS}
+            />
+
+            {/* Center volumetric fog bank expanding past camera */}
+            <CloudBank
+                className={`${active ? 'cloud-part-center-mist' : ''} absolute inset-0`}
+                puffs={CENTER_MIST_PUFFS}
             />
 
             {/* Front cloud puffs */}
             <CloudBank
-                className="cloud-part-left-front absolute inset-y-0 -left-[14%] w-[76%]"
+                className={`${active ? 'cloud-part-left-front' : ''} absolute inset-y-0 -left-[14%] w-[80%]`}
                 puffs={LEFT_FRONT_PUFFS}
             />
             <CloudBank
-                className="cloud-part-right-front absolute inset-y-0 -right-[14%] w-[76%]"
+                className={`${active ? 'cloud-part-right-front' : ''} absolute inset-y-0 -right-[14%] w-[80%]`}
                 puffs={RIGHT_FRONT_PUFFS}
             />
         </div>

@@ -106,6 +106,12 @@ export const landingContent = {
         },
         prev: { rpg: 'SEBELUMNYA', normal: 'SEBELUMNYA' },
         next: { rpg: 'BERIKUTNYA', normal: 'BERIKUTNYA' },
+        revealCta: { rpg: 'BUKA SEGEL KELAS', normal: 'BUKA KARTU TINGKATAN' },
+        revealingCta: { rpg: 'MEMBUKA SEGEL...', normal: 'MEMBUKA KARTU...' },
+        sealedPrompt: {
+            rpg: 'Klik kartu di tengah atau tekan Buka Segel untuk memanggil kelas.',
+            normal: 'Klik kartu di tengah untuk membuka detail tingkatan proyek.',
+        },
         items: [
             {
                 id: 'warrior',

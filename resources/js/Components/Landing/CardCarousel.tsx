@@ -10,23 +10,38 @@ export interface CardCarouselProps {
 export function CardCarousel({ mode }: CardCarouselProps) {
     const cards = landingContent.classes.items;
     const [activeIndex, setActiveIndex] = useState(1);
-    const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({
-        [cards[1].id]: true,
-    });
+    const [revealedMap, setRevealedMap] = useState<Record<string, boolean>>({});
+    const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
+    const [revealingId, setRevealingId] = useState<string | null>(null);
     const touchStartX = useRef<number | null>(null);
 
     const goTo = useCallback(
         (nextIndex: number) => {
             const normalized = ((nextIndex % cards.length) + cards.length) % cards.length;
+            setRevealingId(null);
             setActiveIndex(normalized);
-            const targetId = cards[normalized].id;
-            setFlippedMap((prev) => ({ ...prev, [targetId]: true }));
         },
-        [cards]
+        [cards.length]
     );
 
-    const toggleCenterFlip = useCallback((cardId: string) => {
-        setFlippedMap((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
+    const triggerGachaReveal = useCallback(
+        (cardId: string) => {
+            if (revealingId) return;
+
+            if (revealedMap[cardId]) {
+                setFlippedMap((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
+                return;
+            }
+
+            setRevealingId(cardId);
+        },
+        [revealedMap, revealingId]
+    );
+
+    const handleRevealComplete = useCallback((cardId: string) => {
+        setRevealedMap((prev) => ({ ...prev, [cardId]: true }));
+        setFlippedMap((prev) => ({ ...prev, [cardId]: true }));
+        setRevealingId((prev) => (prev === cardId ? null : prev));
     }, []);
 
     // Keyboard arrow support with proper dependency list
@@ -50,10 +65,14 @@ export function CardCarousel({ mode }: CardCarouselProps) {
         return offset;
     };
 
+    const centerCard = cards[activeIndex];
+    const isCenterRevealed = Boolean(revealedMap[centerCard.id]);
+    const isCenterRevealing = revealingId === centerCard.id;
+
     return (
         <section
             id="classes"
-            className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-20 px-4 md:px-12"
+            className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-16 md:py-20 px-4 md:px-12"
             style={{ backgroundColor: 'var(--l-plum)' }}
             onTouchStart={(e) => {
                 touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -68,7 +87,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
             }}
         >
             <div className="w-full max-w-6xl mx-auto">
-                <header className="text-center mb-10 space-y-2">
+                <header className="text-center mb-8 space-y-2">
                     <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--l-magenta-light)]">
                         {pickText(landingContent.classes.eyebrow, mode)}
                     </p>
@@ -81,7 +100,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                 </header>
 
                 {/* 3D Carousel Stage with Dark Table Surface */}
-                <div className="relative flex items-center justify-center py-6">
+                <div className="relative flex items-center justify-center py-4 sm:py-6">
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[66%] rounded-[8px] bg-black/20"
@@ -96,6 +115,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                             const offset = getCircularOffset(index);
                             const isCenter = offset === 0;
                             const isAdjacent = Math.abs(offset) <= 1;
+                            const isCardRevealed = Boolean(revealedMap[card.id]);
 
                             const slotTransform = isCenter
                                 ? 'translate3d(-50%, -50%, 90px) scale(1) rotateY(0deg)'
@@ -122,10 +142,13 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                         card={card}
                                         mode={mode}
                                         isCenter={isCenter}
+                                        revealed={isCardRevealed}
                                         flipped={isCenter ? Boolean(flippedMap[card.id]) : false}
+                                        isRevealing={revealingId === card.id}
+                                        onRevealComplete={handleRevealComplete}
                                         onClick={() => {
                                             if (isCenter) {
-                                                toggleCenterFlip(card.id);
+                                                triggerGachaReveal(card.id);
                                             } else {
                                                 goTo(index);
                                             }
@@ -137,12 +160,69 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     </div>
                 </div>
 
+                {/* Gacha Summon Trigger (before reveal) or Class Details (after reveal) */}
+                <div
+                    aria-live="polite"
+                    className="mt-4 min-h-[88px] flex flex-col items-center justify-center text-center px-2"
+                >
+                    {isCenterRevealed ? (
+                        <div className="max-w-xl space-y-1.5 scene-fade-in">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--l-amber)]">
+                                {pickText(centerCard.tier, mode)}
+                            </p>
+                            <p className="text-xs sm:text-sm text-[#FFF8F1] leading-relaxed">
+                                {pickText(centerCard.summary, mode)}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center gap-3">
+                            <p className="text-xs sm:text-sm text-[var(--l-text-dim)]">
+                                {pickText(landingContent.classes.sealedPrompt, mode)}
+                            </p>
+                            <button
+                                type="button"
+                                disabled={isCenterRevealing}
+                                onClick={() => triggerGachaReveal(centerCard.id)}
+                                className={`group relative inline-flex min-h-[44px] items-center justify-center gap-3 rounded-[4px] border border-[var(--l-gold)]/90 bg-[#241B1C]/95 px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--l-gold)] shadow-tavern transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
+                                    isCenterRevealing
+                                        ? 'cursor-wait opacity-80'
+                                        : 'cursor-pointer hover:bg-[var(--l-magenta)] hover:border-[var(--l-gold)] hover:text-white active:scale-[0.98]'
+                                }`}
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-amber)]/40"
+                                />
+                                <svg
+                                    viewBox="0 0 12 12"
+                                    aria-hidden="true"
+                                    className="h-2.5 w-2.5 text-current shrink-0"
+                                >
+                                    <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
+                                </svg>
+                                <span>
+                                    {isCenterRevealing
+                                        ? pickText(landingContent.classes.revealingCta, mode)
+                                        : pickText(landingContent.classes.revealCta, mode)}
+                                </span>
+                                <svg
+                                    viewBox="0 0 12 12"
+                                    aria-hidden="true"
+                                    className="h-2.5 w-2.5 text-current shrink-0"
+                                >
+                                    <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
+                                </svg>
+                            </button>
+                        </div>
+                    )}
+                </div>
+
                 {/* Bottom Carousel Controls */}
-                <div className="mt-10 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto">
+                <div className="mt-6 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto">
                     <button
                         type="button"
                         onClick={() => goTo(activeIndex - 1)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] rounded-sm"
                     >
                         <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors shrink-0">
                             <ArrowLeft className="h-3.5 w-3.5 text-white" aria-hidden="true" />
@@ -156,13 +236,16 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     <div className="flex items-center gap-1 sm:gap-2" role="tablist" aria-label="Pilih kelas">
                         {cards.map((card, idx) => {
                             const isCurrent = idx === activeIndex;
+                            const tabLabel = revealedMap[card.id]
+                                ? pickText(card.name, mode)
+                                : `Kartu kelas ${idx + 1}, tersegel`;
                             return (
                                 <button
                                     key={card.id}
                                     type="button"
                                     role="tab"
                                     aria-selected={isCurrent}
-                                    aria-label={pickText(card.name, mode)}
+                                    aria-label={tabLabel}
                                     onClick={() => goTo(idx)}
                                     className="inline-flex min-h-[44px] items-center justify-center px-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream rounded-sm"
                                 >
@@ -171,7 +254,9 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                         style={{
                                             backgroundColor: isCurrent
                                                 ? 'var(--l-magenta)'
-                                                : 'rgba(255, 255, 255, 0.25)',
+                                                : revealedMap[card.id]
+                                                  ? 'rgba(240, 181, 105, 0.55)'
+                                                  : 'rgba(255, 255, 255, 0.25)',
                                         }}
                                     />
                                 </button>
@@ -182,7 +267,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     <button
                         type="button"
                         onClick={() => goTo(activeIndex + 1)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] rounded-sm"
                     >
                         <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em]">
                             {pickText(landingContent.classes.next, mode)}
