@@ -20,10 +20,14 @@ export interface ClassCardItem {
     tier: DualText;
     summary: DualText;
     imageFront: string;
+    imageBg?: string;
+    imageChar?: string;
+    imageFrame?: string;
     lineId?: number;
     rank?: ClassRank;
     stars?: 1 | 2 | 3 | 4;
     stats?: CardStats;
+    locked?: boolean;
 }
 
 const EXISTING_CARD_STATS: Record<string, CardStats> = {
@@ -110,7 +114,11 @@ export const landingContent = {
         revealingCta: { rpg: 'MEMBUKA SEGEL...', normal: 'MEMBUKA KARTU...' },
         sealedPrompt: {
             rpg: 'Klik kartu di tengah atau tekan Buka Segel untuk memanggil kelas.',
-            normal: 'Klik kartu di tengah untuk membuka detail tingkatan proyek.',
+            normal: 'Klik kartu di tengah untuk membuka detail kelas dasar.',
+        },
+        lockedCta: {
+            rpg: 'TERKUNCI UNTUK PEMULA',
+            normal: 'TERKUNCI · TAHAP LANJUT',
         },
         items: [
             {
@@ -118,38 +126,58 @@ export const landingContent = {
                 lineId: 1,
                 rank: 'C' as ClassRank,
                 stats: EXISTING_CARD_STATS.warrior,
-                name: { rpg: 'WARRIOR', normal: 'TINGKAT BASIC' },
-                tier: { rpg: 'Tingkat Basic', normal: 'Web & CRUD Dasar' },
+                name: { rpg: 'WARRIOR', normal: 'WARRIOR · BASIC' },
+                tier: { rpg: 'Kelas Basic · Rank C', normal: 'Tingkat Basic · Web & CRUD' },
                 summary: {
                     rpg: 'Membangun fondasi CRUD web dan merancang antarmuka mandiri sebelum menghadapi Boss pertama.',
                     normal: 'Mengerjakan proyek web dasar dan desain antarmuka secara mandiri sebelum evaluasi tahap awal.',
                 },
-                imageFront: '/landing/card-front-1.png',
+                imageFront: '/landing/card-basic-warrior.jpg',
+                imageBg: '/landing/card-basic-warrior-bg.png',
+                imageChar: '/landing/card-basic-warrior-char.png',
+                imageFrame: '/landing/card-basic-warrior-frame.png',
             },
             {
-                id: 'knight',
+                id: 'swordsman',
+                lineId: 2,
+                rank: 'C' as ClassRank,
+                name: { rpg: 'SWORDSMAN', normal: 'SWORDSMAN · BASIC' },
+                tier: { rpg: 'Kelas Basic · Rank C', normal: 'Tingkat Basic · Alur & Logika' },
+                summary: {
+                    rpg: 'Mengasah struktur alur fitur, interaksi antarmuka, dan ketepatan logika kode pada misi awal.',
+                    normal: 'Mengembangkan alur fitur aplikasi yang terstruktur serta logika dasar bersama pembimbing.',
+                },
+                imageFront: '/landing/card-basic-swordsman.jpg',
+                imageBg: '/landing/card-basic-swordsman-bg.png',
+                imageChar: '/landing/card-basic-swordsman-char.png',
+                imageFrame: '/landing/card-basic-swordsman-frame.png',
+            },
+            {
+                id: 'squire',
                 lineId: 3,
-                rank: 'B' as ClassRank,
-                stats: EXISTING_CARD_STATS.knight,
-                name: { rpg: 'KNIGHT', normal: 'TINGKAT ADVANCE' },
-                tier: { rpg: 'Tingkat Advance', normal: 'Sistem Terintegrasi' },
+                rank: 'C' as ClassRank,
+                name: { rpg: 'SQUIRE', normal: 'SQUIRE · BASIC' },
+                tier: { rpg: 'Kelas Basic · Rank C', normal: 'Tingkat Basic · Validasi Data' },
                 summary: {
-                    rpg: 'Hasil Class Upgrade dengan tantangan arsitektur multi-peran, alur transaksi, dan keahlian lanjutan.',
-                    normal: 'Tahap lanjutan dengan fitur multi-pengguna, alur data kompleks, dan pengujian menyeluruh.',
+                    rpg: 'Menyiapkan pertahanan sistem, validasi data dasar, dan konsistensi proyek sebelum naik kelas.',
+                    normal: 'Mempelajari pengelolaan data, validasi input, dan standar kerapian kode pada proyek awal.',
                 },
-                imageFront: '/landing/card-front-2.png',
+                imageFront: '/landing/card-basic-squire.jpg',
+                imageBg: '/landing/card-basic-squire-bg.png',
+                imageChar: '/landing/card-basic-squire-char.png',
+                imageFrame: '/landing/card-basic-squire-frame.png',
             },
             {
-                id: 'grandmaster',
+                id: 'higher-tier',
+                locked: true,
                 rank: 'S' as ClassRank,
-                stats: EXISTING_CARD_STATS.grandmaster,
-                name: { rpg: 'GRANDMASTER', normal: 'TINGKAT EXPERT' },
-                tier: { rpg: 'Tingkat Expert', normal: 'Proyek Skala Lanjut' },
+                name: { rpg: 'KELAS TINGKAT TINGGI', normal: 'TINGKATAN LANJUTAN' },
+                tier: { rpg: 'Terkunci · Rank B, A & S', normal: 'Terkunci · Advance & Expert' },
                 summary: {
-                    rpg: 'Menghadapi Final Boss untuk memperebutkan Golden Ticket sebagai jalur prioritas rekrutmen.',
-                    normal: 'Evaluasi akhir bersama penilai utama untuk menentukan kelulusan unggulan dan rekomendasi kerja.',
+                    rpg: 'Kartu tingkat tinggi masih disegel dengan tanda tanya untuk pemula. Kuasai kelas Basic terlebih dahulu untuk membukanya.',
+                    normal: 'Tingkatan Advance dan Expert baru terlihat setelah menyelesaikan proyek Basic dan evaluasi awal.',
                 },
-                imageFront: '/landing/card-front-3.png',
+                imageFront: '',
             },
         ] as ClassCardItem[],
     },

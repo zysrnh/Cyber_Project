@@ -67,9 +67,11 @@ export function FlipCard({
     const cardName = pickText(card.name, mode);
 
     const cardRef = useRef<HTMLButtonElement | null>(null);
+    const idleRef = useRef<HTMLDivElement | null>(null);
     const gachaRef = useRef<HTMLDivElement | null>(null);
     const tiltRef = useRef<HTMLDivElement | null>(null);
     const flipRef = useRef<HTMLDivElement | null>(null);
+    const bgLayerRef = useRef<HTMLDivElement | null>(null);
     const artLayerRef = useRef<HTMLDivElement | null>(null);
     const metaLayerRef = useRef<HTMLDivElement | null>(null);
     const ringRef = useRef<HTMLDivElement | null>(null);
@@ -85,6 +87,8 @@ export function FlipCard({
         rotX: (value: number) => void;
         rotY: (value: number) => void;
         liftY: (value: number) => void;
+        bgX: (value: number) => void;
+        bgY: (value: number) => void;
         artX: (value: number) => void;
         artY: (value: number) => void;
         metaX: (value: number) => void;
@@ -93,6 +97,7 @@ export function FlipCard({
 
     useEffect(() => {
         const tiltEl = tiltRef.current;
+        const bgEl = bgLayerRef.current;
         const artEl = artLayerRef.current;
         const metaEl = metaLayerRef.current;
         if (!tiltEl) return;
@@ -100,6 +105,7 @@ export function FlipCard({
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduced) {
             gsap.set(tiltEl, { transformPerspective: 1200, rotationX: 0, rotationY: 0, y: 0 });
+            if (bgEl) gsap.set(bgEl, { x: 0, y: 0 });
             if (artEl) gsap.set(artEl, { x: 0, y: 0 });
             if (metaEl) gsap.set(metaEl, { x: 0, y: 0 });
             return;
@@ -111,6 +117,8 @@ export function FlipCard({
             rotX: gsap.quickTo(tiltEl, 'rotationX', opts),
             rotY: gsap.quickTo(tiltEl, 'rotationY', opts),
             liftY: gsap.quickTo(tiltEl, 'y', opts),
+            bgX: bgEl ? gsap.quickTo(bgEl, 'x', opts) : () => {},
+            bgY: bgEl ? gsap.quickTo(bgEl, 'y', opts) : () => {},
             artX: artEl ? gsap.quickTo(artEl, 'x', opts) : () => {},
             artY: artEl ? gsap.quickTo(artEl, 'y', opts) : () => {},
             metaX: metaEl ? gsap.quickTo(metaEl, 'x', opts) : () => {},
@@ -119,11 +127,98 @@ export function FlipCard({
 
         return () => {
             settersRef.current = null;
-            gsap.killTweensOf([tiltEl, artEl, metaEl].filter(Boolean));
+            gsap.killTweensOf([tiltEl, bgEl, artEl, metaEl].filter(Boolean));
         };
     }, []);
 
-    const showFront = isCenter && flipped;
+    const isLocked = Boolean(card.locked);
+    const hasLayeredArt = Boolean(card.imageBg && card.imageChar && card.imageFrame);
+    const hasArtwork = Boolean(card.imageFront);
+    const showFront = isLocked || (isCenter && flipped);
+
+    // Gentle staggered RPG idle levitation, 3D breathing sway, and active seal aura
+    useEffect(() => {
+        const idleEl = idleRef.current;
+        const auraEl = auraRef.current;
+        if (!idleEl) return;
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || isRevealing) {
+            gsap.killTweensOf(idleEl);
+            gsap.set(idleEl, { transformPerspective: 1200, y: 0, rotationX: 0, rotationY: 0 });
+            if (reduced && auraEl) gsap.set(auraEl, { opacity: 0, scale: 0.9 });
+            return;
+        }
+
+        const phaseSeed = Array.from(card.id).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 5;
+        gsap.set(idleEl, { transformPerspective: 1200 });
+
+        const yTween = gsap.fromTo(
+            idleEl,
+            { y: isCenter ? -5 : -3 },
+            {
+                y: isCenter ? 5 : 3,
+                duration: isCenter ? 2.6 : 3.1,
+                ease: 'sine.inOut',
+                repeat: -1,
+                yoyo: true,
+                delay: -(phaseSeed * 0.4),
+            }
+        );
+
+        const rotYTween = gsap.fromTo(
+            idleEl,
+            { rotationY: isCenter ? -2.4 : -1.2 },
+            {
+                rotationY: isCenter ? 2.4 : 1.2,
+                duration: isCenter ? 3.8 : 4.6,
+                ease: 'sine.inOut',
+                repeat: -1,
+                yoyo: true,
+                delay: -(phaseSeed * 0.55),
+            }
+        );
+
+        const rotXTween = gsap.fromTo(
+            idleEl,
+            { rotationX: isCenter ? 1.4 : 0.6 },
+            {
+                rotationX: isCenter ? -1.4 : -0.6,
+                duration: isCenter ? 4.3 : 5.2,
+                ease: 'sine.inOut',
+                repeat: -1,
+                yoyo: true,
+                delay: -(phaseSeed * 0.3),
+            }
+        );
+
+        let auraTween: gsap.core.Tween | null = null;
+        if (auraEl) {
+            if (isCenter && !revealed && !isLocked) {
+                auraTween = gsap.fromTo(
+                    auraEl,
+                    { opacity: 0.14, scale: 0.96 },
+                    {
+                        opacity: 0.34,
+                        scale: 1.03,
+                        duration: 2.2,
+                        ease: 'sine.inOut',
+                        repeat: -1,
+                        yoyo: true,
+                    }
+                );
+            } else {
+                gsap.set(auraEl, { opacity: 0, scale: 0.9 });
+            }
+        }
+
+        return () => {
+            yTween.kill();
+            rotYTween.kill();
+            rotXTween.kill();
+            auraTween?.kill();
+        };
+    }, [isCenter, revealed, isLocked, isRevealing, card.id]);
 
     // Steady flip angle via GSAP when toggling or leaving center (skipped during active gacha spin)
     useEffect(() => {
@@ -175,6 +270,8 @@ export function FlipCard({
             setters.rotX(0);
             setters.rotY(0);
             setters.liftY(0);
+            setters.bgX(0);
+            setters.bgY(0);
             setters.artX(0);
             setters.artY(0);
             setters.metaX(0);
@@ -297,15 +394,24 @@ export function FlipCard({
         const ny = (event.clientY - rect.top) / rect.height - 0.5;
         const intensity = isCenter ? 1 : 0.65;
 
-        setters.rotX(-ny * 18 * intensity);
-        setters.rotY(nx * 20 * intensity);
+        setters.rotX(-ny * 20 * intensity);
+        setters.rotY(nx * 22 * intensity);
         setters.liftY(isCenter ? -6 : -3);
 
-        // Counter-shift inner illustration and forward-shift HUD/stats for layered 3D parallax
-        setters.artX(-nx * 14 * intensity);
-        setters.artY(-ny * 12 * intensity);
-        setters.metaX(nx * 8 * intensity);
-        setters.metaY(ny * 8 * intensity);
+        // Separate 3 depth planes: deep halo+weapons back, mid character bust, elevated gold frame+badge front
+        if (hasLayeredArt) {
+            setters.bgX(-nx * 16 * intensity);
+            setters.bgY(-ny * 14 * intensity);
+            setters.artX(nx * 4 * intensity);
+            setters.artY(ny * 3 * intensity);
+            setters.metaX(nx * 12 * intensity);
+            setters.metaY(ny * 10 * intensity);
+        } else {
+            setters.artX(-nx * 11 * intensity);
+            setters.artY(-ny * 10 * intensity);
+            setters.metaX(nx * 7 * intensity);
+            setters.metaY(ny * 7 * intensity);
+        }
     };
 
     const handleMouseLeave = () => {
@@ -314,37 +420,71 @@ export function FlipCard({
         setters.rotX(0);
         setters.rotY(0);
         setters.liftY(0);
+        setters.bgX(0);
+        setters.bgY(0);
         setters.artX(0);
         setters.artY(0);
         setters.metaX(0);
         setters.metaY(0);
     };
 
-    const accessibleName = revealed
+    const handleCardClick = () => {
+        if (isLocked && isCenter) {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reduced && gachaRef.current) {
+                gsap.fromTo(
+                    gachaRef.current,
+                    { x: 0 },
+                    {
+                        keyframes: [
+                            { x: -5, duration: 0.05 },
+                            { x: 5, duration: 0.05 },
+                            { x: -4, duration: 0.05 },
+                            { x: 4, duration: 0.05 },
+                            { x: 0, duration: 0.06 },
+                        ],
+                        overwrite: 'auto',
+                    }
+                );
+            }
+        }
+        onClick();
+    };
+
+    const accessibleName = isLocked
         ? `${cardName}, ${pickText(card.tier, mode)}`
-        : isCenter
-          ? mode === 'rpg'
-              ? 'Kartu kelas tersegel, tekan untuk membuka segel'
-              : 'Kartu tingkatan tersegel, tekan untuk membuka'
-          : mode === 'rpg'
-            ? 'Kartu kelas tersegel'
-            : 'Kartu tingkatan tersegel';
+        : revealed
+          ? `${cardName}, ${pickText(card.tier, mode)}`
+          : isCenter
+            ? mode === 'rpg'
+                ? 'Kartu kelas tersegel, tekan untuk membuka segel'
+                : 'Kartu kelas dasar tersegel, tekan untuk membuka'
+            : mode === 'rpg'
+              ? 'Kartu kelas tersegel'
+              : 'Kartu kelas dasar tersegel';
 
     return (
         <button
             ref={cardRef}
             type="button"
             disabled={isRevealing}
-            onClick={onClick}
+            aria-disabled={isLocked && isCenter ? true : undefined}
+            onClick={handleCardClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className={`landing-perspective [container-type:inline-size] group relative aspect-[5/7] w-[72vw] min-w-[160px] max-w-[300px] sm:w-[250px] md:w-[296px] shrink-0 rounded-[6px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
-                isRevealing ? 'cursor-wait' : 'cursor-pointer'
+            className={`landing-perspective [container-type:inline-size] group relative aspect-[3/4] w-[72vw] min-w-[160px] max-w-[300px] sm:w-[254px] md:w-[300px] shrink-0 rounded-[6px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
+                isRevealing
+                    ? 'cursor-wait'
+                    : isLocked && isCenter
+                      ? 'cursor-not-allowed'
+                      : 'cursor-pointer'
             }`}
             aria-label={accessibleName}
-            aria-pressed={revealed ? showFront : undefined}
+            aria-pressed={!isLocked && revealed ? showFront : undefined}
         >
-            {/* Stage VFX Layers for Gacha Reveal (Aura, Shockwave Ring, Angular Shards) */}
+            {/* RPG Idle Float & 3D Breathing Wrapper */}
+            <div ref={idleRef} className="landing-preserve-3d relative h-full w-full will-change-transform">
+                {/* Stage VFX Layers for Gacha Reveal (Aura, Shockwave Ring, Angular Shards) */}
             <div
                 ref={auraRef}
                 aria-hidden="true"
@@ -433,52 +573,215 @@ export function FlipCard({
                             </div>
                         </div>
 
-                        {/* FRONT FACE (0deg) — Layered Z-depth parallax */}
-                        <div
-                            className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-tavern-mauve/75 bg-tavern-night ${
-                                showFront ? 'pointer-events-auto' : 'pointer-events-none'
-                            }`}
-                            style={{ transform: 'rotateY(0deg)' }}
-                        >
-                            {/* Deep layer: flat background panel inside inner frame */}
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-[calc(7.5%+8px)] inset-y-[calc(6%+8px)] bg-tavern-dusk/35"
-                                style={{ transform: 'translateZ(2px)' }}
+                        {/* FRONT FACE (0deg) — Multi-Layer 3D Depth Parallax */}
+                        {isLocked ? (
+                            <LockedHigherCardFace
+                                showFront={showFront}
+                                artLayerRef={artLayerRef}
+                                metaLayerRef={metaLayerRef}
                             />
-
-                            {/* Mid layer: Clipped pure flat-vector illustration with pointer parallax */}
+                        ) : hasLayeredArt ? (
                             <div
-                                className="pointer-events-none absolute inset-x-[calc(7.5%+9px)] top-[calc(6%+9px)] bottom-[21%] overflow-hidden"
-                                style={{ transform: 'translateZ(16px)' }}
+                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/70 bg-[#181316] ${
+                                    showFront ? 'pointer-events-auto' : 'pointer-events-none'
+                                }`}
+                                style={{ transform: 'rotateY(0deg)' }}
                             >
-                                <div ref={artLayerRef} className="h-full w-full will-change-transform">
-                                    <ClassArt line={resolvedLine} rank={resolvedRank} label={cardName} />
+                                {/* Layer 1 (Deep): Weapons silhouette + golden halo backdrop shifting opposite tilt */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px] bg-[#181316]"
+                                    style={{ transform: 'translateZ(2px)' }}
+                                >
+                                    <div ref={bgLayerRef} className="h-full w-full will-change-transform">
+                                        <img
+                                            src={card.imageBg}
+                                            alt=""
+                                            width={768}
+                                            height={1024}
+                                            draggable={false}
+                                            className="h-full w-full object-cover object-center scale-[1.07] select-none pointer-events-none"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Layer 2 (Mid): Transparent character bust cutout casting shadow onto backdrop */}
+                                <div
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+                                    style={{ transform: 'translateZ(24px)' }}
+                                >
+                                    <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                                        <img
+                                            src={card.imageChar}
+                                            alt={cardName}
+                                            width={768}
+                                            height={1024}
+                                            draggable={false}
+                                            className="h-full w-full object-cover object-center scale-[1.03] drop-shadow-[0_12px_18px_rgba(0,0,0,0.82)] select-none pointer-events-none"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Subtle foil light sweep tucked between character and outer frame */}
+                                {isCenter && showFront && !isRevealing && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+                                        style={{ transform: 'translateZ(34px)' }}
+                                    >
+                                        <div
+                                            className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
+                                            }}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Layer 3 (Foreground): Ornate gold border, C rank badge & nameplate floating above bust */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-[6px]"
+                                    style={{ transform: 'translateZ(48px)' }}
+                                >
+                                    <div ref={metaLayerRef} className="h-full w-full will-change-transform">
+                                        <img
+                                            src={card.imageFrame}
+                                            alt=""
+                                            width={768}
+                                            height={1024}
+                                            draggable={false}
+                                            className="h-full w-full object-cover object-center scale-[1.05] drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)] select-none pointer-events-none"
+                                        />
+                                    </div>
                                 </div>
                             </div>
-
-                            {/* Frame layer */}
+                        ) : hasArtwork ? (
                             <div
-                                className="pointer-events-none absolute inset-0 landing-preserve-3d"
-                                style={{ transform: 'translateZ(28px)' }}
+                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/70 bg-[#181316] ${
+                                    showFront ? 'pointer-events-auto' : 'pointer-events-none'
+                                }`}
+                                style={{ transform: 'rotateY(0deg)' }}
                             >
-                                <KronosDoubleFrame />
-                            </div>
+                                {/* Base dark matte backing slab */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-[2px] rounded-[5px] bg-[#181316]"
+                                    style={{ transform: 'translateZ(2px)' }}
+                                />
 
-                            {/* Foreground HUD layer: 4 stat orbs + emblem + name + stars */}
+                                {/* Mid parallax full artwork layer */}
+                                <div
+                                    className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+                                    style={{ transform: 'translateZ(18px)' }}
+                                >
+                                    <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                                        <img
+                                            src={card.imageFront}
+                                            alt={cardName}
+                                            width={768}
+                                            height={1024}
+                                            draggable={false}
+                                            className="h-full w-full object-cover object-center scale-[1.06] select-none pointer-events-none"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Subtle idle foil light sweep across revealed center card */}
+                                {isCenter && showFront && !isRevealing && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-[2px] overflow-hidden rounded-[5px]"
+                                        style={{ transform: 'translateZ(26px)' }}
+                                    >
+                                        <div
+                                            className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
+                                            }}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Elevated foreground rim for real 3D parallax separation */}
+                                <div
+                                    ref={metaLayerRef}
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-[5px] rounded-[4px] border border-[#F7D475]/25 landing-preserve-3d will-change-transform"
+                                    style={{ transform: 'translateZ(38px)' }}
+                                >
+                                    <span className="absolute top-1.5 left-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
+                                    <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
+                                    <span className="absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
+                                    <span className="absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
+                                </div>
+                            </div>
+                        ) : (
                             <div
-                                ref={metaLayerRef}
-                                className="pointer-events-none absolute inset-0 flex flex-col landing-preserve-3d will-change-transform"
-                                style={{ transform: 'translateZ(42px)' }}
+                                className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-tavern-mauve/75 bg-tavern-night ${
+                                    showFront ? 'pointer-events-auto' : 'pointer-events-none'
+                                }`}
+                                style={{ transform: 'rotateY(0deg)' }}
                             >
-                                <StatOrb side="top" value={resolvedStats.top} />
-                                <StatOrb side="right" value={resolvedStats.right} />
-                                <StatOrb side="bottom" value={resolvedStats.bottom} />
-                                <StatOrb side="left" value={resolvedStats.left} />
+                                {/* Deep layer: flat background panel inside inner frame */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-x-[calc(7.5%+8px)] inset-y-[calc(6%+8px)] bg-tavern-dusk/35"
+                                    style={{ transform: 'translateZ(2px)' }}
+                                />
 
-                                <KronosBottomMeta name={cardName} rarity={resolvedRarity} />
+                                {/* Subtle idle foil light sweep across revealed center card */}
+                                {isCenter && showFront && !isRevealing && (
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[6px]"
+                                        style={{ transform: 'translateZ(22px)' }}
+                                    >
+                                        <div
+                                            className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, rgba(250,240,222,0) 0%, rgba(250,240,222,0.22) 50%, rgba(250,240,222,0) 100%)',
+                                            }}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Mid layer: Clipped pure flat-vector illustration with pointer parallax */}
+                                <div
+                                    className="pointer-events-none absolute inset-x-[calc(7.5%+9px)] top-[calc(6%+9px)] bottom-[21%] overflow-hidden"
+                                    style={{ transform: 'translateZ(16px)' }}
+                                >
+                                    <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                                        <ClassArt line={resolvedLine} rank={resolvedRank} label={cardName} />
+                                    </div>
+                                </div>
+
+                                {/* Frame layer */}
+                                <div
+                                    className="pointer-events-none absolute inset-0 landing-preserve-3d"
+                                    style={{ transform: 'translateZ(28px)' }}
+                                >
+                                    <KronosDoubleFrame />
+                                </div>
+
+                                {/* Foreground HUD layer: 4 stat orbs + emblem + name + stars */}
+                                <div
+                                    ref={metaLayerRef}
+                                    className="pointer-events-none absolute inset-0 flex flex-col landing-preserve-3d will-change-transform"
+                                    style={{ transform: 'translateZ(42px)' }}
+                                >
+                                    <StatOrb side="top" value={resolvedStats.top} />
+                                    <StatOrb side="right" value={resolvedStats.right} />
+                                    <StatOrb side="bottom" value={resolvedStats.bottom} />
+                                    <StatOrb side="left" value={resolvedStats.left} />
+
+                                    <KronosBottomMeta name={cardName} rarity={resolvedRarity} />
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     {/* Burst impact light flash overlay across card */}
@@ -494,31 +797,154 @@ export function FlipCard({
                     />
                 </div>
             </div>
+            </div>
         </button>
+    );
+}
+
+function LockedHigherCardFace({
+    showFront,
+    artLayerRef,
+    metaLayerRef,
+}: {
+    showFront: boolean;
+    artLayerRef: React.RefObject<HTMLDivElement | null>;
+    metaLayerRef: React.RefObject<HTMLDivElement | null>;
+}) {
+    return (
+        <div
+            className={`landing-backface-hidden landing-preserve-3d absolute inset-0 flex flex-col rounded-[6px] border border-[#C89B54]/55 bg-[#181316] ${
+                showFront ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
+            style={{ transform: 'rotateY(0deg)' }}
+        >
+            {/* Deep background bevel matching Basic card dark-bronze palette */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[6%] rounded-[3px] border border-[#C89B54]/45 bg-[#1E171B]"
+                style={{ transform: 'translateZ(2px)' }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[calc(6%+5px)] rounded-[2px] border border-[#957d96]/35"
+                style={{ transform: 'translateZ(6px)' }}
+            />
+
+            {/* Mid parallax mystery "?" + locked chains SVG */}
+            <div
+                className="pointer-events-none absolute inset-[calc(6%+6px)] overflow-hidden"
+                style={{ transform: 'translateZ(18px)' }}
+            >
+                <div ref={artLayerRef} className="h-full w-full will-change-transform">
+                    <svg viewBox="0 0 300 400" className="h-full w-full" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="lockedHalo" cx="50%" cy="44%" r="42%">
+                                <stop offset="0%" stopColor="#F0B569" stopOpacity="0.22" />
+                                <stop offset="60%" stopColor="#914a3d" stopOpacity="0.08" />
+                                <stop offset="100%" stopColor="#181316" stopOpacity="0" />
+                            </radialGradient>
+                        </defs>
+                        <rect width="300" height="400" fill="url(#lockedHalo)" />
+
+                        {/* Faint crossed seal chains behind lock */}
+                        <line x1="24" y1="78" x2="276" y2="296" stroke="#957d96" strokeOpacity="0.24" strokeWidth="4" strokeDasharray="10 6" />
+                        <line x1="276" y1="78" x2="24" y2="296" stroke="#957d96" strokeOpacity="0.24" strokeWidth="4" strokeDasharray="10 6" />
+                        <circle cx="150" cy="182" r="74" fill="none" stroke="#C89B54" strokeOpacity="0.28" strokeWidth="1.5" />
+                        <circle cx="150" cy="182" r="58" fill="none" stroke="#957d96" strokeOpacity="0.25" strokeWidth="1" strokeDasharray="5 5" />
+
+                        {/* Geometric RPG Padlock Frame */}
+                        <path
+                            d="M118 158 V136 C118 117 132 104 150 104 C168 104 182 117 182 136 V158"
+                            fill="none"
+                            stroke="#C89B54"
+                            strokeWidth="7"
+                            strokeLinecap="square"
+                        />
+                        <polygon
+                            points="100,158 200,158 208,168 208,244 196,256 104,256 92,244 92,168"
+                            fill="#181316"
+                            stroke="#C89B54"
+                            strokeWidth="2.5"
+                        />
+                        <polygon
+                            points="108,166 192,166 198,173 198,238 190,247 110,247 102,238 102,173"
+                            fill="#231B20"
+                            stroke="#957d96"
+                            strokeOpacity="0.45"
+                            strokeWidth="1.2"
+                        />
+
+                        {/* Large sharp Question Mark inside padlock */}
+                        <text
+                            x="150"
+                            y="224"
+                            textAnchor="middle"
+                            fill="#F7D475"
+                            fontSize="54"
+                            fontWeight="700"
+                            fontFamily="Cinzel, Georgia, serif"
+                        >
+                            ?
+                        </text>
+                    </svg>
+                </div>
+            </div>
+
+            {/* Foreground elevated crests: top ? octagram badge + bottom nameplate */}
+            <div
+                ref={metaLayerRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex flex-col justify-between px-[8%] py-[5.5%] landing-preserve-3d will-change-transform"
+                style={{ transform: 'translateZ(36px)' }}
+            >
+                {/* Top "?" Rank Crest */}
+                <div className="mx-auto flex h-[15cqw] w-[15cqw] items-center justify-center rotate-45 border-[1.5px] border-[#C89B54] bg-[#181316] shadow-tavern">
+                    <span className="-rotate-45 font-cinzel font-bold text-[#F7D475]" style={{ fontSize: 'clamp(12px, 6.5cqw, 20px)' }}>
+                        ?
+                    </span>
+                </div>
+
+                {/* Bottom Ornate Locked Banner */}
+                <div className="mx-auto w-[88%] rounded-[3px] border border-[#C89B54]/75 bg-[#181316]/95 px-3 py-[3.2cqw] text-center shadow-tavern">
+                    <p
+                        className="font-cinzel font-bold uppercase tracking-[0.28em] text-[#F7D475] leading-none"
+                        style={{ fontSize: 'clamp(11px, 5.2cqw, 16px)' }}
+                    >
+                        ? ? ?
+                    </p>
+                    <p
+                        className="mt-1 font-sans font-semibold uppercase tracking-[0.2em] text-[#F0B569] leading-none"
+                        style={{ fontSize: 'clamp(7px, 2.8cqw, 9.5px)' }}
+                    >
+                        TERKUNCI
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }
 
 function CardBackVector({ activeSeal = false }: { activeSeal?: boolean }) {
     return (
         <svg
-            viewBox="0 0 300 420"
+            viewBox="0 0 300 400"
             className={`h-full w-full bg-tavern-night ${
                 activeSeal ? 'text-[var(--l-amber)]/80' : 'text-tavern-mauve'
             }`}
             aria-hidden="true"
         >
-            <rect width="300" height="420" className="fill-tavern-night" />
+            <rect width="300" height="400" className="fill-tavern-night" />
             <polygon
-                points="150,48 252,210 150,372 48,210"
+                points="150,46 254,200 150,354 46,200"
                 className={`fill-tavern-dusk ${
                     activeSeal ? 'stroke-[var(--l-gold)]/70' : 'stroke-tavern-mauve/65'
                 }`}
                 strokeWidth="1.5"
             />
-            <line x1="72" y1="308" x2="228" y2="112" stroke="currentColor" strokeWidth="1.5" />
-            <line x1="228" y1="308" x2="72" y2="112" stroke="currentColor" strokeWidth="1.5" />
+            <line x1="72" y1="292" x2="228" y2="108" stroke="currentColor" strokeWidth="1.5" />
+            <line x1="228" y1="292" x2="72" y2="108" stroke="currentColor" strokeWidth="1.5" />
             <polygon
-                points="150,118 206,210 150,302 94,210"
+                points="150,114 206,200 150,286 94,200"
                 className={`fill-tavern-night ${
                     activeSeal ? 'stroke-[var(--l-gold)]/85' : 'stroke-tavern-cream/70'
                 }`}

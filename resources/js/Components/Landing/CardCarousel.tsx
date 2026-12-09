@@ -27,6 +27,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
     const triggerGachaReveal = useCallback(
         (cardId: string) => {
             if (revealingId) return;
+            const target = cards.find((item) => item.id === cardId);
+            if (target?.locked) return;
 
             if (revealedMap[cardId]) {
                 setFlippedMap((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
@@ -35,7 +37,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
 
             setRevealingId(cardId);
         },
-        [revealedMap, revealingId]
+        [cards, revealedMap, revealingId]
     );
 
     const handleRevealComplete = useCallback((cardId: string) => {
@@ -66,7 +68,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
     };
 
     const centerCard = cards[activeIndex];
-    const isCenterRevealed = Boolean(revealedMap[centerCard.id]);
+    const isCenterLocked = Boolean(centerCard.locked);
+    const isCenterRevealed = !isCenterLocked && Boolean(revealedMap[centerCard.id]);
     const isCenterRevealing = revealingId === centerCard.id;
 
     return (
@@ -142,8 +145,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                         card={card}
                                         mode={mode}
                                         isCenter={isCenter}
-                                        revealed={isCardRevealed}
-                                        flipped={isCenter ? Boolean(flippedMap[card.id]) : false}
+                                        revealed={Boolean(card.locked) || isCardRevealed}
+                                        flipped={Boolean(card.locked) || (isCenter ? Boolean(flippedMap[card.id]) : false)}
                                         isRevealing={revealingId === card.id}
                                         onRevealComplete={handleRevealComplete}
                                         onClick={() => {
@@ -160,12 +163,27 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     </div>
                 </div>
 
-                {/* Gacha Summon Trigger (before reveal) or Class Details (after reveal) */}
+                {/* Gacha Summon Trigger (before reveal), Locked Notice (higher-tier), or Class Details (after reveal) */}
                 <div
                     aria-live="polite"
                     className="mt-4 min-h-[88px] flex flex-col items-center justify-center text-center px-2"
                 >
-                    {isCenterRevealed ? (
+                    {isCenterLocked ? (
+                        <div className="max-w-xl space-y-2 scene-fade-in">
+                            <p className="inline-flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--l-amber)]">
+                                <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+                                    <path
+                                        d="M4.5 7V5.2C4.5 3.4 6 2 8 2s3.5 1.4 3.5 3.2V7H13v7H3V7h1.5Zm1.5 0h4V5.2C10 4.2 9.1 3.5 8 3.5S6 4.2 6 5.2V7Z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                                <span>{pickText(centerCard.tier, mode)}</span>
+                            </p>
+                            <p className="text-xs sm:text-sm text-[#FFF8F1] leading-relaxed">
+                                {pickText(centerCard.summary, mode)}
+                            </p>
+                        </div>
+                    ) : isCenterRevealed ? (
                         <div className="max-w-xl space-y-1.5 scene-fade-in">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--l-amber)]">
                                 {pickText(centerCard.tier, mode)}
@@ -236,9 +254,11 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     <div className="flex items-center gap-1 sm:gap-2" role="tablist" aria-label="Pilih kelas">
                         {cards.map((card, idx) => {
                             const isCurrent = idx === activeIndex;
-                            const tabLabel = revealedMap[card.id]
-                                ? pickText(card.name, mode)
-                                : `Kartu kelas ${idx + 1}, tersegel`;
+                            const tabLabel = card.locked
+                                ? `${pickText(card.name, mode)}, terkunci`
+                                : revealedMap[card.id]
+                                  ? pickText(card.name, mode)
+                                  : `Kartu kelas ${idx + 1}, tersegel`;
                             return (
                                 <button
                                     key={card.id}
@@ -253,7 +273,9 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                         className="block h-[2px] w-5 sm:w-10 transition-colors duration-200"
                                         style={{
                                             backgroundColor: isCurrent
-                                                ? 'var(--l-magenta)'
+                                                ? card.locked
+                                                    ? 'var(--l-amber)'
+                                                    : 'var(--l-magenta)'
                                                 : revealedMap[card.id]
                                                   ? 'rgba(240, 181, 105, 0.55)'
                                                   : 'rgba(255, 255, 255, 0.25)',

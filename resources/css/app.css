@@ -93,6 +93,7 @@
   .landing-candle-glow,
   .landing-lantern-sway,
   .landing-float-card,
+  .landing-card-sheen,
   .landing-firefly,
   .scene-fade-in,
   .scene-card-enter,
@@ -195,6 +196,22 @@
   }
 }
 
+@keyframes landingCardSheen {
+  0%,
+  55% {
+    transform: translate3d(-145%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.42;
+  }
+  88%,
+  100% {
+    transform: translate3d(245%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
 @keyframes landingFirefly {
   0%,
   100% {
@@ -224,6 +241,10 @@
 
 .landing-float-card {
   animation: landingFloatCard 6s ease-in-out infinite;
+}
+
+.landing-card-sheen {
+  animation: landingCardSheen 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .landing-firefly {
