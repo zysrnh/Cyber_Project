@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import type { ClassCardItem, LandingMode } from '@/Pages/Landing/landingContent';
 import { pickText } from '@/Pages/Landing/landingContent';
@@ -46,6 +46,125 @@ const GACHA_SHARDS = [
     { angle: 180, dist: 155, size: 16 },
     { angle: -135, dist: 175, size: 20 },
 ] as const;
+
+interface FretworkSegment {
+    grow: number;
+    filled: boolean;
+}
+
+const FRETWORK_CORNERS = [
+    { key: 'tl', positionClass: 'top-0 left-0', transform: undefined },
+    { key: 'tr', positionClass: 'top-0 right-0', transform: 'scaleX(-1)' },
+    { key: 'bl', positionClass: 'bottom-0 left-0', transform: 'scaleY(-1)' },
+    { key: 'br', positionClass: 'bottom-0 right-0', transform: 'scale(-1, -1)' },
+] as const;
+
+const FRETWORK_HORIZONTAL_SEGMENTS: readonly FretworkSegment[] = [
+    { grow: 14, filled: true },
+    { grow: 5, filled: false },
+    { grow: 62, filled: true },
+    { grow: 5, filled: false },
+    { grow: 14, filled: true },
+];
+
+const FRETWORK_VERTICAL_SEGMENTS: readonly FretworkSegment[] = [
+    { grow: 9, filled: true },
+    { grow: 2.5, filled: false },
+    { grow: 15, filled: true },
+    { grow: 5.5, filled: false },
+    { grow: 36, filled: true },
+    { grow: 5.5, filled: false },
+    { grow: 15, filled: true },
+    { grow: 2.5, filled: false },
+    { grow: 9, filled: true },
+];
+
+/**
+ * Renders the 4 non-distorting stepped meander corner fretworks and segmented
+ * edge lines in warm gold for the foreground parallax overlay.
+ */
+function FretworkFrameOverlay() {
+    const edgeTracks: readonly {
+        key: string;
+        axis: 'x' | 'y';
+        positionStyle: CSSProperties;
+        segments: readonly FretworkSegment[];
+    }[] = [
+        {
+            key: 'top',
+            axis: 'x',
+            positionStyle: { top: '3.6px', left: '25px', right: '25px', height: '1.4px' },
+            segments: FRETWORK_HORIZONTAL_SEGMENTS,
+        },
+        {
+            key: 'bottom',
+            axis: 'x',
+            positionStyle: { bottom: '3.6px', left: '25px', right: '25px', height: '1.4px' },
+            segments: FRETWORK_HORIZONTAL_SEGMENTS,
+        },
+        {
+            key: 'left',
+            axis: 'y',
+            positionStyle: { left: '3.6px', top: '25px', bottom: '25px', width: '1.4px' },
+            segments: FRETWORK_VERTICAL_SEGMENTS,
+        },
+        {
+            key: 'right',
+            axis: 'y',
+            positionStyle: { right: '3.6px', top: '25px', bottom: '25px', width: '1.4px' },
+            segments: FRETWORK_VERTICAL_SEGMENTS,
+        },
+    ];
+
+    return (
+        <>
+            {FRETWORK_CORNERS.map((corner) => (
+                <svg
+                    key={corner.key}
+                    viewBox="0 0 22 22"
+                    fill="none"
+                    className={`absolute h-[22px] w-[22px] ${corner.positionClass}`}
+                    style={corner.transform ? { transform: corner.transform } : undefined}
+                >
+                    <rect
+                        x="1.2"
+                        y="1.2"
+                        width="6.2"
+                        height="6.2"
+                        stroke="currentColor"
+                        strokeWidth={1.4}
+                        strokeLinejoin="miter"
+                    />
+                    <path
+                        d="M 16.2 5.8 V 11.2 H 20.8 V 1.2 H 11.2 V 11.2 H 1.2 V 20.8 H 11.2 V 16.2 H 5.8"
+                        stroke="currentColor"
+                        strokeWidth={1.4}
+                        strokeLinecap="square"
+                        strokeLinejoin="miter"
+                    />
+                </svg>
+            ))}
+
+            {edgeTracks.map((track) => (
+                <div
+                    key={track.key}
+                    className={`absolute flex ${track.axis === 'x' ? 'flex-row' : 'flex-col'}`}
+                    style={track.positionStyle}
+                >
+                    {track.segments.map((segment, index) => (
+                        <span
+                            key={`${track.key}-${index}`}
+                            className={`${track.axis === 'x' ? 'h-full' : 'w-full'} ${
+                                segment.filled ? 'bg-current' : ''
+                            }`}
+                            style={{ flexGrow: segment.grow, flexBasis: 0 }}
+                        />
+                    ))}
+                </div>
+            ))}
+        </>
+    );
+}
 
 export function FlipCard({
     card,
@@ -760,17 +879,14 @@ export function FlipCard({
                                     />
                                 </div>
 
-                                {/* Elevated foreground rim for real 3D parallax separation */}
+                                {/* Elevated foreground rim with stepped geometric fretwork for 3D parallax separation */}
                                 <div
                                     ref={metaLayerRef}
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-[5px] rounded-[4px] border border-[#F7D475]/25 landing-preserve-3d will-change-transform"
+                                    className="pointer-events-none absolute inset-[2px] text-[#F7D475]/40 transition-colors duration-300 group-hover:text-[#F7D475]/70 landing-preserve-3d will-change-transform"
                                     style={{ transform: 'translateZ(38px)' }}
                                 >
-                                    <span className="absolute top-1.5 left-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
-                                    <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
-                                    <span className="absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
-                                    <span className="absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rotate-45 bg-[#F7D475]/55" />
+                                    <FretworkFrameOverlay />
                                 </div>
                             </div>
                         ) : (
