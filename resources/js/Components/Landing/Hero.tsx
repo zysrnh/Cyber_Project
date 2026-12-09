@@ -267,17 +267,17 @@ export function Hero({ mode, parallax }: HeroProps) {
                 }}
             />
 
-            {/* Hero Title & CTA Block (Centered in upper sky/mountain area above bridge) */}
-            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 -mt-24 sm:-mt-28 md:-mt-32 flex justify-center">
+            {/* Hero Title & CTA Block (Centered in upper sky area above mountain peaks) */}
+            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 -mt-40 sm:-mt-44 md:-mt-48 flex justify-center">
                 <div
                     ref={textRef}
-                    className="relative w-full max-w-xl text-center flex flex-col items-center will-change-transform"
+                    className="relative w-full max-w-2xl text-center flex flex-col items-center will-change-transform"
                 >
                     <h1
-                        className="font-cinzel font-bold uppercase text-white tracking-[0.18em] leading-none drop-shadow-[0_6px_22px_rgba(27,20,48,0.6)]"
+                        className="font-cinzel font-bold uppercase text-white tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(27,20,48,0.55)]"
                         style={{
-                            fontSize: 'clamp(52px, 8.5vw, 112px)',
-                            textShadow: '0 2px 18px rgba(27, 20, 48, 0.45)',
+                            fontSize: 'clamp(36px, 6vw, 84px)',
+                            textShadow: '0 2px 16px rgba(27, 20, 48, 0.42)',
                         }}
                     >
                         {landingContent.hero.title}
@@ -285,7 +285,7 @@ export function Hero({ mode, parallax }: HeroProps) {
 
                     <Link
                         href="/login"
-                        className="mt-7 inline-flex items-center justify-center px-10 py-3.5 sm:px-12 sm:py-4 rounded-[6px] bg-[var(--l-night)]/88 text-white font-cinzel text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] border border-[var(--l-gold)]/75 shadow-[0_12px_28px_rgba(27,20,48,0.45)] transition-all duration-200 hover:bg-[var(--l-night-2)] hover:border-[var(--l-gold)] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(27,20,48,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                        className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/25 backdrop-blur-[4px] text-white font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-white/75 shadow-[0_4px_16px_rgba(27,20,48,0.25)] transition-all duration-200 hover:bg-[var(--l-night)]/45 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
                     >
                         {pickText(landingContent.hero.cta, mode)}
                     </Link>

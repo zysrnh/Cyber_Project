@@ -14,7 +14,7 @@ export interface ClassCardItem {
 }
 
 export const landingContent = {
-    brand: 'CYBER',
+    brand: 'CyberTavern',
     nav: {
         links: [
             { id: 'hero', label: { rpg: 'Gerbang', normal: 'Beranda' } },
@@ -26,7 +26,7 @@ export const landingContent = {
         modeToggle: { rpg: 'Mode Normal', normal: 'Mode RPG' },
     },
     hero: {
-        title: 'CYBER',
+        title: 'CyberTavern',
         subtitle: {
             rpg: 'Platform Belajar Gamifikasi',
             normal: 'Sistem Manajemen PKL Terpadu',
