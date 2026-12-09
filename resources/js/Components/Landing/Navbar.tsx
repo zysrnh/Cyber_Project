@@ -43,10 +43,11 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
                     type="button"
                     onClick={onToggleMode}
                     title={pickText(landingContent.nav.modeToggle, mode)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80 hover:text-white border border-white/25 rounded-[4px] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85 hover:text-white border border-white/25 rounded-[4px] transition-colors cursor-pointer"
                 >
-                    <Repeat className="h-3 w-3" aria-hidden="true" />
-                    <span>{pickText(landingContent.nav.modeToggle, mode)}</span>
+                    <Repeat className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="sm:hidden">{mode === 'rpg' ? 'Normal' : 'RPG'}</span>
+                    <span className="hidden sm:inline">{pickText(landingContent.nav.modeToggle, mode)}</span>
                 </button>
 
                 <Link

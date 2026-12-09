@@ -45,7 +45,7 @@ export function FlipCard({ card, mode, isCenter, flipped, onClick }: FlipCardPro
         <button
             type="button"
             onClick={onClick}
-            className={`landing-perspective relative aspect-[3/4] w-[72vw] max-w-[300px] sm:w-auto sm:h-[52vh] md:h-[56vh] shrink-0 transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none ${
+            className={`landing-perspective relative aspect-[3/4] w-[72vw] max-w-[300px] sm:w-[250px] md:w-[296px] shrink-0 transition-all duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none ${
                 isCenter
                     ? 'scale-100 opacity-100 z-20'
                     : 'scale-[0.82] opacity-90 brightness-75 z-10 hover:opacity-100'
@@ -63,13 +63,13 @@ export function FlipCard({ card, mode, isCenter, flipped, onClick }: FlipCardPro
                 {shownSide === 'back' ? (
                     <div className="landing-backface-hidden absolute inset-0 overflow-hidden rounded-[8px] border border-white/20 bg-[var(--l-night)]">
                         {!backError ? (
-                            <picture>
+                            <picture className="block h-full w-full">
                                 <img
                                     src="/landing/card-back.png"
                                     alt="Bagian belakang kartu"
                                     loading="lazy"
                                     onError={() => setBackError(true)}
-                                    className="h-full w-full object-cover"
+                                    className="block h-full w-full object-cover"
                                 />
                             </picture>
                         ) : (
@@ -77,15 +77,15 @@ export function FlipCard({ card, mode, isCenter, flipped, onClick }: FlipCardPro
                         )}
                     </div>
                 ) : (
-                    <div className="landing-backface-hidden relative h-full w-full overflow-hidden rounded-[8px] border border-[var(--l-gold)]/40 bg-[var(--l-night-2)]">
+                    <div className="landing-backface-hidden absolute inset-0 overflow-hidden rounded-[8px] border border-[var(--l-gold)]/40 bg-[var(--l-night-2)]">
                         {!frontError ? (
-                            <picture>
+                            <picture className="block h-full w-full">
                                 <img
                                     src={card.imageFront}
                                     alt={pickText(card.name, mode)}
                                     loading="lazy"
                                     onError={() => setFrontError(true)}
-                                    className="h-full w-full object-cover"
+                                    className="block h-full w-full object-cover"
                                 />
                             </picture>
                         ) : (

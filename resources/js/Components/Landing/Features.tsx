@@ -102,7 +102,7 @@ export function Features({ mode }: FeaturesProps) {
                     {/* Hanging Lantern (top-right, 2deg sway) */}
                     <div className="landing-lantern-sway absolute -top-6 right-6 md:right-12 z-20 w-16 md:w-20">
                         {!missing.lantern ? (
-                            <picture>
+                            <picture className="block w-full">
                                 <img
                                     src="/landing/features-lantern.png"
                                     alt="Lentera gantung"
@@ -110,7 +110,7 @@ export function Features({ mode }: FeaturesProps) {
                                     onError={() =>
                                         setMissing((prev) => ({ ...prev, lantern: true }))
                                     }
-                                    className="w-full h-auto"
+                                    className="block w-full h-auto"
                                 />
                             </picture>
                         ) : (
@@ -126,7 +126,7 @@ export function Features({ mode }: FeaturesProps) {
                     {/* Main Character at Table */}
                     <div className="relative z-10 w-full max-w-xl">
                         {!missing.character ? (
-                            <picture>
+                            <picture className="block w-full">
                                 <img
                                     src="/landing/features-character.png"
                                     alt="Ilustrasi karakter membaca kartu strategi"
@@ -134,7 +134,7 @@ export function Features({ mode }: FeaturesProps) {
                                     onError={() =>
                                         setMissing((prev) => ({ ...prev, character: true }))
                                     }
-                                    className="w-full h-auto object-contain"
+                                    className="block w-full h-auto object-contain"
                                 />
                             </picture>
                         ) : (
@@ -145,7 +145,7 @@ export function Features({ mode }: FeaturesProps) {
                     {/* Candles & Glowing Floor Cards Overlay */}
                     <div className="landing-candle-glow pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center">
                         {!missing.candles ? (
-                            <picture>
+                            <picture className="block w-full max-w-xl">
                                 <img
                                     src="/landing/features-candles.png"
                                     alt="Lilin dan kartu bercahaya"
@@ -153,7 +153,7 @@ export function Features({ mode }: FeaturesProps) {
                                     onError={() =>
                                         setMissing((prev) => ({ ...prev, candles: true }))
                                     }
-                                    className="w-full max-w-xl h-auto object-contain"
+                                    className="block w-full h-auto object-contain"
                                 />
                             </picture>
                         ) : (

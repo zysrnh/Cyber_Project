@@ -77,11 +77,14 @@ const HERO_LAYERS: LayerAssetConfig[] = [
         key: 'foreground',
         src: '/landing/hero-foreground.png',
         alt: 'Batu dan lentera depan',
-        scrollFactor: 0.35,
+        scrollFactor: 0.4,
         mouseFactor: 1,
         eager: true,
     },
 ];
+
+// Overscan enough for max downward scroll lag (+84px) and pointer shift without over-zooming 16:9 artwork
+const HERO_LAYER_OVERSCAN = { top: '-14%', left: '-3%', right: '-3%', bottom: '-28px' } as const;
 
 export function Hero({ mode, parallax }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
@@ -102,8 +105,9 @@ export function Hero({ mode, parallax }: HeroProps) {
                 const el = scrollLayerRefs.current[index];
                 if (!el) return;
 
+                // Far layers lag behind the page (move down up to +84px, covered by -14% top overscan)
                 gsap.to(el, {
-                    y: -Math.round(layer.scrollFactor * 520),
+                    y: Math.round((0.4 - layer.scrollFactor) * 240),
                     ease: 'none',
                     scrollTrigger: {
                         trigger: section,
@@ -214,7 +218,8 @@ export function Hero({ mode, parallax }: HeroProps) {
                     ref={(el) => {
                         scrollLayerRefs.current[index] = el;
                     }}
-                    className="pointer-events-none absolute inset-0 will-change-transform"
+                    className="pointer-events-none absolute will-change-transform"
+                    style={HERO_LAYER_OVERSCAN}
                 >
                     <div
                         ref={(el) => {
@@ -223,7 +228,7 @@ export function Hero({ mode, parallax }: HeroProps) {
                         className="h-full w-full will-change-transform"
                     >
                         {!missingLayers[layer.key] ? (
-                            <picture>
+                            <picture className="block h-full w-full">
                                 <img
                                     src={layer.src}
                                     alt={layer.alt}
@@ -232,7 +237,7 @@ export function Hero({ mode, parallax }: HeroProps) {
                                     onError={() =>
                                         setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
                                     }
-                                    className="h-full w-full object-cover object-bottom select-none"
+                                    className="block h-full w-full object-cover object-bottom select-none"
                                 />
                             </picture>
                         ) : (
@@ -244,6 +249,12 @@ export function Hero({ mode, parallax }: HeroProps) {
 
             {/* 14 drifting sakura petals */}
             <Petals />
+
+            {/* Bottom seam vignette fusing hero pond/banks cleanly into Features (--l-night) */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[var(--l-night)] via-[var(--l-night)]/45 to-transparent"
+            />
 
             {/* Darkening veil when scrolling out toward --l-night */}
             <div
@@ -260,8 +271,16 @@ export function Hero({ mode, parallax }: HeroProps) {
             <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 pt-16 flex justify-center md:justify-end">
                 <div
                     ref={textRef}
-                    className="w-full md:w-[38%] text-center flex flex-col items-center will-change-transform"
+                    className="relative w-full md:w-[38%] text-center flex flex-col items-center will-change-transform"
                 >
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-full blur-2xl"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse 75% 65% at 50% 58%, rgba(27, 20, 48, 0.42), transparent 72%)',
+                        }}
+                    />
                     <div className="relative inline-flex items-center justify-center px-6 py-3">
                         {/* Irregular tilted red stamp SVG */}
                         <svg
@@ -285,7 +304,10 @@ export function Hero({ mode, parallax }: HeroProps) {
                         </h1>
                     </div>
 
-                    <p className="mt-3 font-cormorant italic text-[18px] tracking-[0.2em] text-white/95">
+                    <p
+                        className="mt-3 font-cormorant italic text-[18px] tracking-[0.2em] text-white"
+                        style={{ textShadow: '0 2px 12px rgba(27, 20, 48, 0.8)' }}
+                    >
                         {pickText(landingContent.hero.subtitle, mode)}
                     </p>
 
@@ -296,7 +318,10 @@ export function Hero({ mode, parallax }: HeroProps) {
                         {pickText(landingContent.hero.cta, mode)}
                     </Link>
 
-                    <p className="mt-3 text-[10px] tracking-[0.08em] text-white/60">
+                    <p
+                        className="mt-3 text-[10px] tracking-[0.08em] text-white/85"
+                        style={{ textShadow: '0 1px 8px rgba(27, 20, 48, 0.85)' }}
+                    >
                         {pickText(landingContent.hero.caption, mode)}
                     </p>
                 </div>

@@ -54,13 +54,13 @@ export function FinalCta({ mode }: FinalCtaProps) {
                 <div className="md:col-span-7 flex justify-center">
                     <div className="landing-float-card relative w-64 sm:w-72 md:w-80 aspect-[3/4] rounded-[8px] overflow-hidden border border-[var(--l-gold)]/40 shadow-[0_24px_50px_rgba(0,0,0,0.5)]">
                         {!cardError ? (
-                            <picture>
+                            <picture className="block h-full w-full">
                                 <img
                                     src="/landing/cta-card.png"
                                     alt="Kartu edisi khusus"
                                     loading="lazy"
                                     onError={() => setCardError(true)}
-                                    className="h-full w-full object-cover"
+                                    className="block h-full w-full object-cover"
                                 />
                             </picture>
                         ) : (
@@ -82,15 +82,21 @@ export function FinalCta({ mode }: FinalCtaProps) {
             </div>
 
             {/* Bottom Night Foreground Silhouette */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10">
+            <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
+                style={{
+                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 38%)',
+                    maskImage: 'linear-gradient(to bottom, transparent 0%, black 38%)',
+                }}
+            >
                 {!fgError ? (
-                    <picture>
+                    <picture className="block w-full">
                         <img
                             src="/landing/cta-foreground.png"
                             alt=""
                             loading="lazy"
                             onError={() => setFgError(true)}
-                            className="w-full h-24 md:h-32 object-cover object-bottom"
+                            className="block w-full h-24 md:h-32 object-cover object-bottom"
                         />
                     </picture>
                 ) : (
