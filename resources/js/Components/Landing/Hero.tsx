@@ -13,7 +13,7 @@ export interface HeroProps {
     parallax: ParallaxState;
 }
 
-interface LayerAssetConfig {
+export interface LayerAssetConfig {
     key: string;
     src: string;
     alt: string;
@@ -23,7 +23,7 @@ interface LayerAssetConfig {
     highPriority?: boolean;
 }
 
-const HERO_LAYERS: LayerAssetConfig[] = [
+export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
         src: '/landing/hero-sky.png',
@@ -305,7 +305,7 @@ export function Hero({ mode, parallax }: HeroProps) {
     );
 }
 
-function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
+export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
     switch (layerKey) {
         case 'sky':
             return null;

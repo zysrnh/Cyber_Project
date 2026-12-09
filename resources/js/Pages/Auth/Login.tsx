@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
-import { LogIn } from 'lucide-react';
-import { Button, Card, Divider, Input } from '@/Components/ui';
+import { Check, Eye, EyeOff, Loader2, LogIn } from 'lucide-react';
+import { SceneLayout } from '@/Layouts/SceneLayout';
+import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 interface LoginFormData {
     email: string;
@@ -10,7 +11,10 @@ interface LoginFormData {
 }
 
 export default function Login() {
-    const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+    const [mode, setMode] = useState<LandingMode>('rpg');
+    const [showPassword, setShowPassword] = useState(false);
+    const [shake, setShake] = useState(false);
+    const [exiting, setExiting] = useState(false);
 
     const { data, setData, post, processing, errors } = useForm<LoginFormData>({
         email: '',
@@ -18,118 +22,234 @@ export default function Login() {
         remember: false,
     });
 
-    const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-        const { innerWidth, innerHeight } = window;
-        const normX = event.clientX / innerWidth - 0.5;
-        const normY = event.clientY / innerHeight - 0.5;
-        setOffset({ x: normX, y: normY });
+    const toggleMode = () => {
+        setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+    };
+
+    const triggerShake = () => {
+        setShake(false);
+        window.requestAnimationFrame(() => setShake(true));
+        window.setTimeout(() => setShake(false), 320);
     };
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        post('/login');
+        post('/login', {
+            onError: () => {
+                triggerShake();
+            },
+            onSuccess: () => {
+                setExiting(true);
+            },
+        });
     };
+
+    const generalError = (errors as Record<string, string | undefined>).general;
 
     return (
         <>
-            <Head title="Masuk" />
+            <Head title={pickText(landingContent.login.submit, mode)} />
 
-            <div
-                onMouseMove={handleMouseMove}
-                className="relative min-h-screen w-full overflow-hidden bg-mist-bg flex items-center justify-center px-4 py-12"
-            >
-                {/* Parallax Mist Layer 1 (Distant Horizon) */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-12 transition-transform duration-500 ease-out"
-                    style={{
-                        transform: `translate3d(${offset.x * -14}px, ${offset.y * -10}px, 0)`,
-                        background:
-                            'radial-gradient(ellipse 80% 55% at 25% 20%, rgba(146, 171, 177, 0.36), transparent 70%), radial-gradient(ellipse 70% 50% at 80% 75%, rgba(99, 163, 180, 0.22), transparent 72%)',
-                    }}
-                />
+            <SceneLayout mode={mode} onToggleMode={toggleMode} exiting={exiting}>
+                <section
+                    aria-label={pickText(landingContent.login.submit, mode)}
+                    className={`w-full max-w-[400px] p-8 rounded-[8px] border border-white/[0.14] shadow-[0_20px_50px_rgba(27,20,48,0.35)] backdrop-blur-[8px] ${
+                        shake ? 'scene-card-shake' : 'scene-card-enter'
+                    }`}
+                    style={{ backgroundColor: 'rgba(27, 20, 48, 0.82)' }}
+                >
+                    {/* Header: Stamp + CYBER_PROJECT + Diamond Divider + Subtitle */}
+                    <header className="text-center space-y-3 mb-7">
+                        <div className="relative inline-flex items-center justify-center px-4 py-1.5">
+                            <svg
+                                viewBox="0 0 280 70"
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 w-full h-full -rotate-6 opacity-50"
+                            >
+                                <polygon
+                                    points="10,8 272,4 276,62 6,66"
+                                    fill="var(--l-stamp)"
+                                />
+                            </svg>
+                            <h1
+                                className="relative font-cinzel font-bold uppercase text-white tracking-[0.12em] text-[30px] leading-none"
+                                style={{ textShadow: '0 4px 18px rgba(27, 20, 48, 0.45)' }}
+                            >
+                                {landingContent.login.title}
+                            </h1>
+                        </div>
 
-                {/* Parallax Mist Layer 2 (Mid Mist Veil) */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-12 mist-layer-slow transition-transform duration-300 ease-out"
-                    style={{
-                        transform: `translate3d(${offset.x * 22}px, ${offset.y * 16}px, 0)`,
-                        background:
-                            'linear-gradient(160deg, rgba(242, 246, 248, 0.75) 0%, rgba(146, 171, 177, 0.24) 50%, rgba(71, 116, 149, 0.14) 100%)',
-                    }}
-                />
+                        {/* Diamond Divider */}
+                        <div className="flex items-center justify-center gap-3 w-full" role="separator">
+                            <span className="h-px flex-1 bg-white/35" />
+                            <span
+                                className="h-2 w-2 rotate-45 border border-white/50 bg-[var(--l-night)] shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span className="h-px flex-1 bg-white/35" />
+                        </div>
 
-                {/* Parallax Mist Layer 3 (Foreground Subtle Horizon Line) */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-48 transition-transform duration-300 ease-out"
-                    style={{
-                        transform: `translate3d(${offset.x * 30}px, ${offset.y * 12}px, 0)`,
-                        background:
-                            'linear-gradient(to top, rgba(81, 57, 91, 0.08), transparent)',
-                    }}
-                />
-
-                {/* Centered Login Container */}
-                <main className="relative z-10 w-full max-w-md space-y-6">
-                    <header className="text-center space-y-3">
-                        <h1 className="font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.14em] text-ink-strong">
-                            Cyber_Project
-                        </h1>
-                        <Divider className="max-w-xs mx-auto" />
+                        <p className="font-sans text-[13px] text-[var(--l-text-dim)]">
+                            {pickText(landingContent.login.subtitle, mode)}
+                        </p>
                     </header>
 
-                    <Card className="bg-mist-surface/95">
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                            <Input
-                                label="Email"
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        {/* Email Field */}
+                        <div
+                            className="scene-stagger space-y-1.5"
+                            style={{ animationDelay: '80ms' }}
+                        >
+                            <label
+                                htmlFor="login-email"
+                                className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
+                            >
+                                {pickText(landingContent.login.emailLabel, mode)}
+                            </label>
+                            <input
+                                id="login-email"
                                 name="email"
                                 type="email"
                                 autoComplete="email"
+                                autoFocus
                                 required
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                error={errors.email}
-                                placeholder="nama@email.com"
+                                placeholder={landingContent.login.emailPlaceholder}
+                                className={`scene-input w-full h-12 px-3.5 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] focus:ring-2 focus:ring-[rgba(164,85,123,0.35)] ${
+                                    errors.email ? 'border-[var(--l-stamp)]' : 'border-white/[0.18]'
+                                }`}
                             />
+                            {errors.email && (
+                                <p className="font-sans text-[12px] text-[#F2B5B0]">
+                                    {errors.email}
+                                </p>
+                            )}
+                        </div>
 
-                            <Input
-                                label="Kata Sandi"
-                                name="password"
-                                type="password"
-                                autoComplete="current-password"
-                                required
-                                value={data.password}
-                                onChange={(e) => setData('password', e.target.value)}
-                                error={errors.password}
-                                placeholder="••••••••"
-                            />
-
-                            <label className="flex items-center gap-2 text-xs text-text-muted select-none cursor-pointer">
+                        {/* Password Field */}
+                        <div
+                            className="scene-stagger space-y-1.5"
+                            style={{ animationDelay: '160ms' }}
+                        >
+                            <label
+                                htmlFor="login-password"
+                                className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
+                            >
+                                {pickText(landingContent.login.passwordLabel, mode)}
+                            </label>
+                            <div className="relative">
                                 <input
+                                    id="login-password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    autoComplete="current-password"
+                                    required
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    placeholder={landingContent.login.passwordPlaceholder}
+                                    className={`scene-input w-full h-12 pl-3.5 pr-11 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] focus:ring-2 focus:ring-[rgba(164,85,123,0.35)] ${
+                                        errors.password
+                                            ? 'border-[var(--l-stamp)]'
+                                            : 'border-white/[0.18]'
+                                    }`}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    aria-label={
+                                        showPassword
+                                            ? landingContent.login.hidePassword
+                                            : landingContent.login.showPassword
+                                    }
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/60 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(164,85,123,0.5)] rounded-[4px]"
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                                    ) : (
+                                        <Eye className="h-4 w-4" aria-hidden="true" />
+                                    )}
+                                </button>
+                            </div>
+                            {errors.password && (
+                                <p className="font-sans text-[12px] text-[#F2B5B0]">
+                                    {errors.password}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Custom Remember Checkbox */}
+                        <div
+                            className="scene-stagger flex items-center"
+                            style={{ animationDelay: '240ms' }}
+                        >
+                            <label
+                                htmlFor="login-remember"
+                                className="inline-flex items-center gap-2.5 cursor-pointer select-none"
+                            >
+                                <input
+                                    id="login-remember"
+                                    name="remember"
                                     type="checkbox"
                                     checked={data.remember}
                                     onChange={(e) => setData('remember', e.target.checked)}
-                                    className="h-3.5 w-3.5 rounded-sm border-muted text-primary focus:ring-primary/30"
+                                    className="peer sr-only"
                                 />
-                                <span>Ingat sesi masuk</span>
+                                <span
+                                    aria-hidden="true"
+                                    className={`h-4 w-4 rounded-[3px] border inline-flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[rgba(164,85,123,0.5)] ${
+                                        data.remember
+                                            ? 'bg-[var(--l-magenta)] border-[var(--l-magenta)]'
+                                            : 'bg-transparent border-white/35'
+                                    }`}
+                                >
+                                    {data.remember && (
+                                        <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                                    )}
+                                </span>
+                                <span className="font-sans text-[13px] text-[var(--l-text-dim)]">
+                                    {pickText(landingContent.login.remember, mode)}
+                                </span>
                             </label>
+                        </div>
 
-                            <Button
+                        {/* General Error Line */}
+                        {generalError && (
+                            <p className="font-sans text-[12px] text-[#F2B5B0]" role="alert">
+                                {generalError}
+                            </p>
+                        )}
+
+                        {/* Submit Button */}
+                        <div className="scene-stagger pt-1" style={{ animationDelay: '320ms' }}>
+                            <button
                                 type="submit"
-                                variant="primary"
-                                size="lg"
-                                loading={processing}
-                                className="w-full"
+                                disabled={processing}
+                                className="w-full h-12 rounded-[8px] bg-white text-[var(--l-night)] font-sans text-[12px] font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(27,20,48,0.28)] transition-all duration-150 hover:bg-[#F2F6F8] hover:-translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                             >
-                                <LogIn className="h-4 w-4" aria-hidden="true" />
-                                <span>Masuk</span>
-                            </Button>
-                        </form>
-                    </Card>
-                </main>
-            </div>
+                                {processing ? (
+                                    <>
+                                        <Loader2
+                                            className="h-4 w-4 animate-spin"
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            {pickText(landingContent.login.processing, mode)}
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <LogIn className="h-4 w-4" aria-hidden="true" />
+                                        <span>
+                                            {pickText(landingContent.login.submit, mode)}
+                                        </span>
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </SceneLayout>
         </>
     );
 }

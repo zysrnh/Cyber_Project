@@ -115,6 +115,23 @@ export const landingContent = {
     footer: {
         copyright: '© 2026 Cyber_Project',
     },
+    login: {
+        backHome: { rpg: 'Beranda', normal: 'Beranda' },
+        title: 'CYBER_PROJECT',
+        subtitle: {
+            rpg: 'Masuki gerbang petualanganmu',
+            normal: 'Masuk untuk melanjutkan',
+        },
+        emailLabel: { rpg: 'Email', normal: 'Email' },
+        emailPlaceholder: 'nama@email.com',
+        passwordLabel: { rpg: 'Kata Sandi', normal: 'Kata Sandi' },
+        passwordPlaceholder: '••••••••',
+        showPassword: 'Tampilkan kata sandi',
+        hidePassword: 'Sembunyikan kata sandi',
+        remember: { rpg: 'Ingat sesi masuk', normal: 'Ingat sesi masuk' },
+        submit: { rpg: 'Masuk', normal: 'Masuk' },
+        processing: { rpg: 'Memproses', normal: 'Memproses' },
+    },
 } as const;
 
 export function pickText(text: DualText, mode: LandingMode): string {
