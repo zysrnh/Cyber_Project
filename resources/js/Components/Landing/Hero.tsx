@@ -88,11 +88,39 @@ const HERO_LAYER_OVERSCAN = { top: '-14%', left: '-3%', right: '-3%', bottom: '-
 
 export function Hero({ mode, parallax }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
+    const [heroReady, setHeroReady] = useState<boolean>(() => parallax.reducedMotion);
     const sectionRef = useRef<HTMLElement | null>(null);
     const veilRef = useRef<HTMLDivElement | null>(null);
     const textRef = useRef<HTMLDivElement | null>(null);
     const scrollLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
     const mouseLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+    useEffect(() => {
+        if (parallax.reducedMotion) {
+            setHeroReady(true);
+            return;
+        }
+
+        let cancelled = false;
+        const reveal = () => {
+            if (!cancelled) setHeroReady(true);
+        };
+
+        const fallbackTimer = window.setTimeout(reveal, 300);
+
+        if (typeof document !== 'undefined' && 'fonts' in document) {
+            document.fonts.ready.then(() => {
+                window.requestAnimationFrame(reveal);
+            });
+        } else {
+            reveal();
+        }
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(fallbackTimer);
+        };
+    }, [parallax.reducedMotion]);
 
     useEffect(() => {
         const section = sectionRef.current;
@@ -273,22 +301,28 @@ export function Hero({ mode, parallax }: HeroProps) {
                     ref={textRef}
                     className="relative w-full max-w-2xl text-center flex flex-col items-center will-change-transform"
                 >
-                    <h1
-                        className="font-cinzel font-bold uppercase text-white tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(27,20,48,0.55)]"
-                        style={{
-                            fontSize: 'clamp(36px, 6vw, 84px)',
-                            textShadow: '0 2px 16px rgba(27, 20, 48, 0.42)',
-                        }}
+                    <div
+                        className={`w-full flex flex-col items-center transition-[opacity,transform] duration-700 ease-out ${
+                            heroReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+                        }`}
                     >
-                        {landingContent.hero.title}
-                    </h1>
+                        <h1
+                            className="font-cinzel font-bold uppercase text-white tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(27,20,48,0.55)]"
+                            style={{
+                                fontSize: 'clamp(36px, 6vw, 84px)',
+                                textShadow: '0 2px 16px rgba(27, 20, 48, 0.42)',
+                            }}
+                        >
+                            {landingContent.hero.title}
+                        </h1>
 
-                    <Link
-                        href="/login"
-                        className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/25 backdrop-blur-[4px] text-white font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-white/75 shadow-[0_4px_16px_rgba(27,20,48,0.25)] transition-all duration-200 hover:bg-[var(--l-night)]/45 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
-                    >
-                        {pickText(landingContent.hero.cta, mode)}
-                    </Link>
+                        <Link
+                            href="/login"
+                            className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/25 backdrop-blur-[4px] text-white font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-white/75 shadow-[0_4px_16px_rgba(27,20,48,0.25)] transition-all duration-200 hover:bg-[var(--l-night)]/45 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                        >
+                            {pickText(landingContent.hero.cta, mode)}
+                        </Link>
+                    </div>
                 </div>
             </div>
         </section>
