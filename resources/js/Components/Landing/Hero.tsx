@@ -21,6 +21,7 @@ export interface LayerAssetConfig {
     mouseFactor: number;
     eager?: boolean;
     highPriority?: boolean;
+    filter?: string;
 }
 
 export const HERO_LAYERS: LayerAssetConfig[] = [
@@ -32,6 +33,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         mouseFactor: 0.15,
         eager: true,
         highPriority: true,
+        filter: 'sepia(0.24) saturate(1.22) brightness(1.02)',
     },
     {
         key: 'mountains',
@@ -40,6 +42,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollFactor: 0.1,
         mouseFactor: 0.25,
         eager: true,
+        filter: 'grayscale(0.32) sepia(0.32) contrast(1.06) brightness(0.95)',
     },
     {
         key: 'forest',
@@ -48,6 +51,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollFactor: 0.16,
         mouseFactor: 0.4,
         eager: true,
+        filter: 'sepia(0.32) saturate(0.95) brightness(0.92)',
     },
     {
         key: 'temple',
@@ -56,6 +60,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollFactor: 0.21,
         mouseFactor: 0.55,
         eager: true,
+        filter: 'sepia(0.26) saturate(0.98) contrast(1.05) brightness(0.96)',
     },
     {
         key: 'bridge',
@@ -64,6 +69,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollFactor: 0.26,
         mouseFactor: 0.7,
         eager: true,
+        filter: 'sepia(0.22) saturate(1.25) contrast(1.05)',
     },
     {
         key: 'cranes',
@@ -80,6 +86,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollFactor: 0.4,
         mouseFactor: 1,
         eager: true,
+        filter: 'grayscale(0.38) sepia(0.35) contrast(1.08) brightness(0.92)',
     },
 ];
 
@@ -266,6 +273,7 @@ export function Hero({ mode, parallax }: HeroProps) {
                                         setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
                                     }
                                     className="block h-full w-full object-cover object-bottom select-none"
+                                    style={layer.filter ? { filter: layer.filter } : undefined}
                                 />
                             </picture>
                         ) : (
@@ -278,13 +286,13 @@ export function Hero({ mode, parallax }: HeroProps) {
             {/* 14 drifting sakura petals */}
             <Petals />
 
-            {/* Warm golden-hour atmospheric glaze across illustration */}
+            {/* Warm golden-hour atmospheric glaze (P1 Jasmine -> Cocoa Brown -> Seal Brown) */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20"
                 style={{
                     background:
-                        'radial-gradient(ellipse 85% 75% at 72% 24%, rgba(255,204,128,0.26) 0%, rgba(240,146,94,0.14) 48%, rgba(33,20,18,0.14) 100%)',
+                        'radial-gradient(ellipse 85% 75% at 72% 24%, rgba(247,212,117,0.22) 0%, rgba(226,120,47,0.12) 48%, rgba(74,35,14,0.14) 100%)',
                 }}
             />
 
@@ -317,10 +325,10 @@ export function Hero({ mode, parallax }: HeroProps) {
                         }`}
                     >
                         <h1
-                            className="font-cinzel font-bold uppercase text-[#FFF8F1] tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(33,20,18,0.55)]"
+                            className="font-cinzel font-bold uppercase text-[#FFF8F1] tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(36,27,28,0.58)]"
                             style={{
                                 fontSize: 'clamp(36px, 6vw, 84px)',
-                                textShadow: '0 2px 16px rgba(33, 20, 18, 0.45)',
+                                textShadow: '0 2px 16px rgba(36, 27, 28, 0.48)',
                             }}
                         >
                             {landingContent.hero.title}
@@ -328,7 +336,7 @@ export function Hero({ mode, parallax }: HeroProps) {
 
                         <Link
                             href="/login"
-                            className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/30 backdrop-blur-[4px] text-[#FFF8F1] font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-[#FFF8F1]/75 shadow-[0_4px_16px_rgba(33,20,18,0.28)] transition-all duration-200 hover:bg-[var(--l-night)]/50 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                            className="mt-4 inline-flex items-center justify-center px-7 py-2.5 sm:px-8 sm:py-2.5 rounded-[4px] bg-[var(--l-night)]/35 backdrop-blur-[4px] text-[#FFF8F1] font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] border border-[#FFF8F1]/75 shadow-[0_4px_16px_rgba(36,27,28,0.3)] transition-all duration-200 hover:bg-[var(--l-plum)]/65 hover:border-[var(--l-gold)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
                         >
                             {pickText(landingContent.hero.cta, mode)}
                         </Link>
@@ -351,10 +359,10 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    <polygon points="180,900 620,460 1040,900" fill="#B59BC2" fillOpacity="0.55" />
-                    <polygon points="620,460 720,565 610,550 560,590" fill="#FAFDFE" fillOpacity="0.45" />
-                    <polygon points="740,920 1240,390 1740,920" fill="#9E8BB8" fillOpacity="0.6" />
-                    <polygon points="1240,390 1350,505 1235,485 1170,530" fill="#FAFDFE" fillOpacity="0.5" />
+                    <polygon points="180,900 620,460 1040,900" fill="#766058" fillOpacity="0.65" />
+                    <polygon points="620,460 720,565 610,550 560,590" fill="#F0B569" fillOpacity="0.45" />
+                    <polygon points="740,920 1240,390 1740,920" fill="#4F484F" fillOpacity="0.7" />
+                    <polygon points="1240,390 1350,505 1235,485 1170,530" fill="#F0B569" fillOpacity="0.5" />
                 </svg>
             );
         case 'forest':
@@ -367,8 +375,8 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                 >
                     <path
                         d="M0,1080 L0,760 L120,700 L240,770 L360,690 L480,760 L640,730 L820,780 L1020,740 L1200,775 L1400,710 L1580,765 L1760,705 L1920,750 L1920,1080 Z"
-                        fill="#51395B"
-                        fillOpacity="0.52"
+                        fill="#403314"
+                        fillOpacity="0.6"
                     />
                 </svg>
             );
@@ -380,13 +388,13 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    {/* Left hill + pagoda silhouette */}
-                    <path d="M0,1080 L0,690 Q240,650 470,830 L640,1080 Z" fill="#3A2A55" fillOpacity="0.88" />
-                    <rect x="210" y="540" width="90" height="145" fill="#2A1F45" />
-                    <polygon points="180,545 255,500 330,545" fill="#477495" />
-                    <polygon points="195,505 255,465 315,505" fill="#477495" />
-                    <rect x="242" y="610" width="26" height="45" fill="#E8B65A" fillOpacity="0.85" />
-                    <circle cx="335" cy="575" r="7" fill="#E8B65A" fillOpacity="0.9" />
+                    {/* Left stone hill (P2) + wooden pagoda (P1) */}
+                    <path d="M0,1080 L0,690 Q240,650 470,830 L640,1080 Z" fill="#3D3539" fillOpacity="0.92" />
+                    <rect x="210" y="540" width="90" height="145" fill="#4A230E" />
+                    <polygon points="180,545 255,500 330,545" fill="#872408" />
+                    <polygon points="195,505 255,465 315,505" fill="#872408" />
+                    <rect x="242" y="610" width="26" height="45" fill="#F7D475" fillOpacity="0.88" />
+                    <circle cx="335" cy="575" r="7" fill="#F7D475" fillOpacity="0.92" />
                 </svg>
             );
         case 'bridge':
@@ -397,12 +405,12 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    {/* Pond + wooden arch bridge */}
-                    <ellipse cx="980" cy="960" rx="520" ry="70" fill="#477495" fillOpacity="0.35" />
+                    {/* Pond + wooden arch bridge (P1 Sienna/Cocoa Brown) */}
+                    <ellipse cx="980" cy="960" rx="520" ry="70" fill="#766058" fillOpacity="0.35" />
                     <path
                         d="M680,910 Q960,835 1240,910 L1240,930 Q960,858 680,930 Z"
-                        fill="#51395B"
-                        fillOpacity="0.9"
+                        fill="#872408"
+                        fillOpacity="0.92"
                     />
                 </svg>
             );
@@ -414,10 +422,10 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    <ellipse cx="860" cy="952" rx="14" ry="8" fill="#FFFFFF" fillOpacity="0.85" />
-                    <path d="M866,948 L874,926 L882,928" stroke="#FFFFFF" strokeWidth="3" fill="none" />
-                    <ellipse cx="920" cy="962" rx="12" ry="7" fill="#FFFFFF" fillOpacity="0.8" />
-                    <path d="M914,958 L906,938 L899,940" stroke="#FFFFFF" strokeWidth="2.5" fill="none" />
+                    <ellipse cx="860" cy="952" rx="14" ry="8" fill="#FFF8F1" fillOpacity="0.85" />
+                    <path d="M866,948 L874,926 L882,928" stroke="#FFF8F1" strokeWidth="3" fill="none" />
+                    <ellipse cx="920" cy="962" rx="12" ry="7" fill="#FFF8F1" fillOpacity="0.8" />
+                    <path d="M914,958 L906,938 L899,940" stroke="#FFF8F1" strokeWidth="2.5" fill="none" />
                 </svg>
             );
         case 'foreground':
@@ -428,13 +436,13 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     className="h-full w-full"
                     aria-hidden="true"
                 >
-                    <path d="M0,1080 L0,900 Q180,870 360,960 L540,1080 Z" fill="#1B1430" />
-                    <path d="M1920,1080 L1920,870 Q1710,850 1520,970 L1380,1080 Z" fill="#1B1430" />
-                    {/* Stone lantern on right */}
-                    <rect x="1690" y="835" width="26" height="55" fill="#2A1F45" />
-                    <rect x="1684" y="810" width="38" height="28" fill="#2A1F45" />
-                    <rect x="1694" y="817" width="18" height="14" fill="#E8B65A" fillOpacity="0.9" />
-                    <polygon points="1674,810 1703,790 1732,810" fill="#1B1430" />
+                    <path d="M0,1080 L0,900 Q180,870 360,960 L540,1080 Z" fill="#241B1C" />
+                    <path d="M1920,1080 L1920,870 Q1710,850 1520,970 L1380,1080 Z" fill="#241B1C" />
+                    {/* Stone lantern on right (P2 Kurobeni/Shiny Rubber/Olden Amber) */}
+                    <rect x="1690" y="835" width="26" height="55" fill="#3D3539" />
+                    <rect x="1684" y="810" width="38" height="28" fill="#4F484F" />
+                    <rect x="1694" y="817" width="18" height="14" fill="#F0B569" fillOpacity="0.92" />
+                    <polygon points="1674,810 1703,790 1732,810" fill="#241B1C" />
                 </svg>
             );
         default:

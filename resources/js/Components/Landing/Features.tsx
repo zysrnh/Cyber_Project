@@ -115,10 +115,10 @@ export function Features({ mode }: FeaturesProps) {
                             </picture>
                         ) : (
                             <svg viewBox="0 0 80 130" className="w-full h-auto" aria-hidden="true">
-                                <line x1="40" y1="0" x2="40" y2="34" stroke="#92ABB1" strokeWidth="2" />
-                                <rect x="24" y="34" width="32" height="58" rx="6" fill="#CC6058" fillOpacity="0.85" stroke="#E8B65A" strokeWidth="1.5" />
-                                <ellipse cx="40" cy="63" rx="10" ry="18" fill="#E8B65A" fillOpacity="0.8" />
-                                <line x1="40" y1="92" x2="40" y2="115" stroke="#E8B65A" strokeWidth="2" />
+                                <line x1="40" y1="0" x2="40" y2="34" stroke="#766058" strokeWidth="2" />
+                                <rect x="24" y="34" width="32" height="58" rx="6" fill="#872408" fillOpacity="0.9" stroke="#F7D475" strokeWidth="1.5" />
+                                <ellipse cx="40" cy="63" rx="10" ry="18" fill="#F7D475" fillOpacity="0.85" />
+                                <line x1="40" y1="92" x2="40" y2="115" stroke="#F0B569" strokeWidth="2" />
                             </svg>
                         )}
                     </div>
@@ -177,10 +177,10 @@ export function Features({ mode }: FeaturesProps) {
 function CandleCluster() {
     return (
         <svg viewBox="0 0 60 60" className="w-12 h-12" aria-hidden="true">
-            <rect x="12" y="28" width="10" height="28" fill="#FAFDFE" fillOpacity="0.8" />
-            <ellipse cx="17" cy="22" rx="4" ry="7" fill="#E8B65A" />
-            <rect x="30" y="20" width="12" height="36" fill="#FAFDFE" fillOpacity="0.9" />
-            <ellipse cx="36" cy="14" rx="4.5" ry="8" fill="#E8B65A" />
+            <rect x="12" y="28" width="10" height="28" fill="#FFF8F1" fillOpacity="0.82" />
+            <ellipse cx="17" cy="22" rx="4" ry="7" fill="#F7D475" />
+            <rect x="30" y="20" width="12" height="36" fill="#FFF8F1" fillOpacity="0.92" />
+            <ellipse cx="36" cy="14" rx="4.5" ry="8" fill="#F7D475" />
         </svg>
     );
 }
@@ -188,21 +188,21 @@ function CandleCluster() {
 function FeaturesCharacterFallback() {
     return (
         <svg viewBox="0 0 560 400" className="w-full h-auto" aria-hidden="true">
-            {/* Shoji back panels */}
-            <rect x="40" y="20" width="480" height="310" fill="#2A1F45" stroke="#51395B" strokeWidth="2" />
-            <line x1="200" y1="20" x2="200" y2="330" stroke="#51395B" strokeWidth="1.5" />
-            <line x1="360" y1="20" x2="360" y2="330" stroke="#51395B" strokeWidth="1.5" />
-            <line x1="40" y1="120" x2="520" y2="120" stroke="#51395B" strokeWidth="1" />
-            <line x1="40" y1="220" x2="520" y2="220" stroke="#51395B" strokeWidth="1" />
+            {/* Shoji back panels (P1 wood + P2 slate) */}
+            <rect x="40" y="20" width="480" height="310" fill="#3D3539" stroke="#4A230E" strokeWidth="2" />
+            <line x1="200" y1="20" x2="200" y2="330" stroke="#4A230E" strokeWidth="1.5" />
+            <line x1="360" y1="20" x2="360" y2="330" stroke="#4A230E" strokeWidth="1.5" />
+            <line x1="40" y1="120" x2="520" y2="120" stroke="#4A230E" strokeWidth="1" />
+            <line x1="40" y1="220" x2="520" y2="220" stroke="#4A230E" strokeWidth="1" />
             {/* Seated silhouette */}
-            <circle cx="280" cy="145" r="34" fill="#1B1430" stroke="#8B4263" strokeWidth="1.5" />
-            <path d="M210,275 Q280,185 350,275 Z" fill="#1B1430" stroke="#8B4263" strokeWidth="1.5" />
+            <circle cx="280" cy="145" r="34" fill="#241B1C" stroke="#872408" strokeWidth="1.5" />
+            <path d="M210,275 Q280,185 350,275 Z" fill="#241B1C" stroke="#872408" strokeWidth="1.5" />
             {/* Card held in hand */}
-            <rect x="330" y="185" width="32" height="44" rx="3" fill="#3A2A55" stroke="#E8B65A" strokeWidth="1.5" />
-            {/* Low table */}
-            <rect x="130" y="275" width="300" height="16" rx="2" fill="#51395B" />
-            <rect x="160" y="291" width="14" height="45" fill="#3A2A55" />
-            <rect x="386" y="291" width="14" height="45" fill="#3A2A55" />
+            <rect x="330" y="185" width="32" height="44" rx="3" fill="#4A230E" stroke="#F7D475" strokeWidth="1.5" />
+            {/* Low wooden table (P1 Seal Brown & Drab Dark Brown) */}
+            <rect x="130" y="275" width="300" height="16" rx="2" fill="#4A230E" />
+            <rect x="160" y="291" width="14" height="45" fill="#403314" />
+            <rect x="386" y="291" width="14" height="45" fill="#403314" />
         </svg>
     );
 }

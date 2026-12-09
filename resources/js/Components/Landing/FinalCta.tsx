@@ -17,7 +17,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
             className="relative min-h-[88vh] w-full overflow-hidden snap-start flex items-center py-24 px-6 md:px-12"
             style={{
                 background:
-                    'linear-gradient(180deg, var(--l-night-2) 0%, #3A221D 60%, var(--l-night) 100%)',
+                    'linear-gradient(180deg, var(--l-night-2) 0%, var(--l-plum) 56%, var(--l-night) 100%)',
             }}
         >
             <Fireflies />
@@ -43,7 +43,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
                     <div className="pt-2">
                         <Link
                             href="/login"
-                            className="inline-flex items-center justify-center bg-[#FFF8F1] text-[var(--l-night)] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] rounded-[8px] px-7 py-3.5 shadow-[0_8px_24px_rgba(33,20,18,0.32)] hover:bg-[#FFF8F1]/90 transition-colors"
+                            className="inline-flex items-center justify-center bg-[#FFF8F1] text-[var(--l-night)] font-sans text-[11px] font-semibold uppercase tracking-[0.16em] rounded-[8px] px-7 py-3.5 shadow-[0_8px_24px_rgba(36,27,28,0.34)] hover:bg-[#FFF8F1]/90 transition-colors"
                         >
                             {pickText(landingContent.cta.button, mode)}
                         </Link>
@@ -65,16 +65,16 @@ export function FinalCta({ mode }: FinalCtaProps) {
                             </picture>
                         ) : (
                             <svg viewBox="0 0 300 400" className="h-full w-full" aria-hidden="true">
-                                <rect width="300" height="400" fill="#1B1430" />
-                                <rect x="14" y="14" width="272" height="372" rx="6" fill="none" stroke="#8B4263" strokeWidth="2" />
+                                <rect width="300" height="400" fill="#241B1C" />
+                                <rect x="14" y="14" width="272" height="372" rx="6" fill="none" stroke="#872408" strokeWidth="2" />
                                 {/* Fox mask silhouette */}
-                                <polygon points="150,110 105,155 120,210 150,230 180,210 195,155" fill="#FAFDFE" fillOpacity="0.9" />
-                                <polygon points="105,155 95,108 130,130" fill="#8B4263" />
-                                <polygon points="195,155 205,108 170,130" fill="#8B4263" />
-                                <circle cx="134" cy="175" r="4" fill="#1B1430" />
-                                <circle cx="166" cy="175" r="4" fill="#1B1430" />
-                                {/* Red lantern */}
-                                <rect x="136" y="255" width="28" height="42" rx="6" fill="#CC6058" stroke="#E8B65A" strokeWidth="1.5" />
+                                <polygon points="150,110 105,155 120,210 150,230 180,210 195,155" fill="#FFF8F1" fillOpacity="0.92" />
+                                <polygon points="105,155 95,108 130,130" fill="#872408" />
+                                <polygon points="195,155 205,108 170,130" fill="#872408" />
+                                <circle cx="134" cy="175" r="4" fill="#241B1C" />
+                                <circle cx="166" cy="175" r="4" fill="#241B1C" />
+                                {/* Warm lantern */}
+                                <rect x="136" y="255" width="28" height="42" rx="6" fill="#E2782F" stroke="#F7D475" strokeWidth="1.5" />
                             </svg>
                         )}
                     </div>
@@ -108,9 +108,9 @@ export function FinalCta({ mode }: FinalCtaProps) {
                     >
                         <path
                             d="M0,120 L0,65 Q240,30 480,82 T960,72 T1440,86 T1920,58 L1920,120 Z"
-                            fill="#1B1430"
+                            fill="#241B1C"
                         />
-                        <circle cx="1680" cy="72" r="5" fill="#E8B65A" fillOpacity="0.85" />
+                        <circle cx="1680" cy="72" r="5" fill="#F0B569" fillOpacity="0.9" />
                     </svg>
                 )}
             </div>

@@ -11,7 +11,7 @@ export interface NavbarProps {
 
 export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: NavbarProps) {
     return (
-        <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-6 md:px-12 flex items-center justify-between bg-gradient-to-b from-[rgba(33,20,18,0.48)] to-transparent">
+        <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-6 md:px-12 flex items-center justify-between bg-gradient-to-b from-[rgba(36,27,28,0.52)] to-transparent">
             <button
                 type="button"
                 onClick={() => onNavigate('hero')}
