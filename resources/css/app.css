@@ -80,11 +80,138 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mist-layer-slow {
-    animation: none;
+  .mist-layer-slow,
+  .landing-petal,
+  .landing-candle-glow,
+  .landing-lantern-sway,
+  .landing-float-card,
+  .landing-firefly {
+    animation: none !important;
   }
 
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   Scoped Landing Theme (.landing-theme) — Derived from DESIGN.md palette
+   ========================================================================== */
+.landing-scroll-root {
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+
+.landing-theme {
+  --l-sky-top: #F2B5B0;
+  --l-sky-mid: #C9A3C4;
+  --l-sky-low: #8E7FB0;
+  --l-night: #1B1430;
+  --l-night-2: #2A1F45;
+  --l-plum: #3A2A55;
+  --l-magenta: #8B4263;
+  --l-magenta-hover: #A4557B;
+  --l-magenta-light: #D98AB0;
+  --l-stamp: #CC6058;
+  --l-gold: #E8B65A;
+  --l-text: #FFFFFF;
+  --l-text-dim: rgba(255, 255, 255, 0.68);
+  color: var(--l-text);
+  background-color: var(--l-night);
+}
+
+@keyframes landingPetalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.78;
+  }
+  90% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(120px, 110vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes landingCandleGlow {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes landingLanternSway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes landingFloatCard {
+  0%,
+  100% {
+    transform: translateY(-8px);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes landingFirefly {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0);
+    opacity: 0.95;
+  }
+}
+
+.landing-petal {
+  animation-name: landingPetalFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.landing-candle-glow {
+  animation: landingCandleGlow 3s ease-in-out infinite;
+}
+
+.landing-lantern-sway {
+  transform-origin: top center;
+  animation: landingLanternSway 5s ease-in-out infinite;
+}
+
+.landing-float-card {
+  animation: landingFloatCard 6s ease-in-out infinite;
+}
+
+.landing-firefly {
+  animation-name: landingFirefly;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.landing-perspective {
+  perspective: 1200px;
+}
+
+.landing-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.landing-backface-hidden {
+  backface-visibility: hidden;
 }
