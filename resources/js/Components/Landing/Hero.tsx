@@ -34,7 +34,7 @@ export interface LayerAssetConfig {
 export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
-        src: '/landing/hero-sky.png?v=7',
+        src: '/landing/hero-sky.png?v=8',
         alt: 'Langit senja',
         scrollFactor: 0.02,
         mouseFactor: -0.55,
@@ -49,7 +49,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'sun',
-        src: '/landing/hero-sun.png?v=7',
+        src: '/landing/hero-sun.png?v=8',
         alt: 'Matahari senja',
         scrollFactor: 0.04,
         mouseFactor: -0.48,
@@ -63,7 +63,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'clouds',
-        src: '/landing/hero-clouds.png?v=7',
+        src: '/landing/hero-clouds.png?v=8',
         alt: 'Awan senja',
         scrollFactor: 0.07,
         mouseFactor: -0.40,
@@ -77,7 +77,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'mountain-center',
-        src: '/landing/hero-mountain-center.png?v=7',
+        src: '/landing/hero-mountain-center.png?v=8',
         alt: 'Puncak gunung salju tengah',
         scrollFactor: 0.10,
         mouseFactor: -0.32,
@@ -91,7 +91,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'mountain-left',
-        src: '/landing/hero-mountain-left.png?v=7',
+        src: '/landing/hero-mountain-left.png?v=8',
         alt: 'Puncak gunung salju kiri',
         scrollFactor: 0.13,
         mouseFactor: -0.18,
@@ -105,7 +105,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'mountain-right',
-        src: '/landing/hero-mountain-right.png?v=7',
+        src: '/landing/hero-mountain-right.png?v=8',
         alt: 'Puncak gunung salju kanan',
         scrollFactor: 0.16,
         mouseFactor: -0.05,
@@ -119,7 +119,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'ridge-left',
-        src: '/landing/hero-ridge-left.png?v=7',
+        src: '/landing/hero-ridge-left.png?v=8',
         alt: 'Lereng batu kiri',
         scrollFactor: 0.19,
         mouseFactor: 0.12,
@@ -133,36 +133,22 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'forest',
-        src: '/landing/hero-forest.png?v=7',
-        alt: 'Hutan pinus dan bonsai',
-        scrollFactor: 0.28,
-        mouseFactor: 0.72,
+        src: '/landing/hero-forest.png?v=8',
+        alt: 'Hutan pinus lembah',
+        scrollFactor: 0.23,
+        mouseFactor: 0.36,
         scrollX: 0,
-        scrollY: -64,
-        scrollScale: 1.07,
-        entranceY: 32,
-        entranceScale: 1.06,
-        entranceDelay: 0.24,
-        eager: true,
-    },
-    {
-        key: 'castle',
-        src: '/landing/hero-castle.png?v=7',
-        alt: 'Kastil Cybertavern',
-        scrollFactor: 0.28,
-        mouseFactor: 0.72,
-        scrollX: 0,
-        scrollY: -64,
-        scrollScale: 1.07,
-        entranceY: 32,
-        entranceScale: 1.06,
-        entranceDelay: 0.24,
+        scrollY: -28,
+        scrollScale: 1.045,
+        entranceY: 24,
+        entranceScale: 1.04,
+        entranceDelay: 0.22,
         eager: true,
     },
     {
         key: 'midground',
-        src: '/landing/hero-midground.png?v=7',
-        alt: 'Tebing tangga, kolam bangau, dan lentera batu',
+        src: '/landing/hero-midground.png?v=8',
+        alt: 'Kastil, tangga batu, kolam bangau, dan lentera',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
         scrollX: 0,
@@ -170,12 +156,12 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollScale: 1.07,
         entranceY: 32,
         entranceScale: 1.06,
-        entranceDelay: 0.24,
+        entranceDelay: 0.26,
         eager: true,
     },
     {
         key: 'bridge',
-        src: '/landing/hero-bridge.png?v=7',
+        src: '/landing/hero-bridge.png?v=8',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
@@ -184,7 +170,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollScale: 1.07,
         entranceY: 32,
         entranceScale: 1.06,
-        entranceDelay: 0.24,
+        entranceDelay: 0.26,
         eager: true,
     },
 ];
@@ -479,7 +465,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 }}
             />
 
-            {/* 11 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
+            {/* 10 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
             <div ref={worldZoomRef} className="pointer-events-none absolute inset-0 will-change-transform">
                 {HERO_LAYERS.map((layer, index) => (
                     <Fragment key={layer.key}>
