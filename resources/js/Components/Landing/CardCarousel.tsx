@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { FlipCard } from './FlipCard';
 import { TavernTableBackground } from './TavernTableBackground';
 import { useInView } from '@/hooks/useInView';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+
+const CONTROL_LABEL_TYPOGRAPHY = 'font-semibold uppercase tracking-[0.2em]';
+
+const NAV_BUTTON_CLASS =
+    'group inline-flex min-h-[44px] items-center gap-2 sm:gap-3 rounded-[4px] cursor-pointer shrink-0 transition-transform duration-200 active:scale-[0.96] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--l-gold)] focus-visible:outline-offset-[3px] disabled:opacity-35 disabled:cursor-not-allowed disabled:active:scale-100';
+
+const NAV_ICON_BOX_CLASS =
+    'h-7 w-7 rounded-[4px] border border-[var(--l-gold)]/60 bg-[var(--l-night)]/65 text-[var(--l-gold)] inline-flex items-center justify-center shrink-0 transition-[border-color,box-shadow,background-color] duration-200 group-hover:border-[var(--l-gold)] group-hover:shadow-[0_0_14px_rgba(247,212,117,0.35)] group-disabled:border-[var(--l-gold)]/60 group-disabled:shadow-none';
+
+const NAV_LABEL_CLASS = `hidden sm:inline text-[10px] ${CONTROL_LABEL_TYPOGRAPHY} text-[var(--l-gold)]/70 transition-colors duration-200 group-hover:text-[var(--l-gold)] group-disabled:text-[var(--l-gold)]/70`;
 
 export interface CardCarouselProps {
     mode: LandingMode;
@@ -263,7 +273,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                 {/* Gacha Summon Trigger (before reveal), Locked Notice (higher-tier), or Class Details (after reveal) */}
                 <div
                     aria-live="polite"
-                    className={`mt-4 min-h-[88px] flex flex-col items-center justify-center text-center px-2 transition-[transform,opacity] duration-700 delay-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    className={`mt-5 min-h-[60px] flex flex-col items-center justify-center text-center px-2 transition-[transform,opacity] duration-700 delay-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                     }`}
                 >
@@ -292,63 +302,64 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                             </p>
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center gap-3">
-                            <p className="text-xs sm:text-sm text-[var(--l-text-dim)]">
-                                {pickText(landingContent.classes.sealedPrompt, mode)}
-                            </p>
-                            <button
-                                type="button"
-                                disabled={isCenterRevealing}
-                                onClick={() => triggerGachaReveal(centerCard.id)}
-                                className={`group relative inline-flex min-h-[44px] items-center justify-center gap-3 rounded-[4px] border border-[var(--l-gold)]/90 bg-[#241B1C]/95 px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--l-gold)] shadow-tavern transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
-                                    isCenterRevealing
-                                        ? 'cursor-wait opacity-80'
-                                        : 'cursor-pointer hover:bg-[var(--l-magenta)] hover:border-[var(--l-gold)] hover:text-white active:scale-[0.98]'
-                                }`}
+                        <button
+                            type="button"
+                            disabled={isCenterRevealing}
+                            onClick={() => triggerGachaReveal(centerCard.id)}
+                            className={`group relative inline-flex min-h-[44px] items-center justify-center gap-3 rounded-[4px] border border-[var(--l-gold)]/90 bg-[var(--l-night)]/95 px-7 py-2.5 text-[11px] ${CONTROL_LABEL_TYPOGRAPHY} text-[var(--l-gold)] shadow-tavern transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
+                                isCenterRevealing
+                                    ? 'cursor-wait opacity-80'
+                                    : 'cursor-pointer hover:bg-[var(--l-magenta)] hover:border-[var(--l-gold)] hover:text-white active:scale-[0.98]'
+                            }`}
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-amber)]/40"
+                            />
+                            <svg
+                                viewBox="0 0 12 12"
+                                aria-hidden="true"
+                                className="h-2.5 w-2.5 text-current shrink-0"
                             >
-                                <span
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-amber)]/40"
-                                />
-                                <svg
-                                    viewBox="0 0 12 12"
-                                    aria-hidden="true"
-                                    className="h-2.5 w-2.5 text-current shrink-0"
-                                >
-                                    <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
-                                </svg>
-                                <span>
-                                    {isCenterRevealing
-                                        ? pickText(landingContent.classes.revealingCta, mode)
-                                        : pickText(landingContent.classes.revealCta, mode)}
-                                </span>
-                                <svg
-                                    viewBox="0 0 12 12"
-                                    aria-hidden="true"
-                                    className="h-2.5 w-2.5 text-current shrink-0"
-                                >
-                                    <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
-                                </svg>
-                            </button>
-                        </div>
+                                <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
+                            </svg>
+                            <span>
+                                {isCenterRevealing
+                                    ? pickText(landingContent.classes.revealingCta, mode)
+                                    : pickText(landingContent.classes.revealCta, mode)}
+                            </span>
+                            <svg
+                                viewBox="0 0 12 12"
+                                aria-hidden="true"
+                                className="h-2.5 w-2.5 text-current shrink-0"
+                            >
+                                <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
+                            </svg>
+                        </button>
                     )}
                 </div>
 
                 {/* Bottom Carousel Controls */}
                 <div
-                    className={`mt-6 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto transition-[transform,opacity] duration-700 delay-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    className={`mt-5 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto transition-[transform,opacity] duration-700 delay-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                     }`}
                 >
                     <button
                         type="button"
+                        aria-label={pickText(landingContent.classes.prev, mode)}
                         onClick={() => goTo(activeIndex - 1)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] rounded-sm"
+                        className={NAV_BUTTON_CLASS}
                     >
-                        <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors shrink-0">
-                            <ArrowLeft className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                        <span className={NAV_ICON_BOX_CLASS}>
+                            <ChevronLeft
+                                size={18}
+                                strokeWidth={1.5}
+                                className="transition-transform duration-200 group-hover:-translate-x-[2px] group-disabled:translate-x-0"
+                                aria-hidden="true"
+                            />
                         </span>
-                        <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em]">
+                        <span className={NAV_LABEL_CLASS}>
                             {pickText(landingContent.classes.prev, mode)}
                         </span>
                     </button>
@@ -370,18 +381,17 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                     aria-selected={isCurrent}
                                     aria-label={tabLabel}
                                     onClick={() => goTo(idx)}
-                                    className="inline-flex min-h-[44px] items-center justify-center px-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-tavern-cream rounded-sm"
+                                    className="inline-flex min-h-[44px] items-center justify-center px-0.5 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--l-gold)] focus-visible:outline-offset-[2px] rounded-sm"
                                 >
                                     <span
-                                        className="block h-[2px] w-2.5 sm:w-4 md:w-5 transition-colors duration-200"
+                                        className="block h-[2px] w-2.5 sm:w-4 md:w-5 transition-[background-color,width,box-shadow] duration-[250ms]"
                                         style={{
                                             backgroundColor: isCurrent
-                                                ? card.locked
-                                                    ? 'var(--l-amber)'
-                                                    : 'var(--l-magenta)'
-                                                : revealedMap[card.id]
-                                                  ? 'rgba(240, 181, 105, 0.55)'
-                                                  : 'rgba(255, 255, 255, 0.25)',
+                                                ? 'var(--l-gold)'
+                                                : 'rgba(240, 181, 105, 0.30)',
+                                            boxShadow: isCurrent
+                                                ? '0 0 8px rgba(247, 212, 117, 0.45)'
+                                                : 'none',
                                         }}
                                     />
                                 </button>
@@ -391,14 +401,20 @@ export function CardCarousel({ mode }: CardCarouselProps) {
 
                     <button
                         type="button"
+                        aria-label={pickText(landingContent.classes.next, mode)}
                         onClick={() => goTo(activeIndex + 1)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-3 text-white/85 hover:text-white transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] rounded-sm"
+                        className={NAV_BUTTON_CLASS}
                     >
-                        <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.16em]">
+                        <span className={NAV_LABEL_CLASS}>
                             {pickText(landingContent.classes.next, mode)}
                         </span>
-                        <span className="h-7 w-7 rounded-[4px] bg-[var(--l-magenta)] hover:bg-[var(--l-magenta-hover)] inline-flex items-center justify-center transition-colors shrink-0">
-                            <ArrowRight className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                        <span className={NAV_ICON_BOX_CLASS}>
+                            <ChevronRight
+                                size={18}
+                                strokeWidth={1.5}
+                                className="transition-transform duration-200 group-hover:translate-x-[2px] group-disabled:translate-x-0"
+                                aria-hidden="true"
+                            />
                         </span>
                     </button>
                 </div>
