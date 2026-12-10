@@ -28,65 +28,65 @@ export interface LayerAssetConfig {
 export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
-        src: '/landing/hero-sky.png',
+        src: '/landing/hero-sky.png?v=3',
         alt: 'Langit senja',
         scrollFactor: 0.05,
-        mouseFactor: -0.18,
+        mouseFactor: -0.55,
         eager: true,
         highPriority: true,
     },
     {
         key: 'mountains',
-        src: '/landing/hero-mountains.png',
+        src: '/landing/hero-mountains.png?v=3',
         alt: 'Pegunungan salju',
         scrollFactor: 0.1,
-        mouseFactor: 0.14,
+        mouseFactor: -0.25,
         eager: true,
     },
     {
         key: 'forest',
-        src: '/landing/hero-forest.png',
+        src: '/landing/hero-forest.png?v=3',
         alt: 'Hutan cemara berkabut',
         scrollFactor: 0.16,
-        mouseFactor: 0.34,
+        mouseFactor: 0.1,
         eager: true,
     },
     {
         key: 'temple',
-        src: '/landing/hero-temple.png',
+        src: '/landing/hero-temple.png?v=3',
         alt: 'Kastil fantasi di atas bukit',
         scrollFactor: 0.21,
-        mouseFactor: 0.56,
+        mouseFactor: 0.55,
         eager: true,
     },
     {
         key: 'bridge',
-        src: '/landing/hero-bridge.png',
+        src: '/landing/hero-bridge.png?v=3',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.26,
-        mouseFactor: 0.78,
+        mouseFactor: 0.85,
         eager: true,
     },
     {
         key: 'cranes',
-        src: '/landing/hero-cranes.png',
+        src: '/landing/hero-cranes.png?v=3',
         alt: 'Dua bangau putih di kolam',
         scrollFactor: 0.3,
-        mouseFactor: 0.92,
+        mouseFactor: 1.05,
         eager: true,
     },
     {
         key: 'foreground',
-        src: '/landing/hero-foreground.png',
+        src: '/landing/hero-foreground.png?v=3',
         alt: 'Batu dan lentera depan',
         scrollFactor: 0.4,
-        mouseFactor: 1.25,
+        mouseFactor: 1.45,
         eager: true,
     },
 ];
 
-// Overscan enough for max downward scroll lag (+84px), pointer shift (±50px foreground), and entrance zoom-in (0.92 -> 1.0)
-const HERO_LAYER_OVERSCAN = { top: '-15%', left: '-5.5%', right: '-5.5%', bottom: '-44px' } as const;
+// Compact overscan so full castle spires & composition stay unclipped below navbar while covering ±48px shift
+const HERO_LAYER_OVERSCAN = { top: '-4.5%', left: '-4%', right: '-4%', bottom: '-4.5%' } as const;
 
 export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
@@ -183,9 +183,9 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 const el = scrollLayerRefs.current[index];
                 if (!el) return;
 
-                // Far layers lag behind the page (move down up to +84px, covered by -14% top overscan)
+                // Midground neutral, far sky/peaks lag gently down (+24px) & foreground rushes up (-32px) within overscan
                 gsap.to(el, {
-                    y: Math.round((0.4 - layer.scrollFactor) * 240),
+                    y: Math.round((0.2 - layer.scrollFactor) * 160),
                     ease: 'none',
                     scrollTrigger: {
                         trigger: section,
@@ -243,11 +243,18 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
         const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.75, ease: 'power3.out' }) : null;
         const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.75, ease: 'power3.out' }) : null;
 
+        const worldEl = worldZoomRef.current;
+        if (worldEl) {
+            gsap.set(worldEl, { transformPerspective: 1400 });
+        }
+        const rotYTo = worldEl ? gsap.quickTo(worldEl, 'rotationY', { duration: 0.8, ease: 'power3.out' }) : null;
+        const rotXTo = worldEl ? gsap.quickTo(worldEl, 'rotationX', { duration: 0.8, ease: 'power3.out' }) : null;
+
         const handleMouseMove = (event: MouseEvent) => {
             const normX = event.clientX / window.innerWidth - 0.5;
             const normY = event.clientY / window.innerHeight - 0.5;
-            const maxShiftX = 40;
-            const maxShiftY = 22;
+            const maxShiftX = 48;
+            const maxShiftY = 26;
 
             xSetters.forEach((setter) => {
                 if (!setter) return;
@@ -256,8 +263,13 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             });
 
             if (titleXTo && titleYTo) {
-                titleXTo(normX * maxShiftX * 0.38);
-                titleYTo(normY * maxShiftY * 0.38);
+                titleXTo(normX * maxShiftX * 0.35);
+                titleYTo(normY * maxShiftY * 0.35);
+            }
+
+            if (rotYTo && rotXTo) {
+                rotYTo(normX * 2.2);
+                rotXTo(-normY * 1.4);
             }
         };
 
@@ -326,7 +338,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                                             onError={() =>
                                                 setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
                                             }
-                                            className="block h-full w-full object-cover object-bottom select-none"
+                                            className="block h-full w-full object-cover object-center select-none"
                                             style={layer.filter ? { filter: layer.filter } : undefined}
                                         />
                                     </picture>
