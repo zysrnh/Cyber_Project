@@ -21,6 +21,8 @@ export interface StagedTavernPropConfig {
     enterX: number;
     /** Initial off-settle Y translation (px) before landing on table */
     enterY: number;
+    /** Initial rotation (deg) before settling onto table */
+    enterRotate: number;
 }
 
 /**
@@ -35,9 +37,10 @@ export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
         top: 4.86,
         width: 17.77,
         anchor: 'top-left',
-        delayMs: 80,
-        enterX: -26,
-        enterY: -18,
+        delayMs: 100,
+        enterX: -95,
+        enterY: -55,
+        enterRotate: -10,
     },
     {
         id: 'bread-cluster',
@@ -46,9 +49,10 @@ export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
         top: 4.51,
         width: 16.31,
         anchor: 'top-right',
-        delayMs: 190,
-        enterX: 26,
-        enterY: -18,
+        delayMs: 240,
+        enterX: 95,
+        enterY: -55,
+        enterRotate: 9,
     },
     {
         id: 'pewter-mug',
@@ -57,9 +61,10 @@ export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
         top: 27.95,
         width: 10.25,
         anchor: 'top-left',
-        delayMs: 300,
-        enterX: -32,
-        enterY: 6,
+        delayMs: 380,
+        enterX: -110,
+        enterY: 16,
+        enterRotate: -12,
     },
     {
         id: 'candle',
@@ -68,9 +73,10 @@ export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
         top: 25.87,
         width: 10.16,
         anchor: 'top-right',
-        delayMs: 410,
-        enterX: 32,
-        enterY: 6,
+        delayMs: 520,
+        enterX: 110,
+        enterY: 16,
+        enterRotate: 8,
     },
     {
         id: 'map-cluster',
@@ -79,9 +85,10 @@ export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
         bottom: 0,
         width: 26.27,
         anchor: 'bottom-left',
-        delayMs: 520,
-        enterX: -22,
-        enterY: 26,
+        delayMs: 660,
+        enterX: -90,
+        enterY: 85,
+        enterRotate: -7,
     },
     {
         id: 'pouch',
@@ -90,9 +97,10 @@ export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
         bottom: 0,
         width: 15.43,
         anchor: 'bottom-right',
-        delayMs: 620,
-        enterX: 22,
-        enterY: 26,
+        delayMs: 800,
+        enterX: 90,
+        enterY: 85,
+        enterRotate: 10,
     },
 ];
 
@@ -125,12 +133,14 @@ export function TavernTableBackground() {
 
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (entry?.isIntersecting) {
+                if (!entry) return;
+                if (entry.intersectionRatio >= 0.28) {
                     setInView(true);
-                    observer.disconnect();
+                } else if (!entry.isIntersecting) {
+                    setInView(false);
                 }
             },
-            { threshold: 0.18 }
+            { threshold: [0, 0.28] }
         );
 
         observer.observe(sectionEl);
@@ -200,13 +210,17 @@ export function TavernTableBackground() {
                     >
                         <div className={`w-full scale-[0.72] md:scale-100 ${originClass}`}>
                             <div
-                                className="w-full transition-[transform,opacity] duration-[720ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform"
+                                className={`w-full transition-[transform,opacity] ${
+                                    inView
+                                        ? 'duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                        : 'duration-200 ease-out'
+                                } motion-reduce:transition-none will-change-transform`}
                                 style={{
                                     opacity: inView ? 1 : 0,
                                     transform: inView
-                                        ? 'translate3d(0px, 0px, 0px) scale(1)'
-                                        : `translate3d(${prop.enterX}px, ${prop.enterY}px, 0px) scale(1.05)`,
-                                    transitionDelay: `${prop.delayMs}ms`,
+                                        ? 'translate3d(0px, 0px, 0px) scale(1) rotate(0deg)'
+                                        : `translate3d(${prop.enterX}px, ${prop.enterY}px, 0px) scale(0.86) rotate(${prop.enterRotate}deg)`,
+                                    transitionDelay: inView ? `${prop.delayMs}ms` : '0ms',
                                 }}
                             >
                                 <img
@@ -226,13 +240,15 @@ export function TavernTableBackground() {
 
             {/* Layer 3: Warm candle ambient amber glow fading in cleanly as the candle lands */}
             <div
-                className="absolute transition-opacity duration-[900ms] ease-out motion-reduce:transition-none"
+                className={`absolute transition-opacity ${
+                    inView ? 'duration-[900ms]' : 'duration-200'
+                } ease-out motion-reduce:transition-none`}
                 style={{
                     left: '92.1%',
                     top: '33.5%',
                     transform: 'translate(-50%, -50%)',
                     opacity: inView ? 1 : 0,
-                    transitionDelay: '580ms',
+                    transitionDelay: inView ? '760ms' : '0ms',
                 }}
             >
                 <div
