@@ -25,6 +25,7 @@ export interface LayerAssetConfig {
     scrollScale: number;
     entranceY: number;
     entranceScale: number;
+    entranceDelay?: number;
     eager?: boolean;
     highPriority?: boolean;
     filter?: string;
@@ -101,39 +102,42 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         key: 'midground',
         src: '/landing/hero-midground.png?v=5',
         alt: 'Kastil, hutan pinus, dan kolam bangau',
-        scrollFactor: 0.23,
-        mouseFactor: 0.48,
+        scrollFactor: 0.28,
+        mouseFactor: 0.72,
         scrollX: 0,
-        scrollY: -38,
-        scrollScale: 1.04,
-        entranceY: 26,
-        entranceScale: 1.03,
+        scrollY: -64,
+        scrollScale: 1.07,
+        entranceY: 32,
+        entranceScale: 1.06,
+        entranceDelay: 0.25,
         eager: true,
     },
     {
         key: 'bridge',
         src: '/landing/hero-bridge.png?v=5',
         alt: 'Jembatan lengkung kayu',
-        scrollFactor: 0.27,
-        mouseFactor: 0.62,
+        scrollFactor: 0.29,
+        mouseFactor: 0.78,
         scrollX: 0,
-        scrollY: -52,
-        scrollScale: 1.06,
-        entranceY: 32,
-        entranceScale: 1.05,
+        scrollY: -68,
+        scrollScale: 1.075,
+        entranceY: 34,
+        entranceScale: 1.06,
+        entranceDelay: 0.25,
         eager: true,
     },
     {
         key: 'foreground',
         src: '/landing/hero-foreground.png?v=5',
         alt: 'Tebing dan bebatuan depan',
-        scrollFactor: 0.38,
-        mouseFactor: 1.35,
+        scrollFactor: 0.28,
+        mouseFactor: 0.72,
         scrollX: 0,
-        scrollY: -110,
-        scrollScale: 1.14,
-        entranceY: 44,
-        entranceScale: 1.12,
+        scrollY: -64,
+        scrollScale: 1.07,
+        entranceY: 32,
+        entranceScale: 1.06,
+        entranceDelay: 0.25,
         eager: true,
     },
 ];
@@ -229,7 +233,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                         scale: 1,
                         y: 0,
                         duration: 2.0,
-                        delay: index * 0.05,
+                        delay: layer.entranceDelay ?? index * 0.05,
                         ease: 'power3.out',
                     }
                 );
@@ -412,7 +416,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 }}
             />
 
-            {/* 5 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
+            {/* 8 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
             <div ref={worldZoomRef} className="pointer-events-none absolute inset-0 will-change-transform">
                 {HERO_LAYERS.map((layer, index) => (
                     <Fragment key={layer.key}>
