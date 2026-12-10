@@ -3,7 +3,6 @@ import { Head } from '@inertiajs/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { useParallax } from '@/hooks/useParallax';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { Navbar } from '@/Components/Landing/Navbar';
 import { TeleportLoader } from '@/Components/Landing/TeleportLoader';
@@ -25,9 +24,20 @@ export default function Landing() {
         if (typeof window === 'undefined') return true;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
-    const parallax = useParallax();
+    const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    });
     const activeSection = useActiveSection(SECTION_IDS);
     const lenisRef = useRef<Lenis | null>(null);
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const onChange = () => setReducedMotion(mediaQuery.matches);
+        onChange();
+        mediaQuery.addEventListener('change', onChange);
+        return () => mediaQuery.removeEventListener('change', onChange);
+    }, []);
 
     const handlePortalComplete = useCallback(() => {
         setPortalDone(true);
@@ -41,7 +51,7 @@ export default function Landing() {
     }, []);
 
     useEffect(() => {
-        if (parallax.reducedMotion) {
+        if (reducedMotion) {
             return;
         }
 
@@ -68,28 +78,28 @@ export default function Landing() {
             lenis.destroy();
             lenisRef.current = null;
         };
-    }, [parallax.reducedMotion]);
+    }, [reducedMotion]);
 
     useEffect(() => {
-        if (!lenisRef.current || parallax.reducedMotion) return;
+        if (!lenisRef.current || reducedMotion) return;
         if (portalDone) {
             lenisRef.current.start();
         } else {
             lenisRef.current.stop();
         }
-    }, [portalDone, parallax.reducedMotion]);
+    }, [portalDone, reducedMotion]);
 
     const handleNavigate = (sectionId: string) => {
         const target = document.getElementById(sectionId);
         if (!target) return;
 
-        if (lenisRef.current && !parallax.reducedMotion) {
+        if (lenisRef.current && !reducedMotion) {
             lenisRef.current.scrollTo(target, { duration: 1.1 });
             return;
         }
 
         target.scrollIntoView({
-            behavior: parallax.reducedMotion ? 'auto' : 'smooth',
+            behavior: reducedMotion ? 'auto' : 'smooth',
             block: 'start',
         });
     };
@@ -113,7 +123,7 @@ export default function Landing() {
                 />
 
                 <main>
-                    <Hero mode={mode} parallax={parallax} entranceReady={portalDone} />
+                    <Hero mode={mode} reducedMotion={reducedMotion} entranceReady={portalDone} />
                     <Features mode={mode} />
                     <CardCarousel mode={mode} />
                     <FinalCta mode={mode} />

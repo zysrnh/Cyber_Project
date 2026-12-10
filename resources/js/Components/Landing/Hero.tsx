@@ -2,7 +2,6 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { ParallaxState } from '@/hooks/useParallax';
 import { Petals } from './Petals';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
@@ -10,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export interface HeroProps {
     mode: LandingMode;
-    parallax: ParallaxState;
+    reducedMotion: boolean;
     entranceReady?: boolean;
 }
 
@@ -34,7 +33,7 @@ export interface LayerAssetConfig {
 export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
-        src: '/landing/hero-sky.png?v=8',
+        src: '/landing/hero-sky.webp?v=1',
         alt: 'Langit senja',
         scrollFactor: 0.02,
         mouseFactor: -0.55,
@@ -49,7 +48,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'sun',
-        src: '/landing/hero-sun.png?v=8',
+        src: '/landing/hero-sun.webp?v=1',
         alt: 'Matahari senja',
         scrollFactor: 0.04,
         mouseFactor: -0.48,
@@ -63,7 +62,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'clouds',
-        src: '/landing/hero-clouds.png?v=8',
+        src: '/landing/hero-clouds.webp?v=1',
         alt: 'Awan senja',
         scrollFactor: 0.07,
         mouseFactor: -0.40,
@@ -77,7 +76,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'mountain-center',
-        src: '/landing/hero-mountain-center.png?v=8',
+        src: '/landing/hero-mountain-center.webp?v=1',
         alt: 'Puncak gunung salju tengah',
         scrollFactor: 0.10,
         mouseFactor: -0.32,
@@ -91,7 +90,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'mountain-left',
-        src: '/landing/hero-mountain-left.png?v=8',
+        src: '/landing/hero-mountain-left.webp?v=1',
         alt: 'Puncak gunung salju kiri',
         scrollFactor: 0.13,
         mouseFactor: -0.18,
@@ -105,7 +104,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'mountain-right',
-        src: '/landing/hero-mountain-right.png?v=8',
+        src: '/landing/hero-mountain-right.webp?v=1',
         alt: 'Puncak gunung salju kanan',
         scrollFactor: 0.16,
         mouseFactor: -0.05,
@@ -119,7 +118,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'ridge-left',
-        src: '/landing/hero-ridge-left.png?v=8',
+        src: '/landing/hero-ridge-left.webp?v=1',
         alt: 'Lereng batu kiri',
         scrollFactor: 0.19,
         mouseFactor: 0.12,
@@ -133,7 +132,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'forest',
-        src: '/landing/hero-forest.png?v=8',
+        src: '/landing/hero-forest.webp?v=1',
         alt: 'Hutan pinus lembah',
         scrollFactor: 0.23,
         mouseFactor: 0.36,
@@ -147,7 +146,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'midground',
-        src: '/landing/hero-midground.png?v=9',
+        src: '/landing/hero-midground.webp?v=1',
         alt: 'Kastil, tangga batu, kolam bangau, dan lentera',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
@@ -161,7 +160,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'bridge',
-        src: '/landing/hero-bridge.png?v=8',
+        src: '/landing/hero-bridge.webp?v=1',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
@@ -178,9 +177,9 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
 // Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
 const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
-export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
+export function Hero({ mode, reducedMotion, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
-    const [heroReady, setHeroReady] = useState<boolean>(() => parallax.reducedMotion);
+    const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion);
     const sectionRef = useRef<HTMLElement | null>(null);
     const worldZoomRef = useRef<HTMLDivElement | null>(null);
     const titleZoomRef = useRef<HTMLDivElement | null>(null);
@@ -195,7 +194,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const mistRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        if (parallax.reducedMotion) {
+        if (reducedMotion) {
             setHeroReady(true);
             return;
         }
@@ -219,14 +218,14 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             cancelled = true;
             window.clearTimeout(fallbackTimer);
         };
-    }, [parallax.reducedMotion]);
+    }, [reducedMotion]);
 
     useEffect(() => {
         const worldEl = worldZoomRef.current;
         const titleEl = titleZoomRef.current;
         if (!worldEl) return;
 
-        if (parallax.reducedMotion) {
+        if (reducedMotion) {
             gsap.set(worldEl, { scale: 1 });
             HERO_LAYERS.forEach((_, index) => {
                 const el = entranceLayerRefs.current[index];
@@ -289,13 +288,18 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
         }, sectionRef);
 
         return () => ctx.revert();
-    }, [entranceReady, parallax.reducedMotion]);
+    }, [entranceReady, reducedMotion]);
 
     useEffect(() => {
         const section = sectionRef.current;
-        if (!section || parallax.reducedMotion) {
+        if (!section || reducedMotion) {
             return;
         }
+
+        let cloudsTween: gsap.core.Tween | null = null;
+        let sunTween: gsap.core.Tween | null = null;
+        let mistTween: gsap.core.Tween | null = null;
+        let heroInView = true;
 
         const ctx = gsap.context(() => {
             HERO_LAYERS.forEach((layer, index) => {
@@ -318,7 +322,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             });
 
             if (cloudsDriftRef.current) {
-                gsap.fromTo(
+                cloudsTween = gsap.fromTo(
                     cloudsDriftRef.current,
                     { x: -24 },
                     {
@@ -332,7 +336,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             }
 
             if (sunPulseRef.current) {
-                gsap.fromTo(
+                sunTween = gsap.fromTo(
                     sunPulseRef.current,
                     { scale: 1, opacity: 0.92, transformOrigin: '71.5% 22.4%' },
                     {
@@ -347,7 +351,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             }
 
             if (mistRef.current) {
-                gsap.fromTo(
+                mistTween = gsap.fromTo(
                     mistRef.current,
                     { x: -24, opacity: 0.28 },
                     {
@@ -394,6 +398,25 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             }
         }, section);
 
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry) return;
+                if (entry.isIntersecting) {
+                    heroInView = true;
+                    cloudsTween?.resume();
+                    sunTween?.resume();
+                    mistTween?.resume();
+                } else {
+                    heroInView = false;
+                    cloudsTween?.pause();
+                    sunTween?.pause();
+                    mistTween?.pause();
+                }
+            },
+            { threshold: 0 }
+        );
+        observer.observe(section);
+
         const xSetters = HERO_LAYERS.map((layer, index) => {
             const el = mouseLayerRefs.current[index];
             return el
@@ -410,6 +433,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
         const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.85, ease: 'power3.out' }) : null;
 
         const handleMouseMove = (event: MouseEvent) => {
+            if (!heroInView) return;
             const normX = event.clientX / window.innerWidth - 0.5;
             const normY = event.clientY / window.innerHeight - 0.5;
             const maxShiftX = 80;
@@ -430,10 +454,11 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
         window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
         return () => {
+            observer.disconnect();
             window.removeEventListener('mousemove', handleMouseMove);
             ctx.revert();
         };
-    }, [parallax.reducedMotion]);
+    }, [reducedMotion]);
 
     return (
         <section
@@ -465,8 +490,8 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 }}
             />
 
-            {/* 10 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
-            <div ref={worldZoomRef} className="pointer-events-none absolute inset-0 will-change-transform">
+            {/* 10 Custom Full-HD WebP Parallax Illustration Layers inside camera zoom-in stage */}
+            <div ref={worldZoomRef} className="pointer-events-none absolute inset-0">
                 {HERO_LAYERS.map((layer, index) => (
                     <Fragment key={layer.key}>
                         <div
@@ -480,7 +505,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                                 ref={(el) => {
                                     entranceLayerRefs.current[index] = el;
                                 }}
-                                className="h-full w-full will-change-transform"
+                                className="h-full w-full"
                             >
                                 <div
                                     ref={(el) => {
@@ -497,13 +522,18 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                                                       ? sunPulseRef
                                                       : undefined
                                             }
-                                            className="h-full w-full will-change-transform"
+                                            className={`h-full w-full${
+                                                layer.key === 'clouds' || layer.key === 'sun'
+                                                    ? ' will-change-transform'
+                                                    : ''
+                                            }`}
                                         >
                                             <picture className="block h-full w-full">
                                                 <img
                                                     src={layer.src}
                                                     alt={layer.alt}
                                                     loading={layer.eager ? 'eager' : 'lazy'}
+                                                    decoding="async"
                                                     fetchPriority={layer.highPriority ? 'high' : undefined}
                                                     onError={() =>
                                                         setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
@@ -574,7 +604,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                     <div ref={titleParallaxRef} className="w-full will-change-transform">
                         <div
                             ref={titleZoomRef}
-                            className={`w-full flex flex-col items-center will-change-transform transition-opacity duration-500 ease-out ${
+                            className={`w-full flex flex-col items-center transition-opacity duration-500 ease-out ${
                                 heroReady ? 'opacity-100' : 'opacity-0'
                             }`}
                         >

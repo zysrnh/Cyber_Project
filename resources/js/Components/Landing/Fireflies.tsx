@@ -19,12 +19,14 @@ export function Fireflies() {
             {ORBS.map((orb, idx) => (
                 <span
                     key={idx}
-                    className="landing-firefly absolute rounded-full bg-[var(--l-gold)] blur-[6px]"
+                    className="landing-firefly absolute rounded-full"
                     style={{
                         left: orb.left,
                         top: orb.top,
-                        width: `${orb.size}px`,
-                        height: `${orb.size}px`,
+                        width: `${Math.round(orb.size * 2.2)}px`,
+                        height: `${Math.round(orb.size * 2.2)}px`,
+                        background:
+                            'radial-gradient(circle, var(--l-gold) 0%, rgba(247,212,117,0.45) 45%, transparent 72%)',
                         animationDuration: orb.duration,
                         animationDelay: orb.delay,
                     }}

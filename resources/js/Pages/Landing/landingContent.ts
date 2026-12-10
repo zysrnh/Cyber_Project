@@ -51,10 +51,10 @@ const UNKNOWN_STATS: CardStats = { top: '?', right: '?', bottom: '?', left: '?' 
 
 function cardLayers(id: string): Pick<ClassCardItem, 'imageFront' | 'imageBg' | 'imageChar' | 'imageFrame'> {
     return {
-        imageFront: `/landing/cards/${id}.png`,
-        imageBg: `/landing/cards/layers/${id}-bg.png`,
-        imageChar: `/landing/cards/layers/${id}-char.png`,
-        imageFrame: `/landing/cards/layers/${id}-frame.png`,
+        imageFront: `/landing/cards/${id}.webp`,
+        imageBg: `/landing/cards/layers/${id}-bg.webp`,
+        imageChar: `/landing/cards/layers/${id}-char.webp`,
+        imageFrame: `/landing/cards/layers/${id}-frame.webp`,
     };
 }
 
@@ -406,7 +406,7 @@ export const landingContent = {
                     rpg: 'Kartu tingkat tinggi masih disegel dengan tanda tanya untuk pemula. Kuasai kelas Basic terlebih dahulu untuk membukanya.',
                     normal: 'Tingkatan Advance dan Expert baru terlihat setelah menyelesaikan proyek Basic dan evaluasi awal.',
                 },
-                imageFront: '/landing/cards/unknown.png',
+                imageFront: '/landing/cards/unknown.webp',
             },
         ] as ClassCardItem[],
     },
