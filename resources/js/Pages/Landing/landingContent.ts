@@ -7,6 +7,17 @@ export interface DualText {
     normal: string;
 }
 
+export interface QuestNoticeItem {
+    id: string;
+    tag: DualText;
+    title: DualText;
+    stamp: DualText;
+    summary: DualText;
+    tiltDeg: number;
+    motif: 'scroll' | 'blade' | 'crest' | 'shield' | 'seal' | 'crown';
+    urgent?: boolean;
+}
+
 export interface CardStats {
     top: number | string;
     right: number | string;
@@ -107,6 +118,92 @@ export const landingContent = {
         },
         platformsRow1: ['Web', 'Windows', 'macOS', 'Linux'],
         platformsRow2: ['iPhone', 'Android', 'iPad'],
+        questBoard: {
+            boardTitle: {
+                rpg: 'Pratinjau Papan Misi Tavern',
+                normal: 'Pratinjau Papan Tugas PKL',
+            },
+            hint: {
+                rpg: 'Pilih lembar misi pada papan untuk membaca detail tugas.',
+                normal: 'Pilih kartu tugas pada papan untuk membaca detail tahapan.',
+            },
+            items: [
+                {
+                    id: 'daily-quest',
+                    tag: { rpg: 'Misi Harian', normal: 'Laporan Harian' },
+                    title: { rpg: 'Daily Quest', normal: 'Progres Harian' },
+                    stamp: { rpg: 'HARIAN', normal: 'HARIAN' },
+                    summary: {
+                        rpg: 'Catat perkembangan harian langsung di Tavern tanpa chat terpisah untuk mengumpulkan EXP misi.',
+                        normal: 'Catat progres pengerjaan harian secara terpusat langsung melalui sistem tanpa laporan chat terpisah.',
+                    },
+                    tiltDeg: -1.8,
+                    motif: 'scroll',
+                },
+                {
+                    id: 'training',
+                    tag: { rpg: 'Pelatihan', normal: 'Latihan Modul' },
+                    title: { rpg: 'Arena Latihan', normal: 'Tugas Fondasi' },
+                    stamp: { rpg: 'AKTIF', normal: 'AKTIF' },
+                    summary: {
+                        rpg: 'Latih dasar CRUD web, struktur antarmuka, dan logika kode bertahap sebelum tantangan kelas.',
+                        normal: 'Kerjakan latihan antarmuka dan pengolahan data web bertahap bersama arahan mentor.',
+                    },
+                    tiltDeg: 1.4,
+                    motif: 'blade',
+                },
+                {
+                    id: 'main-project',
+                    tag: { rpg: 'Misi Utama', normal: 'Proyek Utama' },
+                    title: { rpg: 'Proyek Unik Minat', normal: 'Aplikasi Kuesioner' },
+                    stamp: { rpg: 'UTAMA', normal: 'UTAMA' },
+                    summary: {
+                        rpg: 'Setiap Traveler mendapat proyek web unik berbasis kuesioner minat untuk dikerjakan dari tahap awal.',
+                        normal: 'Setiap siswa mengerjakan aplikasi web spesifik sesuai hasil kuesioner topik dan minat masing-masing.',
+                    },
+                    tiltDeg: -0.9,
+                    motif: 'crest',
+                    urgent: true,
+                },
+                {
+                    id: 'class-seal',
+                    tag: { rpg: 'Kelas Awal', normal: 'Tahap Basic' },
+                    title: { rpg: 'Kontrak Rank C', normal: 'Proyek Tingkat Dasar' },
+                    stamp: { rpg: 'BASIC', normal: 'BASIC' },
+                    summary: {
+                        rpg: 'Mulai dari segel dasar Warrior, Swordsman, atau Squire sebelum membuka kelas tingkat tinggi.',
+                        normal: 'Fokus menuntaskan target tahap Basic sebelum dapat melanjutkan ke tingkatan proyek lanjutan.',
+                    },
+                    tiltDeg: 1.8,
+                    motif: 'shield',
+                },
+                {
+                    id: 'mentor-review',
+                    tag: { rpg: 'Evaluasi Guild', normal: 'Tinjauan Mentor' },
+                    title: { rpg: 'Verifikasi Pembina', normal: 'Ulasan Pembimbing' },
+                    stamp: { rpg: 'TINJAU', normal: 'TINJAU' },
+                    summary: {
+                        rpg: 'Setiap progres dipantau dan dinilai langsung oleh mentor serta pembina sekolah secara transparan.',
+                        normal: 'Pembina sekolah dan mentor memantau capaian serta memberi evaluasi langsung di tiap tahapan.',
+                    },
+                    tiltDeg: -1.2,
+                    motif: 'seal',
+                },
+                {
+                    id: 'boss-battle',
+                    tag: { rpg: 'Ujian Puncak', normal: 'Evaluasi Akhir' },
+                    title: { rpg: 'Boss Battle', normal: 'Penilaian Utama' },
+                    stamp: { rpg: 'FINAL', normal: 'FINAL' },
+                    summary: {
+                        rpg: 'Hadapi Boss Battle untuk naik tingkat dan memperebutkan Golden Ticket sebagai jalur prioritas rekrutmen.',
+                        normal: 'Ikuti evaluasi akhir bersama penilai utama untuk menentukan kelulusan unggulan dan rekomendasi kerja.',
+                    },
+                    tiltDeg: 1.5,
+                    motif: 'crown',
+                    urgent: true,
+                },
+            ] as QuestNoticeItem[],
+        },
     },
     classes: {
         eyebrow: {
