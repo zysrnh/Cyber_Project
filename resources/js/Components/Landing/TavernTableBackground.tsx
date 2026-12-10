@@ -1,362 +1,148 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export interface TavernPropConfig {
+export interface StagedTavernPropConfig {
     id: string;
     src: string;
-    /** Center X position across section (0-100%) */
-    x: number;
-    /** Center Y position down section (0-100%) */
-    y: number;
+    /** Horizontal position (%) from left (unless anchor='bottom-right') */
+    left?: number;
+    /** Horizontal position (%) from right when anchor='bottom-right' */
+    right?: number;
+    /** Vertical position (%) from top (unless anchor starts with 'bottom') */
+    top?: number;
+    /** Vertical position (%) from bottom when anchored to bottom edge */
+    bottom?: number;
     /** Rendered width relative to section width (%) */
     width: number;
-    /** Static rotation in degrees (-8 to 8 for scattered coins) */
-    rotate: number;
-    /** Pointer parallax shift strength in px (moves opposite to clean plate) */
-    mouseStrength: number;
-    /** Total vertical scroll travel across section in px */
-    scrollRange: number;
-    /** Hidden below 768px to keep mobile edges calm */
-    isSmallCoin?: boolean;
+    /** Edge anchor so corner-cropped items stay flush at any screen aspect ratio */
+    anchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+    /** Staggered entrance delay in ms once section scrolls into view */
+    delayMs: number;
+    /** Initial off-settle X translation (px) before landing on table */
+    enterX: number;
+    /** Initial off-settle Y translation (px) before landing on table */
+    enterY: number;
 }
 
 /**
- * Single tweakable config for all tavern table border props.
- * Adjust x / y / width / rotate / mouseStrength / scrollRange directly here.
+ * Single config array for all 6 sliced tavern tabletop prop clusters.
+ * Coordinates match the exact 1024x576 studio layout proportions over table-clean.webp.
  */
-export const TAVERN_TABLE_PROPS: TavernPropConfig[] = [
+export const STAGED_TAVERN_PROPS: StagedTavernPropConfig[] = [
     {
-        id: 'tankard',
-        src: '/landing/tavern/props/tankard.webp',
-        x: 12,
-        y: 15,
-        width: 12,
-        rotate: 0,
-        mouseStrength: 22,
-        scrollRange: 56,
+        id: 'tankard-group',
+        src: '/landing/tavern/staged/tankard-group.webp',
+        left: 5.57,
+        top: 4.86,
+        width: 17.77,
+        anchor: 'top-left',
+        delayMs: 80,
+        enterX: -26,
+        enterY: -18,
     },
     {
-        id: 'coin-gold-1',
-        src: '/landing/tavern/props/coin-gold-1.webp',
-        x: 21,
-        y: 9,
-        width: 3,
-        rotate: -5,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
+        id: 'bread-cluster',
+        src: '/landing/tavern/staged/bread-cluster.webp',
+        left: 77.54,
+        top: 4.51,
+        width: 16.31,
+        anchor: 'top-right',
+        delayMs: 190,
+        enterX: 26,
+        enterY: -18,
     },
     {
         id: 'pewter-mug',
-        src: '/landing/tavern/props/pewter-mug.webp',
-        x: 7,
-        y: 36,
-        width: 9,
-        rotate: 0,
-        mouseStrength: 22,
-        scrollRange: 56,
-    },
-    {
-        id: 'coin-silver-1',
-        src: '/landing/tavern/props/coin-silver-1.webp',
-        x: 79.5,
-        y: 8,
-        width: 3,
-        rotate: 6,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'coin-silver-2',
-        src: '/landing/tavern/props/coin-silver-2.webp',
-        x: 81.5,
-        y: 11.5,
-        width: 3,
-        rotate: -4,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'bread',
-        src: '/landing/tavern/props/bread.webp',
-        x: 89.5,
-        y: 14,
-        width: 8,
-        rotate: 0,
-        mouseStrength: 22,
-        scrollRange: 56,
+        src: '/landing/tavern/staged/pewter-mug.webp',
+        left: 1.95,
+        top: 27.95,
+        width: 10.25,
+        anchor: 'top-left',
+        delayMs: 300,
+        enterX: -32,
+        enterY: 6,
     },
     {
         id: 'candle',
-        src: '/landing/tavern/props/candle.webp',
-        x: 92,
-        y: 34,
-        width: 10,
-        rotate: 0,
-        mouseStrength: 30,
-        scrollRange: 70,
+        src: '/landing/tavern/staged/candle.webp',
+        left: 87.01,
+        top: 25.87,
+        width: 10.16,
+        anchor: 'top-right',
+        delayMs: 410,
+        enterX: 32,
+        enterY: 6,
     },
     {
-        id: 'coin-silver-3',
-        src: '/landing/tavern/props/coin-silver-3.webp',
-        x: 6,
-        y: 68,
-        width: 3,
-        rotate: 7,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'coin-gold-2',
-        src: '/landing/tavern/props/coin-gold-2.webp',
-        x: 17,
-        y: 80,
-        width: 3,
-        rotate: -7,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'coin-bronze-1',
-        src: '/landing/tavern/props/coin-bronze-1.webp',
-        x: 22,
-        y: 90,
-        width: 3,
-        rotate: 5,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'coin-bronze-2',
-        src: '/landing/tavern/props/coin-bronze-2.webp',
-        x: 24.5,
-        y: 91,
-        width: 3,
-        rotate: -3,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'coin-gold-3',
-        src: '/landing/tavern/props/coin-gold-3.webp',
-        x: 19.5,
-        y: 96,
-        width: 3,
-        rotate: 8,
-        mouseStrength: 14,
-        scrollRange: 44,
-        isSmallCoin: true,
-    },
-    {
-        id: 'map',
-        src: '/landing/tavern/props/map.webp',
-        x: 7,
-        y: 86,
-        width: 19,
-        rotate: 0,
-        mouseStrength: 14,
-        scrollRange: 46,
+        id: 'map-cluster',
+        src: '/landing/tavern/staged/map-cluster.webp',
+        left: 0,
+        bottom: 0,
+        width: 26.27,
+        anchor: 'bottom-left',
+        delayMs: 520,
+        enterX: -22,
+        enterY: 26,
     },
     {
         id: 'pouch',
-        src: '/landing/tavern/props/pouch.webp',
-        x: 92.5,
-        y: 86,
-        width: 13,
-        rotate: 0,
-        mouseStrength: 14,
-        scrollRange: 46,
+        src: '/landing/tavern/staged/pouch.webp',
+        right: 0,
+        bottom: 0,
+        width: 15.43,
+        anchor: 'bottom-right',
+        delayMs: 620,
+        enterX: 22,
+        enterY: 26,
     },
 ];
 
-const PLATE_CONFIG = {
-    src: '/landing/tavern/table-clean.webp',
-    baseScale: 1.12,
-    mouseStrength: 8,
-    scrollRange: 40,
-} as const;
+const CLEAN_PLATE_SRC = '/landing/tavern/table-clean.webp';
+const PROP_DROP_SHADOW = 'drop-shadow(0 8px 12px rgba(0, 0, 0, 0.62))';
 
-const CANDLE_GLOW_CONFIG = {
-    x: 92,
-    y: 34,
-    mouseStrength: 30,
-    scrollRange: 70,
-} as const;
-
-const PROP_DROP_SHADOW = 'drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55))';
-const LERP_FACTOR = 0.08;
-const MOBILE_BREAKPOINT = 768;
-
-function clamp(value: number, min: number, max: number): number {
-    return Math.min(max, Math.max(min, value));
-}
+const ORIGIN_CLASS_MAP: Record<NonNullable<StagedTavernPropConfig['anchor']>, string> = {
+    'top-left': 'origin-top-left',
+    'top-right': 'origin-top-right',
+    'bottom-left': 'origin-bottom-left',
+    'bottom-right': 'origin-bottom-right',
+};
 
 export function TavernTableBackground() {
     const rootRef = useRef<HTMLDivElement | null>(null);
-    const plateRef = useRef<HTMLDivElement | null>(null);
-    const propRefs = useRef<Array<HTMLDivElement | null>>([]);
-    const glowRef = useRef<HTMLDivElement | null>(null);
+    const [inView, setInView] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    });
 
     useEffect(() => {
-        const rootEl = rootRef.current;
-        const sectionEl = rootEl?.parentElement ?? null;
-        if (!rootEl || !sectionEl) return;
-
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let reducedMotion = mediaQuery.matches;
-        let isMobile = window.innerWidth < MOBILE_BREAKPOINT;
-        let isInView = false;
-        let rafId: number | null = null;
-
-        let targetMouseX = 0;
-        let targetMouseY = 0;
-        let currentMouseX = 0;
-        let currentMouseY = 0;
-
-        let targetScroll = 0;
-        let currentScroll = 0;
-
-        const computeScrollOffset = (): number => {
-            const rect = sectionEl.getBoundingClientRect();
-            const vh = window.innerHeight || 1;
-            const totalTravel = vh + rect.height;
-            if (totalTravel <= 0) return 0;
-            const progress = clamp((vh - rect.top) / totalTravel, 0, 1);
-            return progress - 0.5;
-        };
-
-        const applyTransforms = (mx: number, my: number, sc: number) => {
-            const mouseFactor = reducedMotion || isMobile ? 0 : 1;
-            const scrollFactor = reducedMotion ? 0 : isMobile ? 0.5 : 1;
-
-            if (plateRef.current) {
-                const px = mx * PLATE_CONFIG.mouseStrength * mouseFactor;
-                const py =
-                    my * PLATE_CONFIG.mouseStrength * mouseFactor +
-                    sc * PLATE_CONFIG.scrollRange * scrollFactor;
-                plateRef.current.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0px) scale(${PLATE_CONFIG.baseScale})`;
-            }
-
-            // Props move OPPOSITE to clean plate pointer motion for clear spatial depth
-            TAVERN_TABLE_PROPS.forEach((prop, idx) => {
-                const el = propRefs.current[idx];
-                if (!el) return;
-                const x = -mx * prop.mouseStrength * mouseFactor;
-                const y =
-                    -my * prop.mouseStrength * mouseFactor +
-                    sc * prop.scrollRange * scrollFactor;
-                el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) rotate(${prop.rotate}deg)`;
-            });
-
-            if (glowRef.current) {
-                const gx = -mx * CANDLE_GLOW_CONFIG.mouseStrength * mouseFactor;
-                const gy =
-                    -my * CANDLE_GLOW_CONFIG.mouseStrength * mouseFactor +
-                    sc * CANDLE_GLOW_CONFIG.scrollRange * scrollFactor;
-                glowRef.current.style.transform = `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0px)`;
-            }
-        };
-
-        const stopLoop = () => {
-            if (rafId !== null) {
-                window.cancelAnimationFrame(rafId);
-                rafId = null;
-            }
-        };
-
-        const tick = () => {
-            rafId = null;
-            if (reducedMotion || !isInView) return;
-
-            targetScroll = computeScrollOffset();
-
-            currentMouseX += (targetMouseX - currentMouseX) * LERP_FACTOR;
-            currentMouseY += (targetMouseY - currentMouseY) * LERP_FACTOR;
-            currentScroll += (targetScroll - currentScroll) * LERP_FACTOR;
-
-            applyTransforms(currentMouseX, currentMouseY, currentScroll);
-            rafId = window.requestAnimationFrame(tick);
-        };
-
-        const ensureLoop = () => {
-            if (reducedMotion || !isInView || rafId !== null) return;
-            rafId = window.requestAnimationFrame(tick);
-        };
-
-        const handleMouseMove = (event: MouseEvent) => {
-            if (reducedMotion || isMobile || !isInView) return;
-            targetMouseX = clamp((event.clientX / (window.innerWidth || 1)) * 2 - 1, -1, 1);
-            targetMouseY = clamp((event.clientY / (window.innerHeight || 1)) * 2 - 1, -1, 1);
-        };
-
-        const handleResize = () => {
-            isMobile = window.innerWidth < MOBILE_BREAKPOINT;
-            if (isMobile) {
-                targetMouseX = 0;
-                targetMouseY = 0;
-            }
-            if (reducedMotion) {
-                applyTransforms(0, 0, 0);
-            }
-        };
-
-        const handleMotionChange = (event: MediaQueryListEvent) => {
-            reducedMotion = event.matches;
-            if (reducedMotion) {
-                stopLoop();
-                targetMouseX = 0;
-                targetMouseY = 0;
-                currentMouseX = 0;
-                currentMouseY = 0;
-                currentScroll = 0;
-                applyTransforms(0, 0, 0);
-            } else if (isInView) {
-                targetScroll = computeScrollOffset();
-                currentScroll = targetScroll;
-                ensureLoop();
-            }
-        };
-
-        // Initialize static transforms cleanly at mount
-        if (reducedMotion) {
-            applyTransforms(0, 0, 0);
-        } else {
-            targetScroll = computeScrollOffset();
-            currentScroll = targetScroll;
-            applyTransforms(0, 0, currentScroll);
+        if (mediaQuery.matches) {
+            setInView(true);
+            return;
         }
 
+        const sectionEl = rootRef.current?.parentElement ?? null;
+        if (!sectionEl) return;
+
         const observer = new IntersectionObserver(
-            (entries) => {
-                const entry = entries[0];
-                if (!entry) return;
-                isInView = entry.isIntersecting;
-                if (isInView && !reducedMotion) {
-                    targetScroll = computeScrollOffset();
-                    ensureLoop();
-                } else {
-                    stopLoop();
+            ([entry]) => {
+                if (entry?.isIntersecting) {
+                    setInView(true);
+                    observer.disconnect();
                 }
             },
-            { rootMargin: '120px 0px' }
+            { threshold: 0.18 }
         );
+
         observer.observe(sectionEl);
 
-        window.addEventListener('mousemove', handleMouseMove, { passive: true });
-        window.addEventListener('resize', handleResize, { passive: true });
-        mediaQuery.addEventListener('change', handleMotionChange);
+        const onMotionChange = (event: MediaQueryListEvent) => {
+            if (event.matches) setInView(true);
+        };
+        mediaQuery.addEventListener('change', onMotionChange);
 
         return () => {
-            stopLoop();
             observer.disconnect();
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('resize', handleResize);
-            mediaQuery.removeEventListener('change', handleMotionChange);
+            mediaQuery.removeEventListener('change', onMotionChange);
         };
     }, []);
 
@@ -388,74 +174,75 @@ export function TavernTableBackground() {
                 }
             `}</style>
 
-            {/* Layer 1: Aged dark walnut oak clean plate (scaled 1.12 so edges stay hidden during parallax) */}
-            <div
-                ref={plateRef}
-                className="absolute inset-0 will-change-transform"
-                style={{ transform: `translate3d(0px, 0px, 0px) scale(${PLATE_CONFIG.baseScale})` }}
-            >
-                <img
-                    src={PLATE_CONFIG.src}
-                    alt=""
-                    decoding="async"
-                    draggable={false}
-                    className="block h-full w-full object-cover"
-                />
-            </div>
+            {/* Layer 1: Grounded aged walnut oak clean table plate */}
+            <img
+                src={CLEAN_PLATE_SRC}
+                alt=""
+                decoding="async"
+                draggable={false}
+                className="block h-full w-full object-cover"
+            />
 
-            {/* Layer 2: Border & corner tabletop props moving opposite to the table plate */}
-            {TAVERN_TABLE_PROPS.map((prop, index) => (
-                <div
-                    key={prop.id}
-                    className={`absolute ${prop.isSmallCoin ? 'hidden md:block' : ''}`}
-                    style={{
-                        left: `${prop.x}%`,
-                        top: `${prop.y}%`,
-                        width: `${prop.width}%`,
-                        transform: 'translate(-50%, -50%)',
-                    }}
-                >
-                    <div className="w-full scale-[0.7] md:scale-100 origin-center">
-                        <div
-                            ref={(el) => {
-                                propRefs.current[index] = el;
-                            }}
-                            className="w-full will-change-transform"
-                            style={{ transform: `translate3d(0px, 0px, 0px) rotate(${prop.rotate}deg)` }}
-                        >
-                            <img
-                                src={prop.src}
-                                alt=""
-                                decoding="async"
-                                loading="lazy"
-                                draggable={false}
-                                className="block h-auto w-full"
-                                style={{ filter: PROP_DROP_SHADOW }}
-                            />
+            {/* Layer 2: Staggered scroll-reveal tabletop prop clusters */}
+            {STAGED_TAVERN_PROPS.map((prop) => {
+                const originClass = prop.anchor ? ORIGIN_CLASS_MAP[prop.anchor] : 'origin-center';
+                return (
+                    <div
+                        key={prop.id}
+                        className="absolute"
+                        style={{
+                            left: prop.left !== undefined ? `${prop.left}%` : undefined,
+                            right: prop.right !== undefined ? `${prop.right}%` : undefined,
+                            top: prop.top !== undefined ? `${prop.top}%` : undefined,
+                            bottom: prop.bottom !== undefined ? `${prop.bottom}%` : undefined,
+                            width: `${prop.width}%`,
+                        }}
+                    >
+                        <div className={`w-full scale-[0.72] md:scale-100 ${originClass}`}>
+                            <div
+                                className="w-full transition-[transform,opacity] duration-[720ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform"
+                                style={{
+                                    opacity: inView ? 1 : 0,
+                                    transform: inView
+                                        ? 'translate3d(0px, 0px, 0px) scale(1)'
+                                        : `translate3d(${prop.enterX}px, ${prop.enterY}px, 0px) scale(1.05)`,
+                                    transitionDelay: `${prop.delayMs}ms`,
+                                }}
+                            >
+                                <img
+                                    src={prop.src}
+                                    alt=""
+                                    decoding="async"
+                                    loading="lazy"
+                                    draggable={false}
+                                    className="block h-auto w-full"
+                                    style={{ filter: PROP_DROP_SHADOW }}
+                                />
+                            </div>
                         </div>
                     </div>
-                </div>
-            ))}
+                );
+            })}
 
-            {/* Layer 3: Candle ambient amber glow with subtle irregular screen-blended flicker */}
+            {/* Layer 3: Warm candle ambient amber glow fading in cleanly as the candle lands */}
             <div
-                className="absolute"
+                className="absolute transition-opacity duration-[900ms] ease-out motion-reduce:transition-none"
                 style={{
-                    left: `${CANDLE_GLOW_CONFIG.x}%`,
-                    top: `${CANDLE_GLOW_CONFIG.y}%`,
+                    left: '92.1%',
+                    top: '33.5%',
                     transform: 'translate(-50%, -50%)',
+                    opacity: inView ? 1 : 0,
+                    transitionDelay: '580ms',
                 }}
             >
-                <div ref={glowRef} className="will-change-transform" style={{ transform: 'translate3d(0px, 0px, 0px)' }}>
-                    <div
-                        className="h-[46vw] max-h-[540px] min-h-[260px] aspect-square tavern-candle-flicker"
-                        style={{
-                            background:
-                                'radial-gradient(circle, rgba(212, 161, 90, 0.35) 0%, rgba(212, 161, 90, 0.14) 44%, transparent 72%)',
-                            mixBlendMode: 'screen',
-                        }}
-                    />
-                </div>
+                <div
+                    className="h-[46vw] max-h-[540px] min-h-[260px] aspect-square tavern-candle-flicker"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(212, 161, 90, 0.34) 0%, rgba(212, 161, 90, 0.14) 44%, transparent 72%)',
+                        mixBlendMode: 'screen',
+                    }}
+                />
             </div>
 
             {/* Layer 4: Soft dark vignette framing outer edges */}
@@ -475,7 +262,7 @@ export function TavernTableBackground() {
                 }}
             />
 
-            {/* Layer 6: Faint warm center spotlight behind the middle card */}
+            {/* Layer 6: Faint warm center light behind the center card */}
             <div
                 className="absolute inset-0"
                 style={{

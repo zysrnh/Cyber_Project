@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { FlipCard } from './FlipCard';
 import { TavernTableBackground } from './TavernTableBackground';
+import { useInView } from '@/hooks/useInView';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface CardCarouselProps {
@@ -72,10 +73,12 @@ export function CardCarousel({ mode }: CardCarouselProps) {
     const isCenterLocked = Boolean(centerCard.locked);
     const isCenterRevealed = !isCenterLocked && Boolean(revealedMap[centerCard.id]);
     const isCenterRevealing = revealingId === centerCard.id;
+    const { ref: sectionRef, inView } = useInView<HTMLElement>(0.18);
 
     return (
         <section
             id="classes"
+            ref={sectionRef}
             className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-16 md:py-20 px-4 md:px-12"
             style={{ backgroundColor: 'var(--l-plum)' }}
             onTouchStart={(e) => {
@@ -93,7 +96,11 @@ export function CardCarousel({ mode }: CardCarouselProps) {
             <TavernTableBackground />
 
             <div className="relative z-10 w-full max-w-6xl mx-auto">
-                <header className="text-center mb-8 space-y-2">
+                <header
+                    className={`text-center mb-8 space-y-2 transition-[transform,opacity] duration-700 delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                        inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                    }`}
+                >
                     <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--l-magenta-light)]">
                         {pickText(landingContent.classes.eyebrow, mode)}
                     </p>
@@ -106,14 +113,18 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                 </header>
 
                 {/* 3D Carousel Stage with Atmospheric RPG Summon Altar */}
-                <div className="relative flex items-center justify-center py-4 sm:py-6">
-                    {/* Soft radial vignette dissolving seamlessly into section background (no hard box) */}
+                <div
+                    className={`relative flex items-center justify-center py-4 sm:py-6 transition-[transform,opacity] duration-700 delay-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                        inView ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-[0.98]'
+                    }`}
+                >
+                    {/* Soft oval ambient shadow melting seamlessly into the wooden table planks */}
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-[-6%] top-1/2 -translate-y-1/2 h-[112%] rounded-full"
+                        className="pointer-events-none absolute -inset-x-[10%] -inset-y-[16%]"
                         style={{
                             background:
-                                'radial-gradient(ellipse 64% 56% at 50% 50%, rgba(24, 15, 11, 0.56) 0%, rgba(42, 22, 13, 0.28) 52%, rgba(74, 35, 14, 0) 82%)',
+                                'radial-gradient(ellipse 56% 52% at 50% 54%, rgba(12, 6, 3, 0.62) 0%, rgba(12, 6, 3, 0.28) 54%, transparent 80%)',
                         }}
                     />
 
@@ -252,7 +263,9 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                 {/* Gacha Summon Trigger (before reveal), Locked Notice (higher-tier), or Class Details (after reveal) */}
                 <div
                     aria-live="polite"
-                    className="mt-4 min-h-[88px] flex flex-col items-center justify-center text-center px-2"
+                    className={`mt-4 min-h-[88px] flex flex-col items-center justify-center text-center px-2 transition-[transform,opacity] duration-700 delay-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                        inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                    }`}
                 >
                     {isCenterLocked ? (
                         <div className="max-w-xl space-y-2 scene-fade-in">
@@ -322,7 +335,11 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                 </div>
 
                 {/* Bottom Carousel Controls */}
-                <div className="mt-6 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto">
+                <div
+                    className={`mt-6 flex items-center justify-between gap-2 sm:gap-4 max-w-3xl mx-auto transition-[transform,opacity] duration-700 delay-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                        inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                    }`}
+                >
                     <button
                         type="button"
                         onClick={() => goTo(activeIndex - 1)}
