@@ -20,6 +20,10 @@ export interface LayerAssetConfig {
     alt: string;
     scrollFactor: number;
     mouseFactor: number;
+    scrollY: number;
+    scrollScale: number;
+    entranceY: number;
+    entranceScale: number;
     eager?: boolean;
     highPriority?: boolean;
     filter?: string;
@@ -31,7 +35,11 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-sky.png?v=4',
         alt: 'Langit senja',
         scrollFactor: 0.04,
-        mouseFactor: -0.25,
+        mouseFactor: -0.65,
+        scrollY: 40,
+        scrollScale: 0.98,
+        entranceY: 0,
+        entranceScale: 1.04,
         eager: true,
         highPriority: true,
     },
@@ -40,7 +48,11 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-mountains.png?v=4',
         alt: 'Pegunungan salju',
         scrollFactor: 0.12,
-        mouseFactor: 0.1,
+        mouseFactor: -0.2,
+        scrollY: 22,
+        scrollScale: 0.99,
+        entranceY: 12,
+        entranceScale: 1.03,
         eager: true,
     },
     {
@@ -48,7 +60,11 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-midground.png?v=4',
         alt: 'Kastil, hutan pinus, dan kolam bangau',
         scrollFactor: 0.22,
-        mouseFactor: 0.45,
+        mouseFactor: 0.48,
+        scrollY: -14,
+        scrollScale: 1.01,
+        entranceY: 24,
+        entranceScale: 1.02,
         eager: true,
     },
     {
@@ -56,7 +72,11 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-bridge.png?v=4',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.26,
-        mouseFactor: 0.56,
+        mouseFactor: 0.62,
+        scrollY: -24,
+        scrollScale: 1.02,
+        entranceY: 30,
+        entranceScale: 1.04,
         eager: true,
     },
     {
@@ -64,13 +84,17 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-foreground.png?v=4',
         alt: 'Tebing dan bebatuan depan',
         scrollFactor: 0.36,
-        mouseFactor: 0.88,
+        mouseFactor: 1.35,
+        scrollY: -68,
+        scrollScale: 1.06,
+        entranceY: 42,
+        entranceScale: 1.12,
         eager: true,
     },
 ];
 
-// Compact overscan so full castle spires & composition stay unclipped below navbar while covering ±48px shift
-const HERO_LAYER_OVERSCAN = { top: '-4.5%', left: '-4%', right: '-4%', bottom: '-4.5%' } as const;
+// Wide overscan covering ±54px foreground pointer shift, ±14px sky drift, and fly-through scroll depth
+const HERO_LAYER_OVERSCAN = { top: '-6%', left: '-6%', right: '-6%', bottom: '-8%' } as const;
 
 export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
@@ -82,7 +106,10 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const veilRef = useRef<HTMLDivElement | null>(null);
     const textRef = useRef<HTMLDivElement | null>(null);
     const scrollLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
+    const entranceLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
     const mouseLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
+    const skyDriftRef = useRef<HTMLDivElement | null>(null);
+    const mistRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         if (parallax.reducedMotion) {
@@ -118,30 +145,55 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
 
         if (parallax.reducedMotion) {
             gsap.set(worldEl, { scale: 1 });
+            HERO_LAYERS.forEach((_, index) => {
+                const el = entranceLayerRefs.current[index];
+                if (el) gsap.set(el, { scale: 1, y: 0 });
+            });
             if (titleEl) gsap.set(titleEl, { scale: 1, opacity: 1 });
             return;
         }
 
         if (!entranceReady) {
-            gsap.set(worldEl, { scale: 0.92, transformOrigin: '50% 54%' });
-            if (titleEl) gsap.set(titleEl, { scale: 0.86, opacity: 0 });
+            gsap.set(worldEl, { scale: 0.96, transformOrigin: '50% 54%' });
+            HERO_LAYERS.forEach((layer, index) => {
+                const el = entranceLayerRefs.current[index];
+                if (el) gsap.set(el, { scale: layer.entranceScale, y: layer.entranceY });
+            });
+            if (titleEl) gsap.set(titleEl, { scale: 0.88, opacity: 0 });
             return;
         }
 
         const ctx = gsap.context(() => {
             gsap.fromTo(
                 worldEl,
-                { scale: 0.92, transformOrigin: '50% 54%' },
+                { scale: 0.96, transformOrigin: '50% 54%' },
                 {
                     scale: 1,
-                    duration: 2.1,
+                    duration: 2.0,
                     ease: 'power3.out',
                 }
             );
+
+            HERO_LAYERS.forEach((layer, index) => {
+                const el = entranceLayerRefs.current[index];
+                if (!el) return;
+                gsap.fromTo(
+                    el,
+                    { scale: layer.entranceScale, y: layer.entranceY },
+                    {
+                        scale: 1,
+                        y: 0,
+                        duration: 2.0,
+                        delay: index * 0.05,
+                        ease: 'power3.out',
+                    }
+                );
+            });
+
             if (titleEl) {
                 gsap.fromTo(
                     titleEl,
-                    { scale: 0.86, opacity: 0 },
+                    { scale: 0.88, opacity: 0 },
                     {
                         scale: 1,
                         opacity: 1,
@@ -167,9 +219,10 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 const el = scrollLayerRefs.current[index];
                 if (!el) return;
 
-                // Smooth scroll depth across 5 native HD layers inside overscan bounds
+                // Fly-through scroll depth: far layers linger behind (+y) while foreground surges & scales
                 gsap.to(el, {
-                    y: Math.round((0.2 - layer.scrollFactor) * 110),
+                    y: layer.scrollY,
+                    scale: layer.scrollScale,
                     ease: 'none',
                     scrollTrigger: {
                         trigger: section,
@@ -179,6 +232,35 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                     },
                 });
             });
+
+            if (skyDriftRef.current) {
+                gsap.fromTo(
+                    skyDriftRef.current,
+                    { x: -14 },
+                    {
+                        x: 14,
+                        duration: 18,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'sine.inOut',
+                    }
+                );
+            }
+
+            if (mistRef.current) {
+                gsap.fromTo(
+                    mistRef.current,
+                    { x: -24, opacity: 0.28 },
+                    {
+                        x: 24,
+                        opacity: 0.48,
+                        duration: 14,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'sine.inOut',
+                    }
+                );
+            }
 
             if (veilRef.current) {
                 gsap.fromTo(
@@ -217,21 +299,21 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             return el
                 ? {
                       factor: layer.mouseFactor,
-                      xTo: gsap.quickTo(el, 'x', { duration: 0.85, ease: 'power3.out' }),
-                      yTo: gsap.quickTo(el, 'y', { duration: 0.85, ease: 'power3.out' }),
+                      xTo: gsap.quickTo(el, 'x', { duration: 0.75, ease: 'power3.out' }),
+                      yTo: gsap.quickTo(el, 'y', { duration: 0.75, ease: 'power3.out' }),
                   }
                 : null;
         });
 
         const titleEl = titleParallaxRef.current;
-        const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.9, ease: 'power3.out' }) : null;
-        const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.9, ease: 'power3.out' }) : null;
+        const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.85, ease: 'power3.out' }) : null;
+        const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.85, ease: 'power3.out' }) : null;
 
         const handleMouseMove = (event: MouseEvent) => {
             const normX = event.clientX / window.innerWidth - 0.5;
             const normY = event.clientY / window.innerHeight - 0.5;
-            const maxShiftX = 34;
-            const maxShiftY = 18;
+            const maxShiftX = 80;
+            const maxShiftY = 38;
 
             xSetters.forEach((setter) => {
                 if (!setter) return;
@@ -240,8 +322,8 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             });
 
             if (titleXTo && titleYTo) {
-                titleXTo(normX * maxShiftX * 0.28);
-                titleYTo(normY * maxShiftY * 0.28);
+                titleXTo(normX * maxShiftX * 0.3);
+                titleYTo(normY * maxShiftY * 0.3);
             }
         };
 
@@ -296,34 +378,47 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                         >
                             <div
                                 ref={(el) => {
-                                    mouseLayerRefs.current[index] = el;
+                                    entranceLayerRefs.current[index] = el;
                                 }}
                                 className="h-full w-full will-change-transform"
                             >
-                                {!missingLayers[layer.key] ? (
-                                    <picture className="block h-full w-full">
-                                        <img
-                                            src={layer.src}
-                                            alt={layer.alt}
-                                            loading={layer.eager ? 'eager' : 'lazy'}
-                                            fetchPriority={layer.highPriority ? 'high' : undefined}
-                                            onError={() =>
-                                                setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
-                                            }
-                                            className="block h-full w-full object-cover object-center select-none"
-                                            style={layer.filter ? { filter: layer.filter } : undefined}
-                                        />
-                                    </picture>
-                                ) : (
-                                    <HeroLayerSvgFallback layerKey={layer.key} />
-                                )}
+                                <div
+                                    ref={(el) => {
+                                        mouseLayerRefs.current[index] = el;
+                                    }}
+                                    className="h-full w-full will-change-transform"
+                                >
+                                    {!missingLayers[layer.key] ? (
+                                        <div
+                                            ref={layer.key === 'sky' ? skyDriftRef : undefined}
+                                            className="h-full w-full will-change-transform"
+                                        >
+                                            <picture className="block h-full w-full">
+                                                <img
+                                                    src={layer.src}
+                                                    alt={layer.alt}
+                                                    loading={layer.eager ? 'eager' : 'lazy'}
+                                                    fetchPriority={layer.highPriority ? 'high' : undefined}
+                                                    onError={() =>
+                                                        setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
+                                                    }
+                                                    className="block h-full w-full object-cover object-center select-none"
+                                                    style={layer.filter ? { filter: layer.filter } : undefined}
+                                                />
+                                            </picture>
+                                        </div>
+                                    ) : (
+                                        <HeroLayerSvgFallback layerKey={layer.key} />
+                                    )}
+                                </div>
                             </div>
                         </div>
 
                         {layer.key === 'mountains' && (
                             <div
+                                ref={mistRef}
                                 aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 bottom-[16%] h-[28%] opacity-35"
+                                className="pointer-events-none absolute inset-x-0 bottom-[16%] h-[28%] opacity-35 will-change-transform"
                                 style={{
                                     background:
                                         'radial-gradient(ellipse 65% 55% at 52% 60%, rgba(247,212,117,0.22) 0%, rgba(226,120,47,0.10) 48%, transparent 80%)',
