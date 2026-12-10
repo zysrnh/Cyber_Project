@@ -147,7 +147,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'midground',
-        src: '/landing/hero-midground.png?v=8',
+        src: '/landing/hero-midground.png?v=9',
         alt: 'Kastil, tangga batu, kolam bangau, dan lentera',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
