@@ -28,59 +28,43 @@ export interface LayerAssetConfig {
 export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
-        src: '/landing/hero-sky.png?v=3',
+        src: '/landing/hero-sky.png?v=4',
         alt: 'Langit senja',
-        scrollFactor: 0.05,
-        mouseFactor: -0.12,
+        scrollFactor: 0.04,
+        mouseFactor: -0.25,
         eager: true,
         highPriority: true,
     },
     {
         key: 'mountains',
-        src: '/landing/hero-mountains.png?v=3',
+        src: '/landing/hero-mountains.png?v=4',
         alt: 'Pegunungan salju',
-        scrollFactor: 0.1,
-        mouseFactor: 0.06,
+        scrollFactor: 0.12,
+        mouseFactor: 0.1,
         eager: true,
     },
     {
-        key: 'forest',
-        src: '/landing/hero-forest.png?v=3',
-        alt: 'Hutan cemara berkabut',
-        scrollFactor: 0.16,
-        mouseFactor: 0.18,
-        eager: true,
-    },
-    {
-        key: 'temple',
-        src: '/landing/hero-temple.png?v=3',
-        alt: 'Kastil fantasi di atas bukit',
-        scrollFactor: 0.21,
-        mouseFactor: 0.34,
+        key: 'midground',
+        src: '/landing/hero-midground.png?v=4',
+        alt: 'Kastil, hutan pinus, dan kolam bangau',
+        scrollFactor: 0.22,
+        mouseFactor: 0.45,
         eager: true,
     },
     {
         key: 'bridge',
-        src: '/landing/hero-bridge.png?v=3',
+        src: '/landing/hero-bridge.png?v=4',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.26,
-        mouseFactor: 0.42,
-        eager: true,
-    },
-    {
-        key: 'cranes',
-        src: '/landing/hero-cranes.png?v=3',
-        alt: 'Dua bangau putih di kolam',
-        scrollFactor: 0.3,
-        mouseFactor: 0.48,
+        mouseFactor: 0.56,
         eager: true,
     },
     {
         key: 'foreground',
-        src: '/landing/hero-foreground.png?v=3',
-        alt: 'Batu dan lentera depan',
-        scrollFactor: 0.4,
-        mouseFactor: 0.62,
+        src: '/landing/hero-foreground.png?v=4',
+        alt: 'Tebing dan bebatuan depan',
+        scrollFactor: 0.36,
+        mouseFactor: 0.88,
         eager: true,
     },
 ];
@@ -183,9 +167,9 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 const el = scrollLayerRefs.current[index];
                 if (!el) return;
 
-                // Subtle balanced scroll lag keeping connected bridge/stairs intact inside overscan
+                // Smooth scroll depth across 5 native HD layers inside overscan bounds
                 gsap.to(el, {
-                    y: Math.round((0.2 - layer.scrollFactor) * 90),
+                    y: Math.round((0.2 - layer.scrollFactor) * 110),
                     ease: 'none',
                     scrollTrigger: {
                         trigger: section,
@@ -233,21 +217,21 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             return el
                 ? {
                       factor: layer.mouseFactor,
-                      xTo: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3.out' }),
-                      yTo: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3.out' }),
+                      xTo: gsap.quickTo(el, 'x', { duration: 0.85, ease: 'power3.out' }),
+                      yTo: gsap.quickTo(el, 'y', { duration: 0.85, ease: 'power3.out' }),
                   }
                 : null;
         });
 
         const titleEl = titleParallaxRef.current;
-        const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.95, ease: 'power3.out' }) : null;
-        const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.95, ease: 'power3.out' }) : null;
+        const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.9, ease: 'power3.out' }) : null;
+        const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.9, ease: 'power3.out' }) : null;
 
         const handleMouseMove = (event: MouseEvent) => {
             const normX = event.clientX / window.innerWidth - 0.5;
             const normY = event.clientY / window.innerHeight - 0.5;
-            const maxShiftX = 26;
-            const maxShiftY = 14;
+            const maxShiftX = 34;
+            const maxShiftY = 18;
 
             xSetters.forEach((setter) => {
                 if (!setter) return;
@@ -256,8 +240,8 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             });
 
             if (titleXTo && titleYTo) {
-                titleXTo(normX * maxShiftX * 0.26);
-                titleYTo(normY * maxShiftY * 0.26);
+                titleXTo(normX * maxShiftX * 0.28);
+                titleYTo(normY * maxShiftY * 0.28);
             }
         };
 
@@ -299,7 +283,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 }}
             />
 
-            {/* 7 Parallax Illustration Layers inside camera zoom-in stage */}
+            {/* 5 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
             <div ref={worldZoomRef} className="pointer-events-none absolute inset-0 will-change-transform">
                 {HERO_LAYERS.map((layer, index) => (
                     <Fragment key={layer.key}>
@@ -336,7 +320,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                             </div>
                         </div>
 
-                        {layer.key === 'forest' && (
+                        {layer.key === 'mountains' && (
                             <div
                                 aria-hidden="true"
                                 className="pointer-events-none absolute inset-x-0 bottom-[16%] h-[28%] opacity-35"
@@ -469,6 +453,7 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     />
                 </svg>
             );
+        case 'midground':
         case 'temple':
             return (
                 <svg
