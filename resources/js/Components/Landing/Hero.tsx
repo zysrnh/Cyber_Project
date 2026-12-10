@@ -31,7 +31,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-sky.png?v=3',
         alt: 'Langit senja',
         scrollFactor: 0.05,
-        mouseFactor: -0.55,
+        mouseFactor: -0.12,
         eager: true,
         highPriority: true,
     },
@@ -40,7 +40,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-mountains.png?v=3',
         alt: 'Pegunungan salju',
         scrollFactor: 0.1,
-        mouseFactor: -0.25,
+        mouseFactor: 0.06,
         eager: true,
     },
     {
@@ -48,7 +48,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-forest.png?v=3',
         alt: 'Hutan cemara berkabut',
         scrollFactor: 0.16,
-        mouseFactor: 0.1,
+        mouseFactor: 0.18,
         eager: true,
     },
     {
@@ -56,7 +56,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-temple.png?v=3',
         alt: 'Kastil fantasi di atas bukit',
         scrollFactor: 0.21,
-        mouseFactor: 0.55,
+        mouseFactor: 0.34,
         eager: true,
     },
     {
@@ -64,7 +64,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-bridge.png?v=3',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.26,
-        mouseFactor: 0.85,
+        mouseFactor: 0.42,
         eager: true,
     },
     {
@@ -72,7 +72,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-cranes.png?v=3',
         alt: 'Dua bangau putih di kolam',
         scrollFactor: 0.3,
-        mouseFactor: 1.05,
+        mouseFactor: 0.48,
         eager: true,
     },
     {
@@ -80,7 +80,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         src: '/landing/hero-foreground.png?v=3',
         alt: 'Batu dan lentera depan',
         scrollFactor: 0.4,
-        mouseFactor: 1.45,
+        mouseFactor: 0.62,
         eager: true,
     },
 ];
@@ -183,9 +183,9 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 const el = scrollLayerRefs.current[index];
                 if (!el) return;
 
-                // Midground neutral, far sky/peaks lag gently down (+24px) & foreground rushes up (-32px) within overscan
+                // Subtle balanced scroll lag keeping connected bridge/stairs intact inside overscan
                 gsap.to(el, {
-                    y: Math.round((0.2 - layer.scrollFactor) * 160),
+                    y: Math.round((0.2 - layer.scrollFactor) * 90),
                     ease: 'none',
                     scrollTrigger: {
                         trigger: section,
@@ -233,28 +233,21 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             return el
                 ? {
                       factor: layer.mouseFactor,
-                      xTo: gsap.quickTo(el, 'x', { duration: 0.65, ease: 'power3.out' }),
-                      yTo: gsap.quickTo(el, 'y', { duration: 0.65, ease: 'power3.out' }),
+                      xTo: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3.out' }),
+                      yTo: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3.out' }),
                   }
                 : null;
         });
 
         const titleEl = titleParallaxRef.current;
-        const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.75, ease: 'power3.out' }) : null;
-        const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.75, ease: 'power3.out' }) : null;
-
-        const worldEl = worldZoomRef.current;
-        if (worldEl) {
-            gsap.set(worldEl, { transformPerspective: 1400 });
-        }
-        const rotYTo = worldEl ? gsap.quickTo(worldEl, 'rotationY', { duration: 0.8, ease: 'power3.out' }) : null;
-        const rotXTo = worldEl ? gsap.quickTo(worldEl, 'rotationX', { duration: 0.8, ease: 'power3.out' }) : null;
+        const titleXTo = titleEl ? gsap.quickTo(titleEl, 'x', { duration: 0.95, ease: 'power3.out' }) : null;
+        const titleYTo = titleEl ? gsap.quickTo(titleEl, 'y', { duration: 0.95, ease: 'power3.out' }) : null;
 
         const handleMouseMove = (event: MouseEvent) => {
             const normX = event.clientX / window.innerWidth - 0.5;
             const normY = event.clientY / window.innerHeight - 0.5;
-            const maxShiftX = 48;
-            const maxShiftY = 26;
+            const maxShiftX = 26;
+            const maxShiftY = 14;
 
             xSetters.forEach((setter) => {
                 if (!setter) return;
@@ -263,13 +256,8 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
             });
 
             if (titleXTo && titleYTo) {
-                titleXTo(normX * maxShiftX * 0.35);
-                titleYTo(normY * maxShiftY * 0.35);
-            }
-
-            if (rotYTo && rotXTo) {
-                rotYTo(normX * 2.2);
-                rotXTo(-normY * 1.4);
+                titleXTo(normX * maxShiftX * 0.26);
+                titleYTo(normY * maxShiftY * 0.26);
             }
         };
 
