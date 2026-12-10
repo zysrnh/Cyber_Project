@@ -20,6 +20,7 @@ export interface LayerAssetConfig {
     alt: string;
     scrollFactor: number;
     mouseFactor: number;
+    scrollX?: number;
     scrollY: number;
     scrollScale: number;
     entranceY: number;
@@ -32,69 +33,113 @@ export interface LayerAssetConfig {
 export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
-        src: '/landing/hero-sky.png?v=4',
+        src: '/landing/hero-sky.png?v=5',
         alt: 'Langit senja',
         scrollFactor: 0.04,
         mouseFactor: -0.65,
-        scrollY: 40,
-        scrollScale: 0.98,
+        scrollX: 0,
+        scrollY: 85,
+        scrollScale: 0.96,
         entranceY: 0,
         entranceScale: 1.04,
         eager: true,
         highPriority: true,
     },
     {
-        key: 'mountains',
-        src: '/landing/hero-mountains.png?v=4',
-        alt: 'Pegunungan salju',
-        scrollFactor: 0.12,
-        mouseFactor: -0.2,
-        scrollY: 22,
-        scrollScale: 0.99,
-        entranceY: 12,
+        key: 'mountain-center',
+        src: '/landing/hero-mountain-center.png?v=5',
+        alt: 'Puncak gunung salju tengah',
+        scrollFactor: 0.09,
+        mouseFactor: -0.35,
+        scrollX: 0,
+        scrollY: 65,
+        scrollScale: 0.97,
+        entranceY: 8,
         entranceScale: 1.03,
         eager: true,
     },
     {
-        key: 'midground',
-        src: '/landing/hero-midground.png?v=4',
-        alt: 'Kastil, hutan pinus, dan kolam bangau',
-        scrollFactor: 0.22,
-        mouseFactor: 0.48,
-        scrollY: -14,
+        key: 'mountain-left',
+        src: '/landing/hero-mountain-left.png?v=5',
+        alt: 'Puncak gunung salju kiri',
+        scrollFactor: 0.13,
+        mouseFactor: -0.18,
+        scrollX: -42,
+        scrollY: 45,
         scrollScale: 1.01,
-        entranceY: 24,
-        entranceScale: 1.02,
+        entranceY: 14,
+        entranceScale: 1.03,
         eager: true,
     },
     {
-        key: 'bridge',
-        src: '/landing/hero-bridge.png?v=4',
-        alt: 'Jembatan lengkung kayu',
-        scrollFactor: 0.26,
-        mouseFactor: 0.62,
-        scrollY: -24,
+        key: 'mountain-right',
+        src: '/landing/hero-mountain-right.png?v=5',
+        alt: 'Puncak gunung salju kanan',
+        scrollFactor: 0.16,
+        mouseFactor: -0.05,
+        scrollX: 48,
+        scrollY: 35,
         scrollScale: 1.02,
-        entranceY: 30,
+        entranceY: 16,
         entranceScale: 1.04,
         eager: true,
     },
     {
-        key: 'foreground',
-        src: '/landing/hero-foreground.png?v=4',
-        alt: 'Tebing dan bebatuan depan',
-        scrollFactor: 0.36,
-        mouseFactor: 1.35,
-        scrollY: -68,
+        key: 'ridge-left',
+        src: '/landing/hero-ridge-left.png?v=5',
+        alt: 'Lereng batu kiri',
+        scrollFactor: 0.19,
+        mouseFactor: 0.14,
+        scrollX: -36,
+        scrollY: -10,
+        scrollScale: 1.03,
+        entranceY: 20,
+        entranceScale: 1.04,
+        eager: true,
+    },
+    {
+        key: 'midground',
+        src: '/landing/hero-midground.png?v=5',
+        alt: 'Kastil, hutan pinus, dan kolam bangau',
+        scrollFactor: 0.23,
+        mouseFactor: 0.48,
+        scrollX: 0,
+        scrollY: -38,
+        scrollScale: 1.04,
+        entranceY: 26,
+        entranceScale: 1.03,
+        eager: true,
+    },
+    {
+        key: 'bridge',
+        src: '/landing/hero-bridge.png?v=5',
+        alt: 'Jembatan lengkung kayu',
+        scrollFactor: 0.27,
+        mouseFactor: 0.62,
+        scrollX: 0,
+        scrollY: -52,
         scrollScale: 1.06,
-        entranceY: 42,
+        entranceY: 32,
+        entranceScale: 1.05,
+        eager: true,
+    },
+    {
+        key: 'foreground',
+        src: '/landing/hero-foreground.png?v=5',
+        alt: 'Tebing dan bebatuan depan',
+        scrollFactor: 0.38,
+        mouseFactor: 1.35,
+        scrollX: 0,
+        scrollY: -110,
+        scrollScale: 1.14,
+        entranceY: 44,
         entranceScale: 1.12,
         eager: true,
     },
 ];
 
-// Wide overscan covering ±54px foreground pointer shift, ±14px sky drift, and fly-through scroll depth
-const HERO_LAYER_OVERSCAN = { top: '-6%', left: '-6%', right: '-6%', bottom: '-8%' } as const;
+// Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
+const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
 export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
@@ -219,8 +264,9 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 const el = scrollLayerRefs.current[index];
                 if (!el) return;
 
-                // Fly-through scroll depth: far layers linger behind (+y) while foreground surges & scales
+                // Multi-axis fly-through scroll depth: side peaks part open while foreground surges & scales
                 gsap.to(el, {
+                    x: layer.scrollX ?? 0,
                     y: layer.scrollY,
                     scale: layer.scrollScale,
                     ease: 'none',
@@ -228,7 +274,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                         trigger: section,
                         start: 'top top',
                         end: 'bottom top',
-                        scrub: true,
+                        scrub: 0.6,
                     },
                 });
             });
@@ -281,14 +327,15 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
 
             if (textRef.current) {
                 gsap.to(textRef.current, {
-                    y: -90,
+                    y: -115,
+                    scale: 0.94,
                     opacity: 0,
                     ease: 'none',
                     scrollTrigger: {
                         trigger: section,
                         start: 'top top',
                         end: '75% top',
-                        scrub: true,
+                        scrub: 0.6,
                     },
                 });
             }
@@ -414,7 +461,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                             </div>
                         </div>
 
-                        {layer.key === 'mountains' && (
+                        {layer.key === 'ridge-left' && (
                             <div
                                 ref={mistRef}
                                 aria-hidden="true"
@@ -519,6 +566,10 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
     switch (layerKey) {
         case 'sky':
             return null;
+        case 'mountain-center':
+        case 'mountain-left':
+        case 'mountain-right':
+        case 'ridge-left':
         case 'mountains':
             return (
                 <svg
