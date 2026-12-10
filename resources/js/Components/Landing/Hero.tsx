@@ -34,74 +34,135 @@ export interface LayerAssetConfig {
 export const HERO_LAYERS: LayerAssetConfig[] = [
     {
         key: 'sky',
-        src: '/landing/hero-sky.png?v=5',
+        src: '/landing/hero-sky.png?v=6',
         alt: 'Langit senja',
-        scrollFactor: 0.04,
-        mouseFactor: -0.65,
+        scrollFactor: 0.02,
+        mouseFactor: -0.55,
         scrollX: 0,
-        scrollY: 85,
+        scrollY: 75,
         scrollScale: 0.96,
         entranceY: 0,
-        entranceScale: 1.04,
+        entranceScale: 1.03,
+        entranceDelay: 0,
         eager: true,
         highPriority: true,
     },
     {
+        key: 'sun',
+        src: '/landing/hero-sun.png?v=6',
+        alt: 'Matahari senja',
+        scrollFactor: 0.04,
+        mouseFactor: -0.48,
+        scrollX: 12,
+        scrollY: 95,
+        scrollScale: 0.98,
+        entranceY: -10,
+        entranceScale: 1.02,
+        entranceDelay: 0.03,
+        eager: true,
+    },
+    {
+        key: 'clouds',
+        src: '/landing/hero-clouds.png?v=6',
+        alt: 'Awan senja',
+        scrollFactor: 0.07,
+        mouseFactor: -0.40,
+        scrollX: -24,
+        scrollY: 68,
+        scrollScale: 1.01,
+        entranceY: 4,
+        entranceScale: 1.04,
+        entranceDelay: 0.06,
+        eager: true,
+    },
+    {
         key: 'mountain-center',
-        src: '/landing/hero-mountain-center.png?v=5',
+        src: '/landing/hero-mountain-center.png?v=6',
         alt: 'Puncak gunung salju tengah',
-        scrollFactor: 0.09,
-        mouseFactor: -0.35,
+        scrollFactor: 0.10,
+        mouseFactor: -0.32,
         scrollX: 0,
-        scrollY: 65,
+        scrollY: 60,
         scrollScale: 0.97,
         entranceY: 8,
         entranceScale: 1.03,
+        entranceDelay: 0.10,
         eager: true,
     },
     {
         key: 'mountain-left',
-        src: '/landing/hero-mountain-left.png?v=5',
+        src: '/landing/hero-mountain-left.png?v=6',
         alt: 'Puncak gunung salju kiri',
         scrollFactor: 0.13,
         mouseFactor: -0.18,
         scrollX: -42,
-        scrollY: 45,
+        scrollY: 44,
         scrollScale: 1.01,
         entranceY: 14,
         entranceScale: 1.03,
+        entranceDelay: 0.13,
         eager: true,
     },
     {
         key: 'mountain-right',
-        src: '/landing/hero-mountain-right.png?v=5',
+        src: '/landing/hero-mountain-right.png?v=6',
         alt: 'Puncak gunung salju kanan',
         scrollFactor: 0.16,
         mouseFactor: -0.05,
         scrollX: 48,
-        scrollY: 35,
+        scrollY: 34,
         scrollScale: 1.02,
         entranceY: 16,
         entranceScale: 1.04,
+        entranceDelay: 0.16,
         eager: true,
     },
     {
         key: 'ridge-left',
-        src: '/landing/hero-ridge-left.png?v=5',
+        src: '/landing/hero-ridge-left.png?v=6',
         alt: 'Lereng batu kiri',
         scrollFactor: 0.19,
-        mouseFactor: 0.14,
+        mouseFactor: 0.12,
         scrollX: -36,
-        scrollY: -10,
+        scrollY: -8,
         scrollScale: 1.03,
         entranceY: 20,
         entranceScale: 1.04,
+        entranceDelay: 0.19,
+        eager: true,
+    },
+    {
+        key: 'forest',
+        src: '/landing/hero-forest.png?v=6',
+        alt: 'Hutan pinus dan bonsai',
+        scrollFactor: 0.23,
+        mouseFactor: 0.34,
+        scrollX: 0,
+        scrollY: -26,
+        scrollScale: 1.045,
+        entranceY: 24,
+        entranceScale: 1.04,
+        entranceDelay: 0.22,
+        eager: true,
+    },
+    {
+        key: 'castle',
+        src: '/landing/hero-castle.png?v=6',
+        alt: 'Kastil Cybertavern',
+        scrollFactor: 0.26,
+        mouseFactor: 0.56,
+        scrollX: -12,
+        scrollY: -48,
+        scrollScale: 1.06,
+        entranceY: 28,
+        entranceScale: 1.05,
+        entranceDelay: 0.24,
         eager: true,
     },
     {
         key: 'midground',
-        src: '/landing/hero-midground.png?v=5',
-        alt: 'Kastil, hutan pinus, dan kolam bangau',
+        src: '/landing/hero-midground.png?v=6',
+        alt: 'Tebing tangga, kolam bangau, dan lentera batu',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
         scrollX: 0,
@@ -109,12 +170,12 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollScale: 1.07,
         entranceY: 32,
         entranceScale: 1.06,
-        entranceDelay: 0.25,
+        entranceDelay: 0.26,
         eager: true,
     },
     {
         key: 'bridge',
-        src: '/landing/hero-bridge.png?v=5',
+        src: '/landing/hero-bridge.png?v=6',
         alt: 'Jembatan lengkung kayu',
         scrollFactor: 0.29,
         mouseFactor: 0.78,
@@ -123,12 +184,12 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollScale: 1.075,
         entranceY: 34,
         entranceScale: 1.06,
-        entranceDelay: 0.25,
+        entranceDelay: 0.26,
         eager: true,
     },
     {
         key: 'foreground',
-        src: '/landing/hero-foreground.png?v=5',
+        src: '/landing/hero-foreground.png?v=6',
         alt: 'Tebing dan bebatuan depan',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
@@ -137,7 +198,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         scrollScale: 1.07,
         entranceY: 32,
         entranceScale: 1.06,
-        entranceDelay: 0.25,
+        entranceDelay: 0.26,
         eager: true,
     },
 ];
@@ -157,7 +218,8 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
     const scrollLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
     const entranceLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
     const mouseLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
-    const skyDriftRef = useRef<HTMLDivElement | null>(null);
+    const cloudsDriftRef = useRef<HTMLDivElement | null>(null);
+    const sunPulseRef = useRef<HTMLDivElement | null>(null);
     const mistRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
@@ -283,13 +345,28 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 });
             });
 
-            if (skyDriftRef.current) {
+            if (cloudsDriftRef.current) {
                 gsap.fromTo(
-                    skyDriftRef.current,
-                    { x: -14 },
+                    cloudsDriftRef.current,
+                    { x: -24 },
                     {
-                        x: 14,
-                        duration: 18,
+                        x: 24,
+                        duration: 22,
+                        yoyo: true,
+                        repeat: -1,
+                        ease: 'sine.inOut',
+                    }
+                );
+            }
+
+            if (sunPulseRef.current) {
+                gsap.fromTo(
+                    sunPulseRef.current,
+                    { scale: 1, opacity: 0.92, transformOrigin: '71.5% 22.4%' },
+                    {
+                        scale: 1.04,
+                        opacity: 1,
+                        duration: 7,
                         yoyo: true,
                         repeat: -1,
                         ease: 'sine.inOut',
@@ -416,7 +493,7 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                 }}
             />
 
-            {/* 8 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
+            {/* 12 Custom 2.7K HD Parallax Illustration Layers inside camera zoom-in stage */}
             <div ref={worldZoomRef} className="pointer-events-none absolute inset-0 will-change-transform">
                 {HERO_LAYERS.map((layer, index) => (
                     <Fragment key={layer.key}>
@@ -441,7 +518,13 @@ export function Hero({ mode, parallax, entranceReady = true }: HeroProps) {
                                 >
                                     {!missingLayers[layer.key] ? (
                                         <div
-                                            ref={layer.key === 'sky' ? skyDriftRef : undefined}
+                                            ref={
+                                                layer.key === 'clouds'
+                                                    ? cloudsDriftRef
+                                                    : layer.key === 'sun'
+                                                      ? sunPulseRef
+                                                      : undefined
+                                            }
                                             className="h-full w-full will-change-transform"
                                         >
                                             <picture className="block h-full w-full">
