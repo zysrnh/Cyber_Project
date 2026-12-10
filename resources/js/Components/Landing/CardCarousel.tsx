@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { FlipCard } from './FlipCard';
+import { TavernTableBackground } from './TavernTableBackground';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface CardCarouselProps {
@@ -89,7 +90,9 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                 touchStartX.current = null;
             }}
         >
-            <div className="w-full max-w-6xl mx-auto">
+            <TavernTableBackground />
+
+            <div className="relative z-10 w-full max-w-6xl mx-auto">
                 <header className="text-center mb-8 space-y-2">
                     <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--l-magenta-light)]">
                         {pickText(landingContent.classes.eyebrow, mode)}
