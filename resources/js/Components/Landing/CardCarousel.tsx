@@ -105,11 +105,94 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     </h2>
                 </header>
 
-                {/* 3D Carousel Stage with Dark Table Surface */}
+                {/* 3D Carousel Stage with Atmospheric RPG Summon Altar */}
                 <div className="relative flex items-center justify-center py-4 sm:py-6">
+                    {/* Soft radial vignette dissolving seamlessly into section background (no hard box) */}
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[66%] rounded-[8px] bg-black/20"
+                        className="pointer-events-none absolute inset-x-[-6%] top-1/2 -translate-y-1/2 h-[112%] rounded-full"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse 64% 56% at 50% 50%, rgba(24, 15, 11, 0.56) 0%, rgba(42, 22, 13, 0.28) 52%, rgba(74, 35, 14, 0) 82%)',
+                        }}
+                    />
+
+                    {/* Subtle arcane compass & filigree altar horizon behind the levitating cards */}
+                    <svg
+                        viewBox="0 0 960 420"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-1/2 w-[96%] max-w-[940px] -translate-x-1/2 -translate-y-1/2 text-[#D8B165]"
+                    >
+                        <defs>
+                            <radialGradient id="altarMaskGrad" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stopColor="white" stopOpacity="0.95" />
+                                <stop offset="65%" stopColor="white" stopOpacity="0.55" />
+                                <stop offset="100%" stopColor="white" stopOpacity="0" />
+                            </radialGradient>
+                            <mask id="altarFadeMask">
+                                <rect width="960" height="420" fill="url(#altarMaskGrad)" />
+                            </mask>
+                        </defs>
+
+                        <g mask="url(#altarFadeMask)">
+                            {/* Horizontal altar filigree line with diamond accents */}
+                            <line
+                                x1="40"
+                                y1="210"
+                                x2="920"
+                                y2="210"
+                                stroke="currentColor"
+                                strokeOpacity="0.22"
+                                strokeWidth="1"
+                            />
+                            <polygon points="96,210 104,204 112,210 104,216" fill="currentColor" fillOpacity="0.32" />
+                            <polygon points="848,210 856,204 864,210 856,216" fill="currentColor" fillOpacity="0.32" />
+
+                            {/* Concentric summon circle & compass ticks centered behind active card */}
+                            <circle
+                                cx="480"
+                                cy="210"
+                                r="186"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeOpacity="0.18"
+                                strokeWidth="1.2"
+                                strokeDasharray="6 8"
+                            />
+                            <circle
+                                cx="480"
+                                cy="210"
+                                r="154"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeOpacity="0.24"
+                                strokeWidth="1.2"
+                            />
+                            <polygon
+                                points="480,32 658,210 480,388 302,210"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeOpacity="0.14"
+                                strokeWidth="1"
+                            />
+                            <polygon
+                                points="354,84 606,84 606,336 354,336"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeOpacity="0.11"
+                                strokeWidth="1"
+                            />
+                        </g>
+                    </svg>
+
+                    {/* Soft elliptical floor shadow beneath the levitating cards */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 bottom-1 sm:bottom-2 h-8 w-[82%] max-w-[780px] -translate-x-1/2 rounded-full"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(16, 8, 6, 0.55) 0%, rgba(16, 8, 6, 0) 76%)',
+                        }}
                     />
 
                     {/* Stable keyed cards positioned in 3D space so left/center/right glide smoothly */}
