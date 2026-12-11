@@ -136,7 +136,7 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
                     <svg
                         viewBox="0 0 960 420"
                         aria-hidden="true"
-                        className="pointer-events-none absolute left-1/2 top-1/2 w-[96%] max-w-[940px] -translate-x-1/2 -translate-y-1/2 text-[#D8B165]"
+                        className="classes-altar-svg pointer-events-none absolute left-1/2 top-1/2 w-[96%] max-w-[940px] -translate-x-1/2 -translate-y-1/2 text-[#D8B165] transition-[filter] duration-700"
                     >
                         <defs>
                             <radialGradient id="altarMaskGrad" cx="50%" cy="50%" r="50%">

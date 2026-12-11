@@ -176,7 +176,7 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
                             loading="lazy"
                             decoding="async"
                             onError={() => setWallError(true)}
-                            className="h-full w-full object-cover scale-[1.08] brightness-[0.80] select-none"
+                            className="features-wall-img h-full w-full object-cover scale-[1.08] brightness-[0.80] select-none"
                         />
                     ) : (
                         <div
@@ -218,7 +218,7 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
 
                 {/* Left & Right edge soft amber candle glows with slow flicker */}
                 <div
-                    className="landing-candle-glow absolute -left-24 top-1/2 -translate-y-1/2 h-[420px] w-[340px] rounded-full mix-blend-screen"
+                    className="features-candle-glow landing-candle-glow absolute -left-24 top-1/2 -translate-y-1/2 h-[420px] w-[340px] rounded-full mix-blend-screen"
                     style={{
                         background:
                             'radial-gradient(circle, rgba(212, 161, 90, 0.28) 0%, rgba(212, 161, 90, 0.10) 44%, transparent 72%)',
@@ -226,7 +226,7 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
                     }}
                 />
                 <div
-                    className="landing-candle-glow absolute -right-24 top-1/2 -translate-y-1/2 h-[420px] w-[340px] rounded-full mix-blend-screen"
+                    className="features-candle-glow landing-candle-glow absolute -right-24 top-1/2 -translate-y-1/2 h-[420px] w-[340px] rounded-full mix-blend-screen"
                     style={{
                         background:
                             'radial-gradient(circle, rgba(212, 161, 90, 0.28) 0%, rgba(212, 161, 90, 0.10) 44%, transparent 72%)',

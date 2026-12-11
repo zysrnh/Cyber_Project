@@ -1295,3 +1295,120 @@
     transition-delay: 0ms, 0ms;
   }
 }
+
+/* ==========================================================================
+   Night Mode Transformation (Sunset -> Starlit Night + Glowing Lights)
+   ========================================================================== */
+@keyframes heroStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes heroNightLanternFlicker {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  33% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  68% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+.hero-layer-img {
+  transition: filter 750ms ease, opacity 750ms ease;
+}
+
+.hero-night-star {
+  animation: heroStarTwinkle 3.4s ease-in-out infinite;
+}
+
+.hero-night-glow {
+  transform: translate(-50%, -50%);
+  animation: heroNightLanternFlicker 3.2s ease-in-out infinite;
+}
+
+.landing-night .hero-layer-img--sky {
+  filter: brightness(0.24) contrast(1.08) saturate(0.85) hue-rotate(-26deg);
+}
+
+.landing-night .hero-layer-img--sun {
+  opacity: 0.08;
+  filter: brightness(0.32) saturate(0.35) hue-rotate(-40deg);
+}
+
+.landing-night .hero-layer-img--clouds {
+  filter: brightness(0.26) contrast(1.12) saturate(0.75) hue-rotate(-24deg);
+}
+
+.landing-night .hero-layer-img--mountain {
+  filter: brightness(0.35) contrast(1.1) saturate(0.8) hue-rotate(-22deg);
+}
+
+.landing-night .hero-layer-img--forest {
+  filter: brightness(0.33) contrast(1.08) saturate(0.8) hue-rotate(-18deg);
+}
+
+.landing-night .hero-layer-img--midground,
+.landing-night .hero-layer-img--bridge {
+  filter: brightness(0.42) contrast(1.08) saturate(0.84) hue-rotate(-14deg);
+}
+
+/* Features Quest Board night mode */
+.features-wall-img,
+.features-candle-glow,
+.cta-facade-img,
+.tavern-lantern-wrap {
+  transition: filter 750ms ease, opacity 750ms ease, transform 750ms ease;
+}
+
+.landing-night .features-wall-img {
+  filter: brightness(0.48) contrast(1.12) saturate(0.85) hue-rotate(-12deg);
+}
+
+.landing-night .features-candle-glow {
+  opacity: 1;
+  transform: translateY(-50%) scale(1.22);
+}
+
+/* CardCarousel summon altar glow boost at night */
+.landing-night .classes-altar-svg {
+  filter: drop-shadow(0 0 12px rgba(247, 212, 117, 0.45));
+}
+
+/* FinalCta tavern gate night mode */
+.landing-night .cta-facade-img {
+  filter: brightness(0.54) contrast(1.12) saturate(0.88) hue-rotate(-8deg);
+}
+
+.landing-night .tavern-lantern-wrap {
+  filter: brightness(1.35) saturate(1.2);
+  transform: scale(1.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-night-star,
+  .hero-night-glow {
+    animation: none !important;
+  }
+
+  .hero-layer-img,
+  .features-wall-img,
+  .features-candle-glow,
+  .cta-facade-img,
+  .tavern-lantern-wrap {
+    transition: none !important;
+  }
+}

@@ -12,7 +12,7 @@ import { Features } from '@/Components/Landing/Features';
 import { CardCarousel } from '@/Components/Landing/CardCarousel';
 import { FinalCta } from '@/Components/Landing/FinalCta';
 import { Footer } from '@/Components/Landing/Footer';
-import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
+import type { LandingLang, LandingMode, LandingTime } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,11 +24,19 @@ export default function Landing() {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
+    const [timeMode, setTimeMode] = useState<LandingTime>(() => {
+        if (typeof window === 'undefined') return 'sunset';
+        return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
+    });
 
     useEffect(() => {
         document.documentElement.lang = lang;
         window.localStorage.setItem('lang', lang);
     }, [lang]);
+
+    useEffect(() => {
+        window.localStorage.setItem('landing_time', timeMode);
+    }, [timeMode]);
     const [portalDone, setPortalDone] = useState<boolean>(() => {
         if (typeof window === 'undefined') return true;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -207,24 +215,30 @@ export default function Landing() {
         setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
     };
 
+    const toggleTime = () => {
+        setTimeMode((prev) => (prev === 'sunset' ? 'night' : 'sunset'));
+    };
+
     return (
         <>
             <Head title="Cyber_Project" />
 
-            <div className="landing-theme min-h-screen w-full overflow-x-hidden font-sans">
+            <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>
                 <TeleportLoader mode={mode} lang={lang} onComplete={handlePortalComplete} />
                 <CloudEntranceOverlay active={portalDone} />
                 <Navbar
                     mode={mode}
                     lang={lang}
+                    timeMode={timeMode}
                     onChangeLang={setLang}
                     onToggleMode={toggleMode}
+                    onToggleTime={toggleTime}
                     activeSection={activeSection}
                     onNavigate={handleNavigate}
                 />
 
                 <main>
-                    <Hero mode={mode} lang={lang} reducedMotion={reducedMotion} entranceReady={portalDone} />
+                    <Hero mode={mode} lang={lang} isNight={timeMode === 'night'} reducedMotion={reducedMotion} entranceReady={portalDone} />
                     <Features mode={mode} lang={lang} />
                     <CardCarousel mode={mode} lang={lang} />
                     <div className="min-h-screen flex flex-col">

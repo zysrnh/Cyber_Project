@@ -2,6 +2,7 @@ import { getClassLine, RANK_STARS, type ClassRank } from '../../../../src/data/c
 
 export type LandingMode = 'rpg' | 'normal';
 export type LandingLang = 'id' | 'en';
+export type LandingTime = 'sunset' | 'night';
 
 export interface DualText {
     rpg: string;
@@ -139,6 +140,18 @@ export const landingContent = {
             normal: 'Mode RPG',
             rpgEn: 'Normal Mode',
             normalEn: 'RPG Mode',
+        },
+        toNight: {
+            rpg: 'Mode Malam',
+            normal: 'Mode Malam',
+            rpgEn: 'Night Mode',
+            normalEn: 'Night Mode',
+        },
+        toSunset: {
+            rpg: 'Mode Senja',
+            normal: 'Mode Senja',
+            rpgEn: 'Sunset Mode',
+            normalEn: 'Sunset Mode',
         },
     },
     hero: {

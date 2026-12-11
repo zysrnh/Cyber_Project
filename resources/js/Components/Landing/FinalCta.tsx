@@ -118,7 +118,7 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                     loading="lazy"
                     decoding="async"
                     draggable={false}
-                    className="absolute inset-0 block h-full w-full select-none"
+                    className="cta-facade-img absolute inset-0 block h-full w-full select-none"
                 />
 
                 {/* Seamless transition from the previous section */}
@@ -135,16 +135,22 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                     <div
                         key={lantern.x}
                         aria-hidden="true"
-                        className="tavern-lantern-glow pointer-events-none absolute z-10 aspect-square w-[18cqw] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen"
+                        className="tavern-lantern-wrap pointer-events-none absolute z-10 aspect-square w-[18cqw] -translate-x-1/2 -translate-y-1/2"
                         style={{
                             left: `${lantern.x}%`,
                             top: `${lantern.y}%`,
-                            background:
-                                'radial-gradient(circle, rgba(212, 161, 90, 0.45) 0%, rgba(212, 161, 90, 0.2) 34%, transparent 70%)',
-                            animationDuration: lantern.duration,
-                            animationDelay: lantern.delay,
                         }}
-                    />
+                    >
+                        <div
+                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(212, 161, 90, 0.55) 0%, rgba(212, 161, 90, 0.24) 36%, transparent 72%)',
+                                animationDuration: lantern.duration,
+                                animationDelay: lantern.delay,
+                            }}
+                        />
+                    </div>
                 ))}
 
                 {/* 3. DOOR: masked wrapper stays fixed, the door swings inside it */}

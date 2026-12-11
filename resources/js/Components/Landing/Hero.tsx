@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Fireflies } from './Fireflies';
 import { Petals } from './Petals';
 import { WoodButton } from './WoodButton';
 import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
@@ -10,8 +11,59 @@ gsap.registerPlugin(ScrollTrigger);
 export interface HeroProps {
     mode: LandingMode;
     lang?: LandingLang;
+    isNight?: boolean;
     reducedMotion: boolean;
     entranceReady?: boolean;
+}
+
+const NIGHT_STARS = [
+    { left: '8%', top: '8%', size: 2, delay: '0s', dur: '3.2s' },
+    { left: '14%', top: '14%', size: 1.5, delay: '-1.1s', dur: '2.8s' },
+    { left: '22%', top: '7%', size: 2.2, delay: '-0.6s', dur: '3.9s' },
+    { left: '28%', top: '19%', size: 1.5, delay: '-2.2s', dur: '3.1s' },
+    { left: '33%', top: '11%', size: 2, delay: '-1.5s', dur: '4.2s' },
+    { left: '39%', top: '6%', size: 2.5, delay: '-0.4s', dur: '3.6s' },
+    { left: '44%', top: '16%', size: 1.5, delay: '-2.8s', dur: '2.9s' },
+    { left: '49%', top: '9%', size: 2, delay: '-1.8s', dur: '3.8s' },
+    { left: '54%', top: '13%', size: 1.8, delay: '-0.9s', dur: '4.4s' },
+    { left: '58%', top: '6%', size: 2.2, delay: '-2.4s', dur: '3.3s' },
+    { left: '63%', top: '18%', size: 1.5, delay: '-1.3s', dur: '3.0s' },
+    { left: '68%', top: '10%', size: 2.4, delay: '-0.2s', dur: '4.0s' },
+    { left: '79%', top: '8%', size: 2, delay: '-2.1s', dur: '3.5s' },
+    { left: '84%', top: '14%', size: 1.5, delay: '-0.7s', dur: '2.7s' },
+    { left: '89%', top: '9%', size: 2.2, delay: '-1.9s', dur: '4.1s' },
+    { left: '94%', top: '17%', size: 1.8, delay: '-1.0s', dur: '3.4s' },
+    { left: '46%', top: '24%', size: 1.6, delay: '-2.5s', dur: '3.7s' },
+    { left: '61%', top: '25%', size: 1.8, delay: '-1.4s', dur: '3.2s' },
+    { left: '82%', top: '23%', size: 1.5, delay: '-0.5s', dur: '3.9s' },
+    { left: '19%', top: '23%', size: 1.6, delay: '-2.0s', dur: '3.3s' },
+] as const;
+
+const MIDGROUND_NIGHT_LIGHTS = [
+    // Upper tower dormer & glowing slit windows
+    { x: 14.2, y: 29.8, width: '2.4vw', height: '2.4vw', alpha: 0.65, delay: '0s', dur: '3.1s' },
+    { x: 14.8, y: 36.8, width: '3.2vw', height: '3.6vw', alpha: 0.8, delay: '-1.1s', dur: '2.9s' },
+    // Lower-left glowing cottage windows
+    { x: 12.6, y: 51.2, width: '3.0vw', height: '3.0vw', alpha: 0.78, delay: '-1.8s', dur: '3.3s' },
+    // Right timber bay dormer & balcony windows
+    { x: 18.8, y: 44.5, width: '2.8vw', height: '3.0vw', alpha: 0.72, delay: '-0.8s', dur: '3.7s' },
+    { x: 18.8, y: 51.2, width: '3.4vw', height: '3.0vw', alpha: 0.75, delay: '-2.3s', dur: '3.0s' },
+    // Arched tavern doorway & entrance lanterns
+    { x: 13.8, y: 53.5, width: '5.4vw', height: '5.8vw', alpha: 0.9, delay: '-0.3s', dur: '2.7s' },
+    // Stone Toro lantern on the right riverbank
+    { x: 80.2, y: 71.3, width: '5.8vw', height: '5.8vw', alpha: 0.92, delay: '-1.4s', dur: '2.8s' },
+    // Gentle moonlight shimmer across the pond under the arch
+    { x: 47.0, y: 81.5, width: '16vw', height: '6vw', alpha: 0.24, delay: '-1.9s', dur: '4.2s' },
+] as const;
+
+function resolveHeroLayerFilterClass(key: string): string {
+    if (key === 'sky') return 'hero-layer-img hero-layer-img--sky';
+    if (key === 'sun') return 'hero-layer-img hero-layer-img--sun';
+    if (key === 'clouds') return 'hero-layer-img hero-layer-img--clouds';
+    if (key === 'forest') return 'hero-layer-img hero-layer-img--forest';
+    if (key === 'midground') return 'hero-layer-img hero-layer-img--midground';
+    if (key === 'bridge') return 'hero-layer-img hero-layer-img--bridge';
+    return 'hero-layer-img hero-layer-img--mountain';
 }
 
 export interface LayerAssetConfig {
@@ -178,7 +230,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
 // Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
 const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
-export function Hero({ mode, lang = 'id', reducedMotion, entranceReady = true }: HeroProps) {
+export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
     const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion);
     const sectionRef = useRef<HTMLElement | null>(null);
@@ -539,10 +591,37 @@ export function Hero({ mode, lang = 'id', reducedMotion, entranceReady = true }:
                                                     onError={() =>
                                                         setMissingLayers((prev) => ({ ...prev, [layer.key]: true }))
                                                     }
-                                                    className="block h-full w-full object-cover object-center select-none"
+                                                    className={`block h-full w-full object-cover object-center select-none ${resolveHeroLayerFilterClass(layer.key)}`}
                                                     style={layer.filter ? { filter: layer.filter } : undefined}
                                                 />
                                             </picture>
+
+                                            {layer.key === 'midground' && (
+                                                <div
+                                                    aria-hidden="true"
+                                                    className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full transition-opacity duration-700 ${
+                                                        isNight ? 'opacity-100' : 'opacity-0'
+                                                    }`}
+                                                >
+                                                    {MIDGROUND_NIGHT_LIGHTS.map((light, idx) => (
+                                                        <span
+                                                            key={idx}
+                                                            className="hero-night-glow absolute rounded-full mix-blend-screen"
+                                                            style={{
+                                                                left: `${light.x}%`,
+                                                                top: `${light.y}%`,
+                                                                width: light.width,
+                                                                height: light.height,
+                                                                opacity: light.alpha,
+                                                                animationDuration: light.dur,
+                                                                animationDelay: light.delay,
+                                                                background:
+                                                                    'radial-gradient(circle, rgba(255, 224, 145, 0.92) 0%, rgba(242, 165, 72, 0.45) 38%, transparent 72%)',
+                                                            }}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <HeroLayerSvgFallback layerKey={layer.key} />
@@ -550,6 +629,63 @@ export function Hero({ mode, lang = 'id', reducedMotion, entranceReady = true }:
                                 </div>
                             </div>
                         </div>
+
+                        {layer.key === 'clouds' && (
+                            <div
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
+                                    isNight ? 'opacity-100' : 'opacity-0'
+                                }`}
+                            >
+                                {/* Deep midnight zenith tint */}
+                                <div
+                                    className="absolute inset-0"
+                                    style={{
+                                        background:
+                                            'linear-gradient(180deg, rgba(11, 14, 34, 0.72) 0%, rgba(21, 24, 52, 0.42) 48%, transparent 82%)',
+                                    }}
+                                />
+                                {/* Pale crescent moon halo floating cleanly above peaks */}
+                                <div
+                                    className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+                                    style={{
+                                        left: '67%',
+                                        top: '11.5%',
+                                        width: '260px',
+                                        height: '260px',
+                                        background:
+                                            'radial-gradient(circle, rgba(235, 242, 255, 0.24) 0%, rgba(185, 206, 255, 0.08) 42%, transparent 72%)',
+                                    }}
+                                />
+                                {/* Crisp SVG crescent moon */}
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    className="absolute -translate-x-1/2 -translate-y-1/2 h-9 w-9 text-[#F4F7FF] drop-shadow-[0_0_16px_rgba(220,232,255,0.65)]"
+                                    style={{ left: '67%', top: '11.5%' }}
+                                >
+                                    <path
+                                        d="M16.2 14.8A6.8 6.8 0 0 1 9.4 4.1a7.8 7.8 0 1 0 9.9 9.9 6.8 6.8 0 0 1-3.1.8Z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                                {/* Twinkling starfield */}
+                                {NIGHT_STARS.map((star, sIdx) => (
+                                    <span
+                                        key={sIdx}
+                                        className="hero-night-star absolute rounded-full bg-[#F6F8FF]"
+                                        style={{
+                                            left: star.left,
+                                            top: star.top,
+                                            width: `${star.size}px`,
+                                            height: `${star.size}px`,
+                                            boxShadow: '0 0 6px rgba(232, 240, 255, 0.85)',
+                                            animationDuration: star.dur,
+                                            animationDelay: star.delay,
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        )}
 
                         {layer.key === 'ridge-left' && (
                             <div
@@ -569,13 +705,24 @@ export function Hero({ mode, lang = 'id', reducedMotion, entranceReady = true }:
             {/* 14 drifting sakura petals */}
             <Petals />
 
-            {/* Soft golden-hour atmospheric glaze complementing native P1/P2 illustration */}
+            {/* Golden fireflies rising at night */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20"
+                className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-700 ${
+                    isNight ? 'opacity-95' : 'opacity-0'
+                }`}
+            >
+                <Fireflies />
+            </div>
+
+            {/* Soft golden-hour or moonlit night atmospheric glaze */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-700"
                 style={{
-                    background:
-                        'radial-gradient(ellipse 85% 75% at 72% 24%, rgba(247,212,117,0.10) 0%, rgba(226,120,47,0.05) 48%, rgba(74,35,14,0.08) 100%)',
+                    background: isNight
+                        ? 'radial-gradient(ellipse 85% 75% at 72% 20%, rgba(160,185,245,0.08) 0%, rgba(18,22,48,0.24) 55%, rgba(12,12,24,0.38) 100%)'
+                        : 'radial-gradient(ellipse 85% 75% at 72% 24%, rgba(247,212,117,0.10) 0%, rgba(226,120,47,0.05) 48%, rgba(74,35,14,0.08) 100%)',
                 }}
             />
 
