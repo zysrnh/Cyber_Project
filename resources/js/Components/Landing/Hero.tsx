@@ -160,7 +160,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
     },
     {
         key: 'bridge',
-        src: '/landing/hero-bridge-wood-eu.png?v=3',
+        src: '/landing/hero-bridge-wood-eu.png?v=4',
         alt: 'Jembatan kayu ek bergaya Eropa abad pertengahan',
         scrollFactor: 0.28,
         mouseFactor: 0.72,
