@@ -84,10 +84,39 @@ export function FinalCta({ mode }: FinalCtaProps) {
           : 'none';
     const spillOpacity = open ? 1 : hovered ? 0.25 : 0;
 
+    const mulaiButton = (
+        <button
+            type="button"
+            onClick={handleEnter}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={() => setHovered(true)}
+            onBlur={() => setHovered(false)}
+            disabled={open}
+            className={`group relative inline-flex min-h-[48px] md:min-h-[44px] items-center justify-center gap-3 rounded-[4px] border border-[var(--l-gold)]/90 bg-[var(--l-night)]/95 px-8 md:px-7 py-2.5 text-[11px] ${CONTROL_LABEL_TYPOGRAPHY} text-[var(--l-gold)] shadow-tavern transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
+                open
+                    ? 'cursor-wait opacity-80'
+                    : 'cursor-pointer hover:bg-[var(--l-magenta)] hover:border-[var(--l-gold)] hover:text-white active:scale-[0.98]'
+            }`}
+        >
+            <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-amber)]/40"
+            />
+            <svg viewBox="0 0 12 12" aria-hidden="true" className="h-2.5 w-2.5 text-current shrink-0">
+                <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
+            </svg>
+            <span>{pickText(landingContent.cta.button, mode)}</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true" className="h-2.5 w-2.5 text-current shrink-0">
+                <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
+            </svg>
+        </button>
+    );
+
     return (
         <section
             id="cta"
-            className="relative flex-1 w-full snap-start"
+            className="relative flex-1 w-full snap-start flex flex-col justify-center"
             style={{ backgroundColor: SCENE.topFadeColor, paddingTop: SCENE.navbarHeightPx }}
         >
             <h2 className="sr-only">Mulai Petualanganmu</h2>
@@ -214,47 +243,17 @@ export function FinalCta({ mode }: FinalCtaProps) {
                     </span>
                 </div>
 
-                {/* 6. MULAI button, same look as the class section button */}
+                {/* 6. MULAI button over the cobblestones (tablet and desktop) */}
                 <div
-                    className="absolute z-50 -translate-x-1/2 -translate-y-1/2"
+                    className="absolute z-50 hidden -translate-x-1/2 -translate-y-1/2 md:block"
                     style={{ left: `${SCENE.button.x}%`, top: `${SCENE.button.y}%` }}
                 >
-                    <button
-                        type="button"
-                        onClick={handleEnter}
-                        onMouseEnter={() => setHovered(true)}
-                        onMouseLeave={() => setHovered(false)}
-                        onFocus={() => setHovered(true)}
-                        onBlur={() => setHovered(false)}
-                        disabled={open}
-                        className={`group relative inline-flex min-h-[48px] md:min-h-[44px] items-center justify-center gap-3 rounded-[4px] border border-[var(--l-gold)]/90 bg-[var(--l-night)]/95 px-8 md:px-7 py-2.5 text-[11px] ${CONTROL_LABEL_TYPOGRAPHY} text-[var(--l-gold)] shadow-tavern transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
-                            open
-                                ? 'cursor-wait opacity-80'
-                                : 'cursor-pointer hover:bg-[var(--l-magenta)] hover:border-[var(--l-gold)] hover:text-white active:scale-[0.98]'
-                        }`}
-                    >
-                        <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-amber)]/40"
-                        />
-                        <svg
-                            viewBox="0 0 12 12"
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 text-current shrink-0"
-                        >
-                            <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
-                        </svg>
-                        <span>{pickText(landingContent.cta.button, mode)}</span>
-                        <svg
-                            viewBox="0 0 12 12"
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 text-current shrink-0"
-                        >
-                            <polygon points="6,1 11,6 6,11 1,6" fill="currentColor" />
-                        </svg>
-                    </button>
+                    {mulaiButton}
                 </div>
             </div>
+
+            {/* MULAI button on mobile: directly under the scene, where a 48px tap target fits */}
+            <div className="relative z-50 flex justify-center pb-10 pt-6 md:hidden">{mulaiButton}</div>
         </section>
     );
 }
