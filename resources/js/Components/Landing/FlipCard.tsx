@@ -719,40 +719,65 @@ export function FlipCard({
                 >
                     {/* True Double-Sided 3D Flip Wrapper (GSAP controlled) */}
                     <div ref={flipRef} className="landing-preserve-3d relative h-full w-full">
-                        {/* BACK FACE (180deg) — Clean vector card-back.png with hover seal awakening & cursor glint */}
+                        {/* BACK FACE (180deg) — Compass emblem card-back.webp with subtle foil sheen, orbit ring & cursor glint */}
                         <div
                             className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border bg-[#1D120C] transition-colors duration-300 ${
                                 isCenter && !revealed
-                                    ? 'border-[#C89B54]/55 group-hover:border-[#F7D475]/85'
+                                    ? 'border-[#C89B54]/60 group-hover:border-[#F7D475]/90'
                                     : 'border-[#C89B54]/35 group-hover:border-[#C89B54]/65'
                             } ${showFront ? 'pointer-events-none' : 'pointer-events-auto'}`}
                             style={{ transform: 'rotateY(180deg)' }}
                         >
                             <img
-                                src="/landing/card-back.png"
+                                src="/landing/card-back.webp"
                                 alt=""
-                                width={864}
-                                height={1152}
+                                width={768}
+                                height={1024}
+                                decoding="async"
                                 draggable={false}
-                                className="h-full w-full object-contain object-center select-none pointer-events-none"
+                                className="h-full w-full object-cover object-center select-none pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                             />
 
-                            {/* Awakening Compass Seal Glow & Rotating Arcane Ring when hovering sealed center card */}
-                            {isCenter && !revealed && (
+                            {/* Subtle idle diagonal gold foil sheen sweeping over sealed center card */}
+                            {isCenter && !revealed && !isRevealing && (
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                                >
+                                    <div
+                                        className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, rgba(247,212,117,0) 0%, rgba(247,212,117,0.16) 50%, rgba(247,212,117,0) 100%)',
+                                        }}
+                                    />
+                                </div>
+                            )}
+
+                            {/* Awakening Compass Seal Glow & Rotating Arcane Ring centered on compass rose */}
+                            {!revealed && (
                                 <div
                                     aria-hidden="true"
                                     className="pointer-events-none absolute inset-0 flex items-center justify-center"
                                 >
                                     <div
-                                        className="h-[58cqw] w-[58cqw] rounded-full opacity-25 scale-95 transition-all duration-300 ease-out group-hover:opacity-90 group-hover:scale-105 group-active:scale-95"
+                                        className={`h-[56cqw] w-[56cqw] rounded-full transition-all duration-300 ease-out ${
+                                            isCenter
+                                                ? 'opacity-35 scale-95 group-hover:opacity-95 group-hover:scale-105 group-active:scale-95'
+                                                : 'opacity-15 scale-95 group-hover:opacity-45'
+                                        }`}
                                         style={{
                                             background:
-                                                'radial-gradient(circle, rgba(247,212,117,0.28) 0%, rgba(226,120,47,0.12) 44%, transparent 72%)',
+                                                'radial-gradient(circle, rgba(247,212,117,0.28) 0%, rgba(226,120,47,0.11) 44%, transparent 72%)',
                                         }}
                                     />
                                     <svg
                                         viewBox="0 0 160 160"
-                                        className="landing-seal-orbit absolute h-[54cqw] w-[54cqw] text-[#F7D475] opacity-20 scale-95 transition-all duration-300 ease-out group-hover:opacity-80 group-hover:scale-105 group-active:scale-95"
+                                        className={`landing-seal-orbit absolute h-[52cqw] w-[52cqw] text-[#F7D475] transition-all duration-300 ease-out ${
+                                            isCenter
+                                                ? 'opacity-28 scale-95 group-hover:opacity-85 group-hover:scale-105 group-active:scale-95'
+                                                : 'opacity-12 scale-95 group-hover:opacity-35'
+                                        }`}
                                     >
                                         <circle
                                             cx="80"
@@ -786,7 +811,7 @@ export function FlipCard({
                                 className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                                 style={{
                                     background:
-                                        'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.2) 0%, rgba(226,120,47,0.08) 45%, transparent 72%)',
+                                        'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.22) 0%, rgba(226,120,47,0.08) 45%, transparent 72%)',
                                 }}
                             />
                         </div>
