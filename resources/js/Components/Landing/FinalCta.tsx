@@ -11,7 +11,6 @@ type DoorState = 'idle' | 'opening' | 'entering';
 export function FinalCta({ mode }: FinalCtaProps) {
     const sectionRef = useRef<HTMLElement | null>(null);
     const buildingParallaxRef = useRef<HTMLDivElement | null>(null);
-    const foregroundDepthRef = useRef<HTMLDivElement | null>(null);
     const timersRef = useRef<number[]>([]);
 
     const [hovered, setHovered] = useState(false);
@@ -33,7 +32,6 @@ export function FinalCta({ mode }: FinalCtaProps) {
 
         const resetTransforms = () => {
             if (buildingParallaxRef.current) buildingParallaxRef.current.style.transform = '';
-            if (foregroundDepthRef.current) foregroundDepthRef.current.style.transform = '';
         };
 
         let rafId = 0;
@@ -53,12 +51,8 @@ export function FinalCta({ mode }: FinalCtaProps) {
             curX += (targetX - curX) * ease;
             curY += (targetY - curY) * ease;
 
-            // Move the entire tavern facade as one solid structure; foreground ivy/lanterns get +1.5px subtle depth
             if (buildingParallaxRef.current) {
                 buildingParallaxRef.current.style.transform = `translate3d(${(-curX * 6).toFixed(2)}px, ${(-curY * 4).toFixed(2)}px, 0)`;
-            }
-            if (foregroundDepthRef.current) {
-                foregroundDepthRef.current.style.transform = `translate3d(${(-curX * 1.5).toFixed(2)}px, ${(-curY * 1).toFixed(2)}px, 0)`;
             }
 
             rafId = window.requestAnimationFrame(tick);
@@ -144,64 +138,59 @@ export function FinalCta({ mode }: FinalCtaProps) {
         timersRef.current.push(enterTimer, navTimer);
     };
 
-    const doorRotateY = doorState === 'idle' ? (hovered ? 14 : 0) : 78;
+    const doorRotateY = doorState === 'idle' ? (hovered ? 16 : 0) : 78;
 
     return (
         <section
             id="cta"
             ref={sectionRef}
-            className="relative flex-1 w-full overflow-hidden snap-start flex items-end justify-center pt-[64px] [container-type:size]"
+            className="relative flex-1 min-h-[calc(100vh-56px)] w-full overflow-hidden snap-start flex items-end justify-center pt-16"
             style={{ backgroundColor: '#1E110F' }}
         >
-            {/* Full-bleed dark brick backdrop filling wide/tall edges seamlessly */}
+            {/* Full-bleed dark brick backdrop */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                 <img
-                    src="/landing/board/wall.webp"
+                    src="/landing/door/tavern-wall.jpg"
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover brightness-[0.65] select-none"
+                    className="h-full w-full object-cover brightness-[0.62] select-none"
                 />
                 <div
                     className="absolute inset-0"
                     style={{
                         background:
-                            'radial-gradient(ellipse 75% 80% at 50% 55%, rgba(16, 8, 6, 0.15) 0%, rgba(14, 7, 5, 0.72) 72%, rgba(12, 6, 4, 0.94) 100%)',
+                            'radial-gradient(ellipse 75% 80% at 50% 55%, rgba(16, 8, 6, 0.12) 0%, rgba(14, 7, 5, 0.68) 72%, rgba(12, 6, 4, 0.94) 100%)',
                     }}
                 />
             </div>
 
-            {/* Building stage: always true 16:9 (never stretched), as large as fits inside the section; wall fills any side gaps */}
+            {/* True 16:9 Tavern Facade Stage (explicit viewport-safe sizing, never collapses to 0) */}
             <div
-                className="relative z-10 aspect-[16/9] w-[min(100cqw,177.78cqh)] shrink-0 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                className="relative z-10 w-[min(96vw,calc((100vh-110px)*1.7778))] max-w-[1200px] aspect-[16/9] shrink-0 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 style={{
-                    transformOrigin: '50% 57%',
+                    transformOrigin: '50% 55%',
                     transform: doorState === 'entering' ? 'scale(1.24)' : 'scale(1)',
                 }}
             >
                 <div
                     ref={buildingParallaxRef}
                     className="relative h-full w-full will-change-transform"
-                    style={{
-                        WebkitMaskImage:
-                            'linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%)',
-                        maskImage:
-                            'linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%)',
-                    }}
                 >
-                    {/* Layer 1: Brick wall & warm tavern interior behind the door */}
-                    <img
-                        src="/landing/door/backdrop.webp"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-fill select-none"
+                    {/* Layer 1: Warm Tavern Interior Glow behind the arched doorway */}
+                    <div
+                        aria-hidden="true"
+                        className="absolute left-[36.2%] top-[24%] w-[27.6%] h-[56%] rounded-t-[48%] overflow-hidden"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at 50% 55%, #F7D475 0%, #D97E32 45%, #3B1A12 100%)',
+                        }}
                     />
 
                     {/* Warm interior light spill brightening on hover & open */}
                     <div
                         aria-hidden="true"
-                        className={`pointer-events-none absolute left-[38%] top-[28%] w-[24%] h-[58%] rounded-full transition-opacity duration-300 mix-blend-screen ${
+                        className={`pointer-events-none absolute left-[35%] top-[22%] w-[30%] h-[60%] rounded-full transition-opacity duration-300 mix-blend-screen ${
                             doorState !== 'idle'
                                 ? 'opacity-90'
                                 : hovered
@@ -210,25 +199,25 @@ export function FinalCta({ mode }: FinalCtaProps) {
                         }`}
                         style={{
                             background:
-                                'radial-gradient(ellipse at 50% 55%, rgba(247, 212, 117, 0.55) 0%, rgba(226, 120, 47, 0.24) 48%, transparent 74%)',
+                                'radial-gradient(ellipse at 50% 55%, rgba(247, 212, 117, 0.6) 0%, rgba(226, 120, 47, 0.25) 48%, transparent 74%)',
                         }}
                     />
 
-                    {/* Layer 2: Interactive hinged wooden tavern door */}
+                    {/* Layer 2: Interactive hinged wooden tavern door (hinged on the left) */}
                     <div
-                        className="pointer-events-none absolute inset-0"
+                        className="pointer-events-none absolute left-[35.6%] top-[23.6%] w-[28.8%] h-[56.8%] overflow-visible"
                         style={{ perspective: '1400px' }}
                     >
                         <div
                             className="h-full w-full transition-[transform,opacity] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                             style={{
-                                transformOrigin: '41.18% 57.2%',
+                                transformOrigin: 'left center',
                                 transform: `rotateY(${doorRotateY}deg)`,
-                                opacity: doorState === 'entering' ? 0.15 : 1,
+                                opacity: doorState === 'entering' ? 0.18 : 1,
                             }}
                         >
                             <img
-                                src="/landing/door/door.webp"
+                                src="/landing/door/tavern-door.png"
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
@@ -237,56 +226,35 @@ export function FinalCta({ mode }: FinalCtaProps) {
                         </div>
                     </div>
 
-                    {/* Layer 3: Archway & stone steps */}
+                    {/* Layer 3: CYBERTAVERN timber archway, lanterns, vines & stone steps */}
                     <img
-                        src="/landing/door/archway.webp"
-                        alt=""
+                        src="/landing/door/tavern-arch.png"
+                        alt="Gerbang CYBERTAVERN"
                         loading="lazy"
                         decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-fill select-none"
+                        className="pointer-events-none relative z-10 h-full w-full object-contain select-none"
                     />
 
-                    {/* Layer 4: Timber canopy & carved CYBERTAVERN sign */}
-                    <img
-                        src="/landing/door/canopy.webp"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-fill select-none"
-                    />
-
-                    {/* Layer 5: Foreground ivy & glowing wall lanterns (subtle +1.5px depth, locked to wall) */}
+                    {/* Subtle warm glow on left & right hanging lanterns */}
                     <div
-                        ref={foregroundDepthRef}
-                        className="pointer-events-none absolute inset-0 will-change-transform"
-                    >
-                        <div
-                            aria-hidden="true"
-                            className="landing-candle-glow absolute left-[30.5%] top-[43.5%] -translate-x-1/2 -translate-y-1/2 h-[22%] w-[14%] rounded-full mix-blend-screen"
-                            style={{
-                                background:
-                                    'radial-gradient(circle, rgba(247, 212, 117, 0.34) 0%, rgba(226, 120, 47, 0.12) 45%, transparent 72%)',
-                                animationDuration: '3.2s',
-                            }}
-                        />
-                        <div
-                            aria-hidden="true"
-                            className="landing-candle-glow absolute left-[69.5%] top-[43.5%] -translate-x-1/2 -translate-y-1/2 h-[22%] w-[14%] rounded-full mix-blend-screen"
-                            style={{
-                                background:
-                                    'radial-gradient(circle, rgba(247, 212, 117, 0.34) 0%, rgba(226, 120, 47, 0.12) 45%, transparent 72%)',
-                                animationDuration: '3.9s',
-                                animationDelay: '-1.4s',
-                            }}
-                        />
-                        <img
-                            src="/landing/door/foreground.webp"
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="relative h-full w-full object-fill select-none"
-                        />
-                    </div>
+                        aria-hidden="true"
+                        className="landing-candle-glow pointer-events-none absolute left-[30.4%] top-[46%] -translate-x-1/2 -translate-y-1/2 z-20 h-[18%] w-[11%] rounded-full mix-blend-screen"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(247, 212, 117, 0.42) 0%, rgba(226, 120, 47, 0.14) 48%, transparent 74%)',
+                            animationDuration: '3.2s',
+                        }}
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="landing-candle-glow pointer-events-none absolute left-[69.6%] top-[46%] -translate-x-1/2 -translate-y-1/2 z-20 h-[18%] w-[11%] rounded-full mix-blend-screen"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(247, 212, 117, 0.42) 0%, rgba(226, 120, 47, 0.14) 48%, transparent 74%)',
+                            animationDuration: '3.9s',
+                            animationDelay: '-1.4s',
+                        }}
+                    />
 
                     {/* Clickable hitbox aligned cleanly over the arched door */}
                     <button
@@ -298,9 +266,9 @@ export function FinalCta({ mode }: FinalCtaProps) {
                         onBlur={() => setHovered(false)}
                         disabled={doorState !== 'idle'}
                         aria-label={pickText(landingContent.cta.button, mode)}
-                        className={`absolute left-[41.18%] top-[31.24%] w-[17.57%] h-[51.90%] z-30 rounded-t-full cursor-pointer transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
+                        className={`absolute left-[36%] top-[24%] w-[28%] h-[56%] z-30 rounded-t-full cursor-pointer transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
                             hovered && doorState === 'idle'
-                                ? 'shadow-[inset_0_0_24px_rgba(247,212,117,0.28)]'
+                                ? 'shadow-[inset_0_0_26px_rgba(247,212,117,0.32)]'
                                 : ''
                         }`}
                     />
