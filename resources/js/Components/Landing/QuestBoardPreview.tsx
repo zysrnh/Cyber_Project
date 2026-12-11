@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import type { RefObject } from 'react';
+import { useState } from 'react';
 import {
     LandingMode,
     QuestNoticeItem,
@@ -9,129 +9,50 @@ import {
 
 export interface QuestBoardPreviewProps {
     mode: LandingMode;
+    boardLayerRef?: RefObject<HTMLDivElement | null>;
+    frameLayerRef?: RefObject<HTMLDivElement | null>;
 }
 
-const RAIL_CLAMPS = [
-    'left-[12%] sm:left-[21%] top-[-2px]',
-    'right-[12%] sm:right-[21%] top-[-2px]',
-    'left-[12%] sm:left-[21%] bottom-[-2px]',
-    'right-[12%] sm:right-[21%] bottom-[-2px]',
-] as const;
-
-export function QuestBoardPreview({ mode }: QuestBoardPreviewProps) {
+export function QuestBoardPreview({
+    mode,
+    boardLayerRef,
+    frameLayerRef,
+}: QuestBoardPreviewProps) {
     const boardCopy = landingContent.features.questBoard;
     const notices = boardCopy.items;
     const [selectedId, setSelectedId] = useState<string>(notices[2]?.id ?? notices[0].id);
-
-    const stageRef = useRef<HTMLDivElement | null>(null);
-    const boardTiltRef = useRef<HTMLDivElement | null>(null);
-    const settersRef = useRef<{
-        rotX: (value: number) => void;
-        rotY: (value: number) => void;
-    } | null>(null);
-
-    useEffect(() => {
-        const tiltEl = boardTiltRef.current;
-        if (!tiltEl) return;
-
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const desktop = window.matchMedia('(min-width: 768px)').matches;
-        const restRotY = !reduced && desktop ? -3.2 : 0;
-        const restRotX = !reduced && desktop ? 1.4 : 0;
-
-        gsap.set(tiltEl, {
-            transformPerspective: 1200,
-            rotationX: restRotX,
-            rotationY: restRotY,
-        });
-
-        if (reduced) return;
-
-        const opts = { duration: 0.45, ease: 'power3.out' };
-        settersRef.current = {
-            rotX: gsap.quickTo(tiltEl, 'rotationX', opts),
-            rotY: gsap.quickTo(tiltEl, 'rotationY', opts),
-        };
-
-        return () => {
-            settersRef.current = null;
-            gsap.killTweensOf(tiltEl);
-        };
-    }, []);
-
-    const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-        const setters = settersRef.current;
-        const el = stageRef.current;
-        if (!setters || !el) return;
-
-        const rect = el.getBoundingClientRect();
-        const nx = (event.clientX - rect.left) / rect.width - 0.5;
-        const ny = (event.clientY - rect.top) / rect.height - 0.5;
-
-        setters.rotX(-ny * 7 + 1.2);
-        setters.rotY(nx * 8 - 2.4);
-    };
-
-    const handleMouseLeave = () => {
-        const setters = settersRef.current;
-        if (!setters) return;
-        const desktop = window.matchMedia('(min-width: 768px)').matches;
-        setters.rotX(desktop ? 1.4 : 0);
-        setters.rotY(desktop ? -3.2 : 0);
-    };
+    const [boardError, setBoardError] = useState(false);
+    const [frameError, setFrameError] = useState(false);
 
     const selectedNotice =
         notices.find((item) => item.id === selectedId) ?? notices[0];
 
     return (
         <div
-            ref={stageRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            className="landing-perspective w-full max-w-[660px] mx-auto space-y-3.5"
+            aria-label={pickText(boardCopy.boardTitle, mode)}
+            className="w-full md:w-[94%] max-w-[1220px] mx-auto space-y-3"
         >
-            {/* Reference-inspired Stepped-Notch Mahogany & Brass Guild Quest Board */}
-            <div
-                ref={boardTiltRef}
-                aria-label={pickText(boardCopy.boardTitle, mode)}
-                className="landing-preserve-3d relative w-full rounded-[6px] bg-[#2D1A14] p-2.5 sm:p-4 shadow-[0_22px_48px_rgba(12,8,7,0.72)] border border-[#7A592C]/65"
-            >
-                {/* Stepped corner bevel trim & inner mahogany board */}
+            {/* Board assembly: wooden plank back + 6 pinned notes in empty center + iron-plated frame on top */}
+            <div className="relative w-full md:aspect-[3061/1312]">
                 <div
-                    className="landing-preserve-3d relative rounded-[4px] border border-[#D8B165]/75 px-3 pt-8 pb-8 sm:px-5 sm:pt-10 sm:pb-10"
-                    style={{
-                        background:
-                            'radial-gradient(ellipse 85% 75% at 50% 45%, #5A382D 0%, #442820 70%, #341D17 100%)',
-                        boxShadow: 'inset 0 0 28px rgba(18, 9, 7, 0.72)',
-                    }}
+                    ref={boardLayerRef}
+                    className="relative w-full md:absolute md:inset-0 will-change-transform"
                 >
-                    {/* Inner fine brass piping matching stepped board trim */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-[6px] rounded-[3px] border border-[#D8B165]/45"
-                        style={{ transform: 'translateZ(6px)' }}
-                    />
+                    {!boardError && (
+                        <div className="hidden md:block pointer-events-none absolute inset-[2.2%] overflow-hidden">
+                            <img
+                                src="/landing/board/board.webp"
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                onError={() => setBoardError(true)}
+                                className="h-full w-full object-cover scale-[1.04] select-none"
+                            />
+                        </div>
+                    )}
 
-                    {/* Corner geometric notches matching reference frame */}
-                    <BoardCornerNotch position="tl" />
-                    <BoardCornerNotch position="tr" />
-                    <BoardCornerNotch position="bl" />
-                    <BoardCornerNotch position="br" />
-
-                    {/* 4 Gold Ribbed Bracket Clamps (top & bottom wood rails) */}
-                    {RAIL_CLAMPS.map((posClass, idx) => (
-                        <BrassClamp key={idx} posClass={posClass} />
-                    ))}
-
-                    {/* Top & bottom engraved guild runes */}
-                    <GuildRailRunes position="top" />
-                    <GuildRailRunes position="bottom" />
-
-                    {/* Pinned Quest Parchments */}
-                    <div
-                        className="relative z-20 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 landing-preserve-3d"
-                        style={{ transform: 'translateZ(18px)' }}
-                    >
+                    {/* Pinned Quest Parchments (mobile: simple grid over wall; desktop: centered inside board) */}
+                    <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 md:h-full md:content-center md:px-[16.5%] md:py-[10.5%]">
                         {notices.map((notice) => (
                             <QuestParchmentButton
                                 key={notice.id}
@@ -143,12 +64,32 @@ export function QuestBoardPreview({ mode }: QuestBoardPreviewProps) {
                         ))}
                     </div>
                 </div>
+
+                {!frameError && (
+                    <div
+                        ref={frameLayerRef}
+                        aria-hidden="true"
+                        className="hidden md:block pointer-events-none absolute inset-0 z-20 will-change-transform"
+                        style={{
+                            filter: 'drop-shadow(0 22px 34px rgba(8, 4, 2, 0.88)) drop-shadow(0 6px 12px rgba(8, 4, 2, 0.65))',
+                        }}
+                    >
+                        <img
+                            src="/landing/board/frame.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setFrameError(true)}
+                            className="h-full w-full object-fill select-none"
+                        />
+                    </div>
+                )}
             </div>
 
             {/* Active Parchment Quest Briefing Strip */}
             <div
                 aria-live="polite"
-                className="rounded-[6px] border border-[#D8B165]/40 bg-[#2A1813]/92 px-4 py-3 shadow-[0_10px_24px_rgba(12,8,7,0.45)]"
+                className="max-w-[780px] mx-auto rounded-[6px] border border-[#D8B165]/40 bg-[#2A1813]/92 px-4 py-2.5 shadow-[0_10px_24px_rgba(12,8,7,0.45)]"
             >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <div className="flex items-center gap-2">
@@ -166,7 +107,7 @@ export function QuestBoardPreview({ mode }: QuestBoardPreviewProps) {
                 <p className="text-xs sm:text-[13px] leading-relaxed text-[#FFF8F1]">
                     {pickText(selectedNotice.summary, mode)}
                 </p>
-                <p className="mt-1.5 text-[11px] text-[var(--l-text-dim)]">
+                <p className="mt-1 text-[11px] text-[var(--l-text-dim)]">
                     {pickText(boardCopy.hint, mode)}
                 </p>
             </div>
@@ -309,68 +250,6 @@ function QuestInkMotif({ motif }: { motif: QuestNoticeItem['motif'] }) {
                     strokeLinecap="round"
                 />
             )}
-        </svg>
-    );
-}
-
-function BrassClamp({ posClass }: { posClass: string }) {
-    return (
-        <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute z-30 flex gap-[2px] rounded-[2px] border border-[#5D4119] bg-gradient-to-b from-[#F0D18A] via-[#C89B4E] to-[#7D5B26] px-[3px] py-[2px] shadow-md ${posClass}`}
-            style={{ transform: 'translateZ(28px)' }}
-        >
-            <span className="h-3.5 w-[2.5px] rounded-[1px] bg-[#3E2A14]/65" />
-            <span className="h-3.5 w-[2.5px] rounded-[1px] bg-[#3E2A14]/65" />
-            <span className="h-3.5 w-[2.5px] rounded-[1px] bg-[#3E2A14]/65" />
-        </div>
-    );
-}
-
-function GuildRailRunes({ position }: { position: 'top' | 'bottom' }) {
-    return (
-        <svg
-            viewBox="0 0 180 14"
-            aria-hidden="true"
-            className={`pointer-events-none absolute left-1/2 z-30 h-2.5 w-20 sm:w-28 -translate-x-1/2 text-[#D8B165]/80 ${
-                position === 'top' ? 'top-2' : 'bottom-2'
-            }`}
-            style={{ transform: 'translateX(-50%) translateZ(26px)' }}
-        >
-            <path
-                d="M12 2v10M24 2l6 5-6 5M40 2v10M40 2h8v5h-8M62 2l-4 5 4 5M76 2v10M86 7h8M104 2v10M116 2h8l-4 5 4 5h-8M138 2v10M150 2l6 10M166 2v10"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
-}
-
-function BoardCornerNotch({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
-    const posClass = {
-        tl: 'top-0 left-0',
-        tr: 'top-0 right-0 rotate-90',
-        br: 'bottom-0 right-0 rotate-180',
-        bl: 'bottom-0 left-0 -rotate-90',
-    }[position];
-
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className={`pointer-events-none absolute z-30 h-5 w-5 text-[#D8B165] ${posClass}`}
-            style={{ transform: 'translateZ(26px)' }}
-        >
-            <path
-                d="M2 16 H8 V8 H16 V2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="miter"
-            />
         </svg>
     );
 }
