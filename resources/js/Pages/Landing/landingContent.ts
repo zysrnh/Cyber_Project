@@ -753,7 +753,7 @@ export const landingContent = {
         button: { rpg: 'Mulai', normal: 'Mulai', rpgEn: 'Start', normalEn: 'Start' },
     },
     footer: {
-        copyright: '© 2026 Cyber_Project',
+        copyright: '© 2026 CyberTavern',
         navLabel: {
             rpg: 'Tautan bawah',
             normal: 'Tautan bawah',
