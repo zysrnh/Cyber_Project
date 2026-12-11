@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe, Monitor, Apple, Terminal, Smartphone, Tablet } from 'lucide-react';
 import { useInView } from '@/hooks/useInView';
 import { LandingMode } from '@/Pages/Landing/landingContent';
 import { QuestBoardPreview } from './QuestBoardPreview';
@@ -7,16 +6,6 @@ import { QuestBoardPreview } from './QuestBoardPreview';
 export interface FeaturesProps {
     mode: LandingMode;
 }
-
-const PLATFORMS = [
-    { name: 'Web', Icon: Globe },
-    { name: 'Windows', Icon: Monitor },
-    { name: 'macOS', Icon: Apple },
-    { name: 'Linux', Icon: Terminal },
-    { name: 'iPhone', Icon: Smartphone },
-    { name: 'Android', Icon: Smartphone },
-    { name: 'iPad', Icon: Tablet },
-];
 
 export function Features({ mode }: FeaturesProps) {
     const { ref: inViewRef, inView } = useInView<HTMLElement>(0.16);
@@ -252,15 +241,6 @@ export function Features({ mode }: FeaturesProps) {
                     boardLayerRef={boardLayerRef}
                     frameLayerRef={frameLayerRef}
                 />
-
-                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] text-white/55">
-                    {PLATFORMS.map(({ name, Icon }) => (
-                        <div key={name} className="inline-flex items-center gap-1.5">
-                            <Icon className="h-3.5 w-3.5 text-white/60" aria-hidden="true" />
-                            <span>{name}</span>
-                        </div>
-                    ))}
-                </div>
             </div>
         </section>
     );

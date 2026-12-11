@@ -30,7 +30,7 @@ export function QuestBoardPreview({
     return (
         <div
             aria-label={pickText(boardCopy.boardTitle, mode)}
-            className="w-full md:w-[94%] max-w-[1220px] mx-auto space-y-3"
+            className="w-full md:w-[94%] max-w-[1220px] mx-auto"
         >
             {/* Board assembly: wooden plank back + 6 pinned notes in empty center + iron-plated frame on top */}
             <div className="relative w-full md:aspect-[3061/1312]">
@@ -84,32 +84,6 @@ export function QuestBoardPreview({
                         />
                     </div>
                 )}
-            </div>
-
-            {/* Active Parchment Quest Briefing Strip */}
-            <div
-                aria-live="polite"
-                className="max-w-[780px] mx-auto rounded-[6px] border border-[#D8B165]/40 bg-[#2A1813]/92 px-4 py-2.5 shadow-[0_10px_24px_rgba(12,8,7,0.45)]"
-            >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-2">
-                        <span className="inline-block rounded-[3px] bg-[#872408] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FFF8F1]">
-                            {pickText(selectedNotice.stamp, mode)}
-                        </span>
-                        <h3 className="font-cinzel text-sm font-semibold uppercase tracking-[0.06em] text-[#EED08B]">
-                            {pickText(selectedNotice.title, mode)}
-                        </h3>
-                    </div>
-                    <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#F0B569]">
-                        {pickText(selectedNotice.tag, mode)}
-                    </span>
-                </div>
-                <p className="text-xs sm:text-[13px] leading-relaxed text-[#FFF8F1]">
-                    {pickText(selectedNotice.summary, mode)}
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--l-text-dim)]">
-                    {pickText(boardCopy.hint, mode)}
-                </p>
             </div>
         </div>
     );
