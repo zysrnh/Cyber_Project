@@ -19,8 +19,9 @@ export function TeleportLoader({ mode, lang = 'id', onComplete }: TeleportLoader
     });
 
     const rootRef = useRef<HTMLDivElement | null>(null);
-    const outerRingRef = useRef<SVGGElement | null>(null);
-    const innerRingRef = useRef<SVGGElement | null>(null);
+    const outerRingRef = useRef<HTMLImageElement | null>(null);
+    const innerRingRef = useRef<HTMLImageElement | null>(null);
+    const starRef = useRef<HTMLImageElement | null>(null);
     const coreRef = useRef<HTMLDivElement | null>(null);
     const progressRef = useRef<HTMLDivElement | null>(null);
     const labelRef = useRef<HTMLDivElement | null>(null);
@@ -45,24 +46,36 @@ export function TeleportLoader({ mode, lang = 'id', onComplete }: TeleportLoader
                 },
             });
 
-            // 0.0s -> 1.65s: Portal seal spins up concentrically around SVG center (100, 100)
+            // 0.0s -> 1.65s: Back Card Par astrolabe seal spins concentrically around exact 50% 50% center
             tl.to(
                 outerRingRef.current,
                 {
-                    rotation: 135,
+                    rotation: 95,
                     duration: 1.75,
                     ease: 'power2.inOut',
-                    svgOrigin: '100 100',
+                    transformOrigin: '50% 50%',
                 },
                 0
             )
                 .to(
                     innerRingRef.current,
                     {
-                        rotation: -180,
+                        rotation: -135,
                         duration: 1.75,
                         ease: 'power2.inOut',
-                        svgOrigin: '100 100',
+                        transformOrigin: '50% 50%',
+                    },
+                    0
+                )
+                .fromTo(
+                    starRef.current,
+                    { scale: 0.9, rotation: -12 },
+                    {
+                        scale: 1.04,
+                        rotation: 0,
+                        duration: 1.65,
+                        ease: 'power2.out',
+                        transformOrigin: '50% 50%',
                     },
                     0
                 )
@@ -176,79 +189,49 @@ export function TeleportLoader({ mode, lang = 'id', onComplete }: TeleportLoader
                 }}
             />
 
-            {/* Concentric Arcane Astrolabe Seal */}
+            {/* Concentric Back Card Par Astrolabe Seal */}
             <div ref={coreRef} className="relative z-10 flex flex-col items-center">
-                <svg
-                    viewBox="0 0 200 200"
-                    className="h-44 w-44 sm:h-52 sm:w-52"
+                <div
                     aria-hidden="true"
+                    className="relative -my-8 sm:-my-10 w-56 sm:w-68 aspect-[3/4] pointer-events-none select-none"
                 >
-                    {/* Outer rotating rune ring */}
-                    <g ref={outerRingRef}>
-                        <circle
-                            cx="100"
-                            cy="100"
-                            r="86"
-                            fill="none"
-                            stroke="var(--l-gold)"
-                            strokeOpacity="0.55"
-                            strokeWidth="1.2"
-                            strokeDasharray="6 6"
-                        />
-                        <circle
-                            cx="100"
-                            cy="100"
-                            r="78"
-                            fill="none"
-                            stroke="var(--l-amber)"
-                            strokeOpacity="0.85"
-                            strokeWidth="1.5"
-                        />
-                        {/* 4 cardinal diamond markers */}
-                        <polygon points="100,10 105,18 100,26 95,18" fill="var(--l-gold)" />
-                        <polygon points="100,174 105,182 100,190 95,182" fill="var(--l-gold)" />
-                        <polygon points="10,100 18,95 26,100 18,105" fill="var(--l-gold)" />
-                        <polygon points="174,100 182,95 190,100 182,105" fill="var(--l-gold)" />
-                    </g>
-
-                    {/* Counter-rotating inner octagonal sigil */}
-                    <g ref={innerRingRef}>
-                        <polygon
-                            points="100,34 147,53 166,100 147,147 100,166 53,147 34,100 53,53"
-                            fill="none"
-                            stroke="var(--l-gold)"
-                            strokeOpacity="0.78"
-                            strokeWidth="1.4"
-                        />
-                        <polygon
-                            points="100,48 152,100 100,152 48,100"
-                            fill="none"
-                            stroke="var(--l-amber)"
-                            strokeOpacity="0.7"
-                            strokeWidth="1.3"
-                        />
-                    </g>
-
-                    {/* Stationary center CyberTavern crest */}
-                    <circle
-                        cx="100"
-                        cy="100"
-                        r="24"
-                        fill="var(--l-night)"
-                        stroke="var(--l-gold)"
-                        strokeWidth="1.6"
+                    <img
+                        ref={outerRingRef}
+                        src="/landing/cards/back/back-rays.webp"
+                        alt=""
+                        width={768}
+                        height={1024}
+                        loading="eager"
+                        decoding="sync"
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full object-contain will-change-transform opacity-90 drop-shadow-[0_0_16px_rgba(240,181,105,0.28)]"
                     />
-                    <polygon
-                        points="100,82 114,100 100,118 86,100"
-                        fill="none"
-                        stroke="#FFF8F1"
-                        strokeWidth="1.6"
+                    <img
+                        ref={innerRingRef}
+                        src="/landing/cards/back/back-ring.webp"
+                        alt=""
+                        width={768}
+                        height={1024}
+                        loading="eager"
+                        decoding="sync"
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full object-contain will-change-transform drop-shadow-[0_2px_10px_rgba(10,5,3,0.75)]"
                     />
-                    <circle cx="100" cy="100" r="3.5" fill="var(--l-gold)" />
-                </svg>
+                    <img
+                        ref={starRef}
+                        src="/landing/cards/back/back-star.webp"
+                        alt=""
+                        width={768}
+                        height={1024}
+                        loading="eager"
+                        decoding="sync"
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full object-contain will-change-transform drop-shadow-[0_4px_14px_rgba(0,0,0,0.75)]"
+                    />
+                </div>
 
-                <div ref={labelRef} className="mt-5 flex flex-col items-center gap-3">
-                    <p className="font-cinzel text-xs sm:text-sm font-semibold uppercase tracking-[0.26em] text-[#FFF8F1]">
+                <div ref={labelRef} className="relative z-10 mt-2 flex flex-col items-center gap-3">
+                    <p className="font-cinzel text-xs sm:text-sm font-semibold uppercase tracking-[0.26em] text-[#F6E3B0] drop-shadow-[0_2px_6px_rgba(12,6,4,0.85)]">
                         {statusText}
                     </p>
 
