@@ -5,11 +5,8 @@ export interface NightFlashlightProps {
     reducedMotion?: boolean;
 }
 
-const GLOW_RADIUS = 190;
-
 export function NightFlashlight({ active, reducedMotion = false }: NightFlashlightProps) {
     const overlayRef = useRef<HTMLDivElement | null>(null);
-    const beamRef = useRef<HTMLDivElement | null>(null);
     const [enabled, setEnabled] = useState(false);
 
     useEffect(() => {
@@ -25,8 +22,7 @@ export function NightFlashlight({ active, reducedMotion = false }: NightFlashlig
         }
 
         const overlayEl = overlayRef.current;
-        const beamEl = beamRef.current;
-        if (!overlayEl || !beamEl) return;
+        if (!overlayEl) return;
 
         let rafId = 0;
         let hasMoved = false;
@@ -38,10 +34,8 @@ export function NightFlashlight({ active, reducedMotion = false }: NightFlashlig
         const applyPos = (x: number, y: number) => {
             overlayEl.style.setProperty('--fx', `${x.toFixed(1)}px`);
             overlayEl.style.setProperty('--fy', `${y.toFixed(1)}px`);
-            beamEl.style.transform = `translate3d(${(x - GLOW_RADIUS).toFixed(1)}px, ${(y - GLOW_RADIUS).toFixed(1)}px, 0)`;
         };
 
-        // Start smoothly centered until first mouse movement
         applyPos(curX, curY);
         setEnabled(true);
 
@@ -101,11 +95,7 @@ export function NightFlashlight({ active, reducedMotion = false }: NightFlashlig
         };
 
         const handleCoarseChange = (event: MediaQueryListEvent) => {
-            if (event.matches) {
-                setEnabled(false);
-            } else {
-                setEnabled(true);
-            }
+            setEnabled(!event.matches);
         };
 
         window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -124,41 +114,13 @@ export function NightFlashlight({ active, reducedMotion = false }: NightFlashlig
         <div
             ref={overlayRef}
             aria-hidden="true"
-            className={`pointer-events-none fixed inset-0 z-40 overflow-hidden transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+            className={`pointer-events-none fixed inset-0 z-40 transition-opacity duration-700 ease-out motion-reduce:transition-none ${
                 active && enabled ? 'opacity-100' : 'opacity-0'
             }`}
-        >
-            {/* Soft warm-umber dim outside the beam so lanterns & candles keep shining */}
-            <div
-                className="absolute inset-0"
-                style={{
-                    background:
-                        'radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(18, 12, 16, 0) 0px, rgba(18, 12, 16, 0.03) 130px, rgba(18, 12, 16, 0.14) 220px, rgba(18, 12, 16, 0.28) 340px)',
-                }}
-            />
-
-            {/* Warm golden-amber flashlight spotlight inside the beam */}
-            <div
-                ref={beamRef}
-                className="absolute left-0 top-0 h-[380px] w-[380px] will-change-transform"
-            >
-                <div
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                        mixBlendMode: 'soft-light',
-                        background:
-                            'radial-gradient(circle, rgba(255, 236, 185, 0.65) 0%, rgba(242, 196, 118, 0.32) 45%, transparent 72%)',
-                    }}
-                />
-                <div
-                    className="absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                    style={{
-                        mixBlendMode: 'screen',
-                        background:
-                            'radial-gradient(circle, rgba(247, 212, 117, 0.20) 0%, rgba(240, 181, 105, 0.08) 50%, transparent 74%)',
-                    }}
-                />
-            </div>
-        </div>
+            style={{
+                background:
+                    'radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(255, 224, 155, 0.08) 0px, rgba(255, 224, 155, 0.03) 110px, rgba(10, 7, 13, 0.08) 210px, rgba(10, 7, 13, 0.24) 340px, rgba(8, 6, 12, 0.36) 480px)',
+            }}
+        />
     );
 }
