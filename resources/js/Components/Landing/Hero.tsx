@@ -616,7 +616,7 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
                                                                 animationDuration: light.dur,
                                                                 animationDelay: light.delay,
                                                                 background:
-                                                                    'radial-gradient(circle, rgba(255, 224, 145, 0.92) 0%, rgba(242, 165, 72, 0.45) 38%, transparent 72%)',
+                                                                    'radial-gradient(ellipse closest-side at 50% 50%, rgba(255, 224, 145, 0.92) 0%, rgba(242, 165, 72, 0.45) 45%, transparent 100%)',
                                                             }}
                                                         />
                                                     ))}
