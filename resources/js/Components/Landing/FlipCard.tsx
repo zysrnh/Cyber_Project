@@ -248,6 +248,11 @@ export function FlipCard({
     const bgLayerRef = useRef<HTMLDivElement | null>(null);
     const artLayerRef = useRef<HTMLDivElement | null>(null);
     const metaLayerRef = useRef<HTMLDivElement | null>(null);
+    const backBgRef = useRef<HTMLDivElement | null>(null);
+    const backRaysRef = useRef<HTMLDivElement | null>(null);
+    const backRingRef = useRef<HTMLDivElement | null>(null);
+    const backStarRef = useRef<HTMLDivElement | null>(null);
+    const backFrameRef = useRef<HTMLDivElement | null>(null);
     const ringRef = useRef<HTMLDivElement | null>(null);
     const flashRef = useRef<HTMLDivElement | null>(null);
     const auraRef = useRef<HTMLDivElement | null>(null);
@@ -267,6 +272,16 @@ export function FlipCard({
         artY: (value: number) => void;
         metaX: (value: number) => void;
         metaY: (value: number) => void;
+        backBgX: (value: number) => void;
+        backBgY: (value: number) => void;
+        backRaysX: (value: number) => void;
+        backRaysY: (value: number) => void;
+        backRingX: (value: number) => void;
+        backRingY: (value: number) => void;
+        backStarX: (value: number) => void;
+        backStarY: (value: number) => void;
+        backFrameX: (value: number) => void;
+        backFrameY: (value: number) => void;
     } | null>(null);
 
     useEffect(() => {
@@ -274,14 +289,20 @@ export function FlipCard({
         const bgEl = bgLayerRef.current;
         const artEl = artLayerRef.current;
         const metaEl = metaLayerRef.current;
+        const backBgEl = backBgRef.current;
+        const backRaysEl = backRaysRef.current;
+        const backRingEl = backRingRef.current;
+        const backStarEl = backStarRef.current;
+        const backFrameEl = backFrameRef.current;
         if (!tiltEl) return;
 
+        const backEls = [backBgEl, backRaysEl, backRingEl, backStarEl, backFrameEl];
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduced) {
             gsap.set(tiltEl, { transformPerspective: 1200, rotationX: 0, rotationY: 0, y: 0 });
-            if (bgEl) gsap.set(bgEl, { x: 0, y: 0 });
-            if (artEl) gsap.set(artEl, { x: 0, y: 0 });
-            if (metaEl) gsap.set(metaEl, { x: 0, y: 0 });
+            [bgEl, artEl, metaEl, ...backEls].forEach((el) => {
+                if (el) gsap.set(el, { x: 0, y: 0 });
+            });
             return;
         }
 
@@ -297,11 +318,21 @@ export function FlipCard({
             artY: artEl ? gsap.quickTo(artEl, 'y', opts) : () => {},
             metaX: metaEl ? gsap.quickTo(metaEl, 'x', opts) : () => {},
             metaY: metaEl ? gsap.quickTo(metaEl, 'y', opts) : () => {},
+            backBgX: backBgEl ? gsap.quickTo(backBgEl, 'x', opts) : () => {},
+            backBgY: backBgEl ? gsap.quickTo(backBgEl, 'y', opts) : () => {},
+            backRaysX: backRaysEl ? gsap.quickTo(backRaysEl, 'x', opts) : () => {},
+            backRaysY: backRaysEl ? gsap.quickTo(backRaysEl, 'y', opts) : () => {},
+            backRingX: backRingEl ? gsap.quickTo(backRingEl, 'x', opts) : () => {},
+            backRingY: backRingEl ? gsap.quickTo(backRingEl, 'y', opts) : () => {},
+            backStarX: backStarEl ? gsap.quickTo(backStarEl, 'x', opts) : () => {},
+            backStarY: backStarEl ? gsap.quickTo(backStarEl, 'y', opts) : () => {},
+            backFrameX: backFrameEl ? gsap.quickTo(backFrameEl, 'x', opts) : () => {},
+            backFrameY: backFrameEl ? gsap.quickTo(backFrameEl, 'y', opts) : () => {},
         };
 
         return () => {
             settersRef.current = null;
-            gsap.killTweensOf([tiltEl, bgEl, artEl, metaEl].filter(Boolean));
+            gsap.killTweensOf([tiltEl, bgEl, artEl, metaEl, ...backEls].filter(Boolean));
         };
     }, []);
 
@@ -598,6 +629,18 @@ export function FlipCard({
             setters.metaX(nx * 7 * intensity);
             setters.metaY(ny * 7 * intensity);
         }
+
+        // Back-face 5-layer depth parallax (invert X because back face is rotated 180deg around Y)
+        setters.backBgX(nx * 10 * intensity);
+        setters.backBgY(-ny * 10 * intensity);
+        setters.backRaysX(nx * 5 * intensity);
+        setters.backRaysY(-ny * 5 * intensity);
+        setters.backRingX(-nx * 2 * intensity);
+        setters.backRingY(ny * 2 * intensity);
+        setters.backStarX(-nx * 9 * intensity);
+        setters.backStarY(ny * 7 * intensity);
+        setters.backFrameX(-nx * 4 * intensity);
+        setters.backFrameY(ny * 3 * intensity);
     };
 
     const handleMouseLeave = () => {
@@ -612,6 +655,16 @@ export function FlipCard({
         setters.artY(0);
         setters.metaX(0);
         setters.metaY(0);
+        setters.backBgX(0);
+        setters.backBgY(0);
+        setters.backRaysX(0);
+        setters.backRaysY(0);
+        setters.backRingX(0);
+        setters.backRingY(0);
+        setters.backStarX(0);
+        setters.backStarY(0);
+        setters.backFrameX(0);
+        setters.backFrameY(0);
     };
 
     const handleCardClick = () => {
@@ -719,30 +772,82 @@ export function FlipCard({
                 >
                     {/* True Double-Sided 3D Flip Wrapper (GSAP controlled) */}
                     <div ref={flipRef} className="landing-preserve-3d relative h-full w-full">
-                        {/* BACK FACE (180deg) — Compass emblem card-back.webp with subtle foil sheen, orbit ring & cursor glint */}
+                        {/* BACK FACE (180deg) — True 5-layer 3D depth parallax & independent rotating compass emblem */}
                         <div
-                            className={`landing-backface-hidden absolute inset-0 overflow-hidden rounded-[6px] border bg-[#1D120C] transition-colors duration-300 ${
+                            className={`landing-backface-hidden landing-preserve-3d absolute inset-0 rounded-[6px] border bg-[#1D120C] transition-colors duration-300 ${
                                 isCenter && !revealed
                                     ? 'border-[#C89B54]/60 group-hover:border-[#F7D475]/90'
                                     : 'border-[#C89B54]/35 group-hover:border-[#C89B54]/65'
                             } ${showFront ? 'pointer-events-none' : 'pointer-events-auto'}`}
                             style={{ transform: 'rotateY(180deg)' }}
                         >
-                            <img
-                                src="/landing/card-back.webp"
-                                alt=""
-                                width={768}
-                                height={1024}
-                                decoding="async"
-                                draggable={false}
-                                className="h-full w-full object-cover object-center select-none pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                            />
+                            {/* Layer 1: Dark walnut card base (deepest plane, opposite parallax) */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-[10] overflow-hidden rounded-[5px]"
+                                style={{ transform: 'translateZ(2px)' }}
+                            >
+                                <div ref={backBgRef} className="h-full w-full will-change-transform">
+                                    <img
+                                        src="/landing/cards/back/back-bg.webp"
+                                        alt=""
+                                        width={768}
+                                        height={1024}
+                                        decoding="async"
+                                        draggable={false}
+                                        className="h-full w-full scale-[1.06] object-cover object-center select-none pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.08]"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Layer 2: Rotating compass dial & subtle rays */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-[15] overflow-hidden rounded-[5px]"
+                                style={{ transform: 'translateZ(10px)' }}
+                            >
+                                <div ref={backRaysRef} className="h-full w-full will-change-transform">
+                                    <img
+                                        src="/landing/cards/back/back-rays.webp"
+                                        alt=""
+                                        width={768}
+                                        height={1024}
+                                        decoding="async"
+                                        draggable={false}
+                                        className={`card-back-rays h-full w-full object-cover object-center select-none pointer-events-none transition-opacity duration-300 ${
+                                            isCenter
+                                                ? 'opacity-85 group-hover:opacity-100'
+                                                : 'opacity-65 group-hover:opacity-85'
+                                        }`}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Layer 3: Counter-rotating 8-point astrolabe & diamond ring */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-[20] overflow-hidden rounded-[5px]"
+                                style={{ transform: 'translateZ(18px)' }}
+                            >
+                                <div ref={backRingRef} className="h-full w-full will-change-transform">
+                                    <img
+                                        src="/landing/cards/back/back-ring.webp"
+                                        alt=""
+                                        width={768}
+                                        height={1024}
+                                        decoding="async"
+                                        draggable={false}
+                                        className="card-back-ring h-full w-full object-cover object-center select-none pointer-events-none"
+                                    />
+                                </div>
+                            </div>
 
                             {/* Subtle idle diagonal gold foil sheen sweeping over sealed center card */}
                             {isCenter && !revealed && !isRevealing && (
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 overflow-hidden"
+                                    className="pointer-events-none absolute inset-0 z-[24] overflow-hidden rounded-[5px]"
+                                    style={{ transform: 'translateZ(23px)' }}
                                 >
                                     <div
                                         className="landing-card-sheen absolute -inset-y-6 left-0 w-1/2 opacity-0"
@@ -754,62 +859,50 @@ export function FlipCard({
                                 </div>
                             )}
 
-                            {/* Awakening Compass Seal Glow & Rotating Arcane Ring centered on compass rose */}
-                            {!revealed && (
-                                <div
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                                >
-                                    <div
-                                        className={`h-[56cqw] w-[56cqw] rounded-full transition-all duration-300 ease-out ${
-                                            isCenter
-                                                ? 'opacity-35 scale-95 group-hover:opacity-95 group-hover:scale-105 group-active:scale-95'
-                                                : 'opacity-15 scale-95 group-hover:opacity-45'
-                                        }`}
-                                        style={{
-                                            background:
-                                                'radial-gradient(circle, rgba(247,212,117,0.28) 0%, rgba(226,120,47,0.11) 44%, transparent 72%)',
-                                        }}
+                            {/* Layer 4: Floating 8-point metallic gold compass rose (highest focal parallax) */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-[28] overflow-hidden rounded-[5px]"
+                                style={{ transform: 'translateZ(28px)' }}
+                            >
+                                <div ref={backStarRef} className="h-full w-full will-change-transform">
+                                    <img
+                                        src="/landing/cards/back/back-star.webp"
+                                        alt=""
+                                        width={768}
+                                        height={1024}
+                                        decoding="async"
+                                        draggable={false}
+                                        className="h-full w-full object-cover object-center select-none pointer-events-none transition-transform duration-300 ease-out group-hover:scale-[1.03] drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]"
                                     />
-                                    <svg
-                                        viewBox="0 0 160 160"
-                                        className={`landing-seal-orbit absolute h-[52cqw] w-[52cqw] text-[#F7D475] transition-all duration-300 ease-out ${
-                                            isCenter
-                                                ? 'opacity-28 scale-95 group-hover:opacity-85 group-hover:scale-105 group-active:scale-95'
-                                                : 'opacity-12 scale-95 group-hover:opacity-35'
-                                        }`}
-                                    >
-                                        <circle
-                                            cx="80"
-                                            cy="80"
-                                            r="72"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="0.9"
-                                            strokeDasharray="6 6"
-                                        />
-                                        <circle
-                                            cx="80"
-                                            cy="80"
-                                            r="64"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeOpacity="0.45"
-                                            strokeWidth="0.6"
-                                        />
-                                        <polygon points="80,3 83,9 80,15 77,9" fill="currentColor" />
-                                        <polygon points="80,145 83,151 80,157 77,151" fill="currentColor" />
-                                        <polygon points="3,80 9,77 15,80 9,83" fill="currentColor" />
-                                        <polygon points="145,80 151,77 157,80 151,83" fill="currentColor" />
-                                    </svg>
                                 </div>
-                            )}
+                            </div>
+
+                            {/* Layer 5: Foreground geometric antique gold border frame */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 z-[35] overflow-hidden rounded-[5px]"
+                                style={{ transform: 'translateZ(36px)' }}
+                            >
+                                <div ref={backFrameRef} className="h-full w-full will-change-transform">
+                                    <img
+                                        src="/landing/cards/back/back-frame.webp"
+                                        alt=""
+                                        width={768}
+                                        height={1024}
+                                        decoding="async"
+                                        draggable={false}
+                                        className="h-full w-full object-cover object-center select-none pointer-events-none"
+                                    />
+                                </div>
+                            </div>
 
                             {/* Cursor-tracking specular warm-gold glint */}
                             <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                                className="pointer-events-none absolute inset-0 z-[40] rounded-[5px] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                                 style={{
+                                    transform: 'translateZ(40px)',
                                     background:
                                         'radial-gradient(circle 190px at var(--glint-x, 50%) var(--glint-y, 40%), rgba(247,212,117,0.22) 0%, rgba(226,120,47,0.08) 45%, transparent 72%)',
                                 }}

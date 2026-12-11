@@ -95,6 +95,8 @@
   .landing-float-card,
   .landing-card-sheen,
   .landing-seal-orbit,
+  .card-back-rays,
+  .card-back-ring,
   .landing-firefly,
   .scene-fade-in,
   .scene-card-enter,
@@ -244,8 +246,42 @@
   }
 }
 
+@keyframes cardBackRaysSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.84;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.015);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.84;
+  }
+}
+
+@keyframes cardBackRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
 .landing-seal-orbit {
   animation: landingSealOrbit 26s linear infinite;
+}
+
+.card-back-rays {
+  transform-origin: 50% 50%;
+  animation: cardBackRaysSpin 56s linear infinite;
+}
+
+.card-back-ring {
+  transform-origin: 50% 50%;
+  animation: cardBackRingSpin 72s linear infinite;
 }
 
 .landing-petal {
@@ -1200,106 +1236,108 @@
   .wood-btn:hover,
   .wood-btn:active,
   .wood-icon-btn:hover,
-  .wood-icon-btn:active {
+  .wood-icon-btn:active,
+  .nav-thin-btn:hover,
+  .nav-thin-btn:active,
+  .nav-thin-lang__btn:active {
     transform: none !important;
+  }
+
+  .nav-thin-btn,
+  .nav-thin-lang {
+    transition: filter 150ms linear !important;
   }
 }
 
 /* ==========================================================================
-   Navbar Clear RPG Fantasy Controls (transparent glass + antique gold edge)
+   Navbar Thin Button Sprite Controls (Par Asset/Thin Button)
    ========================================================================== */
 @layer components {
-  .rpg-clear-group,
-  .rpg-clear-icon-btn {
+  .nav-thin-lang {
     position: relative;
     display: inline-flex;
-    align-items: center;
-    background: rgba(24, 15, 11, 0.30);
-    border: 1px solid rgba(217, 168, 90, 0.55);
-    border-radius: 4px;
-    box-shadow:
-      inset 0 0 0 1px rgba(246, 227, 176, 0.12),
-      0 2px 8px rgba(10, 5, 3, 0.35);
-    backdrop-filter: blur(4px);
-    transition:
-      border-color 200ms var(--wood-ease),
-      background-color 200ms var(--wood-ease),
-      box-shadow 200ms var(--wood-ease),
-      transform 160ms var(--wood-spring);
-  }
-
-  .rpg-clear-icon-btn {
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    color: #f6e3b0;
-    cursor: pointer;
+    align-items: stretch;
     flex-shrink: 0;
+    aspect-ratio: 247 / 120;
+    filter: drop-shadow(0 3px 6px rgba(10, 5, 3, 0.55));
+    transition: filter 200ms var(--wood-ease);
   }
 
-  .rpg-clear-icon-btn--portal {
-    border-color: rgba(246, 227, 176, 0.78);
+  .nav-thin-lang__btn {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 160ms var(--wood-spring);
   }
 
-  .rpg-clear-seg {
+  .nav-thin-lang__btn--id {
+    left: 0;
+  }
+
+  .nav-thin-lang__btn--en {
+    right: 0;
+  }
+
+  .nav-thin-lang__btn:active {
+    transform: scale(0.95);
+  }
+
+  .nav-thin-btn {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 36px;
-    padding: 0 11px;
-    font-family: 'Cinzel', Georgia, serif;
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(246, 227, 176, 0.62);
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f6e3b0;
     cursor: pointer;
-    transition: color 180ms ease, background-color 180ms ease;
-  }
-
-  .rpg-clear-seg[aria-pressed='true'] {
-    color: #f6e3b0;
-    background: rgba(217, 168, 90, 0.22);
-    box-shadow: inset 0 -2px 0 rgba(246, 227, 176, 0.85);
-    text-shadow: 0 1px 4px rgba(246, 227, 176, 0.35);
-  }
-
-  .rpg-clear-seg:hover:not([aria-pressed='true']) {
-    color: #f6e3b0;
-    background: rgba(255, 255, 255, 0.06);
+    filter: drop-shadow(0 3px 6px rgba(10, 5, 3, 0.55));
+    transition:
+      filter 200ms var(--wood-ease),
+      transform 180ms var(--wood-spring);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .rpg-clear-icon-btn:hover {
-      border-color: #f6e3b0;
-      background: rgba(48, 28, 18, 0.56);
-      box-shadow:
-        inset 0 0 0 1px rgba(246, 227, 176, 0.26),
-        0 0 12px rgba(212, 161, 90, 0.35),
-        0 4px 10px rgba(10, 5, 3, 0.45);
-      transform: translateY(-1px);
+    .nav-thin-lang:hover {
+      filter: brightness(1.12)
+        drop-shadow(0 0 10px rgba(212, 161, 90, 0.38))
+        drop-shadow(0 3px 6px rgba(10, 5, 3, 0.55));
     }
 
-    .rpg-clear-icon-btn:hover .wood-tooltip {
+    .nav-thin-btn:hover {
+      filter: brightness(1.16)
+        drop-shadow(0 0 10px rgba(212, 161, 90, 0.45))
+        drop-shadow(0 3px 6px rgba(10, 5, 3, 0.55));
+      transform: translateY(-1px) scale(1.04);
+    }
+
+    .nav-thin-btn:hover .wood-tooltip {
       opacity: 1;
       transform: translate(-50%, 0);
       transition-delay: 250ms, 250ms;
     }
   }
 
-  .rpg-clear-icon-btn:active {
+  .nav-thin-btn:active {
     transform: translateY(1px) scale(0.95);
     transition-duration: 80ms;
   }
 
-  .rpg-clear-icon-btn:focus-visible,
-  .rpg-clear-seg:focus-visible {
+  .nav-thin-btn:focus-visible,
+  .nav-thin-lang__btn:focus-visible {
     outline: 2px solid #d4a15a;
     outline-offset: 2px;
+    border-radius: 4px;
   }
 
-  .rpg-clear-icon-btn:focus-visible .wood-tooltip {
+  .nav-thin-btn:focus-visible .wood-tooltip {
     opacity: 1;
     transform: translate(-50%, 0);
     transition-delay: 0ms, 0ms;
