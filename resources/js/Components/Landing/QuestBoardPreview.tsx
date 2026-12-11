@@ -36,12 +36,14 @@ export const QUEST_PAPERS: QuestPaperConfig[] = [
 
 export interface QuestBoardPreviewProps {
     mode: LandingMode;
+    entered?: boolean;
     boardLayerRef?: RefObject<HTMLDivElement | null>;
     frameLayerRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function QuestBoardPreview({
     mode,
+    entered = true,
     boardLayerRef,
     frameLayerRef,
 }: QuestBoardPreviewProps) {
@@ -127,6 +129,8 @@ export function QuestBoardPreview({
                                     paper={paper}
                                     notice={notice}
                                     mode={mode}
+                                    index={idx}
+                                    entered={entered}
                                     selected={paper.id === selectedId}
                                     positioned={false}
                                     onSelect={() => setSelectedId(paper.id)}
@@ -145,6 +149,8 @@ export function QuestBoardPreview({
                                     paper={paper}
                                     notice={notice}
                                     mode={mode}
+                                    index={idx}
+                                    entered={entered}
                                     selected={paper.id === selectedId}
                                     positioned
                                     onSelect={() => setSelectedId(paper.id)}
@@ -189,6 +195,8 @@ function QuestPaperButton({
     paper,
     notice,
     mode,
+    index,
+    entered,
     selected,
     positioned,
     onSelect,
@@ -196,6 +204,8 @@ function QuestPaperButton({
     paper: QuestPaperConfig;
     notice: QuestNoticeItem;
     mode: LandingMode;
+    index: number;
+    entered: boolean;
     selected: boolean;
     positioned: boolean;
     onSelect: () => void;
@@ -204,6 +214,8 @@ function QuestPaperButton({
     const tag = pickText(notice.tag, mode);
     const stamp = pickText(notice.stamp, mode);
     const summary = pickText(notice.summary, mode);
+    const enterDelayMs = 220 + index * 110;
+    const enterRotate = (index % 2 === 0 ? -1 : 1) * 6;
 
     return (
         <button
@@ -241,61 +253,76 @@ function QuestPaperButton({
                         : 'drop-shadow(0 8px 14px rgba(12, 6, 4, 0.58))',
                 }}
             >
-                <img
-                    src={paper.src}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-contain select-none pointer-events-none"
-                />
-
-                {/* Top Brass / Crimson Nail Head */}
-                <span
-                    aria-hidden="true"
+                <div
+                    className={`relative h-full w-full transition-[transform,opacity] ${
+                        entered
+                            ? 'duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                            : 'duration-200 ease-out'
+                    } motion-reduce:transition-none will-change-transform`}
                     style={{
-                        left: `calc(50% + ${paper.nailOffsetX ?? 0}px)`,
+                        opacity: entered ? 1 : 0,
+                        transform: entered
+                            ? 'translate3d(0px, 0px, 0px) scale(1) rotate(0deg)'
+                            : `translate3d(0px, -26px, 0px) scale(1.08) rotate(${enterRotate}deg)`,
+                        transitionDelay: entered ? `${enterDelayMs}ms` : '0ms',
                     }}
-                    className={`absolute top-[4%] h-3 w-3 -translate-x-1/2 rounded-full border shadow-sm transition-colors ${
-                        selected
-                            ? 'border-[#241814] bg-[#872408] ring-2 ring-[#F7D475]'
-                            : 'border-[#5C411C] bg-[#D8B165]'
-                    }`}
-                />
+                >
+                    <img
+                        src={paper.src}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain select-none pointer-events-none"
+                    />
 
-                {SHOW_PAPER_TEXT ? (
-                    <div className="absolute inset-x-[12%] inset-y-[14%] flex flex-col justify-between text-[#241814]">
-                        <div className="space-y-[2cqw]">
-                            <div className="flex items-start justify-between gap-[2cqw]">
-                                <QuestInkMotif motif={notice.motif} />
-                                <span className="text-[3.4cqw] font-bold uppercase tracking-[0.12em] text-[#7E2018]">
-                                    {tag}
-                                </span>
+                    {/* Top Brass / Crimson Nail Head */}
+                    <span
+                        aria-hidden="true"
+                        style={{
+                            left: `calc(50% + ${paper.nailOffsetX ?? 0}px)`,
+                        }}
+                        className={`absolute top-[4%] h-3 w-3 -translate-x-1/2 rounded-full border shadow-sm transition-colors ${
+                            selected
+                                ? 'border-[#241814] bg-[#872408] ring-2 ring-[#F7D475]'
+                                : 'border-[#5C411C] bg-[#D8B165]'
+                        }`}
+                    />
+
+                    {SHOW_PAPER_TEXT ? (
+                        <div className="absolute inset-x-[12%] inset-y-[14%] flex flex-col justify-between text-[#241814]">
+                            <div className="space-y-[2cqw]">
+                                <div className="flex items-start justify-between gap-[2cqw]">
+                                    <QuestInkMotif motif={notice.motif} />
+                                    <span className="text-[3.4cqw] font-bold uppercase tracking-[0.12em] text-[#7E2018]">
+                                        {tag}
+                                    </span>
+                                </div>
+                                <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-tight">
+                                    {title}
+                                </p>
                             </div>
-                            <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-tight">
-                                {title}
-                            </p>
-                        </div>
 
-                        <div className="flex items-center justify-between gap-[2cqw]">
-                            <span className="text-[3.4cqw] font-semibold uppercase tracking-[0.1em] text-[#241814]/75">
-                                {selected ? 'Dipilih' : 'Detail'}
-                            </span>
-                            {notice.urgent ? (
-                                <span className="rounded-[2px] bg-[#872408] px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
-                                    {stamp}
+                            <div className="flex items-center justify-between gap-[2cqw]">
+                                <span className="text-[3.4cqw] font-semibold uppercase tracking-[0.1em] text-[#241814]/75">
+                                    {selected ? 'Dipilih' : 'Detail'}
                                 </span>
-                            ) : (
-                                <span className="inline-flex items-center justify-center rounded-full border border-[#7E2018]/75 bg-[#872408]/12 px-[2.4cqw] py-[0.6cqw] text-[3cqw] font-bold uppercase tracking-[0.08em] text-[#7E2018]">
-                                    {stamp}
-                                </span>
-                            )}
+                                {notice.urgent ? (
+                                    <span className="rounded-[2px] bg-[#872408] px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
+                                        {stamp}
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center justify-center rounded-full border border-[#7E2018]/75 bg-[#872408]/12 px-[2.4cqw] py-[0.6cqw] text-[3cqw] font-bold uppercase tracking-[0.08em] text-[#7E2018]">
+                                        {stamp}
+                                    </span>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ) : (
-                    <span className="sr-only">
-                        {title} — {tag} ({stamp}): {summary}
-                    </span>
-                )}
+                    ) : (
+                        <span className="sr-only">
+                            {title} — {tag} ({stamp}): {summary}
+                        </span>
+                    )}
+                </div>
             </div>
         </button>
     );

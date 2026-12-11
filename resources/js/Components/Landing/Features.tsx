@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useInView } from '@/hooks/useInView';
 import { LandingMode } from '@/Pages/Landing/landingContent';
 import { QuestBoardPreview } from './QuestBoardPreview';
 
@@ -8,17 +7,15 @@ export interface FeaturesProps {
 }
 
 export function Features({ mode }: FeaturesProps) {
-    const { ref: inViewRef, inView } = useInView<HTMLElement>(0.16);
+    const [inView, setInView] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    });
     const sectionElRef = useRef<HTMLElement | null>(null);
     const wallLayerRef = useRef<HTMLDivElement | null>(null);
     const boardLayerRef = useRef<HTMLDivElement | null>(null);
     const frameLayerRef = useRef<HTMLDivElement | null>(null);
     const [wallError, setWallError] = useState(false);
-
-    const assignSectionRef = (node: HTMLElement | null) => {
-        sectionElRef.current = node;
-        inViewRef.current = node;
-    };
 
     useEffect(() => {
         const section = sectionElRef.current;
@@ -113,6 +110,9 @@ export function Features({ mode }: FeaturesProps) {
         };
 
         const handleEnvChange = () => {
+            if (reducedMotionMq.matches) {
+                setInView(true);
+            }
             if (reducedMotionMq.matches || !desktopMq.matches) {
                 stopLoop();
                 resetTransforms();
@@ -130,8 +130,13 @@ export function Features({ mode }: FeaturesProps) {
                 } else {
                     stopLoop();
                 }
+                if (reducedMotionMq.matches || entry.intersectionRatio >= 0.25) {
+                    setInView(true);
+                } else if (!entry.isIntersecting) {
+                    setInView(false);
+                }
             },
-            { threshold: 0 }
+            { threshold: [0, 0.25] }
         );
 
         observer.observe(section);
@@ -153,7 +158,7 @@ export function Features({ mode }: FeaturesProps) {
     return (
         <section
             id="features"
-            ref={assignSectionRef}
+            ref={sectionElRef}
             className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center pt-20 pb-8 px-4 md:px-0"
             style={{ backgroundColor: '#3A1D17' }}
         >
@@ -232,12 +237,17 @@ export function Features({ mode }: FeaturesProps) {
 
             {/* Foreground: Wide Centered Quest Board */}
             <div
-                className={`relative z-10 w-full mx-auto transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+                className={`relative z-10 w-full mx-auto transition-[transform,opacity] ${
+                    inView
+                        ? 'duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                        : 'duration-200 ease-out'
+                } motion-reduce:transition-none ${
+                    inView ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-7 scale-[0.96]'
                 }`}
             >
                 <QuestBoardPreview
                     mode={mode}
+                    entered={inView}
                     boardLayerRef={boardLayerRef}
                     frameLayerRef={frameLayerRef}
                 />
