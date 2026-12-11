@@ -74,7 +74,7 @@ export function QuestBoardPreview({
                 >
                     {/* 3-slice horizontal wooden plank board (overscanned under frame opening) */}
                     {!boardError && (
-                        <div className="hidden md:flex pointer-events-none absolute inset-[2.2%] overflow-hidden items-stretch">
+                        <div className="features-board-wood hidden md:flex pointer-events-none absolute inset-[2.2%] overflow-hidden items-stretch">
                             {/* Left cap (22% of source width, scaled uniformly to opening height) */}
                             <div
                                 className="h-full shrink-0"
@@ -170,7 +170,7 @@ export function QuestBoardPreview({
                     <div
                         ref={frameLayerRef}
                         aria-hidden="true"
-                        className="hidden md:block pointer-events-none absolute inset-0 z-20 will-change-transform box-border"
+                        className="features-board-frame hidden md:block pointer-events-none absolute inset-0 z-20 will-change-transform box-border"
                         style={{
                             borderStyle: 'solid',
                             borderColor: 'transparent',
@@ -248,7 +248,7 @@ function QuestPaperButton({
             className={`group ${
                 positioned ? 'absolute' : 'relative w-full'
             } aspect-[720/493] text-left transition-[transform,filter] duration-200 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D475] rounded-[4px] hover:z-30 ${
-                selected ? '-translate-y-1' : 'hover:-translate-y-1'
+                selected ? 'quest-paper-active -translate-y-1' : 'hover:-translate-y-1'
             }`}
         >
             <div
@@ -279,7 +279,7 @@ function QuestPaperButton({
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-contain select-none pointer-events-none"
+                        className="quest-paper-img h-full w-full object-contain select-none pointer-events-none"
                     />
 
                     {/* Top Brass / Crimson Nail Head */}

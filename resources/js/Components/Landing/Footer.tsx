@@ -10,9 +10,9 @@ export interface FooterProps {
 export function Footer({ mode, lang = 'id', onNavigate }: FooterProps) {
     return (
         <footer
-            className="relative w-full overflow-hidden py-5 px-6 md:px-12 border-t border-[#4A2D18]/80 shadow-[inset_0_8px_18px_rgba(10,5,3,0.65)]"
+            className="footer-wood relative w-full overflow-hidden py-5 px-6 md:px-12 border-t border-[#4A2D18]/80 shadow-[inset_0_8px_18px_rgba(10,5,3,0.65)]"
             style={{
-                backgroundColor: '#2A160D',
+                backgroundColor: 'var(--l-seam-table-door)',
                 backgroundImage: "url('/landing/door/footer-plank.webp')",
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
@@ -21,7 +21,7 @@ export function Footer({ mode, lang = 'id', onNavigate }: FooterProps) {
             {/* Subtle dark wood vignette for crisp text contrast */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
+                className="footer-wood-vignette pointer-events-none absolute inset-0"
                 style={{
                     background:
                         'linear-gradient(180deg, rgba(16, 9, 6, 0.56) 0%, rgba(16, 9, 6, 0.36) 50%, rgba(12, 6, 4, 0.62) 100%)',

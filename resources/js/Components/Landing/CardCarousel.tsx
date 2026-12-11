@@ -84,7 +84,7 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
             id="classes"
             ref={sectionRef}
             className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-16 md:py-20 px-4 md:px-12"
-            style={{ backgroundColor: 'var(--l-plum)' }}
+            style={{ backgroundColor: 'var(--l-seam-board-table)' }}
             onTouchStart={(e) => {
                 touchStartX.current = e.touches[0]?.clientX ?? null;
             }}

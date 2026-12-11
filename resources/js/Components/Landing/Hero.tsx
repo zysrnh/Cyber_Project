@@ -702,8 +702,15 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
                 ))}
             </div>
 
-            {/* 14 drifting sakura petals */}
-            <Petals />
+            {/* 14 drifting sakura petals (subtle at night so fireflies lead) */}
+            <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-700 ${
+                    isNight ? 'opacity-35' : 'opacity-100'
+                }`}
+            >
+                <Petals />
+            </div>
 
             {/* Golden fireflies rising at night */}
             <div
@@ -721,24 +728,28 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
                 className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-700"
                 style={{
                     background: isNight
-                        ? 'radial-gradient(ellipse 85% 75% at 72% 20%, rgba(160,185,245,0.08) 0%, rgba(18,22,48,0.24) 55%, rgba(12,12,24,0.38) 100%)'
+                        ? 'radial-gradient(ellipse 85% 75% at 72% 20%, rgba(160,185,245,0.08) 0%, rgba(18,22,48,0.24) 55%, rgba(12,12,24,0.40) 100%)'
                         : 'radial-gradient(ellipse 85% 75% at 72% 24%, rgba(247,212,117,0.10) 0%, rgba(226,120,47,0.05) 48%, rgba(74,35,14,0.08) 100%)',
                 }}
             />
 
-            {/* Bottom seam vignette fusing hero pond/banks cleanly into Features (--l-night) */}
+            {/* Bottom seam vignette fusing hero pond/banks cleanly into Features (--l-seam-hero) */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[var(--l-night)] via-[var(--l-night)]/45 to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24"
+                style={{
+                    background:
+                        'linear-gradient(to top, var(--l-seam-hero) 0%, color-mix(in srgb, var(--l-seam-hero) 55%, transparent) 46%, transparent 100%)',
+                }}
             />
 
-            {/* Darkening veil when scrolling out toward --l-night */}
+            {/* Darkening veil when scrolling out toward --l-seam-hero */}
             <div
                 ref={veilRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20"
                 style={{
-                    backgroundColor: 'var(--l-night)',
+                    backgroundColor: 'var(--l-seam-hero)',
                     opacity: 0,
                 }}
             />

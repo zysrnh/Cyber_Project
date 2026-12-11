@@ -190,7 +190,7 @@ export function TavernTableBackground() {
                 alt=""
                 decoding="async"
                 draggable={false}
-                className="block h-full w-full object-cover"
+                className="tavern-table-plate block h-full w-full object-cover"
             />
 
             {/* Layer 2: Staggered scroll-reveal tabletop prop clusters */}
@@ -229,7 +229,7 @@ export function TavernTableBackground() {
                                     decoding="async"
                                     loading="lazy"
                                     draggable={false}
-                                    className="block h-auto w-full"
+                                    className="tavern-prop-img block h-auto w-full"
                                     style={{ filter: PROP_DROP_SHADOW }}
                                 />
                             </div>
@@ -251,14 +251,16 @@ export function TavernTableBackground() {
                     transitionDelay: inView ? '760ms' : '0ms',
                 }}
             >
-                <div
-                    className="h-[46vw] max-h-[540px] min-h-[260px] aspect-square tavern-candle-flicker"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(212, 161, 90, 0.34) 0%, rgba(212, 161, 90, 0.14) 44%, transparent 72%)',
-                        mixBlendMode: 'screen',
-                    }}
-                />
+                <div className="tavern-candle-night-boost">
+                    <div
+                        className="h-[46vw] max-h-[540px] min-h-[260px] aspect-square tavern-candle-flicker"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(240, 181, 105, 0.42) 0%, rgba(212, 161, 90, 0.16) 44%, transparent 72%)',
+                            mixBlendMode: 'screen',
+                        }}
+                    />
+                </div>
             </div>
 
             {/* Layer 4: Soft dark vignette framing outer edges */}
@@ -270,20 +272,39 @@ export function TavernTableBackground() {
                 }}
             />
 
-            {/* Layer 5: Top 25% seamless transition fade from previous section (--l-night #241B1C) */}
+            {/* Layer 4b (Night): Directional shadow casting toward left/bottom away from right candle */}
             <div
-                className="absolute inset-x-0 top-0 h-[25%]"
+                className="tavern-night-shade absolute inset-0"
                 style={{
-                    background: 'linear-gradient(to bottom, var(--l-night, #241B1C) 0%, transparent 100%)',
+                    background:
+                        'radial-gradient(ellipse 68% 66% at 80% 38%, rgba(14, 10, 18, 0.06) 0%, rgba(10, 8, 16, 0.48) 54%, rgba(7, 5, 12, 0.82) 100%)',
                 }}
             />
 
-            {/* Layer 6: Faint warm center light behind the center card */}
+            {/* Layer 5: Top seamless transition fade from Quest Board (--l-seam-board-table) */}
             <div
-                className="absolute inset-0"
+                className="absolute inset-x-0 top-0 h-[24%]"
                 style={{
                     background:
-                        'radial-gradient(ellipse 46% 52% at 50% 48%, rgba(212, 161, 90, 0.10) 0%, rgba(212, 161, 90, 0.04) 48%, transparent 74%)',
+                        'linear-gradient(to bottom, var(--l-seam-board-table) 0%, color-mix(in srgb, var(--l-seam-board-table) 60%, transparent) 44%, transparent 100%)',
+                }}
+            />
+
+            {/* Layer 6: Warm center light behind the active card (stronger contrast at night) */}
+            <div
+                className="tavern-center-pool absolute inset-0"
+                style={{
+                    background:
+                        'radial-gradient(ellipse 46% 52% at 50% 48%, rgba(212, 161, 90, 0.15) 0%, rgba(212, 161, 90, 0.05) 48%, transparent 74%)',
+                }}
+            />
+
+            {/* Layer 7: Bottom seamless transition fade into Tavern Door entrance (--l-seam-table-door) */}
+            <div
+                className="absolute inset-x-0 bottom-0 h-[22%]"
+                style={{
+                    background:
+                        'linear-gradient(to top, var(--l-seam-table-door) 0%, color-mix(in srgb, var(--l-seam-table-door) 58%, transparent) 45%, transparent 100%)',
                 }}
             />
         </div>

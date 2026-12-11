@@ -134,6 +134,9 @@
   --l-sky-low: #872408;
   --l-night: #241B1C;
   --l-night-2: #3D3539;
+  --l-seam-hero: #211514;
+  --l-seam-board-table: #1A100D;
+  --l-seam-table-door: #180F0C;
   --l-stone-mid: #4F484F;
   --l-stone-light: #766058;
   --l-amber: #F0B569;
@@ -148,6 +151,13 @@
   --l-text-dim: rgba(255, 244, 232, 0.74);
   color: var(--l-text);
   background-color: var(--l-night);
+  transition: color 750ms ease, background-color 750ms ease;
+}
+
+.landing-theme.landing-night {
+  --l-seam-hero: #111322;
+  --l-seam-board-table: #0D0B12;
+  --l-seam-table-door: #0D0D16;
 }
 
 @keyframes landingPetalFall {
@@ -1341,74 +1351,192 @@
 }
 
 .landing-night .hero-layer-img--sky {
-  filter: brightness(0.24) contrast(1.08) saturate(0.85) hue-rotate(-26deg);
+  filter: brightness(0.22) contrast(1.1) saturate(0.88) hue-rotate(-32deg);
 }
 
 .landing-night .hero-layer-img--sun {
-  opacity: 0.08;
-  filter: brightness(0.32) saturate(0.35) hue-rotate(-40deg);
+  opacity: 0.06;
+  filter: brightness(0.28) saturate(0.3) hue-rotate(-42deg);
 }
 
 .landing-night .hero-layer-img--clouds {
-  filter: brightness(0.26) contrast(1.12) saturate(0.75) hue-rotate(-24deg);
+  filter: brightness(0.24) contrast(1.14) saturate(0.74) hue-rotate(-30deg);
 }
 
 .landing-night .hero-layer-img--mountain {
-  filter: brightness(0.35) contrast(1.1) saturate(0.8) hue-rotate(-22deg);
+  filter: brightness(0.32) contrast(1.12) saturate(0.78) hue-rotate(-26deg);
 }
 
 .landing-night .hero-layer-img--forest {
-  filter: brightness(0.33) contrast(1.08) saturate(0.8) hue-rotate(-18deg);
+  filter: brightness(0.30) contrast(1.1) saturate(0.78) hue-rotate(-22deg);
 }
 
 .landing-night .hero-layer-img--midground,
 .landing-night .hero-layer-img--bridge {
-  filter: brightness(0.42) contrast(1.08) saturate(0.84) hue-rotate(-14deg);
+  filter: brightness(0.40) contrast(1.1) saturate(0.82) hue-rotate(-18deg);
 }
 
-/* Features Quest Board night mode */
+/* Shared transition timing across all section night layers */
 .features-wall-img,
+.features-board-wood,
+.features-board-frame,
+.quest-paper-img,
 .features-candle-glow,
+.features-night-vignette,
+.tavern-table-plate,
+.tavern-prop-img,
+.tavern-candle-night-boost,
+.tavern-night-shade,
+.tavern-center-pool,
+.classes-altar-svg,
 .cta-facade-img,
-.tavern-lantern-wrap {
-  transition: filter 750ms ease, opacity 750ms ease, transform 750ms ease;
+.cta-door-wrap,
+.cta-night-wash,
+.tavern-lantern-wrap,
+.footer-wood,
+.footer-wood-vignette {
+  transition: filter 750ms ease, opacity 750ms ease, transform 750ms ease, background-color 750ms ease, border-color 750ms ease;
 }
 
+/* Section 2: Features Quest Board night mode */
 .landing-night .features-wall-img {
-  filter: brightness(0.48) contrast(1.12) saturate(0.85) hue-rotate(-12deg);
+  filter: brightness(0.46) contrast(1.14) saturate(0.82) hue-rotate(-14deg);
+}
+
+.landing-night .features-board-wood {
+  filter: brightness(0.68) contrast(1.08) saturate(0.88);
+}
+
+.landing-night .features-board-frame {
+  filter: drop-shadow(0 22px 34px rgba(4, 2, 4, 0.94)) drop-shadow(0 6px 12px rgba(4, 2, 4, 0.78)) brightness(0.64) contrast(1.12) !important;
+}
+
+.landing-night .quest-paper-img {
+  filter: brightness(0.76) contrast(1.06) sepia(0.08);
+}
+
+.group:hover .quest-paper-img,
+.landing-night .quest-paper-active .quest-paper-img {
+  filter: brightness(0.92) contrast(1.05);
+}
+
+.features-night-vignette {
+  opacity: 0;
+}
+
+.landing-night .features-night-vignette {
+  opacity: 1;
+}
+
+.features-candle-glow {
+  opacity: 0.72;
 }
 
 .landing-night .features-candle-glow {
   opacity: 1;
-  transform: translateY(-50%) scale(1.22);
+  transform: scale(1.28);
 }
 
-/* CardCarousel summon altar glow boost at night */
+/* Section 3: CardCarousel Tavern Table night mode */
+.landing-night .tavern-table-plate {
+  filter: brightness(0.56) contrast(1.1) saturate(0.86);
+}
+
+.landing-night .tavern-prop-img {
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.8)) brightness(0.68) contrast(1.08) !important;
+}
+
+.tavern-night-shade {
+  opacity: 0;
+}
+
+.landing-night .tavern-night-shade {
+  opacity: 1;
+}
+
+.tavern-candle-night-boost {
+  opacity: 0.85;
+  transform: scale(1);
+}
+
+.landing-night .tavern-candle-night-boost {
+  opacity: 1;
+  transform: scale(1.28);
+}
+
+.tavern-center-pool {
+  opacity: 0.65;
+}
+
+.landing-night .tavern-center-pool {
+  opacity: 1;
+}
+
 .landing-night .classes-altar-svg {
-  filter: drop-shadow(0 0 12px rgba(247, 212, 117, 0.45));
+  filter: drop-shadow(0 0 14px rgba(247, 212, 117, 0.52));
 }
 
-/* FinalCta tavern gate night mode */
+/* Section 4 & Footer: FinalCta tavern gate night mode */
 .landing-night .cta-facade-img {
-  filter: brightness(0.54) contrast(1.12) saturate(0.88) hue-rotate(-8deg);
+  filter: brightness(0.46) contrast(1.14) saturate(0.82) hue-rotate(-14deg);
+}
+
+.landing-night .cta-door-wrap {
+  filter: brightness(0.54) contrast(1.12) saturate(0.86);
+}
+
+.cta-night-wash {
+  opacity: 0;
+}
+
+.landing-night .cta-night-wash {
+  opacity: 1;
 }
 
 .landing-night .tavern-lantern-wrap {
-  filter: brightness(1.35) saturate(1.2);
-  transform: scale(1.22);
+  filter: brightness(1.42) saturate(1.25);
+  transform: scale(1.28);
+}
+
+.footer-wood-vignette {
+  opacity: 0.78;
+}
+
+.landing-night .footer-wood {
+  border-top-color: rgba(45, 29, 36, 0.9) !important;
+}
+
+.landing-night .footer-wood-vignette {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(10, 8, 14, 0.84) 0%, rgba(12, 9, 14, 0.74) 55%, rgba(8, 6, 12, 0.92) 100%) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .landing-theme,
+  .hero-layer-img,
+  .features-wall-img,
+  .features-board-wood,
+  .features-board-frame,
+  .quest-paper-img,
+  .features-candle-glow,
+  .features-night-vignette,
+  .tavern-table-plate,
+  .tavern-prop-img,
+  .tavern-candle-night-boost,
+  .tavern-night-shade,
+  .tavern-center-pool,
+  .classes-altar-svg,
+  .cta-facade-img,
+  .cta-door-wrap,
+  .cta-night-wash,
+  .tavern-lantern-wrap,
+  .footer-wood,
+  .footer-wood-vignette {
+    transition: none !important;
+  }
+
   .hero-night-star,
   .hero-night-glow {
     animation: none !important;
-  }
-
-  .hero-layer-img,
-  .features-wall-img,
-  .features-candle-glow,
-  .cta-facade-img,
-  .tavern-lantern-wrap {
-    transition: none !important;
   }
 }

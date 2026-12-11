@@ -27,7 +27,7 @@ const SCENE = {
     spill: { left: 35, top: 36, width: 30, height: 58 },
     // MULAI button: centered horizontally, over the cobblestones below the steps
     button: { x: 50, y: 94 },
-    topFadeColor: '#2a1a14',
+    topFadeColor: 'var(--l-seam-table-door)',
     openRotateDeg: 72,
     hoverRotateDeg: 5,
     openDurationMs: 1100,
@@ -121,21 +121,21 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                     className="cta-facade-img absolute inset-0 block h-full w-full select-none"
                 />
 
-                {/* Seamless transition from the previous section */}
+                {/* Seamless transition from the previous section (--l-seam-table-door) */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[10%]"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[16%]"
                     style={{
-                        background: `linear-gradient(to bottom, ${SCENE.topFadeColor} 0%, transparent 100%)`,
+                        background: `linear-gradient(to bottom, ${SCENE.topFadeColor} 0%, color-mix(in srgb, ${SCENE.topFadeColor} 52%, transparent) 46%, transparent 100%)`,
                     }}
                 />
 
-                {/* 2. LANTERN GLOWS, centered on the measured flames */}
+                {/* 2. LANTERN GLOWS, centered on the measured flames (core + wide warm wall bounce) */}
                 {SCENE.lanterns.map((lantern) => (
                     <div
                         key={lantern.x}
                         aria-hidden="true"
-                        className="tavern-lantern-wrap pointer-events-none absolute z-10 aspect-square w-[18cqw] -translate-x-1/2 -translate-y-1/2"
+                        className="tavern-lantern-wrap pointer-events-none absolute z-10 aspect-square w-[22cqw] -translate-x-1/2 -translate-y-1/2"
                         style={{
                             left: `${lantern.x}%`,
                             top: `${lantern.y}%`,
@@ -145,7 +145,7 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                             className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
                             style={{
                                 background:
-                                    'radial-gradient(circle, rgba(212, 161, 90, 0.55) 0%, rgba(212, 161, 90, 0.24) 36%, transparent 72%)',
+                                    'radial-gradient(circle, rgba(255, 224, 150, 0.52) 0%, rgba(226, 138, 62, 0.28) 32%, rgba(212, 148, 72, 0.10) 56%, transparent 74%)',
                                 animationDuration: lantern.duration,
                                 animationDelay: lantern.delay,
                             }}
@@ -164,7 +164,7 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                     onMouseLeave={() => setHovered(false)}
                     onFocus={() => setHovered(true)}
                     onBlur={() => setHovered(false)}
-                    className="absolute z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                    className="cta-door-wrap absolute z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
                     style={{
                         left: `${SCENE.opening.left}%`,
                         top: `${SCENE.opening.top}%`,
@@ -213,6 +213,26 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                     style={{
                         background:
                             'radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.3) 100%)',
+                    }}
+                />
+
+                {/* Cool midnight wash darkening outer masonry while keeping doorway & lanterns warm */}
+                <div
+                    aria-hidden="true"
+                    className="cta-night-wash pointer-events-none absolute inset-0 z-[36]"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse 64% 68% at 50% 52%, rgba(12, 14, 28, 0.04) 0%, rgba(11, 13, 28, 0.42) 60%, rgba(8, 9, 20, 0.72) 100%)',
+                    }}
+                />
+
+                {/* Subtle bottom seam blending cobblestones smoothly into Footer */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[37] h-[10%]"
+                    style={{
+                        background:
+                            'linear-gradient(to top, rgba(12, 8, 8, 0.62) 0%, transparent 100%)',
                     }}
                 />
 

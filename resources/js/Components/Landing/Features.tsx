@@ -161,9 +161,9 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
             id="features"
             ref={sectionElRef}
             className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center pt-20 pb-8 px-4 md:px-0"
-            style={{ backgroundColor: '#3A1D17' }}
+            style={{ backgroundColor: 'var(--l-seam-hero)' }}
         >
-            {/* Layer 1: Dark red brick wall background + darkening + vignette + top Hero blend */}
+            {/* Layer 1: Dark red brick wall background + darkening + vignette + top/bottom seam blends */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                 <div
                     ref={wallLayerRef}
@@ -198,42 +198,55 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
                     }}
                 />
 
-                {/* Top gradient blending seamlessly from Hero's bottom color (--l-night) */}
+                {/* Deeper night shadow tightening outer wall when Mode Malam is active */}
                 <div
-                    className="absolute inset-x-0 top-0 h-[28%]"
+                    className="features-night-vignette absolute inset-0"
                     style={{
                         background:
-                            'linear-gradient(to bottom, var(--l-night) 0%, rgba(36, 27, 28, 0.62) 38%, transparent 100%)',
+                            'radial-gradient(ellipse 68% 64% at 50% 52%, rgba(18, 12, 18, 0.08) 0%, rgba(10, 7, 14, 0.54) 64%, rgba(7, 5, 11, 0.86) 100%)',
                     }}
                 />
 
-                {/* Subtle bottom seam darkening into next section */}
+                {/* Top gradient blending seamlessly from Hero's bottom seam (--l-seam-hero) */}
                 <div
-                    className="absolute inset-x-0 bottom-0 h-[18%]"
+                    className="absolute inset-x-0 top-0 h-[30%]"
                     style={{
                         background:
-                            'linear-gradient(to top, rgba(20, 11, 8, 0.68) 0%, transparent 100%)',
+                            'linear-gradient(to bottom, var(--l-seam-hero) 0%, color-mix(in srgb, var(--l-seam-hero) 62%, transparent) 40%, transparent 100%)',
                     }}
                 />
 
-                {/* Left & Right edge soft amber candle glows with slow flicker */}
+                {/* Bottom seam blending smoothly into Tavern Table (--l-seam-board-table) */}
                 <div
-                    className="features-candle-glow landing-candle-glow absolute -left-24 top-1/2 -translate-y-1/2 h-[420px] w-[340px] rounded-full mix-blend-screen"
+                    className="absolute inset-x-0 bottom-0 h-[24%]"
                     style={{
                         background:
-                            'radial-gradient(circle, rgba(212, 161, 90, 0.28) 0%, rgba(212, 161, 90, 0.10) 44%, transparent 72%)',
-                        animationDuration: '3.4s',
+                            'linear-gradient(to top, var(--l-seam-board-table) 0%, color-mix(in srgb, var(--l-seam-board-table) 58%, transparent) 44%, transparent 100%)',
                     }}
                 />
-                <div
-                    className="features-candle-glow landing-candle-glow absolute -right-24 top-1/2 -translate-y-1/2 h-[420px] w-[340px] rounded-full mix-blend-screen"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(212, 161, 90, 0.28) 0%, rgba(212, 161, 90, 0.10) 44%, transparent 72%)',
-                        animationDuration: '4.1s',
-                        animationDelay: '-1.5s',
-                    }}
-                />
+
+                {/* Left & Right edge soft amber candle glows with slow flicker (outer wrapper keeps vertical center intact) */}
+                <div className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2">
+                    <div
+                        className="features-candle-glow landing-candle-glow h-[420px] w-[340px] rounded-full mix-blend-screen"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(226, 166, 92, 0.34) 0%, rgba(212, 161, 90, 0.12) 45%, transparent 72%)',
+                            animationDuration: '3.4s',
+                        }}
+                    />
+                </div>
+                <div className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2">
+                    <div
+                        className="features-candle-glow landing-candle-glow h-[420px] w-[340px] rounded-full mix-blend-screen"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(226, 166, 92, 0.34) 0%, rgba(212, 161, 90, 0.12) 45%, transparent 72%)',
+                            animationDuration: '4.1s',
+                            animationDelay: '-1.5s',
+                        }}
+                    />
+                </div>
             </div>
 
             {/* Foreground: Wide Centered Quest Board */}
