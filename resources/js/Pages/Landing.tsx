@@ -30,6 +30,11 @@ export default function Landing() {
     });
     const activeSection = useActiveSection(SECTION_IDS);
     const lenisRef = useRef<Lenis | null>(null);
+    const portalDoneRef = useRef<boolean>(portalDone);
+
+    useEffect(() => {
+        portalDoneRef.current = portalDone;
+    }, [portalDone]);
 
     useEffect(() => {
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,7 +78,92 @@ export default function Landing() {
             lenis.stop();
         }
 
+        const desktopMq = window.matchMedia('(min-width: 768px)');
+        let isSnapping = false;
+        let lastSnapAt = 0;
+        let snapUnlockTimer = 0;
+
+        const getCurrentSectionIndex = (): number => {
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            SECTION_IDS.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const dist = Math.abs(el.getBoundingClientRect().top);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = idx;
+                }
+            });
+            return bestIdx;
+        };
+
+        const snapToIndex = (nextIndex: number) => {
+            const clamped = Math.max(0, Math.min(SECTION_IDS.length - 1, nextIndex));
+            const target = document.getElementById(SECTION_IDS[clamped]);
+            if (!target) return;
+
+            isSnapping = true;
+            lastSnapAt = performance.now();
+            window.clearTimeout(snapUnlockTimer);
+            snapUnlockTimer = window.setTimeout(() => {
+                isSnapping = false;
+            }, 1100);
+
+            lenis.scrollTo(target, {
+                duration: 0.85,
+                lock: true,
+                onComplete: () => {
+                    window.clearTimeout(snapUnlockTimer);
+                    snapUnlockTimer = window.setTimeout(() => {
+                        isSnapping = false;
+                    }, 160);
+                },
+            });
+        };
+
+        const handleWheel = (event: WheelEvent) => {
+            if (!desktopMq.matches || event.ctrlKey || event.metaKey) return;
+            if (!portalDoneRef.current) {
+                event.preventDefault();
+                return;
+            }
+
+            event.preventDefault();
+
+            if (isSnapping || performance.now() - lastSnapAt < 900) return;
+            if (Math.abs(event.deltaY) < 8) return;
+
+            const cur = getCurrentSectionIndex();
+            const dir = event.deltaY > 0 ? 1 : -1;
+            const next = Math.max(0, Math.min(SECTION_IDS.length - 1, cur + dir));
+            if (next !== cur) {
+                snapToIndex(next);
+            }
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (!desktopMq.matches || !portalDoneRef.current) return;
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            const tag = (event.target as HTMLElement | null)?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+                event.preventDefault();
+                if (!isSnapping) snapToIndex(getCurrentSectionIndex() + 1);
+            } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+                event.preventDefault();
+                if (!isSnapping) snapToIndex(getCurrentSectionIndex() - 1);
+            }
+        };
+
+        window.addEventListener('wheel', handleWheel, { passive: false });
+        window.addEventListener('keydown', handleKeyDown);
+
         return () => {
+            window.clearTimeout(snapUnlockTimer);
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('keydown', handleKeyDown);
             gsap.ticker.remove(onTick);
             lenis.destroy();
             lenisRef.current = null;
@@ -126,10 +216,11 @@ export default function Landing() {
                     <Hero mode={mode} reducedMotion={reducedMotion} entranceReady={portalDone} />
                     <Features mode={mode} />
                     <CardCarousel mode={mode} />
-                    <FinalCta mode={mode} />
+                    <div className="min-h-screen flex flex-col">
+                        <FinalCta mode={mode} />
+                        <Footer mode={mode} onNavigate={handleNavigate} />
+                    </div>
                 </main>
-
-                <Footer mode={mode} onNavigate={handleNavigate} />
             </div>
         </>
     );

@@ -14,7 +14,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
     return (
         <section
             id="cta"
-            className="relative min-h-[88vh] w-full overflow-hidden snap-start flex items-center py-24 px-6 md:px-12"
+            className="relative flex-1 w-full overflow-hidden snap-start flex items-center py-20 px-6 md:px-12"
             style={{
                 background:
                     'linear-gradient(180deg, var(--l-night-2) 0%, var(--l-plum) 56%, var(--l-night) 100%)',
