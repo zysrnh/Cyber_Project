@@ -5,7 +5,7 @@ export interface NightFlashlightProps {
     reducedMotion?: boolean;
 }
 
-const GLOW_RADIUS = 170;
+const GLOW_RADIUS = 190;
 
 export function NightFlashlight({ active, reducedMotion = false }: NightFlashlightProps) {
     const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -128,34 +128,34 @@ export function NightFlashlight({ active, reducedMotion = false }: NightFlashlig
                 active && enabled ? 'opacity-100' : 'opacity-0'
             }`}
         >
-            {/* Punched-out night darkness surrounding the cursor flashlight beam */}
+            {/* Soft warm-umber dim outside the beam so lanterns & candles keep shining */}
             <div
                 className="absolute inset-0"
                 style={{
                     background:
-                        'radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(6, 5, 13, 0) 0px, rgba(6, 5, 13, 0.06) 95px, rgba(6, 5, 13, 0.38) 175px, rgba(6, 5, 13, 0.68) 270px, rgba(5, 4, 11, 0.78) 380px)',
+                        'radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(18, 12, 16, 0) 0px, rgba(18, 12, 16, 0.03) 130px, rgba(18, 12, 16, 0.14) 220px, rgba(18, 12, 16, 0.28) 340px)',
                 }}
             />
 
-            {/* Subtle warm beam light inside the illuminated spot */}
+            {/* Warm golden-amber flashlight spotlight inside the beam */}
             <div
                 ref={beamRef}
-                className="absolute left-0 top-0 h-[340px] w-[340px] will-change-transform"
+                className="absolute left-0 top-0 h-[380px] w-[380px] will-change-transform"
             >
                 <div
                     className="absolute inset-0 rounded-full"
                     style={{
                         mixBlendMode: 'soft-light',
                         background:
-                            'radial-gradient(circle, rgba(255, 240, 198, 0.55) 0%, rgba(242, 196, 118, 0.25) 45%, transparent 72%)',
+                            'radial-gradient(circle, rgba(255, 236, 185, 0.65) 0%, rgba(242, 196, 118, 0.32) 45%, transparent 72%)',
                     }}
                 />
                 <div
-                    className="absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    className="absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full"
                     style={{
                         mixBlendMode: 'screen',
                         background:
-                            'radial-gradient(circle, rgba(255, 228, 165, 0.16) 0%, rgba(240, 181, 105, 0.07) 48%, transparent 74%)',
+                            'radial-gradient(circle, rgba(247, 212, 117, 0.20) 0%, rgba(240, 181, 105, 0.08) 50%, transparent 74%)',
                     }}
                 />
             </div>
