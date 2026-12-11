@@ -540,30 +540,236 @@
 }
 
 /* ==========================================================================
-   Wooden Buttons (Landing Page): 9-slice frames, Cinzel gold label, icon grid
+   Wooden Buttons (Landing Page v2)
+   Variants : primary | secondary | compact | icon (--sm: 44px)
+   Icons    : login | logout | prev | next | language | profile | settings |
+              help | sound-on | sound-off | menu | close
    ========================================================================== */
-@keyframes woodStarTwinkle {
+:root {
+  --wood-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wood-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --wood-dur: 220ms;
+}
+
+@keyframes woodLabelShimmerIdle {
+  0% {
+    background-position: 130% 0, 0 0;
+  }
+  23%,
+  100% {
+    background-position: -30% 0, 0 0;
+  }
+}
+
+@keyframes woodLabelShimmerFast {
+  0% {
+    background-position: 130% 0, 0 0;
+  }
+  100% {
+    background-position: -30% 0, 0 0;
+  }
+}
+
+@keyframes woodStarBreathe {
   0%,
   100% {
     transform: scale(1);
     opacity: 1;
   }
   50% {
-    transform: scale(0.75);
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+}
+
+@keyframes woodStarPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes woodStarHoverTwinkle {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(1.2);
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(45deg) scale(0.9);
     opacity: 0.7;
+  }
+}
+
+@keyframes woodStarSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes woodCtaPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(212, 161, 90, 0.18)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(212, 161, 90, 0.42)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  }
+}
+
+@keyframes woodFocusPulse {
+  0% {
+    outline-offset: 4px;
+  }
+  50% {
+    outline-offset: 6px;
+  }
+  100% {
+    outline-offset: 4px;
+  }
+}
+
+@keyframes woodIconWobble {
+  0% {
+    transform: translateY(-2px) scale(1.07) rotate(0deg);
+  }
+  33% {
+    transform: translateY(-2px) scale(1.07) rotate(-3deg);
+  }
+  66% {
+    transform: translateY(-2px) scale(1.07) rotate(2deg);
+  }
+  100% {
+    transform: translateY(-2px) scale(1.07) rotate(0deg);
+  }
+}
+
+@keyframes woodTogglePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes woodToggleGlowFlash {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes woodBumpPrev {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  55% {
+    transform: translateX(0);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes woodBumpNext {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(4px);
+  }
+  55% {
+    transform: translateX(0);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes woodEntranceFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes woodDoorSinkFade {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes woodIconSwapIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-90deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes woodIconSwapOut {
+  0% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(90deg);
   }
 }
 
 @layer components {
   .wood-btn,
   .wood-icon-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
-    transition: filter 0.2s ease, transform 0.15s ease;
+    transition:
+      filter var(--wood-dur) var(--wood-ease),
+      transform 280ms var(--wood-spring),
+      opacity 200ms var(--wood-ease);
     text-decoration: none;
+    user-select: none;
   }
 
   .wood-btn {
@@ -573,7 +779,7 @@
     background: transparent;
     border-style: solid;
     border-width: 0;
-    border-image: url('/landing/ui/btn-primary.webp') 60 63 63 63 fill / 20px 21px 21px 21px stretch;
+    border-image: url('/landing/ui/btn-primary.webp') 57 63 57 60 fill / 19px 21px 19px 20px stretch;
     font-family: 'Cinzel', Georgia, serif;
     font-weight: 700;
     font-size: 1rem;
@@ -586,9 +792,17 @@
   .wood-btn--secondary {
     min-height: 44px;
     padding: 10px 26px;
-    border-image: url('/landing/ui/btn-secondary.webp') 48 57 51 57 fill / 16px 19px 17px 19px stretch;
+    border-image: url('/landing/ui/btn-secondary.webp') 48 54 48 54 fill / 16px 18px 16px 18px stretch;
     font-size: 0.8125rem;
     letter-spacing: 0.18em;
+  }
+
+  .wood-btn--compact {
+    min-height: 40px;
+    padding: 8px 24px;
+    border-image: url('/landing/ui/btn-compact.webp') 45 51 48 51 fill / 15px 17px 16px 17px stretch;
+    font-size: 0.8125rem;
+    letter-spacing: 0.16em;
   }
 
   .wood-btn__label {
@@ -597,30 +811,52 @@
     justify-content: center;
     gap: 0.55em;
     text-indent: 0.2em;
-    background: linear-gradient(180deg, #f6e3b0 0%, #d9a85a 52%, #a56f30 100%);
+    background-image: linear-gradient(180deg, #f6e3b0 0%, #d9a85a 52%, #a56f30 100%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
     filter: drop-shadow(0 1px 0 rgba(255, 236, 190, 0.28)) drop-shadow(0 2px 1px rgba(20, 10, 4, 0.9));
+    transition: opacity var(--wood-dur) var(--wood-ease);
+  }
+
+  .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact) .wood-btn__label {
+    background-image:
+      linear-gradient(100deg, transparent 36%, rgba(255, 248, 224, 0.95) 50%, transparent 64%),
+      linear-gradient(180deg, #f6e3b0 0%, #d9a85a 52%, #a56f30 100%);
+    background-size: 220% 100%, 100% 100%;
+    background-position: 130% 0, 0 0;
+    animation: woodLabelShimmerIdle 7s ease-in-out infinite;
   }
 
   .wood-btn--secondary .wood-btn__label {
     text-indent: 0.18em;
   }
 
+  .wood-btn--compact .wood-btn__label {
+    text-indent: 0.16em;
+  }
+
   @media (max-width: 639px) {
     .wood-btn--icon-mobile {
       gap: 0;
-      padding: 10px 22px;
+      padding: 10px 18px;
     }
 
     .wood-btn--icon-mobile .wood-btn__label {
       text-indent: 0;
     }
+
+    .wood-btn--compact {
+      padding: 8px 18px;
+      min-height: 44px;
+    }
   }
 
-  .wood-btn:not(.wood-btn--secondary)::before,
-  .wood-btn:not(.wood-btn--secondary)::after {
+  /* Four-point stars on PRIMARY only */
+  .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact)::before,
+  .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact)::after {
     content: '';
     flex: none;
     width: 0.7em;
@@ -628,17 +864,20 @@
     background: linear-gradient(180deg, #f6e3b0, #c78f45);
     clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
     filter: drop-shadow(0 1px 1px rgba(20, 10, 4, 0.85));
+    animation: woodStarBreathe 3.2s ease-in-out infinite;
+    transition: transform var(--wood-dur) var(--wood-ease), opacity var(--wood-dur) var(--wood-ease);
   }
 
-  .wood-btn:not(.wood-btn--secondary):hover:not(:disabled):not([aria-disabled='true'])::before,
-  .wood-btn:not(.wood-btn--secondary):hover:not(:disabled):not([aria-disabled='true'])::after {
-    animation: woodStarTwinkle 1.4s ease-in-out infinite;
+  .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact)::after {
+    animation-delay: 1.6s;
   }
 
-  .wood-btn:not(.wood-btn--secondary):hover:not(:disabled):not([aria-disabled='true'])::after {
-    animation-delay: 0.35s;
+  /* Main CTA idle pulse */
+  .wood-btn--pulse {
+    animation: woodCtaPulse 3s ease-in-out infinite;
   }
 
+  /* Icon button frame + 12 icons */
   .wood-icon-btn {
     width: 52px;
     height: 52px;
@@ -651,64 +890,307 @@
     background-repeat: no-repeat;
   }
 
-  .wood-icon-btn--login {
-    background-image: url('/landing/ui/btn-login.webp');
+  .wood-icon-btn--sm {
+    width: 44px;
+    height: 44px;
   }
 
-  .wood-icon-btn--logout {
-    background-image: url('/landing/ui/btn-logout.webp');
+  .wood-icon-btn--login { background-image: url('/landing/ui/btn-login.webp'); }
+  .wood-icon-btn--logout { background-image: url('/landing/ui/btn-logout.webp'); }
+  .wood-icon-btn--prev { background-image: url('/landing/ui/btn-prev.webp'); }
+  .wood-icon-btn--next { background-image: url('/landing/ui/btn-next.webp'); }
+  .wood-icon-btn--language { background-image: url('/landing/ui/btn-language.webp'); }
+  .wood-icon-btn--profile { background-image: url('/landing/ui/btn-profile.webp'); }
+  .wood-icon-btn--settings { background-image: url('/landing/ui/btn-settings.webp'); }
+  .wood-icon-btn--help { background-image: url('/landing/ui/btn-help.webp'); }
+  .wood-icon-btn--sound-on { background-image: url('/landing/ui/btn-sound-on.webp'); }
+  .wood-icon-btn--sound-off { background-image: url('/landing/ui/btn-sound-off.webp'); }
+  .wood-icon-btn--menu { background-image: url('/landing/ui/btn-menu.webp'); }
+  .wood-icon-btn--close { background-image: url('/landing/ui/btn-close.webp'); }
+
+  /* Tooltip plate on icon buttons */
+  .wood-tooltip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 60;
+    transform: translate(-50%, 4px);
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(30, 21, 16, 0.92);
+    border: 1px solid #8e6b38;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #f6e3b0;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    transition: opacity 160ms var(--wood-ease), transform 160ms var(--wood-ease);
   }
 
-  .wood-icon-btn--prev {
-    background-image: url('/landing/ui/btn-prev.webp');
-  }
-
-  .wood-icon-btn--next {
-    background-image: url('/landing/ui/btn-next.webp');
-  }
-
-  .wood-btn:hover:not(:disabled):not([aria-disabled='true']),
-  .wood-icon-btn:hover:not(:disabled):not([aria-disabled='true']) {
+  /* Toggle states */
+  .wood-btn[aria-pressed='true'],
+  .wood-icon-btn[aria-pressed='true'] {
     filter: brightness(1.15) drop-shadow(0 0 10px rgba(212, 161, 90, 0.35))
       drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
   }
 
-  .wood-btn:active:not(:disabled):not([aria-disabled='true']),
-  .wood-icon-btn:active:not(:disabled):not([aria-disabled='true']) {
-    filter: brightness(0.9) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  .wood-btn--compact[aria-pressed='true'] {
     transform: translateY(1px);
   }
 
+  .wood-btn[aria-pressed='false'],
+  .wood-icon-btn[aria-pressed='false'] {
+    filter: brightness(0.7) saturate(0.8) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  }
+
+  /* Hover states strictly for fine pointers */
+  @media (hover: hover) and (pointer: fine) {
+    .wood-btn:hover,
+    .wood-icon-btn:hover {
+      will-change: transform;
+    }
+
+    .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact):hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.15) drop-shadow(0 0 10px rgba(212, 161, 90, 0.35))
+        drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+      transition: filter var(--wood-dur) var(--wood-ease), transform var(--wood-dur) var(--wood-ease);
+    }
+
+    .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact):hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) .wood-btn__label {
+      animation: woodLabelShimmerFast 500ms var(--wood-ease) 1 forwards;
+    }
+
+    .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact):hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true'])::before,
+    .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact):hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true'])::after {
+      animation: woodStarHoverTwinkle 1.4s ease-in-out infinite;
+    }
+
+    .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact):hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true'])::after {
+      animation-delay: 0.35s;
+    }
+
+    .wood-btn--secondary:hover:not(:disabled):not([aria-disabled='true']),
+    .wood-btn--compact:hover:not(:disabled):not([aria-disabled='true']) {
+      transform: translateY(-1px);
+      filter: brightness(1.12) drop-shadow(0 0 6px rgba(212, 161, 90, 0.28))
+        drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+      transition: filter var(--wood-dur) var(--wood-ease), transform var(--wood-dur) var(--wood-ease);
+    }
+
+    .wood-icon-btn:hover:not(:disabled):not([aria-disabled='true']) {
+      filter: brightness(1.15) drop-shadow(0 0 10px rgba(212, 161, 90, 0.35))
+        drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+      animation: woodIconWobble 420ms var(--wood-ease) forwards;
+    }
+
+    .wood-icon-btn--prev:hover:not(:disabled):not([aria-disabled='true']) {
+      animation: none;
+      transform: translateX(-3px) scale(1.05);
+    }
+
+    .wood-icon-btn--next:hover:not(:disabled):not([aria-disabled='true']) {
+      animation: none;
+      transform: translateX(3px) scale(1.05);
+    }
+
+    .wood-icon-btn--login:hover:not(:disabled):not([aria-disabled='true']) {
+      animation: none;
+      transform: translateX(2px) scale(1.05);
+    }
+
+    .wood-icon-btn--logout:hover:not(:disabled):not([aria-disabled='true']) {
+      animation: none;
+      transform: translateX(-2px) scale(1.05);
+    }
+
+    .wood-icon-btn:hover .wood-tooltip {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      transition-delay: 350ms, 350ms;
+    }
+  }
+
+  /* Touch devices: hide tooltip */
+  @media (hover: none), (pointer: coarse) {
+    .wood-tooltip {
+      display: none;
+    }
+  }
+
+  /* Active press */
+  .wood-btn:not(.wood-btn--secondary):not(.wood-btn--compact):active:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) {
+    transform: translateY(1px) scale(0.97);
+    filter: brightness(0.88) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+    transition-duration: 80ms;
+  }
+
+  .wood-btn--secondary:active:not(:disabled):not([aria-disabled='true']),
+  .wood-btn--compact:active:not(:disabled):not([aria-disabled='true']) {
+    transform: translateY(1px) scale(0.98);
+    filter: brightness(0.9) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+    transition-duration: 80ms;
+  }
+
+  .wood-icon-btn:active:not(:disabled):not([aria-disabled='true']) {
+    animation: none;
+    transform: translateY(1px) scale(0.93);
+    filter: brightness(0.9) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+    transition-duration: 80ms;
+  }
+
+  /* Focus-visible outline pulse + instant tooltip */
   .wood-btn:focus-visible,
   .wood-icon-btn:focus-visible {
     outline: 2px solid #d4a15a;
     outline-offset: 4px;
+    animation: woodFocusPulse 400ms var(--wood-ease) 1;
   }
 
+  .wood-icon-btn:focus-visible .wood-tooltip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0ms, 0ms;
+  }
+
+  /* Disabled & aria-disabled & aria-busy */
   .wood-btn:disabled,
-  .wood-btn[aria-disabled='true'],
-  .wood-icon-btn:disabled,
-  .wood-icon-btn[aria-disabled='true'] {
+  .wood-icon-btn:disabled {
     filter: grayscale(0.7) brightness(0.7) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
     opacity: 0.6;
     pointer-events: none;
     cursor: not-allowed;
   }
+
+  .wood-btn[aria-disabled='true'],
+  .wood-icon-btn[aria-disabled='true'] {
+    filter: brightness(0.8) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+    opacity: 0.72;
+  }
+
+  .wood-btn[aria-busy='true'] {
+    pointer-events: none;
+    cursor: wait;
+  }
+
+  .wood-btn[aria-busy='true'] .wood-btn__label {
+    opacity: 0.6;
+  }
+
+  .wood-btn[aria-busy='true']:not(.wood-btn--secondary):not(.wood-btn--compact)::before,
+  .wood-btn[aria-busy='true']:not(.wood-btn--secondary):not(.wood-btn--compact)::after {
+    animation: woodStarSpin 1.2s linear infinite;
+  }
+
+  /* Transient interactive motion classes */
+  .wood-btn--pop {
+    will-change: transform;
+    animation: woodTogglePop 280ms var(--wood-spring) 1;
+  }
+
+  .wood-btn--pop .wood-btn__flash {
+    animation: woodToggleGlowFlash 400ms var(--wood-ease) 1;
+  }
+
+  .wood-btn__flash {
+    position: absolute;
+    inset: -2px;
+    border-radius: 6px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(246, 227, 176, 0.55) 0%, transparent 72%);
+  }
+
+  .wood-btn--bump-prev {
+    will-change: transform;
+    animation: woodBumpPrev 260ms var(--wood-ease) 1 !important;
+    filter: brightness(0.8) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  }
+
+  .wood-btn--bump-next {
+    will-change: transform;
+    animation: woodBumpNext 260ms var(--wood-ease) 1 !important;
+    filter: brightness(0.8) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  }
+
+  /* Entrances */
+  .wood-nav-enter {
+    animation: woodEntranceFadeUp 500ms var(--wood-ease) backwards;
+  }
+
+  .wood-cta-pending {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .wood-cta-enter {
+    animation: woodEntranceFadeUp 500ms var(--wood-ease) forwards;
+  }
+
+  .wood-cta-enter:not(.wood-btn--secondary):not(.wood-btn--compact)::before {
+    animation:
+      woodStarPop 360ms var(--wood-spring) 200ms backwards,
+      woodStarBreathe 3.2s ease-in-out 560ms infinite;
+  }
+
+  .wood-cta-enter:not(.wood-btn--secondary):not(.wood-btn--compact)::after {
+    animation:
+      woodStarPop 360ms var(--wood-spring) 200ms backwards,
+      woodStarBreathe 3.2s ease-in-out 2160ms infinite;
+  }
+
+  /* Door exit sink-and-fade */
+  .wood-btn--door-exiting {
+    pointer-events: none;
+    animation: woodDoorSinkFade 300ms var(--wood-ease) forwards !important;
+  }
+
+  /* Menu <-> close crossfade */
+  .wood-icon-swap-in {
+    animation: woodIconSwapIn 200ms var(--wood-ease) forwards;
+  }
+
+  .wood-icon-swap-out {
+    animation: woodIconSwapOut 160ms var(--wood-ease) forwards;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wood-btn,
-  .wood-icon-btn {
-    transition: none !important;
+  .wood-icon-btn,
+  .wood-tooltip {
+    transition: opacity 150ms linear, filter 150ms linear !important;
   }
 
-  .wood-btn:active,
-  .wood-icon-btn:active {
+  .wood-btn,
+  .wood-icon-btn,
+  .wood-btn__label,
+  .wood-btn::before,
+  .wood-btn::after,
+  .wood-nav-enter,
+  .wood-cta-enter,
+  .wood-btn--pop,
+  .wood-btn--bump-prev,
+  .wood-btn--bump-next,
+  .wood-btn--pulse {
+    animation: none !important;
+  }
+
+  .wood-cta-pending {
+    opacity: 1 !important;
     transform: none !important;
   }
 
-  .wood-btn:not(.wood-btn--secondary)::before,
-  .wood-btn:not(.wood-btn--secondary)::after {
-    animation: none !important;
+  .wood-btn:hover,
+  .wood-btn:active,
+  .wood-icon-btn:hover,
+  .wood-icon-btn:active {
+    transform: none !important;
   }
 }

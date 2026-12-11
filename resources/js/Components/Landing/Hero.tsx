@@ -618,7 +618,7 @@ export function Hero({ mode, reducedMotion, entranceReady = true }: HeroProps) {
                             {landingContent.hero.title}
                         </h1>
 
-                        <WoodButton variant="primary" href="/login" className="mt-5">
+                        <WoodButton variant="primary" href="/login" animateEntrance className="mt-5">
                             {pickText(landingContent.hero.cta, mode)}
                         </WoodButton>
                         </div>

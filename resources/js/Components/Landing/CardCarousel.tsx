@@ -297,7 +297,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     ) : (
                         <WoodButton
                             variant="primary"
-                            disabled={isCenterRevealing}
+                            animateEntrance
+                            aria-busy={isCenterRevealing || undefined}
                             onClick={() => triggerGachaReveal(centerCard.id)}
                         >
                             {isCenterRevealing
@@ -317,6 +318,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                         <WoodButton
                             variant="icon"
                             icon="prev"
+                            bumpDirection="prev"
+                            aria-disabled={activeIndex === 0 || undefined}
                             aria-label={pickText(landingContent.classes.prev, mode)}
                             onClick={() => goTo(activeIndex - 1)}
                         />
@@ -367,6 +370,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                         <WoodButton
                             variant="icon"
                             icon="next"
+                            bumpDirection="next"
+                            aria-disabled={activeIndex === cards.length - 1 || undefined}
                             aria-label={pickText(landingContent.classes.next, mode)}
                             onClick={() => goTo(activeIndex + 1)}
                         />

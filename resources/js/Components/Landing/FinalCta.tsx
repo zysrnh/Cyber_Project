@@ -84,12 +84,15 @@ export function FinalCta({ mode }: FinalCtaProps) {
     const mulaiButton = (
         <WoodButton
             variant="primary"
+            pulse={!open}
+            animateEntrance
             onClick={handleEnter}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
-            disabled={open}
+            aria-disabled={open || undefined}
+            className={open ? 'wood-btn--door-exiting' : undefined}
         >
             {pickText(landingContent.cta.button, mode)}
         </WoodButton>
