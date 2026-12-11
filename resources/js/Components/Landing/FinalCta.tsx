@@ -17,8 +17,6 @@ const SCENE = {
     navbarHeightPx: 72,
     // Doorway opening (bounding box of the opening mask)
     opening: { left: 41.397, top: 31.765, width: 17.206, height: 51.503 },
-    // Inner face of the wooden beam, between the two iron brackets
-    beamFace: { left: 33.86, top: 5.69, width: 32.24, height: 14.25 },
     // Centers of the two lantern flames
     lanterns: [
         { x: 30.28, y: 45.91, duration: '2.6s', delay: '0s' },
@@ -206,26 +204,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
                     }}
                 />
 
-                {/* 5. SIGN TEXT on the beam face */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute z-40 flex items-center justify-center"
-                    style={{
-                        left: `${SCENE.beamFace.left}%`,
-                        top: `${SCENE.beamFace.top}%`,
-                        width: `${SCENE.beamFace.width}%`,
-                        height: `${SCENE.beamFace.height}%`,
-                    }}
-                >
-                    <span
-                        className="tavern-sign font-cinzel font-bold uppercase leading-none whitespace-nowrap"
-                        style={{ fontSize: '2.65cqw', letterSpacing: '0.16em' }}
-                    >
-                        CYBERTAVERN
-                    </span>
-                </div>
-
-                {/* 6. MULAI button over the cobblestones (tablet and desktop) */}
+                {/* 5. MULAI button over the cobblestones (tablet and desktop) */}
                 <div
                     className="absolute z-50 hidden -translate-x-1/2 -translate-y-1/2 md:block"
                     style={{ left: `${SCENE.button.x}%`, top: `${SCENE.button.y}%` }}
