@@ -12,6 +12,7 @@ import { Features } from '@/Components/Landing/Features';
 import { CardCarousel } from '@/Components/Landing/CardCarousel';
 import { FinalCta } from '@/Components/Landing/FinalCta';
 import { Footer } from '@/Components/Landing/Footer';
+import { NightFlashlight } from '@/Components/Landing/NightFlashlight';
 import type { LandingLang, LandingMode, LandingTime } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -224,6 +225,7 @@ export default function Landing() {
             <Head title="Cyber_Project" />
 
             <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>
+                <NightFlashlight active={timeMode === 'night' && portalDone} reducedMotion={reducedMotion} />
                 <TeleportLoader mode={mode} lang={lang} onComplete={handlePortalComplete} />
                 <CloudEntranceOverlay active={portalDone} />
                 <Navbar
