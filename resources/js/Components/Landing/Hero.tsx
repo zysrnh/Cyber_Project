@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Petals } from './Petals';
-import { MulaiImageButton } from './MulaiImageButton';
+import { WoodButton } from './WoodButton';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -618,7 +618,9 @@ export function Hero({ mode, reducedMotion, entranceReady = true }: HeroProps) {
                             {landingContent.hero.title}
                         </h1>
 
-                        <MulaiImageButton href="/login" label={pickText(landingContent.hero.cta, mode)} className="mt-5" />
+                        <WoodButton variant="primary" href="/login" className="mt-5">
+                            {pickText(landingContent.hero.cta, mode)}
+                        </WoodButton>
                         </div>
                     </div>
                 </div>

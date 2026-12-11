@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { router } from '@inertiajs/react';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
-import { MulaiImageButton } from './MulaiImageButton';
+import { WoodButton } from './WoodButton';
 
 export interface FinalCtaProps {
     mode: LandingMode;
@@ -82,15 +82,17 @@ export function FinalCta({ mode }: FinalCtaProps) {
     const spillOpacity = open ? 1 : hovered ? 0.25 : 0;
 
     const mulaiButton = (
-        <MulaiImageButton
-            label={pickText(landingContent.cta.button, mode)}
+        <WoodButton
+            variant="primary"
             onClick={handleEnter}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
             disabled={open}
-        />
+        >
+            {pickText(landingContent.cta.button, mode)}
+        </WoodButton>
     );
 
     return (

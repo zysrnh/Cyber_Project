@@ -1,6 +1,7 @@
-import { Link } from '@inertiajs/react';
+import { useId } from 'react';
 import { LogIn, Repeat } from 'lucide-react';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import { WoodButton } from './WoodButton';
 
 export interface NavbarProps {
     mode: LandingMode;
@@ -10,8 +11,22 @@ export interface NavbarProps {
 }
 
 export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: NavbarProps) {
+    const goldGradientId = useId();
+    const modeLabel = pickText(landingContent.nav.modeToggle, mode);
+    const loginLabel = pickText(landingContent.nav.login, mode);
+
     return (
         <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.52)] to-transparent">
+            <svg width="0" height="0" aria-hidden="true" className="absolute pointer-events-none">
+                <defs>
+                    <linearGradient id={goldGradientId} x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#F6E3B0" />
+                        <stop offset="52%" stopColor="#D9A85A" />
+                        <stop offset="100%" stopColor="#A56F30" />
+                    </linearGradient>
+                </defs>
+            </svg>
+
             <button
                 type="button"
                 onClick={() => onNavigate('hero')}
@@ -39,24 +54,37 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
                     })}
                 </nav>
 
-                <button
-                    type="button"
+                <WoodButton
+                    variant="secondary"
                     onClick={onToggleMode}
-                    title={pickText(landingContent.nav.modeToggle, mode)}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85 hover:text-white border border-white/25 rounded-[4px] transition-colors cursor-pointer"
+                    title={modeLabel}
+                    aria-label={modeLabel}
+                    className="wood-btn--icon-mobile"
                 >
-                    <Repeat className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="sm:hidden">{mode === 'rpg' ? 'Normal' : 'RPG'}</span>
-                    <span className="hidden sm:inline">{pickText(landingContent.nav.modeToggle, mode)}</span>
-                </button>
+                    <Repeat
+                        className="h-3.5 w-3.5 shrink-0"
+                        style={{ stroke: `url(#${goldGradientId})` }}
+                        aria-hidden="true"
+                    />
+                    <span className="hidden sm:inline">{modeLabel}</span>
+                </WoodButton>
 
-                <Link
+                <WoodButton variant="secondary" href="/login" className="hidden sm:inline-flex shrink-0">
+                    <LogIn
+                        className="h-3.5 w-3.5 shrink-0"
+                        style={{ stroke: `url(#${goldGradientId})` }}
+                        aria-hidden="true"
+                    />
+                    <span>{loginLabel}</span>
+                </WoodButton>
+
+                <WoodButton
+                    variant="icon"
+                    icon="login"
                     href="/login"
-                    className="inline-flex items-center gap-1.5 sm:gap-2 border border-white rounded-[4px] px-2.5 sm:px-4 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
-                >
-                    <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{pickText(landingContent.nav.login, mode)}</span>
-                </Link>
+                    aria-label={loginLabel}
+                    className="inline-flex sm:hidden"
+                />
             </div>
         </header>
     );
