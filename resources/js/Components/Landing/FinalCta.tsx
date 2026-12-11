@@ -163,7 +163,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
         >
             {/* 16:9 aligned stage so all 5 layers and hinge coordinates stay pixel-locked across viewports */}
             <div
-                className="relative w-[max(100%,177.78vh)] h-[max(100%,56.25vw)] shrink-0 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                className="relative aspect-[16/9] w-[max(100%,177.78vh)] shrink-0 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 style={{
                     transformOrigin: '50% 57%',
                     transform: doorState === 'entering' ? 'scale(1.22)' : 'scale(1.03)',

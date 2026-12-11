@@ -9,11 +9,28 @@ export interface FooterProps {
 export function Footer({ mode, onNavigate }: FooterProps) {
     return (
         <footer
-            className="w-full py-6 px-6 md:px-12 border-t border-white/10"
-            style={{ backgroundColor: 'var(--l-night)' }}
+            className="relative w-full overflow-hidden py-5 px-6 md:px-12 border-t border-[#4A2D18]/80 shadow-[inset_0_8px_18px_rgba(10,5,3,0.65)]"
+            style={{
+                backgroundColor: '#2A160D',
+                backgroundImage: "url('/landing/door/footer-plank.webp')",
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+            }}
         >
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-white/60">
-                <p>{landingContent.footer.copyright}</p>
+            {/* Subtle dark wood vignette for crisp text contrast */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    background:
+                        'linear-gradient(180deg, rgba(16, 9, 6, 0.56) 0%, rgba(16, 9, 6, 0.36) 50%, rgba(12, 6, 4, 0.62) 100%)',
+                }}
+            />
+
+            <div className="relative z-10 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#F3E3C3]/80">
+                <p className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                    {landingContent.footer.copyright}
+                </p>
 
                 <nav className="flex items-center gap-6" aria-label="Tautan bawah">
                     {landingContent.nav.links.map((item) => (
@@ -21,14 +38,14 @@ export function Footer({ mode, onNavigate }: FooterProps) {
                             key={item.id}
                             type="button"
                             onClick={() => onNavigate(item.id)}
-                            className="hover:text-white transition-colors uppercase tracking-[0.12em] cursor-pointer"
+                            className="hover:text-[var(--l-gold)] transition-colors uppercase tracking-[0.12em] cursor-pointer drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
                         >
                             {pickText(item.label, mode)}
                         </button>
                     ))}
                     <Link
                         href="/login"
-                        className="hover:text-white transition-colors uppercase tracking-[0.12em]"
+                        className="hover:text-[var(--l-gold)] transition-colors uppercase tracking-[0.12em] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
                     >
                         {pickText(landingContent.nav.login, mode)}
                     </Link>
