@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Petals } from './Petals';
+import { MulaiImageButton } from './MulaiImageButton';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -618,31 +618,7 @@ export function Hero({ mode, reducedMotion, entranceReady = true }: HeroProps) {
                             {landingContent.hero.title}
                         </h1>
 
-                        <Link
-                            href="/login"
-                            className="group relative mt-5 inline-flex min-h-[44px] items-center justify-center gap-3 rounded-[3px] border border-[var(--l-gold)]/75 bg-[var(--l-night)]/85 px-8 py-3 font-cinzel text-[12px] font-semibold uppercase tracking-[0.22em] text-[#FFF8F1] shadow-[0_8px_22px_rgba(36,27,28,0.48)] transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--l-gold)] hover:bg-[var(--l-plum)]/95 hover:shadow-[0_10px_26px_rgba(247,212,117,0.2)] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--l-night)]"
-                        >
-                            {/* Concentric inner frame matching the RPG card motif */}
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-[3px] rounded-[2px] border border-[var(--l-gold)]/35 transition-colors duration-200 group-hover:border-[var(--l-gold)]/70"
-                            />
-                            {/* Corner diamond ticks */}
-                            <span aria-hidden="true" className="pointer-events-none absolute -top-[3px] -left-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
-                            <span aria-hidden="true" className="pointer-events-none absolute -top-[3px] -right-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
-                            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3px] -left-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
-                            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3px] -right-[3px] h-1.5 w-1.5 rotate-45 bg-[var(--l-gold)]" />
-
-                            <span
-                                aria-hidden="true"
-                                className="h-1.5 w-1.5 rotate-45 border border-[var(--l-gold)] bg-[var(--l-amber)]/75 transition-transform duration-200 group-hover:scale-125"
-                            />
-                            <span className="relative">{pickText(landingContent.hero.cta, mode)}</span>
-                            <span
-                                aria-hidden="true"
-                                className="h-1.5 w-1.5 rotate-45 border border-[var(--l-gold)] bg-[var(--l-amber)]/75 transition-transform duration-200 group-hover:scale-125"
-                            />
-                        </Link>
+                        <MulaiImageButton href="/login" label={pickText(landingContent.hero.cta, mode)} className="mt-5" />
                         </div>
                     </div>
                 </div>
