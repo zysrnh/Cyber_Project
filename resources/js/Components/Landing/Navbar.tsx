@@ -12,6 +12,9 @@ export interface NavbarProps {
 
 type LangCode = 'id' | 'en';
 
+const CLEAR_TOOLTIP_CLASS =
+    'pointer-events-none absolute top-[calc(100%+8px)] left-1/2 z-50 -translate-x-1/2 translate-y-1 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap rounded-[4px] border border-white/30 bg-[rgba(24,18,22,0.88)] px-2.5 py-1 text-white shadow-md hidden sm:block';
+
 export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: NavbarProps) {
     const [lang, setLang] = useState<LangCode>(() => {
         if (typeof window === 'undefined') return 'id';
@@ -32,7 +35,7 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
             <button
                 type="button"
                 onClick={() => onNavigate('hero')}
-                className="font-cinzel text-[14px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-white cursor-pointer shrink-0"
+                className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-white cursor-pointer shrink-0"
             >
                 {landingContent.brand}
             </button>
@@ -46,7 +49,7 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
                                 key={item.id}
                                 type="button"
                                 onClick={() => onNavigate(item.id)}
-                                className={`font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-opacity duration-200 cursor-pointer whitespace-nowrap ${
+                                className={`font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-opacity duration-200 cursor-pointer whitespace-nowrap ${
                                     isActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'
                                 }`}
                             >
@@ -69,7 +72,7 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
                                 type="button"
                                 aria-pressed={isSelected}
                                 onClick={() => setLang(code)}
-                                className={`min-h-[34px] px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
+                                className={`h-9 px-2.5 font-cinzel text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
                                     idx > 0 ? 'border-l border-white/20' : ''
                                 } ${
                                     isSelected
@@ -86,21 +89,24 @@ export function Navbar({ mode, onToggleMode, activeSection, onNavigate }: Navbar
                 <button
                     type="button"
                     onClick={onToggleMode}
-                    title={modeLabel}
                     aria-label={modeLabel}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap min-h-[34px] px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/85 hover:text-white hover:bg-white/10 border border-white/25 rounded-[4px] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                    className="group relative inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/30 text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
-                    <Repeat className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="hidden sm:inline">{modeLabel}</span>
+                    <Repeat className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span role="tooltip" className={CLEAR_TOOLTIP_CLASS}>
+                        {modeLabel}
+                    </span>
                 </button>
 
                 <Link
                     href="/login"
                     aria-label={loginLabel}
-                    className="inline-flex items-center gap-1.5 sm:gap-2 border border-white/85 rounded-[4px] min-h-[34px] px-2.5 sm:px-4 py-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                    className="group relative inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/80 text-white hover:bg-white/10 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
-                    <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{loginLabel}</span>
+                    <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span role="tooltip" className={CLEAR_TOOLTIP_CLASS}>
+                        {loginLabel}
+                    </span>
                 </Link>
             </div>
         </header>
