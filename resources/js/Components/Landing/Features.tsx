@@ -154,7 +154,7 @@ export function Features({ mode }: FeaturesProps) {
         <section
             id="features"
             ref={assignSectionRef}
-            className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center pt-20 pb-8 px-4 sm:px-6 md:px-10"
+            className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center pt-20 pb-8 px-4 md:px-0"
             style={{ backgroundColor: '#3A1D17' }}
         >
             {/* Layer 1: Dark red brick wall background + darkening + vignette + top Hero blend */}
@@ -230,9 +230,9 @@ export function Features({ mode }: FeaturesProps) {
                 />
             </div>
 
-            {/* Foreground: Wide Centered Quest Board + Detail Panel + Muted Platform Row */}
+            {/* Foreground: Wide Centered Quest Board */}
             <div
-                className={`relative z-10 w-full max-w-[1360px] mx-auto transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                className={`relative z-10 w-full mx-auto transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                     inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
                 }`}
             >

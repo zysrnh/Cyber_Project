@@ -7,6 +7,33 @@ import {
     pickText,
 } from '@/Pages/Landing/landingContent';
 
+export const SHOW_PAPER_TEXT = false;
+
+export interface QuestPaperConfig {
+    id: string;
+    src: string;
+    x: number;
+    y: number;
+    width: number;
+    rotate: number;
+    zIndex: number;
+    nailOffsetX?: number;
+}
+
+/**
+ * Editable quest paper layout on the board (x%, y% of board center, width% of board, rotation deg, z-index, nail x-offset px).
+ */
+export const QUEST_PAPERS: QuestPaperConfig[] = [
+    { id: 'daily-quest', src: '/landing/board/paper-1.webp', x: 20, y: 31, width: 17, rotate: -4, zIndex: 2, nailOffsetX: 0 },
+    { id: 'arena', src: '/landing/board/paper-2.webp', x: 41, y: 27, width: 16, rotate: 2.5, zIndex: 3, nailOffsetX: 2 },
+    { id: 'unique-project', src: '/landing/board/paper-3.webp', x: 62, y: 33, width: 18, rotate: -1.5, zIndex: 5, nailOffsetX: -2 },
+    { id: 'rank-c', src: '/landing/board/paper-4.webp', x: 82, y: 29, width: 16, rotate: 4, zIndex: 3, nailOffsetX: 0 },
+    { id: 'guild-eval', src: '/landing/board/paper-5.webp', x: 29, y: 69, width: 18, rotate: 3, zIndex: 3, nailOffsetX: -1 },
+    { id: 'boss-battle', src: '/landing/board/paper-6.webp', x: 54, y: 72, width: 17, rotate: -3, zIndex: 2, nailOffsetX: 2 },
+    // { id: 'slot-7', src: '/landing/board/paper-7.webp', x: 75, y: 69, width: 16, rotate: 2, zIndex: 3, nailOffsetX: 0 },
+    // { id: 'slot-8', src: '/landing/board/paper-8.webp', x: 90, y: 68, width: 15, rotate: -2.5, zIndex: 2, nailOffsetX: 0 },
+];
+
 export interface QuestBoardPreviewProps {
     mode: LandingMode;
     boardLayerRef?: RefObject<HTMLDivElement | null>;
@@ -20,57 +47,126 @@ export function QuestBoardPreview({
 }: QuestBoardPreviewProps) {
     const boardCopy = landingContent.features.questBoard;
     const notices = boardCopy.items;
-    const [selectedId, setSelectedId] = useState<string>(notices[2]?.id ?? notices[0].id);
+    const [selectedId, setSelectedId] = useState<string>(
+        QUEST_PAPERS[2]?.id ?? QUEST_PAPERS[0].id
+    );
     const [boardError, setBoardError] = useState(false);
     const [frameError, setFrameError] = useState(false);
 
-    const selectedNotice =
-        notices.find((item) => item.id === selectedId) ?? notices[0];
+    const resolveNotice = (paperId: string, index: number): QuestNoticeItem =>
+        notices.find((item) => item.id === paperId) ?? notices[index % notices.length];
 
     return (
         <div
             aria-label={pickText(boardCopy.boardTitle, mode)}
-            className="w-full md:w-[94%] max-w-[1220px] mx-auto"
+            className="w-full md:w-[96vw] md:max-w-[1860px] mx-auto"
         >
-            {/* Board assembly: wooden plank back + 6 pinned notes in empty center + iron-plated frame on top */}
-            <div className="relative w-full md:aspect-[3061/1312]">
+            {/* Wide board assembly (~2.8:1 aspect ratio on desktop, simple grid over wall on mobile) */}
+            <div className="relative w-full md:aspect-[2.8/1]">
                 <div
                     ref={boardLayerRef}
                     className="relative w-full md:absolute md:inset-0 will-change-transform"
                 >
+                    {/* 3-slice horizontal wooden plank board (overscanned under frame opening) */}
                     {!boardError && (
-                        <div className="hidden md:block pointer-events-none absolute inset-[2.2%] overflow-hidden">
+                        <div className="hidden md:flex pointer-events-none absolute inset-[2.2%] overflow-hidden items-stretch">
+                            {/* Left cap (22% of source width, scaled uniformly to opening height) */}
+                            <div
+                                className="h-full shrink-0"
+                                style={{
+                                    aspectRatio: '422 / 823',
+                                    backgroundImage: "url('/landing/board/board.webp')",
+                                    backgroundPosition: '0% 50%',
+                                    backgroundSize: '454.545% 100%',
+                                    backgroundRepeat: 'no-repeat',
+                                }}
+                            />
+                            {/* Middle stretched horizontal planks with 24px feathered seam mask */}
+                            <div
+                                className="relative z-[1] h-full flex-1 -mx-[24px]"
+                                style={{
+                                    backgroundImage: "url('/landing/board/board.webp')",
+                                    backgroundPosition: '50% 50%',
+                                    backgroundSize: '178.571% 100%',
+                                    backgroundRepeat: 'no-repeat',
+                                    WebkitMaskImage:
+                                        'linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)',
+                                    maskImage:
+                                        'linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent)',
+                                }}
+                            />
+                            {/* Right cap (22% of source width, scaled uniformly to opening height) */}
+                            <div
+                                className="h-full shrink-0"
+                                style={{
+                                    aspectRatio: '422 / 823',
+                                    backgroundImage: "url('/landing/board/board.webp')",
+                                    backgroundPosition: '100% 50%',
+                                    backgroundSize: '454.545% 100%',
+                                    backgroundRepeat: 'no-repeat',
+                                }}
+                            />
                             <img
                                 src="/landing/board/board.webp"
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
                                 onError={() => setBoardError(true)}
-                                className="h-full w-full object-cover scale-[1.04] select-none"
+                                className="sr-only"
                             />
                         </div>
                     )}
 
-                    {/* Pinned Quest Parchments (mobile: simple grid over wall; desktop: centered inside board) */}
-                    <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 md:h-full md:content-center md:px-[16.5%] md:py-[10.5%]">
-                        {notices.map((notice) => (
-                            <QuestParchmentButton
-                                key={notice.id}
-                                notice={notice}
-                                mode={mode}
-                                selected={notice.id === selectedNotice.id}
-                                onSelect={() => setSelectedId(notice.id)}
-                            />
-                        ))}
+                    {/* Mobile: simple grid over brick wall */}
+                    <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 md:hidden">
+                        {QUEST_PAPERS.map((paper, idx) => {
+                            const notice = resolveNotice(paper.id, idx);
+                            return (
+                                <QuestPaperButton
+                                    key={paper.id}
+                                    paper={paper}
+                                    notice={notice}
+                                    mode={mode}
+                                    selected={paper.id === selectedId}
+                                    positioned={false}
+                                    onSelect={() => setSelectedId(paper.id)}
+                                />
+                            );
+                        })}
+                    </div>
+
+                    {/* Desktop: papers loosely spread across the wide board from QUEST_PAPERS config */}
+                    <div className="hidden md:block relative z-10 h-full w-full">
+                        {QUEST_PAPERS.map((paper, idx) => {
+                            const notice = resolveNotice(paper.id, idx);
+                            return (
+                                <QuestPaperButton
+                                    key={paper.id}
+                                    paper={paper}
+                                    notice={notice}
+                                    mode={mode}
+                                    selected={paper.id === selectedId}
+                                    positioned
+                                    onSelect={() => setSelectedId(paper.id)}
+                                />
+                            );
+                        })}
                     </div>
                 </div>
 
+                {/* 9-slice wooden frame with 4 iron corner plates (only top/bottom beams stretch) */}
                 {!frameError && (
                     <div
                         ref={frameLayerRef}
                         aria-hidden="true"
-                        className="hidden md:block pointer-events-none absolute inset-0 z-20 will-change-transform"
+                        className="hidden md:block pointer-events-none absolute inset-0 z-20 will-change-transform box-border"
                         style={{
+                            borderStyle: 'solid',
+                            borderColor: 'transparent',
+                            borderWidth: 'clamp(64px, 5.2vw, 96px) clamp(76px, 6.2vw, 114px)',
+                            borderImageSource: "url('/landing/board/frame.webp')",
+                            borderImageSlice: '185 220 185 220',
+                            borderImageRepeat: 'stretch',
                             filter: 'drop-shadow(0 22px 34px rgba(8, 4, 2, 0.88)) drop-shadow(0 6px 12px rgba(8, 4, 2, 0.65))',
                         }}
                     >
@@ -80,7 +176,7 @@ export function QuestBoardPreview({
                             loading="lazy"
                             decoding="async"
                             onError={() => setFrameError(true)}
-                            className="h-full w-full object-fill select-none"
+                            className="sr-only"
                         />
                     </div>
                 )}
@@ -89,20 +185,25 @@ export function QuestBoardPreview({
     );
 }
 
-function QuestParchmentButton({
+function QuestPaperButton({
+    paper,
     notice,
     mode,
     selected,
+    positioned,
     onSelect,
 }: {
+    paper: QuestPaperConfig;
     notice: QuestNoticeItem;
     mode: LandingMode;
     selected: boolean;
+    positioned: boolean;
     onSelect: () => void;
 }) {
     const title = pickText(notice.title, mode);
     const tag = pickText(notice.tag, mode);
     const stamp = pickText(notice.stamp, mode);
+    const summary = pickText(notice.summary, mode);
 
     return (
         <button
@@ -110,54 +211,89 @@ function QuestParchmentButton({
             onClick={onSelect}
             aria-pressed={selected}
             aria-label={`${title}, ${tag}`}
-            style={{ transform: `rotate(${selected ? 0 : notice.tiltDeg}deg)` }}
-            className={`group relative flex min-h-[108px] sm:min-h-[124px] flex-col justify-between rounded-[3px] p-2.5 sm:p-3 text-left transition-all duration-200 motion-reduce:transform-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D475] ${
-                selected
-                    ? 'bg-[#FAF0DB] ring-2 ring-[#D8B165] -translate-y-1 shadow-[0_12px_22px_rgba(12,6,5,0.68)]'
-                    : 'bg-[#EAD9BC] hover:bg-[#F3E6CE] hover:-translate-y-0.5 shadow-[0_6px_14px_rgba(15,8,6,0.52)]'
+            style={
+                positioned
+                    ? {
+                          left: `${paper.x}%`,
+                          top: `${paper.y}%`,
+                          width: `${paper.width}%`,
+                          zIndex: selected ? 40 : paper.zIndex,
+                          transform: `translate(-50%, -50%) rotate(${selected ? 0 : paper.rotate}deg)`,
+                          containerType: 'inline-size',
+                      }
+                    : {
+                          transform: `rotate(${selected ? 0 : paper.rotate}deg)`,
+                          containerType: 'inline-size',
+                      }
+            }
+            className={`group ${
+                positioned ? 'absolute' : 'relative w-full'
+            } aspect-[720/493] text-left transition-[transform,filter] duration-200 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D475] rounded-[4px] hover:z-30 ${
+                selected ? '-translate-y-1' : 'hover:-translate-y-1'
             }`}
         >
-            {/* Top Brass Pin + Active Seal Indicator */}
-            <span
-                aria-hidden="true"
-                className={`absolute left-1/2 -top-1.5 h-3 w-3 -translate-x-1/2 rounded-full border shadow-sm transition-colors ${
-                    selected
-                        ? 'border-[#241814] bg-[#872408] ring-2 ring-[#F7D475]'
-                        : 'border-[#5C411C] bg-[#D8B165]'
-                }`}
-            />
+            <div
+                className="relative h-full w-full transition-[transform,filter] duration-200 group-hover:scale-[1.03]"
+                style={{
+                    transform: selected ? 'scale(1.04)' : undefined,
+                    filter: selected
+                        ? 'drop-shadow(0 14px 24px rgba(10, 5, 3, 0.72)) drop-shadow(0 0 14px rgba(247, 212, 117, 0.48))'
+                        : 'drop-shadow(0 8px 14px rgba(12, 6, 4, 0.58))',
+                }}
+            >
+                <img
+                    src={paper.src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain select-none pointer-events-none"
+                />
 
-            {/* Header sketch motif & tag */}
-            <div className="pt-1 space-y-1.5">
-                <div className="flex items-start justify-between gap-1.5">
-                    <QuestInkMotif motif={notice.motif} />
-                    <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7E2018]">
-                        {tag}
-                    </span>
-                </div>
+                {/* Top Brass / Crimson Nail Head */}
+                <span
+                    aria-hidden="true"
+                    style={{
+                        left: `calc(50% + ${paper.nailOffsetX ?? 0}px)`,
+                    }}
+                    className={`absolute top-[4%] h-3 w-3 -translate-x-1/2 rounded-full border shadow-sm transition-colors ${
+                        selected
+                            ? 'border-[#241814] bg-[#872408] ring-2 ring-[#F7D475]'
+                            : 'border-[#5C411C] bg-[#D8B165]'
+                    }`}
+                />
 
-                {/* Parchment title & hand-inked ruled lines mimicking posted quests */}
-                <p className="font-cinzel text-[11px] sm:text-xs font-bold uppercase tracking-[0.04em] text-[#241814] leading-snug">
-                    {title}
-                </p>
-                <div aria-hidden="true" className="space-y-1 pt-0.5">
-                    <span className="block h-[1.5px] w-full bg-[#241814]/20" />
-                    <span className="block h-[1.5px] w-4/5 bg-[#241814]/15" />
-                </div>
-            </div>
+                {SHOW_PAPER_TEXT ? (
+                    <div className="absolute inset-x-[12%] inset-y-[14%] flex flex-col justify-between text-[#241814]">
+                        <div className="space-y-[2cqw]">
+                            <div className="flex items-start justify-between gap-[2cqw]">
+                                <QuestInkMotif motif={notice.motif} />
+                                <span className="text-[3.4cqw] font-bold uppercase tracking-[0.12em] text-[#7E2018]">
+                                    {tag}
+                                </span>
+                            </div>
+                            <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-tight">
+                                {title}
+                            </p>
+                        </div>
 
-            {/* Crimson Guild Seal Stamp (circular wax or urgent strip matching reference) */}
-            <div className="mt-2 flex items-center justify-between gap-1">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#241814]/75">
-                    {selected ? 'Dipilih' : 'Detail'}
-                </span>
-                {notice.urgent ? (
-                    <span className="rounded-[2px] bg-[#872408] px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
-                        {stamp}
-                    </span>
+                        <div className="flex items-center justify-between gap-[2cqw]">
+                            <span className="text-[3.4cqw] font-semibold uppercase tracking-[0.1em] text-[#241814]/75">
+                                {selected ? 'Dipilih' : 'Detail'}
+                            </span>
+                            {notice.urgent ? (
+                                <span className="rounded-[2px] bg-[#872408] px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
+                                    {stamp}
+                                </span>
+                            ) : (
+                                <span className="inline-flex items-center justify-center rounded-full border border-[#7E2018]/75 bg-[#872408]/12 px-[2.4cqw] py-[0.6cqw] text-[3cqw] font-bold uppercase tracking-[0.08em] text-[#7E2018]">
+                                    {stamp}
+                                </span>
+                            )}
+                        </div>
+                    </div>
                 ) : (
-                    <span className="inline-flex h-5 items-center justify-center rounded-full border border-[#7E2018]/75 bg-[#872408]/12 px-1.5 text-[8px] font-bold uppercase tracking-[0.08em] text-[#7E2018]">
-                        {stamp}
+                    <span className="sr-only">
+                        {title} — {tag} ({stamp}): {summary}
                     </span>
                 )}
             </div>
@@ -170,7 +306,7 @@ function QuestInkMotif({ motif }: { motif: QuestNoticeItem['motif'] }) {
         <svg
             viewBox="0 0 24 24"
             aria-hidden="true"
-            className="h-4 w-4 text-[#241814]/80 shrink-0"
+            className="h-[6cqw] w-[6cqw] text-[#241814]/80 shrink-0"
         >
             {motif === 'scroll' && (
                 <path
