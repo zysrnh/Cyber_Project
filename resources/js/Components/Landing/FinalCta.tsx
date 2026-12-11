@@ -150,7 +150,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
         <section
             id="cta"
             ref={sectionRef}
-            className="relative flex-1 w-full overflow-hidden snap-start flex items-end md:items-stretch justify-center pt-[64px]"
+            className="relative flex-1 w-full overflow-hidden snap-start flex items-end justify-center pt-[64px] [container-type:size]"
             style={{ backgroundColor: '#1E110F' }}
         >
             {/* Full-bleed dark brick backdrop filling wide/tall edges seamlessly */}
@@ -171,9 +171,9 @@ export function FinalCta({ mode }: FinalCtaProps) {
                 />
             </div>
 
-            {/* Building stage: full-bleed on desktop (pillars reach screen edges), locked 16:9 on mobile */}
+            {/* Building stage: always true 16:9 (never stretched), as large as fits inside the section; wall fills any side gaps */}
             <div
-                className="relative z-10 w-full aspect-[16/9] md:aspect-auto md:self-stretch md:min-h-[480px] shrink-0 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                className="relative z-10 aspect-[16/9] w-[min(100cqw,177.78cqh)] shrink-0 transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 style={{
                     transformOrigin: '50% 57%',
                     transform: doorState === 'entering' ? 'scale(1.24)' : 'scale(1)',
@@ -182,6 +182,12 @@ export function FinalCta({ mode }: FinalCtaProps) {
                 <div
                     ref={buildingParallaxRef}
                     className="relative h-full w-full will-change-transform"
+                    style={{
+                        WebkitMaskImage:
+                            'linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%)',
+                        maskImage:
+                            'linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%)',
+                    }}
                 >
                     {/* Layer 1: Brick wall & warm tavern interior behind the door */}
                     <img
