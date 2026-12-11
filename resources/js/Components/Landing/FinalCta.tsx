@@ -18,7 +18,7 @@ const SCENE = {
     // Doorway opening (bounding box of the opening mask)
     opening: { left: 41.397, top: 31.765, width: 17.206, height: 51.503 },
     // Inner face of the wooden beam, between the two iron brackets
-    beamFace: { left: 32.54, top: 6.54, width: 35.29, height: 11.44 },
+    beamFace: { left: 33.86, top: 5.69, width: 32.24, height: 14.25 },
     // Centers of the two lantern flames
     lanterns: [
         { x: 30.28, y: 45.91, duration: '2.6s', delay: '0s' },
