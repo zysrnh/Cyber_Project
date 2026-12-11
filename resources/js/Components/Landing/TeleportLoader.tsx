@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { LandingMode } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface TeleportLoaderProps {
     mode: LandingMode;
+    lang?: LandingLang;
     onComplete: () => void;
 }
 
@@ -11,7 +12,7 @@ export interface TeleportLoaderProps {
  * 2-second fantasy teleportation loader shown on every Landing page load/refresh,
  * then hands off cleanly to CloudEntranceOverlay mist parting.
  */
-export function TeleportLoader({ mode, onComplete }: TeleportLoaderProps) {
+export function TeleportLoader({ mode, lang = 'id', onComplete }: TeleportLoaderProps) {
     const [mounted, setMounted] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -144,7 +145,7 @@ export function TeleportLoader({ mode, onComplete }: TeleportLoaderProps) {
 
     if (!mounted) return null;
 
-    const statusText = mode === 'rpg' ? 'MEMBUKA GERBANG TAVERN' : 'MEMUAT SISTEM CYBERTAVERN';
+    const statusText = pickText(landingContent.loader.status, mode, lang);
 
     return (
         <div

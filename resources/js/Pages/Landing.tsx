@@ -12,7 +12,7 @@ import { Features } from '@/Components/Landing/Features';
 import { CardCarousel } from '@/Components/Landing/CardCarousel';
 import { FinalCta } from '@/Components/Landing/FinalCta';
 import { Footer } from '@/Components/Landing/Footer';
-import type { LandingMode } from '@/Pages/Landing/landingContent';
+import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +20,15 @@ const SECTION_IDS = ['hero', 'features', 'classes', 'cta'];
 
 export default function Landing() {
     const [mode, setMode] = useState<LandingMode>('rpg');
+    const [lang, setLang] = useState<LandingLang>(() => {
+        if (typeof window === 'undefined') return 'id';
+        return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+    });
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+        window.localStorage.setItem('lang', lang);
+    }, [lang]);
     const [portalDone, setPortalDone] = useState<boolean>(() => {
         if (typeof window === 'undefined') return true;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -203,22 +212,24 @@ export default function Landing() {
             <Head title="Cyber_Project" />
 
             <div className="landing-theme min-h-screen w-full overflow-x-hidden font-sans">
-                <TeleportLoader mode={mode} onComplete={handlePortalComplete} />
+                <TeleportLoader mode={mode} lang={lang} onComplete={handlePortalComplete} />
                 <CloudEntranceOverlay active={portalDone} />
                 <Navbar
                     mode={mode}
+                    lang={lang}
+                    onChangeLang={setLang}
                     onToggleMode={toggleMode}
                     activeSection={activeSection}
                     onNavigate={handleNavigate}
                 />
 
                 <main>
-                    <Hero mode={mode} reducedMotion={reducedMotion} entranceReady={portalDone} />
-                    <Features mode={mode} />
-                    <CardCarousel mode={mode} />
+                    <Hero mode={mode} lang={lang} reducedMotion={reducedMotion} entranceReady={portalDone} />
+                    <Features mode={mode} lang={lang} />
+                    <CardCarousel mode={mode} lang={lang} />
                     <div className="min-h-screen flex flex-col">
-                        <FinalCta mode={mode} />
-                        <Footer mode={mode} onNavigate={handleNavigate} />
+                        <FinalCta mode={mode} lang={lang} />
+                        <Footer mode={mode} lang={lang} onNavigate={handleNavigate} />
                     </div>
                 </main>
             </div>

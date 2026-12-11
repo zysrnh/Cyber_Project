@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { LandingMode } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 import { QuestBoardPreview } from './QuestBoardPreview';
 
 export interface FeaturesProps {
     mode: LandingMode;
+    lang?: LandingLang;
 }
 
-export function Features({ mode }: FeaturesProps) {
+export function Features({ mode, lang = 'id' }: FeaturesProps) {
     const [inView, setInView] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -247,6 +248,7 @@ export function Features({ mode }: FeaturesProps) {
             >
                 <QuestBoardPreview
                     mode={mode}
+                    lang={lang}
                     entered={inView}
                     boardLayerRef={boardLayerRef}
                     frameLayerRef={frameLayerRef}

@@ -1,12 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface FooterProps {
     mode: LandingMode;
+    lang?: LandingLang;
     onNavigate: (sectionId: string) => void;
 }
 
-export function Footer({ mode, onNavigate }: FooterProps) {
+export function Footer({ mode, lang = 'id', onNavigate }: FooterProps) {
     return (
         <footer
             className="relative w-full overflow-hidden py-5 px-6 md:px-12 border-t border-[#4A2D18]/80 shadow-[inset_0_8px_18px_rgba(10,5,3,0.65)]"
@@ -32,7 +33,7 @@ export function Footer({ mode, onNavigate }: FooterProps) {
                     {landingContent.footer.copyright}
                 </p>
 
-                <nav className="flex items-center gap-6" aria-label="Tautan bawah">
+                <nav className="flex items-center gap-6" aria-label={pickText(landingContent.footer.navLabel, mode, lang)}>
                     {landingContent.nav.links.map((item) => (
                         <button
                             key={item.id}
@@ -40,14 +41,14 @@ export function Footer({ mode, onNavigate }: FooterProps) {
                             onClick={() => onNavigate(item.id)}
                             className="hover:text-[var(--l-gold)] transition-colors uppercase tracking-[0.12em] cursor-pointer drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
                         >
-                            {pickText(item.label, mode)}
+                            {pickText(item.label, mode, lang)}
                         </button>
                     ))}
                     <Link
                         href="/login"
                         className="hover:text-[var(--l-gold)] transition-colors uppercase tracking-[0.12em] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
                     >
-                        {pickText(landingContent.nav.login, mode)}
+                        {pickText(landingContent.nav.login, mode, lang)}
                     </Link>
                 </nav>
             </div>

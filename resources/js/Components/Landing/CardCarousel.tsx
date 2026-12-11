@@ -3,16 +3,17 @@ import { FlipCard } from './FlipCard';
 import { TavernTableBackground } from './TavernTableBackground';
 import { WoodButton } from './WoodButton';
 import { useInView } from '@/hooks/useInView';
-import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 const CAROUSEL_TEXT_LABEL_CLASS =
     'hidden sm:inline font-cinzel text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9A85A]/70 select-none';
 
 export interface CardCarouselProps {
     mode: LandingMode;
+    lang?: LandingLang;
 }
 
-export function CardCarousel({ mode }: CardCarouselProps) {
+export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
     const cards = landingContent.classes.items;
     const [activeIndex, setActiveIndex] = useState(1);
     const [revealedMap, setRevealedMap] = useState<Record<string, boolean>>({});
@@ -105,13 +106,13 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                     }`}
                 >
                     <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--l-magenta-light)]">
-                        {pickText(landingContent.classes.eyebrow, mode)}
+                        {pickText(landingContent.classes.eyebrow, mode, lang)}
                     </p>
                     <h2
                         className="font-cinzel font-semibold uppercase text-white tracking-[0.08em] leading-[1.05]"
                         style={{ fontSize: 'clamp(28px, 4vw, 48px)' }}
                     >
-                        {pickText(landingContent.classes.heading, mode)}
+                        {pickText(landingContent.classes.heading, mode, lang)}
                     </h2>
                 </header>
 
@@ -244,6 +245,7 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                     <FlipCard
                                         card={card}
                                         mode={mode}
+                                        lang={lang}
                                         isCenter={isCenter}
                                         revealed={Boolean(card.locked) || isCardRevealed}
                                         flipped={Boolean(card.locked) || (isCenter ? Boolean(flippedMap[card.id]) : false)}
@@ -279,19 +281,19 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                                         fill="currentColor"
                                     />
                                 </svg>
-                                <span>{pickText(centerCard.tier, mode)}</span>
+                                <span>{pickText(centerCard.tier, mode, lang)}</span>
                             </p>
                             <p className="text-xs sm:text-sm text-[#FFF8F1] leading-relaxed">
-                                {pickText(centerCard.summary, mode)}
+                                {pickText(centerCard.summary, mode, lang)}
                             </p>
                         </div>
                     ) : isCenterRevealed ? (
                         <div className="max-w-xl space-y-1.5 scene-fade-in">
                             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--l-amber)]">
-                                {pickText(centerCard.tier, mode)}
+                                {pickText(centerCard.tier, mode, lang)}
                             </p>
                             <p className="text-xs sm:text-sm text-[#FFF8F1] leading-relaxed">
-                                {pickText(centerCard.summary, mode)}
+                                {pickText(centerCard.summary, mode, lang)}
                             </p>
                         </div>
                     ) : (
@@ -302,8 +304,8 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                             onClick={() => triggerGachaReveal(centerCard.id)}
                         >
                             {isCenterRevealing
-                                ? pickText(landingContent.classes.revealingCta, mode)
-                                : pickText(landingContent.classes.revealCta, mode)}
+                                ? pickText(landingContent.classes.revealingCta, mode, lang)
+                                : pickText(landingContent.classes.revealCta, mode, lang)}
                         </WoodButton>
                     )}
                 </div>
@@ -320,23 +322,27 @@ export function CardCarousel({ mode }: CardCarouselProps) {
                             icon="prev"
                             bumpDirection="prev"
                             aria-disabled={activeIndex === 0 || undefined}
-                            aria-label={pickText(landingContent.classes.prev, mode)}
+                            aria-label={pickText(landingContent.classes.prev, mode, lang)}
                             onClick={() => goTo(activeIndex - 1)}
                         />
                         <span aria-hidden="true" className={CAROUSEL_TEXT_LABEL_CLASS}>
-                            {pickText(landingContent.classes.prev, mode)}
+                            {pickText(landingContent.classes.prev, mode, lang)}
                         </span>
                     </div>
 
                     {/* Indicator tabs with full 44px touch target */}
-                    <div className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1" role="tablist" aria-label="Pilih kelas">
+                    <div
+                        className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1"
+                        role="tablist"
+                        aria-label={pickText(landingContent.classes.tabListLabel, mode, lang)}
+                    >
                         {cards.map((card, idx) => {
                             const isCurrent = idx === activeIndex;
                             const tabLabel = card.locked
-                                ? `${pickText(card.name, mode)}, terkunci`
+                                ? `${pickText(card.name, mode, lang)}, ${pickText(landingContent.classes.lockedSuffix, mode, lang)}`
                                 : revealedMap[card.id]
-                                  ? pickText(card.name, mode)
-                                  : `Kartu kelas ${idx + 1}, tersegel`;
+                                  ? pickText(card.name, mode, lang)
+                                  : `${pickText(landingContent.classes.sealedTabPrefix, mode, lang)} ${idx + 1}, ${pickText(landingContent.classes.sealedTabSuffix, mode, lang)}`;
                             return (
                                 <button
                                     key={card.id}
@@ -365,14 +371,14 @@ export function CardCarousel({ mode }: CardCarouselProps) {
 
                     <div className="flex items-center gap-3 shrink-0">
                         <span aria-hidden="true" className={CAROUSEL_TEXT_LABEL_CLASS}>
-                            {pickText(landingContent.classes.next, mode)}
+                            {pickText(landingContent.classes.next, mode, lang)}
                         </span>
                         <WoodButton
                             variant="icon"
                             icon="next"
                             bumpDirection="next"
                             aria-disabled={activeIndex === cards.length - 1 || undefined}
-                            aria-label={pickText(landingContent.classes.next, mode)}
+                            aria-label={pickText(landingContent.classes.next, mode, lang)}
                             onClick={() => goTo(activeIndex + 1)}
                         />
                     </div>

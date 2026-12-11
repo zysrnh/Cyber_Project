@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import type { ClassCardItem, LandingMode } from '@/Pages/Landing/landingContent';
-import { pickText } from '@/Pages/Landing/landingContent';
+import type { ClassCardItem, LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
+import { landingContent, pickText } from '@/Pages/Landing/landingContent';
 import {
     findClassByName,
     RANK_STARS,
@@ -18,6 +18,7 @@ import {
 export interface FlipCardProps {
     card: ClassCardItem;
     mode: LandingMode;
+    lang?: LandingLang;
     isCenter: boolean;
     flipped: boolean;
     revealed: boolean;
@@ -222,6 +223,7 @@ function CardFoilOverlay({
 export function FlipCard({
     card,
     mode,
+    lang = 'id',
     isCenter,
     flipped,
     revealed,
@@ -236,7 +238,7 @@ export function FlipCard({
     const resolvedRank: ClassRank = card.rank ?? matchedClass?.rank ?? 'C';
     const resolvedStats = stats ?? card.stats ?? EXISTING_CARD_STATS[card.id] ?? UNKNOWN_STATS;
     const resolvedRarity = rarity ?? card.stars ?? RANK_STARS[resolvedRank];
-    const cardName = pickText(card.name, mode);
+    const cardName = pickText(card.name, mode, lang);
 
     const cardRef = useRef<HTMLButtonElement | null>(null);
     const idleRef = useRef<HTMLDivElement | null>(null);
@@ -636,16 +638,12 @@ export function FlipCard({
     };
 
     const accessibleName = isLocked
-        ? `${cardName}, ${pickText(card.tier, mode)}`
+        ? `${cardName}, ${pickText(card.tier, mode, lang)}`
         : revealed
-          ? `${cardName}, ${pickText(card.tier, mode)}`
+          ? `${cardName}, ${pickText(card.tier, mode, lang)}`
           : isCenter
-            ? mode === 'rpg'
-                ? 'Kartu kelas tersegel, tekan untuk membuka segel'
-                : 'Kartu kelas dasar tersegel, tekan untuk membuka'
-            : mode === 'rpg'
-              ? 'Kartu kelas tersegel'
-              : 'Kartu kelas dasar tersegel';
+            ? pickText(landingContent.classes.sealedCenterAria, mode, lang)
+            : pickText(landingContent.classes.sealedSideAria, mode, lang);
 
     return (
         <button

@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { useState } from 'react';
 import {
+    LandingLang,
     LandingMode,
     QuestNoticeItem,
     landingContent,
@@ -36,6 +37,7 @@ export const QUEST_PAPERS: QuestPaperConfig[] = [
 
 export interface QuestBoardPreviewProps {
     mode: LandingMode;
+    lang?: LandingLang;
     entered?: boolean;
     boardLayerRef?: RefObject<HTMLDivElement | null>;
     frameLayerRef?: RefObject<HTMLDivElement | null>;
@@ -43,6 +45,7 @@ export interface QuestBoardPreviewProps {
 
 export function QuestBoardPreview({
     mode,
+    lang = 'id',
     entered = true,
     boardLayerRef,
     frameLayerRef,
@@ -60,7 +63,7 @@ export function QuestBoardPreview({
 
     return (
         <div
-            aria-label={pickText(boardCopy.boardTitle, mode)}
+            aria-label={pickText(boardCopy.boardTitle, mode, lang)}
             className="w-full md:w-[96vw] md:max-w-[1860px] mx-auto"
         >
             {/* Wide board assembly (~2.8:1 aspect ratio on desktop, simple grid over wall on mobile) */}
@@ -129,6 +132,7 @@ export function QuestBoardPreview({
                                     paper={paper}
                                     notice={notice}
                                     mode={mode}
+                                    lang={lang}
                                     index={idx}
                                     entered={entered}
                                     selected={paper.id === selectedId}
@@ -149,6 +153,7 @@ export function QuestBoardPreview({
                                     paper={paper}
                                     notice={notice}
                                     mode={mode}
+                                    lang={lang}
                                     index={idx}
                                     entered={entered}
                                     selected={paper.id === selectedId}
@@ -195,6 +200,7 @@ function QuestPaperButton({
     paper,
     notice,
     mode,
+    lang = 'id',
     index,
     entered,
     selected,
@@ -204,16 +210,17 @@ function QuestPaperButton({
     paper: QuestPaperConfig;
     notice: QuestNoticeItem;
     mode: LandingMode;
+    lang?: LandingLang;
     index: number;
     entered: boolean;
     selected: boolean;
     positioned: boolean;
     onSelect: () => void;
 }) {
-    const title = pickText(notice.title, mode);
-    const tag = pickText(notice.tag, mode);
-    const stamp = pickText(notice.stamp, mode);
-    const summary = pickText(notice.summary, mode);
+    const title = pickText(notice.title, mode, lang);
+    const tag = pickText(notice.tag, mode, lang);
+    const stamp = pickText(notice.stamp, mode, lang);
+    const summary = pickText(notice.summary, mode, lang);
     const enterDelayMs = 220 + index * 110;
     const enterRotate = (index % 2 === 0 ? -1 : 1) * 6;
 
@@ -304,7 +311,9 @@ function QuestPaperButton({
 
                             <div className="flex items-center justify-between gap-[2cqw]">
                                 <span className="text-[3.4cqw] font-semibold uppercase tracking-[0.1em] text-[#241814]/75">
-                                    {selected ? 'Dipilih' : 'Detail'}
+                                    {selected
+                                        ? pickText(landingContent.features.questBoard.selectedLabel, mode, lang)
+                                        : pickText(landingContent.features.questBoard.detailLabel, mode, lang)}
                                 </span>
                                 {notice.urgent ? (
                                     <span className="rounded-[2px] bg-[#872408] px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">

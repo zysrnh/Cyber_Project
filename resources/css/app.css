@@ -1194,3 +1194,104 @@
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Navbar Clear RPG Fantasy Controls (transparent glass + antique gold edge)
+   ========================================================================== */
+@layer components {
+  .rpg-clear-group,
+  .rpg-clear-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(24, 15, 11, 0.30);
+    border: 1px solid rgba(217, 168, 90, 0.55);
+    border-radius: 4px;
+    box-shadow:
+      inset 0 0 0 1px rgba(246, 227, 176, 0.12),
+      0 2px 8px rgba(10, 5, 3, 0.35);
+    backdrop-filter: blur(4px);
+    transition:
+      border-color 200ms var(--wood-ease),
+      background-color 200ms var(--wood-ease),
+      box-shadow 200ms var(--wood-ease),
+      transform 160ms var(--wood-spring);
+  }
+
+  .rpg-clear-icon-btn {
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: #f6e3b0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .rpg-clear-icon-btn--portal {
+    border-color: rgba(246, 227, 176, 0.78);
+  }
+
+  .rpg-clear-seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 11px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(246, 227, 176, 0.62);
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+
+  .rpg-clear-seg[aria-pressed='true'] {
+    color: #f6e3b0;
+    background: rgba(217, 168, 90, 0.22);
+    box-shadow: inset 0 -2px 0 rgba(246, 227, 176, 0.85);
+    text-shadow: 0 1px 4px rgba(246, 227, 176, 0.35);
+  }
+
+  .rpg-clear-seg:hover:not([aria-pressed='true']) {
+    color: #f6e3b0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rpg-clear-icon-btn:hover {
+      border-color: #f6e3b0;
+      background: rgba(48, 28, 18, 0.56);
+      box-shadow:
+        inset 0 0 0 1px rgba(246, 227, 176, 0.26),
+        0 0 12px rgba(212, 161, 90, 0.35),
+        0 4px 10px rgba(10, 5, 3, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .rpg-clear-icon-btn:hover .wood-tooltip {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      transition-delay: 250ms, 250ms;
+    }
+  }
+
+  .rpg-clear-icon-btn:active {
+    transform: translateY(1px) scale(0.95);
+    transition-duration: 80ms;
+  }
+
+  .rpg-clear-icon-btn:focus-visible,
+  .rpg-clear-seg:focus-visible {
+    outline: 2px solid #d4a15a;
+    outline-offset: 2px;
+  }
+
+  .rpg-clear-icon-btn:focus-visible .wood-tooltip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0ms, 0ms;
+  }
+}

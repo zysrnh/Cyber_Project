@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { router } from '@inertiajs/react';
-import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 import { WoodButton } from './WoodButton';
 
 export interface FinalCtaProps {
     mode: LandingMode;
+    lang?: LandingLang;
 }
 
 /**
@@ -42,7 +43,7 @@ const MASK_STYLE = {
     maskRepeat: 'no-repeat',
 } as const;
 
-export function FinalCta({ mode }: FinalCtaProps) {
+export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
     const timerRef = useRef<number | null>(null);
     const [hovered, setHovered] = useState(false);
     const [open, setOpen] = useState(false);
@@ -94,7 +95,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
             aria-disabled={open || undefined}
             className={open ? 'wood-btn--door-exiting' : undefined}
         >
-            {pickText(landingContent.cta.button, mode)}
+            {pickText(landingContent.cta.button, mode, lang)}
         </WoodButton>
     );
 
@@ -104,7 +105,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
             className="relative flex-1 w-full snap-start flex flex-col justify-center"
             style={{ backgroundColor: SCENE.topFadeColor, paddingTop: SCENE.navbarHeightPx }}
         >
-            <h2 className="sr-only">Mulai Petualanganmu</h2>
+            <h2 className="sr-only">{pickText(landingContent.cta.heading, mode, lang)}</h2>
 
             <div
                 className="relative w-full overflow-hidden [container-type:inline-size]"
@@ -150,7 +151,7 @@ export function FinalCta({ mode }: FinalCtaProps) {
                 <div
                     role="button"
                     tabIndex={0}
-                    aria-label="Masuk ke Cybertavern"
+                    aria-label={pickText(landingContent.cta.doorAria, mode, lang)}
                     onClick={handleEnter}
                     onKeyDown={handleDoorKeyDown}
                     onMouseEnter={() => setHovered(true)}
