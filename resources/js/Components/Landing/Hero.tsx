@@ -16,7 +16,7 @@ export interface HeroProps {
     entranceReady?: boolean;
 }
 
-const NIGHT_STARS = [
+export const NIGHT_STARS = [
     { left: '8%', top: '8%', size: 2, delay: '0s', dur: '3.2s' },
     { left: '14%', top: '14%', size: 1.5, delay: '-1.1s', dur: '2.8s' },
     { left: '22%', top: '7%', size: 2.2, delay: '-0.6s', dur: '3.9s' },
@@ -56,7 +56,7 @@ const MIDGROUND_NIGHT_LIGHTS = [
     { x: 47.0, y: 81.5, width: '16vw', height: '6vw', alpha: 0.24, delay: '-1.9s', dur: '4.2s' },
 ] as const;
 
-function resolveHeroLayerFilterClass(key: string): string {
+export function resolveHeroLayerFilterClass(key: string): string {
     if (key === 'sky') return 'hero-layer-img hero-layer-img--sky';
     if (key === 'sun') return 'hero-layer-img hero-layer-img--sun';
     if (key === 'clouds') return 'hero-layer-img hero-layer-img--clouds';
