@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DatasetController as AdminDatasetController;
+use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -44,4 +45,8 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::put('/themes/{theme}', [AdminDatasetController::class, 'updateTheme'])->name('themes.update');
         Route::patch('/themes/{theme}/toggle', [AdminDatasetController::class, 'toggleTheme'])->name('themes.toggle');
         Route::delete('/themes/{theme}', [AdminDatasetController::class, 'destroyTheme'])->name('themes.destroy');
+
+        Route::post('/tokens', [AdminInviteTokenController::class, 'store'])->name('tokens.store');
+        Route::patch('/tokens/{inviteToken}/toggle', [AdminInviteTokenController::class, 'toggle'])->name('tokens.toggle');
+        Route::delete('/tokens/{inviteToken}', [AdminInviteTokenController::class, 'destroy'])->name('tokens.destroy');
     });

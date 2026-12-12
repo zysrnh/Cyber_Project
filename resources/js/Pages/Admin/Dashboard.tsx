@@ -5,6 +5,10 @@ import {
     ProjectThemeItem,
     RpgClassLineItem,
 } from '@/Components/Admin/GrimoireDatasetBook';
+import {
+    GrimoireInviteTokenBook,
+    InviteTokenItem,
+} from '@/Components/Admin/GrimoireInviteTokenBook';
 import { FantasyGrimoireBook } from '@/Components/Admin/FantasyGrimoireBook';
 import { AdminTabKey, DashboardLayout, SUPER_ADMIN_TABS } from '@/Layouts/DashboardLayout';
 import type { UiMode, UserRoleValue } from '@/types/auth';
@@ -39,10 +43,11 @@ export interface AdminDashboardProps {
     recentUsers: RecentUserItem[];
     classLines: RpgClassLineItem[];
     projectThemes: ProjectThemeItem[];
+    inviteTokens: InviteTokenItem[];
 }
 
 const UPCOMING_MODULE_NOTES: Record<
-    Exclude<AdminTabKey, 'overview' | 'dataset'>,
+    Exclude<AdminTabKey, 'overview' | 'dataset' | 'tokens'>,
     { rpgDesc: string; normalDesc: string; paper: string }
 > = {
     guilds: {
@@ -59,13 +64,6 @@ const UPCOMING_MODULE_NOTES: Record<
             'Halaman ini akan mengelola pembuatan akun Pembina Sekolah, Pembina Cyberlabs, Mentor, Penilai Utama, serta aktivasi akun Siswa PKL.',
         paper: '/landing/board/paper-4.webp',
     },
-    tokens: {
-        rpgDesc:
-            'Lembaran ini akan menerbitkan Invite Token terikat Guild & Periode beserta tanggal kadaluarsa untuk disebarkan oleh Guild Leader.',
-        normalDesc:
-            'Halaman ini akan membuat Token Pendaftaran yang otomatis mengikat siswa ke Sekolah & Periode tertentu lengkap dengan batas waktu berlaku.',
-        paper: '/landing/board/paper-5.webp',
-    },
 };
 
 const USERS_PER_PAGE = 5;
@@ -76,6 +74,7 @@ export default function AdminDashboard({
     recentUsers,
     classLines,
     projectThemes,
+    inviteTokens,
 }: AdminDashboardProps) {
     const [activeTab, setActiveTab] = useState<AdminTabKey>('overview');
     const [overviewPage, setOverviewPage] = useState(0);
@@ -297,6 +296,8 @@ export default function AdminDashboard({
                         classLines={classLines}
                         projectThemes={projectThemes}
                     />
+                ) : activeTab === 'tokens' ? (
+                    <GrimoireInviteTokenBook mode={mode} inviteTokens={inviteTokens} />
                 ) : (
                     <section
                         key={`tab-${activeTab}`}

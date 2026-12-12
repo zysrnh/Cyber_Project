@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\InviteToken;
 use App\Models\ProjectTheme;
 use App\Models\RpgClassLine;
 use App\Models\User;
@@ -96,6 +97,25 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        $inviteTokens = InviteToken::query()
+            ->latest('id')
+            ->get()
+            ->map(fn (InviteToken $token): array => [
+                'id' => $token->id,
+                'code' => $token->code,
+                'label' => $token->label,
+                'targetRole' => $token->target_role->value,
+                'targetRoleRpg' => $token->target_role->rpgLabel(),
+                'targetRoleNormal' => $token->target_role->normalLabel(),
+                'maxUses' => $token->max_uses,
+                'usedCount' => $token->used_count,
+                'expiresAt' => $token->expires_at?->format('d M Y') ?? 'Tanpa Batas',
+                'isExpired' => $token->isExpired(),
+                'isActive' => $token->is_active,
+                'createdAt' => $token->created_at?->format('d M Y') ?? '-',
+            ])
+            ->values();
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'totalUsers' => $totalUsers,
@@ -108,6 +128,7 @@ class DashboardController extends Controller
             'recentUsers' => $recentUsers,
             'classLines' => $classLines,
             'projectThemes' => $projectThemes,
+            'inviteTokens' => $inviteTokens,
         ]);
     }
 }

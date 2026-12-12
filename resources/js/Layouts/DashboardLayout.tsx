@@ -500,7 +500,7 @@ export function DashboardLayout({
     const showStudyLayer = view === 'study' || phase !== 'idle';
     const showDeskLayer = view === 'desk' || phase !== 'idle';
     const isBookshelfStage = activeKey === 'dataset';
-    const isGmtOverviewStage = activeKey === 'overview';
+    const isGmtOverviewStage = activeKey === 'overview' || activeKey === 'tokens';
     const isHorizontalTransition = transitionAxis === 'horizontal';
 
     const studyLayerMotionClass =
