@@ -175,10 +175,10 @@ export function GrimoireInviteTokenBook({
                         </select>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 items-end gap-4">
                         <div>
                             <label htmlFor="invite-max-uses" className={inkLabelClass}>
-                                Kuota Pemakaian
+                                Kuota
                             </label>
                             <input
                                 id="invite-max-uses"
@@ -194,7 +194,7 @@ export function GrimoireInviteTokenBook({
 
                         <div>
                             <label htmlFor="invite-expires" className={inkLabelClass}>
-                                Kadaluarsa (Opsional)
+                                Kadaluarsa
                             </label>
                             <input
                                 id="invite-expires"
@@ -206,11 +206,12 @@ export function GrimoireInviteTokenBook({
                         </div>
                     </div>
 
-                    <div className="pt-3 flex items-center justify-end">
+                    <div className="pt-4 flex justify-center">
                         <WoodButton
                             type="submit"
-                            variant="compact"
+                            variant="primary"
                             disabled={submitting}
+                            className="w-full"
                         >
                             {submitting
                                 ? 'Mencetak...'
