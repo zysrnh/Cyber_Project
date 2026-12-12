@@ -164,68 +164,125 @@ export function GrimoireDatasetBook({
 
     // ==================== CHAPTER 1: 14 CLASS LINES ENCYCLOPEDIA ====================
     const classLeftPage = activeLine ? (
-        <div className="flex h-full flex-col py-0.5">
-            {/* TOP 50%: Arch-framed Full-Width Character Bust anchored cleanly onto the center divider line */}
-            <div className="relative flex-1 min-h-[210px] flex flex-col items-center justify-end overflow-hidden border-b-2 border-[#6E4A2E]/60">
-                <p className="absolute top-0 inset-x-0 text-center font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A351E] z-10">
-                    {mode === 'rpg'
-                        ? `Arkanum Jalur ${toRoman(activeLine.lineNumber)}`
-                        : `Master Jalur #${activeLine.lineNumber}`}
-                </p>
+        <div className="flex h-full flex-col justify-between py-0.5">
+            {/* Top Roman Header */}
+            <p className="text-center font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A351E] shrink-0">
+                {mode === 'rpg'
+                    ? `Arkanum Jalur ${toRoman(activeLine.lineNumber)}`
+                    : `Master Jalur #${activeLine.lineNumber}`}
+            </p>
 
-                {/* Subtle antique arched backdrop tint sitting flush on the divider */}
+            {/* FULL-PAGE CHARACTER SHOWCASE (filling the entire middle page area with arcane effects) */}
+            <div className="relative my-1.5 flex-1 min-h-[290px] w-full flex flex-col items-center justify-end overflow-hidden">
+                {/* Pulsing golden-sepia arcane aura behind character */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-[8%] top-[10%] bottom-0 rounded-t-full border-t border-x border-[#6E4A2E]/35"
+                    className="grimoire-aura-pulse pointer-events-none absolute inset-x-[4%] inset-y-[6%] rounded-full"
                     style={{
                         background:
-                            'radial-gradient(ellipse 75% 75% at 50% 62%, rgba(164, 114, 58, 0.22) 0%, rgba(130, 86, 42, 0.08) 58%, transparent 82%)',
+                            'radial-gradient(circle at 50% 48%, rgba(212, 152, 68, 0.38) 0%, rgba(164, 108, 44, 0.16) 44%, transparent 72%)',
                     }}
                 />
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-[12%] top-[14%] bottom-0 rounded-t-full border-t border-x border-dashed border-[#6E4A2E]/25"
-                />
 
-                {/* Character cutout scaled generously and grounded flush on the divider baseline (zero floating cut edge) */}
-                <div className="relative w-full h-[88%] flex items-end justify-center overflow-hidden">
+                {/* Slow-rotating antique compass / magic circle SVG */}
+                <svg
+                    viewBox="0 0 240 240"
+                    aria-hidden="true"
+                    className="grimoire-rune-spin pointer-events-none absolute top-[44%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[88%] max-w-[270px] aspect-square text-[#7A4E24]/30"
+                >
+                    <circle cx="120" cy="120" r="108" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                    <circle
+                        cx="120"
+                        cy="120"
+                        r="96"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1"
+                        strokeDasharray="4 6"
+                    />
+                    <polygon
+                        points="120,14 134,106 226,120 134,134 120,226 106,134 14,120 106,106"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="0.9"
+                    />
+                    <rect
+                        x="48"
+                        y="48"
+                        width="144"
+                        height="144"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="0.8"
+                        transform="rotate(45 120 120)"
+                    />
+                </svg>
+
+                {/* Subtle floating golden ink sparks around character */}
+                {[
+                    { left: '14%', top: '20%', delay: '0s', size: 6 },
+                    { left: '84%', top: '24%', delay: '0.9s', size: 5 },
+                    { left: '18%', top: '58%', delay: '1.7s', size: 4 },
+                    { left: '82%', top: '54%', delay: '2.3s', size: 6 },
+                ].map((spark, i) => (
+                    <span
+                        key={i}
+                        aria-hidden="true"
+                        className="grimoire-spark-float pointer-events-none absolute rotate-45 bg-[#9E6524]/70"
+                        style={{
+                            left: spark.left,
+                            top: spark.top,
+                            width: `${spark.size}px`,
+                            height: `${spark.size}px`,
+                            animationDelay: spark.delay,
+                        }}
+                    />
+                ))}
+
+                {/* LARGE FULL-WIDTH CHARACTER PORTRAIT filling the page height */}
+                <div
+                    className="relative z-10 w-full h-[90%] flex items-end justify-center overflow-hidden"
+                    style={{
+                        WebkitMaskImage:
+                            'linear-gradient(to bottom, black 0%, black 76%, transparent 95%)',
+                        maskImage:
+                            'linear-gradient(to bottom, black 0%, black 76%, transparent 95%)',
+                    }}
+                >
                     <img
                         src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
                         alt={getRankName(activeLine, selectedRank)}
                         draggable={false}
-                        className={`h-[146%] w-auto max-w-none translate-y-[16%] object-contain object-bottom transition-all duration-300 ${
+                        className={`h-[138%] w-auto max-w-none translate-y-[12%] object-contain object-bottom transition-all duration-300 ${
                             selectedRank === 'C'
-                                ? 'drop-shadow-[0_6px_10px_rgba(32,16,6,0.30)]'
-                                : 'brightness-[0.14] sepia-[0.45] opacity-75'
+                                ? 'drop-shadow-[0_12px_20px_rgba(32,16,6,0.38)]'
+                                : 'brightness-[0.14] sepia-[0.45] opacity-78'
                         }`}
                     />
                 </div>
 
                 {/* Sealed rank ink crest for Rank B / A / S */}
                 {selectedRank !== 'C' && (
-                    <div className="pointer-events-none absolute inset-0 top-6 flex flex-col items-center justify-center z-10">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D4A15A]/80 bg-[#1F120A]/88 text-[#F6E3B0] shadow-[0_6px_16px_rgba(0,0,0,0.65)]">
-                            <Lock className="h-4 w-4" />
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-20">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D4A15A]/85 bg-[#1F120A]/88 text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.7)]">
+                            <Lock className="h-5 w-5" />
                         </span>
-                        <span className="mt-1.5 rounded-[2px] border border-[#D4A15A]/65 bg-[#1F120A]/88 px-2.5 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
+                        <span className="mt-2 rounded-[2px] border border-[#D4A15A]/70 bg-[#1F120A]/88 px-3 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
                             Segel Rank {selectedRank}
                         </span>
                     </div>
                 )}
-            </div>
 
-            {/* Center diamond ornament sitting right on the 50/50 split line */}
-            <div aria-hidden="true" className="relative flex justify-center -mt-[5px] z-10">
-                <span className="h-2 w-2 rotate-45 border border-[#6E4A2E] bg-[#EAD6B0]" />
-            </div>
-
-            {/* BOTTOM 50%: Balanced Nameplate, Stars, Codex Spec & Rank Selector */}
-            <div className="flex-1 flex flex-col justify-between pt-3 text-center">
-                <div>
-                    <p className="font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.16em] text-[#1E0F08] leading-tight">
-                        {getRankName(activeLine, selectedRank)}
-                    </p>
-                    <div className="mt-1 flex items-center justify-center gap-1.5 text-[#8A541C]">
+                {/* Separated Nameplate & Stars floating gently at the feathered bottom of the portrait */}
+                <div className="relative z-20 -mt-5 pb-1 flex flex-col items-center text-center">
+                    <div className="flex items-center gap-2.5">
+                        <span className="h-[1px] w-7 bg-[#6E4A2E]/60" />
+                        <p className="font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.18em] text-[#1E0F08] drop-shadow-[0_1px_4px_rgba(243,229,200,0.95)]">
+                            {getRankName(activeLine, selectedRank)}
+                        </p>
+                        <span className="h-[1px] w-7 bg-[#6E4A2E]/60" />
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-center gap-1.5 text-[#8A541C]">
                         {Array.from({ length: 4 }).map((_, i) => (
                             <Star
                                 key={i}
@@ -237,51 +294,29 @@ export function GrimoireDatasetBook({
                             />
                         ))}
                     </div>
-
-                    {/* Codex ink summary lines filling lower half evenly */}
-                    <div className="mt-3 mx-auto max-w-[92%] space-y-1.5 border-y border-[#6E4A2E]/30 py-2.5 text-left text-xs">
-                        <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
-                                Bidang
-                            </span>
-                            <span className="font-semibold text-[#2B170D] text-right">
-                                {activeLine.domainFocus}
-                            </span>
-                        </div>
-                        <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
-                                Tingkat
-                            </span>
-                            <span className="italic text-[#4D2E1A] text-right">
-                                {mode === 'rpg'
-                                    ? RANK_META[selectedRank].titleRpg
-                                    : RANK_META[selectedRank].titleNormal}
-                            </span>
-                        </div>
-                    </div>
                 </div>
+            </div>
 
-                {/* Ink Rank Selector (C / B / A / S) */}
-                <div className="pt-2">
-                    <div className="grid grid-cols-4 gap-1">
-                        {(['C', 'B', 'A', 'S'] as const).map((rank) => {
-                            const isSelected = selectedRank === rank;
-                            return (
-                                <button
-                                    key={rank}
-                                    type="button"
-                                    onClick={() => setSelectedRank(rank)}
-                                    className={`py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] border-b-2 transition-colors cursor-pointer ${
-                                        isSelected
-                                            ? 'border-[#7A2A16] text-[#5B1A0B]'
-                                            : 'border-transparent text-[#6E4A2E]/80 hover:text-[#2B170D] hover:border-[#6E4A2E]/40'
-                                    }`}
-                                >
-                                    Rank {rank}
-                                </button>
-                            );
-                        })}
-                    </div>
+            {/* Bottom Ink Rank Selector (C / B / A / S) */}
+            <div className="shrink-0 border-t border-[#6E4A2E]/30 pt-2">
+                <div className="grid grid-cols-4 gap-1">
+                    {(['C', 'B', 'A', 'S'] as const).map((rank) => {
+                        const isSelected = selectedRank === rank;
+                        return (
+                            <button
+                                key={rank}
+                                type="button"
+                                onClick={() => setSelectedRank(rank)}
+                                className={`py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] border-b-2 transition-colors cursor-pointer ${
+                                    isSelected
+                                        ? 'border-[#7A2A16] text-[#5B1A0B]'
+                                        : 'border-transparent text-[#6E4A2E]/80 hover:text-[#2B170D] hover:border-[#6E4A2E]/40'
+                                }`}
+                            >
+                                Rank {rank}
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
         </div>

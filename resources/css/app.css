@@ -1586,7 +1586,10 @@
   .bookshelf-stage-exit,
   .grimoire-leaf-flip-next,
   .grimoire-leaf-flip-prev,
-  .grimoire-ink-reveal {
+  .grimoire-ink-reveal,
+  .grimoire-rune-spin,
+  .grimoire-aura-pulse,
+  .grimoire-spark-float {
     animation: none !important;
   }
 }
@@ -1814,6 +1817,49 @@
 .manuscript-scroll::-webkit-scrollbar-thumb {
   background: rgba(94, 58, 32, 0.35);
   border-radius: 3px;
+}
+
+@keyframes grimoireRuneSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes grimoireAuraPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes grimoireSparkFloat {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateY(4px) scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-6px) scale(1.15);
+  }
+}
+
+.grimoire-rune-spin {
+  animation: grimoireRuneSpin 36s linear infinite;
+}
+
+.grimoire-aura-pulse {
+  animation: grimoireAuraPulse 4.2s ease-in-out infinite;
+}
+
+.grimoire-spark-float {
+  animation: grimoireSparkFloat 3.4s ease-in-out infinite;
 }
 
 .study-room-night {
