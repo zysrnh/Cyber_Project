@@ -71,6 +71,62 @@ const SHUTTER_STAGE_MASK_STYLE = {
 
 const TRANSITION_MS = 540;
 
+interface DeskStagePropConfig {
+    id: string;
+    src: string;
+    left?: number;
+    right?: number;
+    top?: number;
+    bottom?: number;
+    width: number;
+    originClass: string;
+    delayMs: number;
+    enterX: number;
+    enterY: number;
+    enterRotate: number;
+}
+
+const DESK_STAGE_PROPS: DeskStagePropConfig[] = [
+    {
+        id: 'desk-quill',
+        src: '/landing/dashboard/desk-prop-quill.webp',
+        left: 1.0,
+        top: 9.2,
+        width: 15.5,
+        originClass: 'origin-top-left',
+        delayMs: 140,
+        enterX: -95,
+        enterY: -55,
+        enterRotate: -10,
+    },
+    {
+        id: 'desk-hourglass',
+        src: '/landing/dashboard/desk-prop-hourglass.webp',
+        right: 1.6,
+        bottom: 29,
+        width: 6.4,
+        originClass: 'origin-bottom-right',
+        delayMs: 280,
+        enterX: 95,
+        enterY: 28,
+        enterRotate: 9,
+    },
+    {
+        id: 'desk-book',
+        src: '/landing/dashboard/desk-prop-book.webp',
+        right: 0.9,
+        bottom: 1.8,
+        width: 11.8,
+        originClass: 'origin-bottom-right',
+        delayMs: 420,
+        enterX: 90,
+        enterY: 85,
+        enterRotate: 10,
+    },
+];
+
+const DESK_PROP_DROP_SHADOW = 'drop-shadow(0 8px 12px rgba(0, 0, 0, 0.62))';
+
 export function DashboardLayout({
     title,
     mode,
@@ -84,6 +140,7 @@ export function DashboardLayout({
     const [phase, setPhase] = useState<TransitionPhase>('idle');
     const [isWindowOpen, setIsWindowOpen] = useState<boolean>(true);
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
+    const [deskPropsSettled, setDeskPropsSettled] = useState<boolean>(false);
     const timerRef = useRef<number | null>(null);
 
     // Parallax layer refs from farthest outdoor mountain vista to closest desk props
@@ -108,6 +165,29 @@ export function DashboardLayout({
             if (timerRef.current !== null) window.clearTimeout(timerRef.current);
         };
     }, []);
+
+    // Trigger staggered prop landing animation (matching TavernTableBackground) whenever Desk view enters
+    useEffect(() => {
+        const deskActive = view === 'desk' || phase === 'zooming-to-desk';
+        if (!deskActive) {
+            setDeskPropsSettled(false);
+            return;
+        }
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setDeskPropsSettled(true);
+            return;
+        }
+        let raf2 = 0;
+        const raf1 = window.requestAnimationFrame(() => {
+            raf2 = window.requestAnimationFrame(() => {
+                setDeskPropsSettled(true);
+            });
+        });
+        return () => {
+            window.cancelAnimationFrame(raf1);
+            if (raf2) window.cancelAnimationFrame(raf2);
+        };
+    }, [view, phase]);
 
     // 6-Layer Mouse Parallax across Study View
     useEffect(() => {
@@ -374,17 +454,70 @@ export function DashboardLayout({
                ==================================================================== */}
             {showDeskLayer && (
                 <div
-                    className={`${deskLayerMotionClass} flex flex-col bg-[#24160F]`}
-                    style={{
-                        backgroundImage: "url('/landing/tavern/table-clean.webp')",
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center top',
-                    }}
+                    className={`landing-theme ${isNight ? 'landing-night' : ''} ${deskLayerMotionClass} flex flex-col bg-[#24160F]`}
                 >
+                    {/* Grounded aged walnut oak plate + vignette matching Pilih Kelas */}
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-[#120C09]/35"
-                    />
+                        className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
+                    >
+                        <img
+                            src="/landing/tavern/table-clean.webp"
+                            alt=""
+                            decoding="async"
+                            draggable={false}
+                            className="tavern-table-plate block h-full w-full object-cover object-top"
+                        />
+                        <div className="absolute inset-0 bg-[#120C09]/30" />
+                        <div
+                            className="absolute inset-0"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse 78% 74% at 50% 50%, transparent 45%, rgba(18, 9, 5, 0.45) 78%, rgba(12, 6, 4, 0.78) 100%)',
+                            }}
+                        />
+
+                        {/* Staggered entrance desk props (scrolls+inkwell, hourglass, leather book) */}
+                        {DESK_STAGE_PROPS.map((prop) => (
+                            <div
+                                key={prop.id}
+                                className="hidden lg:block absolute"
+                                style={{
+                                    left: prop.left !== undefined ? `${prop.left}%` : undefined,
+                                    right: prop.right !== undefined ? `${prop.right}%` : undefined,
+                                    top: prop.top !== undefined ? `${prop.top}%` : undefined,
+                                    bottom: prop.bottom !== undefined ? `${prop.bottom}%` : undefined,
+                                    width: `${prop.width}%`,
+                                }}
+                            >
+                                <div className={`w-full scale-[0.78] xl:scale-100 ${prop.originClass}`}>
+                                    <div
+                                        className={`w-full transition-[transform,opacity] ${
+                                            deskPropsSettled
+                                                ? 'duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                                : 'duration-200 ease-out'
+                                        } motion-reduce:transition-none will-change-transform`}
+                                        style={{
+                                            opacity: deskPropsSettled ? 1 : 0,
+                                            transform: deskPropsSettled
+                                                ? 'translate3d(0px, 0px, 0px) scale(1) rotate(0deg)'
+                                                : `translate3d(${prop.enterX}px, ${prop.enterY}px, 0px) scale(0.86) rotate(${prop.enterRotate}deg)`,
+                                            transitionDelay: deskPropsSettled ? `${prop.delayMs}ms` : '0ms',
+                                        }}
+                                    >
+                                        <img
+                                            src={prop.src}
+                                            alt=""
+                                            decoding="async"
+                                            draggable={false}
+                                            className="tavern-prop-img block h-auto w-full"
+                                            style={{ filter: DESK_PROP_DROP_SHADOW }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
 
                     {/* Single clean wooden desk navigation header */}
                     <div className="sticky top-0 z-40 border-b-2 border-[#462918] bg-[#21130D]/95 shadow-[0_6px_18px_rgba(8,4,2,0.75)]">
@@ -437,22 +570,6 @@ export function DashboardLayout({
                             </nav>
                         )}
                     </div>
-
-                    {/* Edge desk props matching Study Room (top-down scrolls+inkwell left, book+hourglass right) */}
-                    <img
-                        src="/landing/dashboard/desk-prop-quill.webp"
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        className="pointer-events-none select-none hidden xl:block absolute left-3 top-24 w-28 2xl:w-40 h-auto opacity-95 drop-shadow-[0_10px_16px_rgba(0,0,0,0.72)]"
-                    />
-                    <img
-                        src="/landing/dashboard/desk-prop-hourglass.webp"
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        className="pointer-events-none select-none hidden xl:block absolute right-3 bottom-6 w-28 2xl:w-40 h-auto opacity-95 drop-shadow-[0_10px_16px_rgba(0,0,0,0.72)]"
-                    />
 
                     <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-8 py-6 sm:py-8 space-y-5 flex-1">
                         {flash.success && (
