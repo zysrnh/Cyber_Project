@@ -133,9 +133,9 @@ interface StudyHotspotConfig {
 }
 
 const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
+    { key: 'accounts', layer: 'sideProps', left: '8.2%', top: '44.5%' },
     { key: 'guilds', layer: 'sideProps', left: '9.2%', top: '70.5%' },
-    { key: 'accounts', layer: 'sideProps', left: '90.2%', top: '36.5%' },
-    { key: 'dataset', layer: 'sideProps', left: '90.2%', top: '57.5%' },
+    { key: 'dataset', layer: 'sideProps', left: '90.2%', top: '48.0%' },
     { key: 'tokens', layer: 'deskProps', left: '17.8%', top: '85.5%' },
     { key: 'overview', layer: 'deskProps', left: '84.5%', top: '86.5%' },
 ];
