@@ -3,8 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Fireflies } from './Fireflies';
 import { Petals } from './Petals';
-import { WoodButton } from './WoodButton';
-import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode, landingContent } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -230,7 +229,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
 // Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
 const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
-export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true }: HeroProps) {
+export function Hero({ isNight = false, reducedMotion, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
     const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion);
     const sectionRef = useRef<HTMLElement | null>(null);
@@ -776,10 +775,6 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
                         >
                             {landingContent.hero.title}
                         </h1>
-
-                        <WoodButton variant="primary" href="/login" animateEntrance className="mt-5">
-                            {pickText(landingContent.hero.cta, mode, lang)}
-                        </WoodButton>
                         </div>
                     </div>
                 </div>
