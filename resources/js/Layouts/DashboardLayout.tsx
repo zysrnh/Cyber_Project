@@ -235,11 +235,6 @@ export function DashboardLayout({
 
     const user = auth.user;
     const isNight = timeMode === 'night';
-    const roleDisplay = user
-        ? mode === 'rpg'
-            ? user.role_label_rpg
-            : user.role_label_normal
-        : '';
 
     const navItems = user?.role === 'super_admin' ? SUPER_ADMIN_TABS : SUPER_ADMIN_TABS.slice(0, 1);
 
@@ -905,39 +900,16 @@ export function DashboardLayout({
                             >
                                 CyberTavern
                             </Link>
-                            {user && (
-                                <span className="hidden sm:inline-flex items-center rounded-[3px] border border-[#D9A85A]/65 bg-[#1B120E]/85 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
-                                    {roleDisplay}
-                                </span>
-                            )}
                         </div>
 
                         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                            {user && (
-                                <div className="hidden md:flex flex-col items-end mr-1 rounded-[3px] border border-[#4A3123]/80 bg-[#18100C]/85 px-2.5 py-1 leading-tight">
-                                    <span className="text-[11px] font-semibold text-[#F5EFE6]">
-                                        {user.name}
-                                    </span>
-                                    <span className="text-[10px] text-[#C8BFB8]">{user.email}</span>
-                                </div>
-                            )}
-
                             {renderUtilityButtons()}
                         </div>
                     </div>
 
                     {/* Foreground Oak Desk Action Bar inside Full-Screen Study Room */}
                     <div className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-9 z-30 flex flex-col items-center gap-3.5 px-4">
-                        <div className="pointer-events-auto rounded-[4px] border border-[#D9A85A]/55 bg-[#19100B]/88 px-5 py-2 text-center shadow-[0_6px_18px_rgba(8,4,2,0.8)]">
-                            <p className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9A85A]">
-                                {mode === 'rpg'
-                                    ? 'Ruang Studi Lantai Dua CyberTavern'
-                                    : 'Ruang Kerja Kendali Sistem'}
-                            </p>
-                            <h1 className="font-cinzel text-sm sm:text-lg font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
-                                {title}
-                            </h1>
-                        </div>
+                        <h1 className="sr-only">{title}</h1>
 
                         <nav
                             aria-label="Pilih Gulungan Meja"
