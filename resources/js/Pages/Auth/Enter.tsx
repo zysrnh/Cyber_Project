@@ -10,6 +10,7 @@ type FocusedZone = 'login' | 'register' | null;
 export default function Enter() {
     const [mode, setMode] = useState<LandingMode>('rpg');
     const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
+    const [hoveredZone, setHoveredZone] = useState<FocusedZone>(null);
     const [exiting, setExiting] = useState(false);
 
     useEffect(() => {
@@ -33,19 +34,25 @@ export default function Enter() {
     };
 
     const isRpg = mode === 'rpg';
+    const activeHighlight = focusedZone ?? hoveredZone;
 
     const spotlightStyle =
-        focusedZone === 'login'
+        activeHighlight === 'login'
             ? {
-                  background:
-                      'radial-gradient(ellipse 36% 48% at 20% 74%, rgba(255, 206, 128, 0.12) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)',
+                  background: focusedZone
+                      ? 'radial-gradient(ellipse 36% 48% at 19% 64%, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)'
+                      : 'radial-gradient(ellipse 34% 46% at 19% 64%, rgba(255, 214, 138, 0.16) 0%, rgba(16, 9, 5, 0.24) 46%, rgba(8, 4, 3, 0.56) 86%)',
               }
-            : focusedZone === 'register'
+            : activeHighlight === 'register'
               ? {
-                    background:
-                        'radial-gradient(ellipse 38% 48% at 76% 68%, rgba(255, 206, 128, 0.12) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)',
+                    background: focusedZone
+                        ? 'radial-gradient(ellipse 38% 48% at 76% 59%, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)'
+                        : 'radial-gradient(ellipse 36% 46% at 76% 59%, rgba(255, 214, 138, 0.16) 0%, rgba(16, 9, 5, 0.24) 46%, rgba(8, 4, 3, 0.56) 86%)',
                 }
               : undefined;
+
+    const isLoginHovered = !focusedZone && hoveredZone === 'login';
+    const isRegisterHovered = !focusedZone && hoveredZone === 'register';
 
     return (
         <>
@@ -56,14 +63,18 @@ export default function Enter() {
                     {isRpg ? 'Pilih Meja Masuk atau Meja Bar Daftar' : 'Pilih Masuk atau Daftar'}
                 </h1>
 
-                {/* Subtle spotlight dim overlay when user clicks Login (left seating) or Register (right bar) */}
+                {/* Dynamic Spotlight Overlay: soft preview on hover, dramatic focus on click */}
                 <div
-                    onClick={() => setFocusedZone(null)}
+                    onClick={() => {
+                        if (focusedZone) setFocusedZone(null);
+                    }}
                     aria-hidden={!focusedZone}
-                    className={`fixed inset-0 z-20 transition-opacity duration-500 ${
+                    className={`fixed inset-0 z-20 transition-all duration-400 ${
                         focusedZone
                             ? 'opacity-100 pointer-events-auto cursor-pointer'
-                            : 'opacity-0 pointer-events-none'
+                            : hoveredZone
+                              ? 'opacity-100 pointer-events-none'
+                              : 'opacity-0 pointer-events-none'
                     }`}
                     style={spotlightStyle}
                 />
@@ -72,31 +83,66 @@ export default function Enter() {
                     LEFT DIEGETIC BUTTON — TAVERN SEATING AREA (LOGIN / MASUK)
                    ================================================================= */}
                 <div
-                    className={`fixed left-[18%] sm:left-[17%] top-[72%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                    onMouseEnter={() => {
+                        if (!focusedZone) setHoveredZone('login');
+                    }}
+                    onMouseLeave={() => setHoveredZone((prev) => (prev === 'login' ? null : prev))}
+                    className={`fixed left-[19%] sm:left-[18%] top-[61%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
                         focusedZone === 'login'
                             ? 'z-30 scale-105'
                             : focusedZone === 'register'
-                              ? 'z-10 opacity-35 pointer-events-none'
-                              : 'z-30'
+                              ? 'z-10 opacity-30 pointer-events-none scale-95'
+                              : isLoginHovered
+                                ? 'z-30 -translate-y-[56%] scale-[1.06]'
+                                : isRegisterHovered
+                                  ? 'z-30 opacity-55 scale-[0.97]'
+                                  : 'z-30'
                     }`}
                 >
                     <div className="relative flex flex-col items-center">
+                        {/* Expanding golden aura on hover / focus */}
                         <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute -inset-6 rounded-full"
+                            className={`pointer-events-none absolute rounded-full transition-all duration-300 ${
+                                isLoginHovered || focusedZone === 'login'
+                                    ? '-inset-10 opacity-100 scale-110'
+                                    : '-inset-6 opacity-70 scale-100'
+                            }`}
                             style={{
                                 background:
-                                    'radial-gradient(circle, rgba(246, 212, 134, 0.34) 0%, transparent 70%)',
+                                    isLoginHovered || focusedZone === 'login'
+                                        ? 'radial-gradient(circle, rgba(255, 224, 150, 0.56) 0%, rgba(212, 152, 68, 0.24) 48%, transparent 72%)'
+                                        : 'radial-gradient(circle, rgba(246, 212, 134, 0.30) 0%, transparent 70%)',
                                 mixBlendMode: 'screen',
                             }}
                         />
+
                         <WoodButton
                             variant="primary"
                             pulse={!focusedZone}
+                            onFocus={() => {
+                                if (!focusedZone) setHoveredZone('login');
+                            }}
+                            onBlur={() => setHoveredZone((prev) => (prev === 'login' ? null : prev))}
                             onClick={() => setFocusedZone('login')}
                         >
                             {isRpg ? 'Masuk' : 'Login'}
                         </WoodButton>
+
+                        {/* Hover preview micro-caption ("mau dipilih") */}
+                        <div
+                            aria-hidden="true"
+                            className={`pointer-events-none mt-2.5 flex flex-col items-center transition-all duration-250 ${
+                                isLoginHovered
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 -translate-y-1'
+                            }`}
+                        >
+                            <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0] shadow-[0_0_8px_rgba(255,224,140,0.9)] mb-1" />
+                            <span className="whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                {isRpg ? 'Meja Penghuni Lama' : 'Masuk ke Akun'}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
@@ -104,31 +150,70 @@ export default function Enter() {
                     RIGHT DIEGETIC BUTTON — TAVERN BAR COUNTER (REGISTER / DAFTAR)
                    ================================================================= */}
                 <div
-                    className={`fixed left-[78%] sm:left-[76%] top-[67%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                    onMouseEnter={() => {
+                        if (!focusedZone) setHoveredZone('register');
+                    }}
+                    onMouseLeave={() =>
+                        setHoveredZone((prev) => (prev === 'register' ? null : prev))
+                    }
+                    className={`fixed left-[77%] sm:left-[75.5%] top-[56%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
                         focusedZone === 'register'
                             ? 'z-30 scale-105'
                             : focusedZone === 'login'
-                              ? 'z-10 opacity-35 pointer-events-none'
-                              : 'z-30'
+                              ? 'z-10 opacity-30 pointer-events-none scale-95'
+                              : isRegisterHovered
+                                ? 'z-30 -translate-y-[56%] scale-[1.06]'
+                                : isLoginHovered
+                                  ? 'z-30 opacity-55 scale-[0.97]'
+                                  : 'z-30'
                     }`}
                 >
                     <div className="relative flex flex-col items-center">
+                        {/* Expanding golden aura on hover / focus */}
                         <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute -inset-6 rounded-full"
+                            className={`pointer-events-none absolute rounded-full transition-all duration-300 ${
+                                isRegisterHovered || focusedZone === 'register'
+                                    ? '-inset-10 opacity-100 scale-110'
+                                    : '-inset-6 opacity-70 scale-100'
+                            }`}
                             style={{
                                 background:
-                                    'radial-gradient(circle, rgba(246, 212, 134, 0.34) 0%, transparent 70%)',
+                                    isRegisterHovered || focusedZone === 'register'
+                                        ? 'radial-gradient(circle, rgba(255, 224, 150, 0.56) 0%, rgba(212, 152, 68, 0.24) 48%, transparent 72%)'
+                                        : 'radial-gradient(circle, rgba(246, 212, 134, 0.30) 0%, transparent 70%)',
                                 mixBlendMode: 'screen',
                             }}
                         />
+
                         <WoodButton
                             variant="primary"
                             pulse={!focusedZone}
+                            onFocus={() => {
+                                if (!focusedZone) setHoveredZone('register');
+                            }}
+                            onBlur={() =>
+                                setHoveredZone((prev) => (prev === 'register' ? null : prev))
+                            }
                             onClick={() => setFocusedZone('register')}
                         >
                             {isRpg ? 'Daftar' : 'Register'}
                         </WoodButton>
+
+                        {/* Hover preview micro-caption ("mau dipilih") */}
+                        <div
+                            aria-hidden="true"
+                            className={`pointer-events-none mt-2.5 flex flex-col items-center transition-all duration-250 ${
+                                isRegisterHovered
+                                    ? 'opacity-100 translate-y-0'
+                                    : 'opacity-0 -translate-y-1'
+                            }`}
+                        >
+                            <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0] shadow-[0_0_8px_rgba(255,224,140,0.9)] mb-1" />
+                            <span className="whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                {isRpg ? 'Meja Bar Segel Undangan' : 'Daftar Akun Baru'}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
