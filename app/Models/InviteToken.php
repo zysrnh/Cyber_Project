@@ -13,6 +13,8 @@ class InviteToken extends Model
         'code',
         'label',
         'target_role',
+        'guild_id',
+        'pkl_period_id',
         'max_uses',
         'used_count',
         'expires_at',
@@ -34,6 +36,16 @@ class InviteToken extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function guild(): BelongsTo
+    {
+        return $this->belongsTo(Guild::class);
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(PklPeriod::class, 'pkl_period_id');
     }
 
     public function isExpired(): bool

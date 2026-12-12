@@ -100,6 +100,7 @@ class DashboardController extends Controller
             ->values();
 
         $inviteTokens = InviteToken::query()
+            ->with(['guild:id,name,code', 'period:id,name'])
             ->latest('id')
             ->get()
             ->map(fn (InviteToken $token): array => [
@@ -109,6 +110,8 @@ class DashboardController extends Controller
                 'targetRole' => $token->target_role->value,
                 'targetRoleRpg' => $token->target_role->rpgLabel(),
                 'targetRoleNormal' => $token->target_role->normalLabel(),
+                'guildName' => $token->guild?->name,
+                'periodName' => $token->period?->name,
                 'maxUses' => $token->max_uses,
                 'usedCount' => $token->used_count,
                 'expiresAt' => $token->expires_at?->format('d M Y') ?? 'Tanpa Batas',

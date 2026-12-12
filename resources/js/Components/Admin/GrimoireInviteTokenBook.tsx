@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { Check, Copy, KeyRound, Power, Trash2 } from 'lucide-react';
 import { FantasyGrimoireBook } from '@/Components/Admin/FantasyGrimoireBook';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import type { GuildItem, PklPeriodItem } from '@/Components/Admin/GuildScrollPanel';
 import type { UiMode, UserRoleValue } from '@/types/auth';
 
 export interface InviteTokenItem {
@@ -12,6 +13,8 @@ export interface InviteTokenItem {
     targetRole: UserRoleValue;
     targetRoleRpg: string;
     targetRoleNormal: string;
+    guildName: string | null;
+    periodName: string | null;
     maxUses: number;
     usedCount: number;
     expiresAt: string;
@@ -23,6 +26,8 @@ export interface InviteTokenItem {
 interface GrimoireInviteTokenBookProps {
     mode: UiMode;
     inviteTokens: InviteTokenItem[];
+    guilds: GuildItem[];
+    pklPeriods: PklPeriodItem[];
 }
 
 const TARGET_ROLE_OPTIONS: Array<{
@@ -42,14 +47,22 @@ const TOKENS_PER_PAGE = 4;
 export function GrimoireInviteTokenBook({
     mode,
     inviteTokens,
+    guilds,
+    pklPeriods,
 }: GrimoireInviteTokenBookProps) {
     const [page, setPage] = useState(0);
     const [label, setLabel] = useState('');
     const [targetRole, setTargetRole] = useState<UserRoleValue>('traveler');
+    const [guildId, setGuildId] = useState<string>('');
+    const [periodId, setPeriodId] = useState<string>('');
     const [maxUses, setMaxUses] = useState('30');
     const [expiresAt, setExpiresAt] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [copiedId, setCopiedId] = useState<number | null>(null);
+
+    const matchingPeriods = guildId
+        ? pklPeriods.filter((p) => String(p.guildId) === guildId)
+        : pklPeriods;
 
     const totalPages = Math.max(1, Math.ceil(inviteTokens.length / TOKENS_PER_PAGE));
     const safePage = Math.min(page, totalPages - 1);
@@ -70,6 +83,8 @@ export function GrimoireInviteTokenBook({
             {
                 label: label.trim(),
                 target_role: targetRole,
+                guild_id: guildId ? Number(guildId) : null,
+                pkl_period_id: periodId ? Number(periodId) : null,
                 max_uses: Number(maxUses) || 30,
                 expires_at: expiresAt || null,
             },
@@ -78,6 +93,8 @@ export function GrimoireInviteTokenBook({
                 preserveState: true,
                 onSuccess: () => {
                     setLabel('');
+                    setGuildId('');
+                    setPeriodId('');
                     setMaxUses('30');
                     setExpiresAt('');
                     setPage(0);
@@ -173,6 +190,61 @@ export function GrimoireInviteTokenBook({
                                 </option>
                             ))}
                         </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 items-end gap-3">
+                        <div>
+                            <label htmlFor="invite-guild" className={inkLabelClass}>
+                                {mode === 'rpg' ? 'Guild (Opsional)' : 'Sekolah (Opsional)'}
+                            </label>
+                            <select
+                                id="invite-guild"
+                                value={guildId}
+                                onChange={(e) => {
+                                    setGuildId(e.target.value);
+                                    setPeriodId('');
+                                }}
+                                className={`${inkInputClass} cursor-pointer bg-[#EFE0C2]/40`}
+                            >
+                                <option value="" className="bg-[#EFE0C2] text-[#1E0F08]">
+                                    — Umum —
+                                </option>
+                                {guilds.map((g) => (
+                                    <option
+                                        key={g.id}
+                                        value={g.id}
+                                        className="bg-[#EFE0C2] text-[#1E0F08]"
+                                    >
+                                        {g.code}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label htmlFor="invite-period" className={inkLabelClass}>
+                                Periode (Opsional)
+                            </label>
+                            <select
+                                id="invite-period"
+                                value={periodId}
+                                onChange={(e) => setPeriodId(e.target.value)}
+                                className={`${inkInputClass} cursor-pointer bg-[#EFE0C2]/40`}
+                            >
+                                <option value="" className="bg-[#EFE0C2] text-[#1E0F08]">
+                                    — Bebas —
+                                </option>
+                                {matchingPeriods.map((p) => (
+                                    <option
+                                        key={p.id}
+                                        value={p.id}
+                                        className="bg-[#EFE0C2] text-[#1E0F08]"
+                                    >
+                                        {p.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 items-end gap-4">
@@ -316,6 +388,7 @@ export function GrimoireInviteTokenBook({
 
                                     <p className="mt-0.5 text-xs font-semibold text-[#2B170D] truncate">
                                         {token.label}
+                                        {token.guildName ? ` · ${token.guildName}` : ''}
                                     </p>
 
                                     <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#6E4A2E]">

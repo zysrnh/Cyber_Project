@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Check, Eye, EyeOff, Loader2, LogIn } from 'lucide-react';
 import { SceneLayout } from '@/Layouts/SceneLayout';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
@@ -247,6 +247,18 @@ export default function Login() {
                                 )}
                             </button>
                         </div>
+
+                        <p className="pt-1 text-center font-sans text-[12px] text-[var(--l-text-dim)]">
+                            {mode === 'rpg'
+                                ? 'Membawa Segel Undangan?'
+                                : 'Punya kode undangan pendaftaran?'}{' '}
+                            <Link
+                                href="/register"
+                                className="font-semibold text-[#F6E3B0] hover:underline"
+                            >
+                                Daftar di sini
+                            </Link>
+                        </p>
                     </form>
                 </section>
             </SceneLayout>

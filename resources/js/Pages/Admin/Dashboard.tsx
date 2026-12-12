@@ -298,7 +298,12 @@ export default function AdminDashboard({
                         projectThemes={projectThemes}
                     />
                 ) : activeTab === 'tokens' ? (
-                    <GrimoireInviteTokenBook mode={mode} inviteTokens={inviteTokens} />
+                    <GrimoireInviteTokenBook
+                        mode={mode}
+                        inviteTokens={inviteTokens}
+                        guilds={guilds}
+                        pklPeriods={pklPeriods}
+                    />
                 ) : activeTab === 'guilds' ? (
                     <GuildScrollPanel mode={mode} guilds={guilds} pklPeriods={pklPeriods} />
                 ) : (

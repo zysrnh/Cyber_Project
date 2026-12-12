@@ -24,6 +24,8 @@ class InviteTokenController extends Controller
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:120'],
             'target_role' => ['required', Rule::in($allowedRoles)],
+            'guild_id' => ['nullable', 'exists:guilds,id'],
+            'pkl_period_id' => ['nullable', 'exists:pkl_periods,id'],
             'max_uses' => ['required', 'integer', 'min:1', 'max:500'],
             'expires_at' => ['nullable', 'date', 'after:today'],
         ]);
@@ -32,6 +34,8 @@ class InviteTokenController extends Controller
             'code' => InviteToken::generateUniqueCode(),
             'label' => $validated['label'],
             'target_role' => $validated['target_role'],
+            'guild_id' => $validated['guild_id'] ?? null,
+            'pkl_period_id' => $validated['pkl_period_id'] ?? null,
             'max_uses' => $validated['max_uses'],
             'used_count' => 0,
             'expires_at' => $validated['expires_at'] ?? null,

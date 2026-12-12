@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { router } from '@inertiajs/react';
 import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
-import { WoodButton } from './WoodButton';
 
 export interface FinalCtaProps {
     mode: LandingMode;
@@ -25,13 +24,10 @@ const SCENE = {
     ],
     // Light that spills through the doorway and over the stone steps
     spill: { left: 35, top: 36, width: 30, height: 58 },
-    // MULAI button: centered horizontally, over the cobblestones below the steps
-    button: { x: 50, y: 94 },
     topFadeColor: 'var(--l-seam-table-door)',
     openRotateDeg: 72,
-    hoverRotateDeg: 5,
-    openDurationMs: 1100,
-    navigateDelayMs: 1200,
+    hoverRotateDeg: 6,
+    navigateDelayMs: 1150,
 } as const;
 
 const MASK_STYLE = {
@@ -58,13 +54,13 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
         if (open) return;
 
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            router.visit('/login');
+            router.visit('/enter');
             return;
         }
 
         setOpen(true);
         timerRef.current = window.setTimeout(() => {
-            router.visit('/login');
+            router.visit('/enter');
         }, SCENE.navigateDelayMs);
     };
 
@@ -80,24 +76,16 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
         : hovered
           ? `rotateY(${SCENE.hoverRotateDeg}deg)`
           : 'none';
-    const spillOpacity = open ? 1 : hovered ? 0.25 : 0;
+    const spillOpacity = open ? 1 : hovered ? 0.28 : 0;
 
-    const mulaiButton = (
-        <WoodButton
-            variant="primary"
-            pulse={!open}
-            animateEntrance
-            onClick={handleEnter}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            onFocus={() => setHovered(true)}
-            onBlur={() => setHovered(false)}
-            aria-disabled={open || undefined}
-            className={open ? 'wood-btn--door-exiting' : undefined}
-        >
-            {pickText(landingContent.cta.button, mode, lang)}
-        </WoodButton>
-    );
+    const doorHint =
+        lang === 'en'
+            ? mode === 'rpg'
+                ? 'Knock & Open the Door'
+                : 'Click Door to Enter'
+            : mode === 'rpg'
+              ? 'Ketuk Pintu untuk Masuk'
+              : 'Klik Pintu untuk Masuk';
 
     return (
         <section
@@ -119,152 +107,169 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                         transition: 'transform 1.15s cubic-bezier(.42, .05, .2, 1)',
                     }}
                 >
-                {/* 1. BASE: one complete facade picture, never cropped or zoomed */}
-                <img
-                    src="/landing/door/facade.webp"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    className="cta-facade-img absolute inset-0 block h-full w-full select-none"
-                />
+                    {/* 1. BASE: one complete facade picture */}
+                    <img
+                        src="/landing/door/facade.webp"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="cta-facade-img absolute inset-0 block h-full w-full select-none"
+                    />
 
-                {/* Seamless transition from the previous section (--l-seam-table-door) */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[16%]"
-                    style={{
-                        background: `linear-gradient(to bottom, ${SCENE.topFadeColor} 0%, color-mix(in srgb, ${SCENE.topFadeColor} 52%, transparent) 46%, transparent 100%)`,
-                    }}
-                />
-
-                {/* 2. LANTERN GLOWS, centered on the measured flames (core + wide warm wall bounce) */}
-                {SCENE.lanterns.map((lantern) => (
+                    {/* Seamless transition from the previous section (--l-seam-table-door) */}
                     <div
-                        key={lantern.x}
                         aria-hidden="true"
-                        className="tavern-lantern-wrap pointer-events-none absolute z-10 aspect-square w-[22cqw] -translate-x-1/2 -translate-y-1/2"
+                        className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[16%]"
                         style={{
-                            left: `${lantern.x}%`,
-                            top: `${lantern.y}%`,
+                            background: `linear-gradient(to bottom, ${SCENE.topFadeColor} 0%, color-mix(in srgb, ${SCENE.topFadeColor} 52%, transparent) 46%, transparent 100%)`,
+                        }}
+                    />
+
+                    {/* 2. LANTERN GLOWS */}
+                    {SCENE.lanterns.map((lantern) => (
+                        <div
+                            key={lantern.x}
+                            aria-hidden="true"
+                            className="tavern-lantern-wrap pointer-events-none absolute z-10 aspect-square w-[22cqw] -translate-x-1/2 -translate-y-1/2"
+                            style={{
+                                left: `${lantern.x}%`,
+                                top: `${lantern.y}%`,
+                            }}
+                        >
+                            <div
+                                className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
+                                style={{
+                                    background:
+                                        'radial-gradient(circle, rgba(255, 224, 150, 0.52) 0%, rgba(226, 138, 62, 0.28) 32%, rgba(212, 148, 72, 0.10) 56%, transparent 74%)',
+                                    animationDuration: lantern.duration,
+                                    animationDelay: lantern.delay,
+                                }}
+                            />
+                        </div>
+                    ))}
+
+                    {/* 3. DOOR: clicking swings door open and enters the Tavern gateway (/enter) */}
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label={pickText(landingContent.cta.doorAria, mode, lang)}
+                        onClick={handleEnter}
+                        onKeyDown={handleDoorKeyDown}
+                        onMouseEnter={() => setHovered(true)}
+                        onMouseLeave={() => setHovered(false)}
+                        onFocus={() => setHovered(true)}
+                        onBlur={() => setHovered(false)}
+                        className="cta-door-wrap absolute z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
+                        style={{
+                            left: `${SCENE.opening.left}%`,
+                            top: `${SCENE.opening.top}%`,
+                            width: `${SCENE.opening.width}%`,
+                            height: `${SCENE.opening.height}%`,
+                            perspective: '1400px',
+                            ...MASK_STYLE,
                         }}
                     >
-                        <div
-                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
+                        <img
+                            src="/landing/door/door-interior.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-center select-none"
+                        />
+                        <img
+                            src="/landing/door/door.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            draggable={false}
+                            className="block h-full w-full select-none motion-reduce:transition-none"
                             style={{
-                                background:
-                                    'radial-gradient(circle, rgba(255, 224, 150, 0.52) 0%, rgba(226, 138, 62, 0.28) 32%, rgba(212, 148, 72, 0.10) 56%, transparent 74%)',
-                                animationDuration: lantern.duration,
-                                animationDelay: lantern.delay,
+                                transformOrigin: 'left center',
+                                transform: doorTransform,
+                                filter: open ? 'brightness(0.55)' : 'brightness(1)',
+                                transition:
+                                    'transform 1.1s cubic-bezier(.45,.05,.2,1), filter 1.1s',
                             }}
                         />
-                    </div>
-                ))}
 
-                {/* 3. DOOR: masked wrapper stays fixed, the door swings inside it */}
-                <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label={pickText(landingContent.cta.doorAria, mode, lang)}
-                    onClick={handleEnter}
-                    onKeyDown={handleDoorKeyDown}
-                    onMouseEnter={() => setHovered(true)}
-                    onMouseLeave={() => setHovered(false)}
-                    onFocus={() => setHovered(true)}
-                    onBlur={() => setHovered(false)}
-                    className="cta-door-wrap absolute z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)]"
-                    style={{
-                        left: `${SCENE.opening.left}%`,
-                        top: `${SCENE.opening.top}%`,
-                        width: `${SCENE.opening.width}%`,
-                        height: `${SCENE.opening.height}%`,
-                        perspective: '1400px',
-                        ...MASK_STYLE,
-                    }}
-                >
-                    {/* Gambar 1: Warm 2-floor tavern interior revealed behind opening door */}
-                    <img
-                        src="/landing/door/door-interior.webp"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                        className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-center select-none"
-                    />
-                    <img
-                        src="/landing/door/door.webp"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                        className="block h-full w-full select-none motion-reduce:transition-none"
+                        {/* Subtle diegetic golden glint on door emblem when closed */}
+                        {!open && (
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                            >
+                                <span className="relative flex items-center justify-center">
+                                    <span className="study-hotspot-ring absolute h-10 w-10 rounded-full border border-[#F6E3B0]/70" />
+                                    <span className="study-hotspot-pulse h-2.5 w-2.5 rotate-45 bg-[#FFF3CC] shadow-[0_0_12px_rgba(255,224,140,0.95)]" />
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Subtle floating door hint on hover (MULAI button removed) */}
+                    {!open && (
+                        <div
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute left-1/2 top-[88%] -translate-x-1/2 z-40 transition-all duration-300 ${
+                                hovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'
+                            }`}
+                        >
+                            <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/55 bg-[#180E09]/88 px-3.5 py-1 font-cinzel text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] shadow-[0_4px_14px_rgba(0,0,0,0.75)]">
+                                <span className="h-1.5 w-1.5 rotate-45 bg-[#D4A15A]" />
+                                {doorHint}
+                                <span className="h-1.5 w-1.5 rotate-45 bg-[#D4A15A]" />
+                            </span>
+                        </div>
+                    )}
+
+                    {/* 4. LIGHT SPILL over the doorway and steps */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute z-30 mix-blend-screen transition-opacity duration-[1100ms] motion-reduce:transition-none"
                         style={{
-                            transformOrigin: 'left center',
-                            transform: doorTransform,
-                            filter: open ? 'brightness(0.55)' : 'brightness(1)',
-                            transition:
-                                'transform 1.1s cubic-bezier(.45,.05,.2,1), filter 1.1s',
+                            left: `${SCENE.spill.left}%`,
+                            top: `${SCENE.spill.top}%`,
+                            width: `${SCENE.spill.width}%`,
+                            height: `${SCENE.spill.height}%`,
+                            opacity: spillOpacity,
+                            background:
+                                'radial-gradient(ellipse 50% 52% at 50% 46%, rgba(255, 190, 110, 0.6) 0%, rgba(255, 190, 110, 0.3) 42%, transparent 100%)',
+                        }}
+                    />
+
+                    {/* Light vignette */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-[35]"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.3) 100%)',
+                        }}
+                    />
+
+                    {/* Night wash */}
+                    <div
+                        aria-hidden="true"
+                        className="cta-night-wash pointer-events-none absolute inset-0 z-[36]"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse 64% 68% at 50% 52%, rgba(12, 14, 28, 0.04) 0%, rgba(11, 13, 28, 0.42) 60%, rgba(8, 9, 20, 0.72) 100%)',
+                        }}
+                    />
+
+                    {/* Bottom seam into Footer */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-[37] h-[10%]"
+                        style={{
+                            background:
+                                'linear-gradient(to bottom, transparent 0%, rgba(22, 12, 7, 0.65) 100%)',
                         }}
                     />
                 </div>
-
-                {/* 4. LIGHT SPILL over the doorway and the steps below it */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute z-30 mix-blend-screen transition-opacity duration-[1100ms] motion-reduce:transition-none"
-                    style={{
-                        left: `${SCENE.spill.left}%`,
-                        top: `${SCENE.spill.top}%`,
-                        width: `${SCENE.spill.width}%`,
-                        height: `${SCENE.spill.height}%`,
-                        opacity: spillOpacity,
-                        background:
-                            'radial-gradient(ellipse 50% 52% at 50% 46%, rgba(255, 190, 110, 0.6) 0%, rgba(255, 190, 110, 0.3) 42%, transparent 100%)',
-                    }}
-                />
-
-                {/* Light vignette over the whole scene (max 30% at the corners) */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-[35]"
-                    style={{
-                        background:
-                            'radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.3) 100%)',
-                    }}
-                />
-
-                {/* Cool midnight wash darkening outer masonry while keeping doorway & lanterns warm */}
-                <div
-                    aria-hidden="true"
-                    className="cta-night-wash pointer-events-none absolute inset-0 z-[36]"
-                    style={{
-                        background:
-                            'radial-gradient(ellipse 64% 68% at 50% 52%, rgba(12, 14, 28, 0.04) 0%, rgba(11, 13, 28, 0.42) 60%, rgba(8, 9, 20, 0.72) 100%)',
-                    }}
-                />
-
-                {/* Subtle bottom seam blending cobblestones smoothly into Footer */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[37] h-[10%]"
-                    style={{
-                        background:
-                            'linear-gradient(to top, rgba(12, 8, 8, 0.62) 0%, transparent 100%)',
-                    }}
-                />
-                </div>
-
-                {/* 5. MULAI button over the cobblestones (tablet and desktop) */}
-                <div
-                    className="absolute z-50 hidden -translate-x-1/2 -translate-y-1/2 md:block"
-                    style={{ left: `${SCENE.button.x}%`, top: `${SCENE.button.y}%` }}
-                >
-                    {mulaiButton}
-                </div>
             </div>
-
-            {/* MULAI button on mobile: directly under the scene, where a 48px tap target fits */}
-            <div className="relative z-50 flex justify-center pb-10 pt-6 md:hidden">{mulaiButton}</div>
         </section>
     );
 }
