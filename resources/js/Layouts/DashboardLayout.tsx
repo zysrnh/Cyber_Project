@@ -500,6 +500,7 @@ export function DashboardLayout({
     const showStudyLayer = view === 'study' || phase !== 'idle';
     const showDeskLayer = view === 'desk' || phase !== 'idle';
     const isBookshelfStage = activeKey === 'dataset';
+    const isGmtOverviewStage = activeKey === 'overview';
     const isHorizontalTransition = transitionAxis === 'horizontal';
 
     const studyLayerMotionClass =
@@ -527,7 +528,7 @@ export function DashboardLayout({
                 <div
                     className={`landing-theme ${isNight ? 'landing-night' : ''} ${deskLayerMotionClass} flex flex-col bg-[#24160F]`}
                 >
-                    {/* Grounded background stage: Bookshelf + Game Master Silhouette for Dataset & Class, or Oak Desk + Props */}
+                    {/* Grounded background stage: Bookshelf + GM Silhouette (Dataset), GMT Table + Candle/Ink/Hourglass (Ringkasan), or Oak Desk */}
                     <div
                         aria-hidden="true"
                         className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
@@ -536,7 +537,9 @@ export function DashboardLayout({
                             src={
                                 isBookshelfStage
                                     ? '/landing/dashboard/bookshelf-bg.webp'
-                                    : '/landing/tavern/table-clean.webp'
+                                    : isGmtOverviewStage
+                                      ? '/landing/dashboard/gmt-table-bg.webp'
+                                      : '/landing/tavern/table-clean.webp'
                             }
                             alt=""
                             decoding="async"
@@ -545,21 +548,25 @@ export function DashboardLayout({
                         />
                         <div
                             className={`absolute inset-0 ${
-                                isBookshelfStage ? 'bg-[#120A07]/45' : 'bg-[#120C09]/30'
+                                isBookshelfStage
+                                    ? 'bg-[#120A07]/42'
+                                    : isGmtOverviewStage
+                                      ? 'bg-[#120A06]/18'
+                                      : 'bg-[#120C09]/30'
                             }`}
                         />
                         <div
                             className="absolute inset-0"
                             style={{
                                 background:
-                                    'radial-gradient(ellipse 78% 74% at 50% 50%, transparent 42%, rgba(18, 9, 5, 0.48) 76%, rgba(10, 5, 3, 0.84) 100%)',
+                                    'radial-gradient(ellipse 78% 74% at 50% 50%, transparent 44%, rgba(18, 9, 5, 0.42) 76%, rgba(10, 5, 3, 0.80) 100%)',
                             }}
                         />
 
                         {isBookshelfStage ? (
                             /* Subtle shadowed Game Master silhouette reading/opening the Grimoire */
                             <div
-                                className={`hidden lg:block fixed left-0 bottom-0 w-[26vw] max-w-[380px] min-w-[230px] transition-[transform,opacity] ${
+                                className={`hidden lg:block fixed left-0 bottom-0 w-[25vw] max-w-[360px] min-w-[220px] transition-[transform,opacity] ${
                                     deskPropsSettled
                                         ? 'duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
                                         : 'duration-200 ease-out'
@@ -582,6 +589,46 @@ export function DashboardLayout({
                                         filter: 'brightness(0.46) contrast(1.18) saturate(0.75) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.92))',
                                     }}
                                 />
+                            </div>
+                        ) : isGmtOverviewStage ? (
+                            /* GMT Par pixel-aligned props overlay (lit candle + inkwell + quill top-left, hourglass top-right) */
+                            <div
+                                className={`hidden lg:block fixed inset-0 top-[52px] transition-[transform,opacity] ${
+                                    deskPropsSettled
+                                        ? 'duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                        : 'duration-200 ease-out'
+                                } motion-reduce:transition-none will-change-transform`}
+                                style={{
+                                    opacity: deskPropsSettled ? 1 : 0,
+                                    transform: deskPropsSettled
+                                        ? 'translate3d(0px, 0px, 0px) scale(1)'
+                                        : 'translate3d(0px, -18px, 0px) scale(1.03)',
+                                    transitionDelay: deskPropsSettled ? '120ms' : '0ms',
+                                }}
+                            >
+                                <img
+                                    src="/landing/dashboard/gmt-props-overlay.webp"
+                                    alt=""
+                                    decoding="async"
+                                    draggable={false}
+                                    className="tavern-prop-img block h-full w-full object-cover object-top"
+                                    style={{ filter: DESK_PROP_DROP_SHADOW }}
+                                />
+                                {/* Soft warm flickering candle halo on top-left GMT candle (6.82%, 16.30%) */}
+                                <div
+                                    className="absolute aspect-square w-[28vw] max-w-[380px] -translate-x-1/2 -translate-y-1/2"
+                                    style={{ left: '6.82%', top: '16.30%' }}
+                                >
+                                    <div
+                                        className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
+                                        style={{
+                                            opacity: isNight ? 0.82 : 0.56,
+                                            background:
+                                                'radial-gradient(circle, rgba(255, 218, 138, 0.52) 0%, rgba(226, 148, 66, 0.22) 40%, transparent 72%)',
+                                            animationDuration: '3.1s',
+                                        }}
+                                    />
+                                </div>
                             </div>
                         ) : (
                             /* Staggered entrance desk props (scrolls+inkwell, hourglass, leather book) */

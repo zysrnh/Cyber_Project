@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { router } from '@inertiajs/react';
-import { BookOpen, Layers, Plus, Power, Search, Sparkles, Trash2 } from 'lucide-react';
-import { WoodButton } from '@/Components/Landing/WoodButton';
+import { useMemo, useState } from 'react';
+import { BookOpen, Layers, Sparkles, Star } from 'lucide-react';
+import {
+    FantasyGrimoireBook,
+    type GrimoireBookmarkTab,
+} from '@/Components/Admin/FantasyGrimoireBook';
 import type { UiMode } from '@/types/auth';
 
 export interface RpgClassLineItem {
@@ -37,66 +39,77 @@ interface GrimoireDatasetBookProps {
 }
 
 type BookChapter = 'classes' | 'themes';
+type ClassRankKey = 'C' | 'B' | 'A' | 'S';
 
-interface ClassFormState {
-    id: number | null;
-    line_number: string;
-    rank_c_name: string;
-    rank_b_name: string;
-    rank_a_name: string;
-    rank_s_name: string;
-    domain_focus: string;
-    description_rpg: string;
-    description_normal: string;
-}
+const ROMAN_NUMERALS = [
+    'I',
+    'II',
+    'III',
+    'IV',
+    'V',
+    'VI',
+    'VII',
+    'VIII',
+    'IX',
+    'X',
+    'XI',
+    'XII',
+    'XIII',
+    'XIV',
+    'XV',
+];
 
-interface ThemeFormState {
-    id: number | null;
-    title: string;
-    category: string;
-    difficulty: ThemeDifficulty;
-    weight: string;
-    description: string;
-}
-
-const DIFFICULTY_META: Record<ThemeDifficulty, { label: string; badgeClass: string }> = {
-    basic: {
-        label: 'Basic',
-        badgeClass: 'border-[#2E6B47]/60 bg-[#D7ECD9] text-[#1A4D2F]',
+const RANK_META: Record<
+    ClassRankKey,
+    { stars: number; titleRpg: string; titleNormal: string; subtitle: string }
+> = {
+    C: {
+        stars: 1,
+        titleRpg: 'Inisiasi Awal',
+        titleNormal: 'Tingkat Dasar',
+        subtitle: 'Wujud pemula yang terbuka saat Traveler menerima kartu pertama.',
     },
-    advance: {
-        label: 'Advance',
-        badgeClass: 'border-[#8C5B1A]/60 bg-[#F3E2BA] text-[#5C3908]',
+    B: {
+        stars: 2,
+        titleRpg: 'Kebangkitan Pertama',
+        titleNormal: 'Tingkat Menengah',
+        subtitle: 'Terbuka setelah menyelesaikan rangkaian Quest & ujian fondasi pertama.',
     },
-    expert: {
-        label: 'Expert',
-        badgeClass: 'border-[#8A2C2C]/60 bg-[#F2D2CE] text-[#661919]',
+    A: {
+        stars: 3,
+        titleRpg: 'Penguasaan Lanjut',
+        titleNormal: 'Tingkat Lanjut',
+        subtitle: 'Terbuka setelah menaklukkan tantangan proyek kompleks & evaluasi Mentor.',
+    },
+    S: {
+        stars: 4,
+        titleRpg: 'Puncak Legenda',
+        titleNormal: 'Tingkat Mahir',
+        subtitle: 'Wujud tertinggi yang ditempa melalui Boss Battle di hadapan Penilai Utama.',
     },
 };
 
-function classLineToForm(item: RpgClassLineItem): ClassFormState {
-    return {
-        id: item.id,
-        line_number: String(item.lineNumber),
-        rank_c_name: item.rankCName,
-        rank_b_name: item.rankBName,
-        rank_a_name: item.rankAName,
-        rank_s_name: item.rankSName,
-        domain_focus: item.domainFocus,
-        description_rpg: item.descriptionRpg,
-        description_normal: item.descriptionNormal,
-    };
+const DIFFICULTY_INK: Record<ThemeDifficulty, { label: string; accent: string }> = {
+    basic: { label: 'Basic', accent: 'text-[#1E5631] border-[#1E5631]/50' },
+    advance: { label: 'Advance', accent: 'text-[#7A440B] border-[#7A440B]/50' },
+    expert: { label: 'Expert', accent: 'text-[#7A1E1E] border-[#7A1E1E]/50' },
+};
+
+function toRoman(num: number): string {
+    return ROMAN_NUMERALS[num - 1] ?? String(num);
 }
 
-function themeToForm(item: ProjectThemeItem): ThemeFormState {
-    return {
-        id: item.id,
-        title: item.title,
-        category: item.category,
-        difficulty: item.difficulty,
-        weight: String(item.weight),
-        description: item.description,
-    };
+function getRankName(line: RpgClassLineItem, rank: ClassRankKey): string {
+    switch (rank) {
+        case 'C':
+            return line.rankCName;
+        case 'B':
+            return line.rankBName;
+        case 'A':
+            return line.rankAName;
+        case 'S':
+            return line.rankSName;
+    }
 }
 
 export function GrimoireDatasetBook({
@@ -105,708 +118,375 @@ export function GrimoireDatasetBook({
     projectThemes,
 }: GrimoireDatasetBookProps) {
     const [chapter, setChapter] = useState<BookChapter>('classes');
-    const [searchQuery, setSearchQuery] = useState('');
+    const [classIndex, setClassIndex] = useState(0);
+    const [selectedRank, setSelectedRank] = useState<ClassRankKey>('C');
     const [difficultyFilter, setDifficultyFilter] = useState<'all' | ThemeDifficulty>('all');
-    const [submitting, setSubmitting] = useState(false);
-
-    const [classForm, setClassForm] = useState<ClassFormState>(() =>
-        classLines[0]
-            ? classLineToForm(classLines[0])
-            : {
-                  id: null,
-                  line_number: '1',
-                  rank_c_name: '',
-                  rank_b_name: '',
-                  rank_a_name: '',
-                  rank_s_name: '',
-                  domain_focus: '',
-                  description_rpg: '',
-                  description_normal: '',
-              },
+    const [selectedThemeId, setSelectedThemeId] = useState<number | null>(
+        projectThemes[0]?.id ?? null,
     );
 
-    const [themeForm, setThemeForm] = useState<ThemeFormState>(() =>
-        projectThemes[0]
-            ? themeToForm(projectThemes[0])
-            : {
-                  id: null,
-                  title: '',
-                  category: '',
-                  difficulty: 'basic',
-                  weight: '10',
-                  description: '',
-              },
-    );
-
-    const filteredClasses = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
-        if (!q) return classLines;
-        return classLines.filter((item) =>
-            [
-                String(item.lineNumber),
-                item.rankCName,
-                item.rankBName,
-                item.rankAName,
-                item.rankSName,
-                item.domainFocus,
-            ]
-                .join(' ')
-                .toLowerCase()
-                .includes(q),
-        );
-    }, [classLines, searchQuery]);
+    const activeLine = classLines[classIndex] ?? classLines[0] ?? null;
 
     const filteredThemes = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
-        return projectThemes.filter((item) => {
-            if (difficultyFilter !== 'all' && item.difficulty !== difficultyFilter) {
-                return false;
-            }
-            if (!q) return true;
-            return `${item.title} ${item.category} ${item.description}`.toLowerCase().includes(q);
-        });
-    }, [projectThemes, searchQuery, difficultyFilter]);
+        if (difficultyFilter === 'all') return projectThemes;
+        return projectThemes.filter((t) => t.difficulty === difficultyFilter);
+    }, [projectThemes, difficultyFilter]);
 
-    const startNewClass = () => {
-        const nextNum =
-            classLines.length > 0 ? Math.max(...classLines.map((c) => c.lineNumber)) + 1 : 1;
-        setClassForm({
-            id: null,
-            line_number: String(nextNum),
-            rank_c_name: '',
-            rank_b_name: '',
-            rank_a_name: '',
-            rank_s_name: '',
-            domain_focus: '',
-            description_rpg: '',
-            description_normal: '',
-        });
+    const activeTheme =
+        filteredThemes.find((t) => t.id === selectedThemeId) ?? filteredThemes[0] ?? null;
+
+    const bookmarks: GrimoireBookmarkTab[] = [
+        {
+            id: 'classes',
+            label: mode === 'rpg' ? 'Bab I · 14 Jalur Class' : 'Bab I · Master Jalur',
+            icon: <Sparkles className="h-4 w-4" />,
+        },
+        {
+            id: 'themes',
+            label: mode === 'rpg' ? 'Bab II · Dataset Tema' : 'Bab II · Tema Proyek',
+            icon: <Layers className="h-4 w-4" />,
+        },
+    ];
+
+    const handlePrevClass = () => {
+        if (classIndex <= 0) return;
+        setClassIndex((prev) => prev - 1);
+        setSelectedRank('C');
     };
 
-    const startNewTheme = () => {
-        setThemeForm({
-            id: null,
-            title: '',
-            category: '',
-            difficulty: 'basic',
-            weight: '10',
-            description: '',
-        });
+    const handleNextClass = () => {
+        if (classIndex >= classLines.length - 1) return;
+        setClassIndex((prev) => prev + 1);
+        setSelectedRank('C');
     };
 
-    const submitClassForm = (e: React.FormEvent) => {
-        e.preventDefault();
-        setSubmitting(true);
+    // ==================== CHAPTER 1: 14 CLASS LINES ENCYCLOPEDIA ====================
+    const classLeftPage = activeLine ? (
+        <div className="flex h-full flex-col items-center justify-between py-1">
+            <div className="w-full text-center">
+                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A351E]">
+                    {mode === 'rpg'
+                        ? `Arkanum Jalur ${toRoman(activeLine.lineNumber)}`
+                        : `Master Jalur #${activeLine.lineNumber}`}
+                </p>
+                <div className="mx-auto mt-1.5 flex items-center justify-center gap-2">
+                    <span className="h-[1px] w-10 bg-[#6E4A2E]/45" />
+                    <span className="h-1.5 w-1.5 rotate-45 bg-[#7A351E]/75" />
+                    <span className="h-[1px] w-10 bg-[#6E4A2E]/45" />
+                </div>
+            </div>
 
-        const payload = {
-            line_number: Number(classForm.line_number),
-            rank_c_name: classForm.rank_c_name,
-            rank_b_name: classForm.rank_b_name,
-            rank_a_name: classForm.rank_a_name,
-            rank_s_name: classForm.rank_s_name,
-            domain_focus: classForm.domain_focus,
-            description_rpg: classForm.description_rpg,
-            description_normal: classForm.description_normal,
-        };
-
-        const options = {
-            preserveScroll: true,
-            preserveState: true,
-            onFinish: () => setSubmitting(false),
-        };
-
-        if (classForm.id) {
-            router.put(`/admin/classes/${classForm.id}`, payload, options);
-        } else {
-            router.post('/admin/classes', payload, {
-                ...options,
-                onSuccess: () => startNewClass(),
-            });
-        }
-    };
-
-    const submitThemeForm = (e: React.FormEvent) => {
-        e.preventDefault();
-        setSubmitting(true);
-
-        const payload = {
-            title: themeForm.title,
-            category: themeForm.category,
-            difficulty: themeForm.difficulty,
-            weight: Number(themeForm.weight),
-            description: themeForm.description,
-        };
-
-        const options = {
-            preserveScroll: true,
-            preserveState: true,
-            onFinish: () => setSubmitting(false),
-        };
-
-        if (themeForm.id) {
-            router.put(`/admin/themes/${themeForm.id}`, payload, options);
-        } else {
-            router.post('/admin/themes', payload, {
-                ...options,
-                onSuccess: () => startNewTheme(),
-            });
-        }
-    };
-
-    const toggleClass = (item: RpgClassLineItem) => {
-        router.patch(
-            `/admin/classes/${item.id}/toggle`,
-            {},
-            { preserveScroll: true, preserveState: true },
-        );
-    };
-
-    const deleteClass = (item: RpgClassLineItem) => {
-        if (!window.confirm(`Hapus jalur Class #${item.lineNumber} (${item.rankCName})?`)) return;
-        router.delete(`/admin/classes/${item.id}`, {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                if (classForm.id === item.id) startNewClass();
-            },
-        });
-    };
-
-    const toggleTheme = (item: ProjectThemeItem) => {
-        router.patch(
-            `/admin/themes/${item.id}/toggle`,
-            {},
-            { preserveScroll: true, preserveState: true },
-        );
-    };
-
-    const deleteTheme = (item: ProjectThemeItem) => {
-        if (!window.confirm(`Hapus tema proyek "${item.title}"?`)) return;
-        router.delete(`/admin/themes/${item.id}`, {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                if (themeForm.id === item.id) startNewTheme();
-            },
-        });
-    };
-
-    const selectedClassObj = classLines.find((c) => c.id === classForm.id) ?? null;
-    const selectedThemeObj = projectThemes.find((t) => t.id === themeForm.id) ?? null;
-
-    const inputClass =
-        'w-full rounded-[3px] border border-[#7A5434]/55 bg-[#FAF1DF]/90 px-2.5 py-1.5 text-xs text-[#23130B] placeholder:text-[#7E5D43] focus:border-[#7A351E] focus:outline-none';
-    const labelClass = 'block text-[10px] font-bold uppercase tracking-[0.12em] text-[#5C3A24] mb-1';
-
-    return (
-        <div className="desk-paper-enter relative mx-auto w-full max-w-[1160px] lg:pl-16 xl:pl-24">
-            {/* Chapter Switcher Strip (mobile + clear bookmark legend) */}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                    <WoodButton
-                        variant="compact"
-                        aria-pressed={chapter === 'classes'}
-                        onClick={() => {
-                            setChapter('classes');
-                            setSearchQuery('');
-                        }}
-                    >
-                        {mode === 'rpg' ? `Jalur Class (${classLines.length})` : `Master Jalur (${classLines.length})`}
-                    </WoodButton>
-                    <WoodButton
-                        variant="compact"
-                        aria-pressed={chapter === 'themes'}
-                        onClick={() => {
-                            setChapter('themes');
-                            setSearchQuery('');
-                        }}
-                    >
-                        {mode === 'rpg' ? `Dataset Tema (${projectThemes.length})` : `Tema Proyek (${projectThemes.length})`}
-                    </WoodButton>
+            {/* Authentic Card Showcase resting cleanly on aged parchment */}
+            <div className="relative my-2 flex flex-col items-center">
+                <div className="relative w-[178px] sm:w-[205px] xl:w-[228px] aspect-[2/3] transition-transform duration-300 hover:-translate-y-1">
+                    <img
+                        src={
+                            selectedRank === 'C'
+                                ? `/landing/cards/${activeLine.slug}.webp`
+                                : '/landing/cards/unknown.webp'
+                        }
+                        alt={getRankName(activeLine, selectedRank)}
+                        draggable={false}
+                        className="block h-full w-full object-contain drop-shadow-[0_12px_18px_rgba(24,11,5,0.48)]"
+                    />
+                    {selectedRank !== 'C' && (
+                        <div className="pointer-events-none absolute inset-x-3 bottom-5 text-center">
+                            <span className="inline-block rounded-[2px] border border-[#D4A15A]/75 bg-[#1B100B]/88 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0]">
+                                {getRankName(activeLine, selectedRank)} · Rank {selectedRank}
+                            </span>
+                        </div>
+                    )}
                 </div>
 
-                <p className="hidden sm:block font-cinzel text-[11px] uppercase tracking-[0.14em] text-[#F6E3B0]/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
-                    {mode === 'rpg' ? 'Grimoire Pustaka Game Master' : 'Katalog Master Class & Tema'}
+                {/* Ink caption underneath card */}
+                <p className="mt-2 font-cinzel text-xs font-bold uppercase tracking-[0.18em] text-[#2B170D]">
+                    {getRankName(activeLine, selectedRank)}
+                </p>
+                <div className="mt-0.5 flex items-center gap-1 text-[#8A541C]">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <Star
+                            key={i}
+                            className={`h-3 w-3 ${
+                                i < RANK_META[selectedRank].stars
+                                    ? 'fill-[#8A541C] text-[#8A541C]'
+                                    : 'text-[#8A541C]/30'
+                            }`}
+                        />
+                    ))}
+                </div>
+            </div>
+
+            {/* Ink Rank Selector (C / B / A / S) */}
+            <div className="w-full border-t border-[#6E4A2E]/30 pt-2.5">
+                <div className="grid grid-cols-4 gap-1.5">
+                    {(['C', 'B', 'A', 'S'] as const).map((rank) => {
+                        const isSelected = selectedRank === rank;
+                        return (
+                            <button
+                                key={rank}
+                                type="button"
+                                onClick={() => setSelectedRank(rank)}
+                                className={`py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] border-b-2 transition-colors cursor-pointer ${
+                                    isSelected
+                                        ? 'border-[#7A2A16] text-[#5B1A0B]'
+                                        : 'border-transparent text-[#6E4A2E]/80 hover:text-[#2B170D] hover:border-[#6E4A2E]/40'
+                                }`}
+                            >
+                                Rank {rank}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        </div>
+    ) : (
+        <p className="my-auto text-center italic text-sm text-[#5C3A24]">
+            Belum ada catatan jalur class pada kitab ini.
+        </p>
+    );
+
+    const classRightPage = activeLine ? (
+        <div className="flex h-full flex-col justify-between py-1">
+            <div>
+                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                    {mode === 'rpg' ? 'Risalah Evolusi & Lore' : 'Spesifikasi Jalur Kompetensi'}
+                </p>
+                <h2 className="mt-1 font-cinzel text-xl xl:text-2xl font-bold uppercase tracking-[0.08em] text-[#1E0F08] leading-tight">
+                    {getRankName(activeLine, selectedRank)}
+                </h2>
+                <p className="mt-0.5 text-sm italic text-[#5C3A24]">
+                    {activeLine.domainFocus} —{' '}
+                    {mode === 'rpg'
+                        ? RANK_META[selectedRank].titleRpg
+                        : RANK_META[selectedRank].titleNormal}
+                </p>
+
+                <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
+
+                {/* Drop-cap fantasy manuscript description */}
+                <p className="manuscript-dropcap text-[15px] xl:text-[16px] leading-relaxed text-[#2B170D]">
+                    {mode === 'rpg'
+                        ? activeLine.descriptionRpg ||
+                          'Jalur tempur pilihan bagi pengelana CyberTavern untuk menempa keahlian inti mereka.'
+                        : activeLine.descriptionNormal ||
+                          'Jalur pengembangan proyek terarah sesuai minat dan tingkat kompetensi siswa.'}
+                </p>
+
+                <p className="mt-3 text-[13px] italic leading-relaxed text-[#5C3A24]">
+                    “{RANK_META[selectedRank].subtitle}”
+                </p>
+
+                {/* Evolution Ladder in Manuscript Ink */}
+                <div className="mt-4 border-t border-[#6E4A2E]/30 pt-3">
+                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#6E4A2E]">
+                        {mode === 'rpg' ? 'Jenjang Evolusi Kartu' : 'Tahapan Peningkatan'}
+                    </p>
+                    <ol className="mt-2 space-y-1.5">
+                        {(['C', 'B', 'A', 'S'] as const).map((rank) => {
+                            const name = getRankName(activeLine, rank);
+                            const isCurrent = selectedRank === rank;
+                            return (
+                                <li key={rank}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRank(rank)}
+                                        className={`w-full flex items-baseline gap-2 text-left cursor-pointer transition-colors ${
+                                            isCurrent
+                                                ? 'text-[#6B1F0E] font-bold'
+                                                : 'text-[#3D2415]/85 hover:text-[#1E0F08]'
+                                        }`}
+                                    >
+                                        <span className="font-cinzel text-[10px] uppercase tracking-[0.12em] w-14 shrink-0">
+                                            Rank {rank}
+                                        </span>
+                                        <span className="flex-1 border-b border-dotted border-[#6E4A2E]/40" />
+                                        <span className="font-cinzel text-xs uppercase tracking-[0.1em]">
+                                            {name}
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </div>
+            </div>
+
+            {/* Subtle Roman Index Strip to see position across the 14 paths */}
+            <div className="mt-4 border-t border-[#6E4A2E]/25 pt-2 flex items-center justify-between text-[11px] italic text-[#6E4A2E]">
+                <span>
+                    Status Segel:{' '}
+                    <strong className="not-italic font-cinzel text-[10px] uppercase text-[#1E5631]">
+                        {activeLine.isActive ? 'Aktif' : 'Tersegel'}
+                    </strong>
+                </span>
+                <span className="font-cinzel not-italic text-[10px] uppercase tracking-[0.14em]">
+                    Jalur {classIndex + 1} / {classLines.length}
+                </span>
+            </div>
+        </div>
+    ) : null;
+
+    // ==================== CHAPTER 2: PROJECT THEMES CATALOG ====================
+    const themesLeftPage = (
+        <div className="flex h-full flex-col py-1">
+            <div className="border-b border-[#6E4A2E]/40 pb-2">
+                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                    Bab II · Bank Topik Kuesioner
+                </p>
+                <h2 className="mt-0.5 font-cinzel text-lg font-bold uppercase tracking-[0.08em] text-[#1E0F08]">
+                    {mode === 'rpg' ? 'Dataset Tema Quest' : 'Dataset Tema Proyek'}
+                </h2>
+
+                <div className="mt-2 flex flex-wrap gap-3">
+                    {(['all', 'basic', 'advance', 'expert'] as const).map((lvl) => (
+                        <button
+                            key={lvl}
+                            type="button"
+                            onClick={() => setDifficultyFilter(lvl)}
+                            className={`font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] pb-0.5 border-b-2 cursor-pointer transition-colors ${
+                                difficultyFilter === lvl
+                                    ? 'border-[#7A2A16] text-[#5B1A0B]'
+                                    : 'border-transparent text-[#6E4A2E]/80 hover:text-[#2B170D]'
+                            }`}
+                        >
+                            {lvl === 'all' ? `Semua (${projectThemes.length})` : lvl}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <div className="mt-2.5 flex-1 divide-y divide-[#6E4A2E]/25">
+                {filteredThemes.length === 0 ? (
+                    <p className="py-8 text-center italic text-sm text-[#6E4A2E]">
+                        Belum ada catatan tema pada tingkat ini.
+                    </p>
+                ) : (
+                    filteredThemes.map((item, idx) => {
+                        const isSelected = activeTheme?.id === item.id;
+                        const diff = DIFFICULTY_INK[item.difficulty];
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => setSelectedThemeId(item.id)}
+                                className={`w-full py-2.5 text-left transition-colors cursor-pointer ${
+                                    isSelected
+                                        ? 'pl-2.5 border-l-2 border-[#7A2A16] text-[#1E0F08]'
+                                        : 'pl-1 text-[#3D2415] hover:pl-2 hover:text-[#1E0F08]'
+                                }`}
+                            >
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <span className="font-cinzel text-xs font-bold leading-snug">
+                                        {idx + 1}. {item.title}
+                                    </span>
+                                    <span
+                                        className={`shrink-0 border-b font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] ${diff.accent}`}
+                                    >
+                                        {diff.label}
+                                    </span>
+                                </div>
+                                <p className="mt-0.5 text-xs italic text-[#6E4A2E]">
+                                    {item.category} · Bobot {item.weight}
+                                </p>
+                            </button>
+                        );
+                    })
+                )}
+            </div>
+        </div>
+    );
+
+    const themesRightPage = activeTheme ? (
+        <div className="flex h-full flex-col justify-between py-1">
+            <div>
+                <div className="flex items-center gap-2 text-[#7A351E]">
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
+                        {activeTheme.category}
+                    </p>
+                </div>
+
+                <h3 className="mt-1.5 font-cinzel text-xl font-bold leading-snug text-[#1E0F08]">
+                    {activeTheme.title}
+                </h3>
+
+                <div className="mt-2.5 flex items-center gap-4 text-xs border-y border-[#6E4A2E]/30 py-2">
+                    <span>
+                        Tingkat:{' '}
+                        <strong
+                            className={`font-cinzel text-[11px] uppercase ${DIFFICULTY_INK[activeTheme.difficulty].accent}`}
+                        >
+                            {DIFFICULTY_INK[activeTheme.difficulty].label}
+                        </strong>
+                    </span>
+                    <span className="text-[#6E4A2E]/40">|</span>
+                    <span>
+                        Bobot Kuesioner:{' '}
+                        <strong className="font-cinzel text-xs text-[#2B170D]">
+                            {activeTheme.weight} Poin
+                        </strong>
+                    </span>
+                </div>
+
+                <p className="mt-4 manuscript-dropcap text-[15px] xl:text-[16px] leading-relaxed text-[#2B170D]">
+                    {activeTheme.description ||
+                        'Topik proyek rekomendasi kuesioner untuk mencocokkan minat Traveler dengan tantangan nyata.'}
                 </p>
             </div>
 
-            {/* Open Leather Grimoire Spread (grimoire-open.webp) */}
-            <div
-                className="relative w-full text-[#261710] drop-shadow-[0_18px_32px_rgba(6,3,2,0.88)]"
-                style={{
-                    backgroundImage: "url('/landing/dashboard/grimoire-open.webp')",
-                    backgroundSize: '100% 100%',
-                    backgroundRepeat: 'no-repeat',
-                }}
-            >
-                {/* Interactive Right-Edge Book Tabs overlaid on the painted bookmarks */}
-                <div className="hidden lg:flex flex-col gap-3 absolute right-[0.6%] top-[16%] w-[5.2%] z-20">
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setChapter('classes');
-                            setSearchQuery('');
-                        }}
-                        title="Bab I: Jalur Class"
-                        aria-label="Bab I: Jalur Class"
-                        className={`h-14 w-full rounded-r-[3px] flex items-center justify-center transition-all cursor-pointer ${
-                            chapter === 'classes'
-                                ? 'bg-[#7A351E]/25 ring-1 ring-[#7A351E]/70 text-[#2A140B]'
-                                : 'hover:bg-[#7A351E]/15 text-[#5A3924]'
-                        }`}
-                    >
-                        <Sparkles className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setChapter('themes');
-                            setSearchQuery('');
-                        }}
-                        title="Bab II: Dataset Tema"
-                        aria-label="Bab II: Dataset Tema"
-                        className={`h-14 w-full rounded-r-[3px] flex items-center justify-center transition-all cursor-pointer ${
-                            chapter === 'themes'
-                                ? 'bg-[#7A351E]/25 ring-1 ring-[#7A351E]/70 text-[#2A140B]'
-                                : 'hover:bg-[#7A351E]/15 text-[#5A3924]'
-                        }`}
-                    >
-                        <Layers className="h-4 w-4" />
-                    </button>
-                </div>
-
-                {/* Two-Page Spread Content Grid respecting leather borders, ribbon spine, and right tabs */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 px-6 sm:px-10 lg:pl-[9.5%] lg:pr-[11.5%] pt-8 sm:pt-10 lg:pt-[7%] pb-10 sm:pb-12 lg:pb-[8%] min-h-[580px] xl:min-h-[640px]">
-                    {/* ================= LEFT PAGE: INDEX & LIST ================= */}
-                    <div className="flex flex-col min-w-0">
-                        <div className="flex items-start justify-between gap-2 border-b-2 border-[#6E4A2E]/40 pb-2.5">
-                            <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A351E]">
-                                    {chapter === 'classes' ? 'Bab I · Evolusi Rank C–S' : 'Bab II · Bank Topik PKL'}
-                                </p>
-                                <h2 className="font-cinzel text-base sm:text-lg font-bold text-[#1F120C]">
-                                    {chapter === 'classes'
-                                        ? mode === 'rpg'
-                                            ? '14 Jalur Evolusi Class'
-                                            : 'Daftar Jalur Tingkat'
-                                        : mode === 'rpg'
-                                          ? 'Dataset Tema Quest'
-                                          : 'Dataset Tema Proyek'}
-                                </h2>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={chapter === 'classes' ? startNewClass : startNewTheme}
-                                className="inline-flex items-center gap-1 rounded-[3px] border border-[#6E4A2E]/70 bg-[#2A1911] px-2.5 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#F6E3B0] hover:bg-[#3A2217] cursor-pointer shrink-0"
-                            >
-                                <Plus className="h-3.5 w-3.5" />
-                                Tambah
-                            </button>
-                        </div>
-
-                        {/* Search + Difficulty Filter */}
-                        <div className="mt-3 space-y-2">
-                            <div className="relative">
-                                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E4A2E]" />
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder={
-                                        chapter === 'classes'
-                                            ? 'Cari nama class atau fokus domain...'
-                                            : 'Cari judul atau kategori tema...'
-                                    }
-                                    className={`${inputClass} pl-8`}
-                                />
-                            </div>
-
-                            {chapter === 'themes' && (
-                                <div className="flex flex-wrap gap-1.5">
-                                    {(['all', 'basic', 'advance', 'expert'] as const).map((level) => (
-                                        <button
-                                            key={level}
-                                            type="button"
-                                            onClick={() => setDifficultyFilter(level)}
-                                            className={`rounded-[3px] border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] cursor-pointer transition-colors ${
-                                                difficultyFilter === level
-                                                    ? 'border-[#5C2B18] bg-[#2A1911] text-[#F6E3B0]'
-                                                    : 'border-[#7A5434]/45 bg-[#EAD7B1]/60 text-[#4A2E1B] hover:bg-[#E2C899]'
-                                            }`}
-                                        >
-                                            {level === 'all' ? 'Semua' : level}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Scrollable Index List */}
-                        <div className="mt-3 flex-1 max-h-[420px] xl:max-h-[470px] overflow-y-auto pr-1 space-y-2">
-                            {chapter === 'classes' ? (
-                                filteredClasses.length === 0 ? (
-                                    <p className="py-8 text-center text-xs text-[#6B4830]">
-                                        Tidak ada jalur class yang cocok.
-                                    </p>
-                                ) : (
-                                    filteredClasses.map((item) => {
-                                        const isSelected = classForm.id === item.id;
-                                        return (
-                                            <button
-                                                key={item.id}
-                                                type="button"
-                                                onClick={() => setClassForm(classLineToForm(item))}
-                                                className={`w-full text-left rounded-[3px] border px-3 py-2 transition-colors cursor-pointer ${
-                                                    isSelected
-                                                        ? 'border-[#7A351E] bg-[#E5C996]/85 shadow-sm'
-                                                        : 'border-[#6E4A2E]/35 bg-[#EFE0C2]/55 hover:bg-[#E7D0A5]/75'
-                                                }`}
-                                            >
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-cinzel text-xs font-bold text-[#1F120C]">
-                                                        #{item.lineNumber} · {item.rankCName} → {item.rankSName}
-                                                    </span>
-                                                    <span
-                                                        className={`rounded-[2px] border px-1.5 py-0.5 text-[9px] font-bold uppercase ${
-                                                            item.isActive
-                                                                ? 'border-[#2E6B47]/55 bg-[#D7ECD9] text-[#1A4D2F]'
-                                                                : 'border-[#8A2C2C]/55 bg-[#F2D2CE] text-[#661919]'
-                                                        }`}
-                                                    >
-                                                        {item.isActive ? 'Aktif' : 'Nonaktif'}
-                                                    </span>
-                                                </div>
-                                                <p className="mt-0.5 text-[11px] text-[#5C3A24]">
-                                                    {item.rankCName} · {item.rankBName} · {item.rankAName} · {item.rankSName}
-                                                </p>
-                                                <p className="mt-0.5 text-[10px] font-semibold text-[#7A351E]">
-                                                    {item.domainFocus}
-                                                </p>
-                                            </button>
-                                        );
-                                    })
-                                )
-                            ) : filteredThemes.length === 0 ? (
-                                <p className="py-8 text-center text-xs text-[#6B4830]">
-                                    Tidak ada tema proyek yang cocok.
-                                </p>
-                            ) : (
-                                filteredThemes.map((item) => {
-                                    const isSelected = themeForm.id === item.id;
-                                    const diff = DIFFICULTY_META[item.difficulty];
-                                    return (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            onClick={() => setThemeForm(themeToForm(item))}
-                                            className={`w-full text-left rounded-[3px] border px-3 py-2 transition-colors cursor-pointer ${
-                                                isSelected
-                                                    ? 'border-[#7A351E] bg-[#E5C996]/85 shadow-sm'
-                                                    : 'border-[#6E4A2E]/35 bg-[#EFE0C2]/55 hover:bg-[#E7D0A5]/75'
-                                            }`}
-                                        >
-                                            <div className="flex items-start justify-between gap-2">
-                                                <span className="text-xs font-bold text-[#1F120C] leading-snug">
-                                                    {item.title}
-                                                </span>
-                                                <span
-                                                    className={`shrink-0 rounded-[2px] border px-1.5 py-0.5 text-[9px] font-bold uppercase ${diff.badgeClass}`}
-                                                >
-                                                    {diff.label}
-                                                </span>
-                                            </div>
-                                            <div className="mt-1 flex items-center justify-between text-[10px] text-[#5C3A24]">
-                                                <span>{item.category}</span>
-                                                <span className="font-semibold">
-                                                    Bobot {item.weight} · {item.isActive ? 'Aktif' : 'Nonaktif'}
-                                                </span>
-                                            </div>
-                                        </button>
-                                    );
-                                })
-                            )}
-                        </div>
-                    </div>
-
-                    {/* ================= RIGHT PAGE: DETAIL & CRUD FORM ================= */}
-                    <div className="flex flex-col min-w-0">
-                        <div className="flex items-center justify-between gap-2 border-b-2 border-[#6E4A2E]/40 pb-2.5">
-                            <div className="flex items-center gap-2">
-                                <BookOpen className="h-4 w-4 text-[#7A351E] shrink-0" />
-                                <h3 className="font-cinzel text-sm sm:text-base font-bold text-[#1F120C]">
-                                    {chapter === 'classes'
-                                        ? classForm.id
-                                            ? `Sunting Jalur #${classForm.line_number}`
-                                            : 'Tambah Jalur Class Baru'
-                                        : themeForm.id
-                                          ? 'Sunting Tema Proyek'
-                                          : 'Tambah Tema Proyek Baru'}
-                                </h3>
-                            </div>
-
-                            {chapter === 'classes' && selectedClassObj && (
-                                <div className="flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleClass(selectedClassObj)}
-                                        title={selectedClassObj.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                                        className="rounded-[3px] border border-[#6E4A2E]/60 bg-[#EAD7B1] p-1.5 text-[#3B2112] hover:bg-[#DEC18C] cursor-pointer"
-                                    >
-                                        <Power className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => deleteClass(selectedClassObj)}
-                                        title="Hapus Jalur"
-                                        className="rounded-[3px] border border-[#8A2C2C]/60 bg-[#F2D2CE] p-1.5 text-[#661919] hover:bg-[#E7B8B2] cursor-pointer"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                </div>
-                            )}
-
-                            {chapter === 'themes' && selectedThemeObj && (
-                                <div className="flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleTheme(selectedThemeObj)}
-                                        title={selectedThemeObj.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                                        className="rounded-[3px] border border-[#6E4A2E]/60 bg-[#EAD7B1] p-1.5 text-[#3B2112] hover:bg-[#DEC18C] cursor-pointer"
-                                    >
-                                        <Power className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => deleteTheme(selectedThemeObj)}
-                                        title="Hapus Tema"
-                                        className="rounded-[3px] border border-[#8A2C2C]/60 bg-[#F2D2CE] p-1.5 text-[#661919] hover:bg-[#E7B8B2] cursor-pointer"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-
-                        {chapter === 'classes' ? (
-                            <form onSubmit={submitClassForm} className="mt-3 space-y-2.5 flex-1 flex flex-col">
-                                <div className="grid grid-cols-3 gap-2">
-                                    <div>
-                                        <label className={labelClass}>No. Jalur</label>
-                                        <input
-                                            type="number"
-                                            min={1}
-                                            max={99}
-                                            required
-                                            value={classForm.line_number}
-                                            onChange={(e) =>
-                                                setClassForm((prev) => ({ ...prev, line_number: e.target.value }))
-                                            }
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                    <div className="col-span-2">
-                                        <label className={labelClass}>Fokus Domain</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={classForm.domain_focus}
-                                            onChange={(e) =>
-                                                setClassForm((prev) => ({ ...prev, domain_focus: e.target.value }))
-                                            }
-                                            placeholder="Misal: Fullstack Web Core"
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label className={labelClass}>Rank C (★)</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={classForm.rank_c_name}
-                                            onChange={(e) =>
-                                                setClassForm((prev) => ({ ...prev, rank_c_name: e.target.value }))
-                                            }
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={labelClass}>Rank B (★★)</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={classForm.rank_b_name}
-                                            onChange={(e) =>
-                                                setClassForm((prev) => ({ ...prev, rank_b_name: e.target.value }))
-                                            }
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={labelClass}>Rank A (★★★)</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={classForm.rank_a_name}
-                                            onChange={(e) =>
-                                                setClassForm((prev) => ({ ...prev, rank_a_name: e.target.value }))
-                                            }
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={labelClass}>Rank S (★★★★)</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={classForm.rank_s_name}
-                                            onChange={(e) =>
-                                                setClassForm((prev) => ({ ...prev, rank_s_name: e.target.value }))
-                                            }
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className={labelClass}>Deskripsi Mode RPG</label>
-                                    <textarea
-                                        rows={2}
-                                        value={classForm.description_rpg}
-                                        onChange={(e) =>
-                                            setClassForm((prev) => ({ ...prev, description_rpg: e.target.value }))
-                                        }
-                                        className={inputClass}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className={labelClass}>Deskripsi Mode Normal</label>
-                                    <textarea
-                                        rows={2}
-                                        value={classForm.description_normal}
-                                        onChange={(e) =>
-                                            setClassForm((prev) => ({ ...prev, description_normal: e.target.value }))
-                                        }
-                                        className={inputClass}
-                                    />
-                                </div>
-
-                                <div className="pt-2 mt-auto flex items-center justify-end gap-2">
-                                    <WoodButton
-                                        type="submit"
-                                        variant="secondary"
-                                        disabled={submitting}
-                                    >
-                                        {submitting
-                                            ? 'Menyimpan...'
-                                            : classForm.id
-                                              ? 'Simpan Perubahan'
-                                              : 'Catat ke Grimoire'}
-                                    </WoodButton>
-                                </div>
-                            </form>
-                        ) : (
-                            <form onSubmit={submitThemeForm} className="mt-3 space-y-2.5 flex-1 flex flex-col">
-                                <div>
-                                    <label className={labelClass}>Judul Tema Proyek</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={themeForm.title}
-                                        onChange={(e) =>
-                                            setThemeForm((prev) => ({ ...prev, title: e.target.value }))
-                                        }
-                                        placeholder="Misal: Sistem Inventaris Gudang Sekolah"
-                                        className={inputClass}
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-3 gap-2">
-                                    <div className="col-span-2">
-                                        <label className={labelClass}>Kategori</label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={themeForm.category}
-                                            onChange={(e) =>
-                                                setThemeForm((prev) => ({ ...prev, category: e.target.value }))
-                                            }
-                                            placeholder="Pendidikan / E-Commerce"
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={labelClass}>Bobot (1–100)</label>
-                                        <input
-                                            type="number"
-                                            min={1}
-                                            max={100}
-                                            required
-                                            value={themeForm.weight}
-                                            onChange={(e) =>
-                                                setThemeForm((prev) => ({ ...prev, weight: e.target.value }))
-                                            }
-                                            className={inputClass}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className={labelClass}>Tingkat Kesulitan</label>
-                                    <div className="grid grid-cols-3 gap-2">
-                                        {(['basic', 'advance', 'expert'] as const).map((level) => (
-                                            <button
-                                                key={level}
-                                                type="button"
-                                                onClick={() =>
-                                                    setThemeForm((prev) => ({ ...prev, difficulty: level }))
-                                                }
-                                                className={`rounded-[3px] border py-1.5 text-xs font-bold uppercase tracking-[0.08em] cursor-pointer transition-colors ${
-                                                    themeForm.difficulty === level
-                                                        ? 'border-[#5C2B18] bg-[#2A1911] text-[#F6E3B0]'
-                                                        : 'border-[#7A5434]/50 bg-[#FAF1DF]/85 text-[#4A2E1B] hover:bg-[#E9D3A7]'
-                                                }`}
-                                            >
-                                                {level}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className={labelClass}>Deskripsi & Cakupan Fitur</label>
-                                    <textarea
-                                        rows={4}
-                                        value={themeForm.description}
-                                        onChange={(e) =>
-                                            setThemeForm((prev) => ({ ...prev, description: e.target.value }))
-                                        }
-                                        placeholder="Jelaskan ruang lingkup fitur proyek untuk rekomendasi kuesioner..."
-                                        className={inputClass}
-                                    />
-                                </div>
-
-                                <div className="pt-2 mt-auto flex items-center justify-end gap-2">
-                                    <WoodButton
-                                        type="submit"
-                                        variant="secondary"
-                                        disabled={submitting}
-                                    >
-                                        {submitting
-                                            ? 'Menyimpan...'
-                                            : themeForm.id
-                                              ? 'Simpan Tema'
-                                              : 'Tambah Tema'}
-                                    </WoodButton>
-                                </div>
-                            </form>
-                        )}
-                    </div>
-                </div>
+            <div className="border-t border-[#6E4A2E]/25 pt-2.5 flex items-center justify-between text-xs italic text-[#6E4A2E]">
+                <span>Katalog Raw · Mode Baca</span>
+                <span className="font-cinzel not-italic text-[10px] uppercase tracking-[0.14em] text-[#1E5631]">
+                    {activeTheme.isActive ? 'Tersedia di Kuesioner' : 'Diarsipkan'}
+                </span>
             </div>
+        </div>
+    ) : (
+        <p className="my-auto text-center italic text-sm text-[#6E4A2E]">
+            Pilih salah satu tema di halaman kiri untuk membaca rinciannya.
+        </p>
+    );
+
+    return (
+        <div className="desk-paper-enter relative w-full lg:pl-14 xl:pl-20">
+            {/* Minimal Chapter Legend on mobile */}
+            <div className="mb-3 flex lg:hidden items-center justify-center gap-4">
+                {bookmarks.map((tab) => {
+                    const active = chapter === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setChapter(tab.id as BookChapter)}
+                            className={`font-cinzel text-[11px] font-bold uppercase tracking-[0.14em] pb-1 border-b-2 cursor-pointer ${
+                                active
+                                    ? 'border-[#D4A15A] text-[#F6E3B0]'
+                                    : 'border-transparent text-[#F5EFE6]/65'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    );
+                })}
+            </div>
+
+            <FantasyGrimoireBook
+                leftPage={chapter === 'classes' ? classLeftPage : themesLeftPage}
+                rightPage={chapter === 'classes' ? classRightPage : themesRightPage}
+                bookmarks={bookmarks}
+                activeBookmarkId={chapter}
+                onSelectBookmark={(id) => setChapter(id as BookChapter)}
+                canPrev={chapter === 'classes' && classIndex > 0}
+                canNext={chapter === 'classes' && classIndex < classLines.length - 1}
+                onPrevPage={handlePrevClass}
+                onNextPage={handleNextClass}
+                pageLabel={
+                    chapter === 'classes' && classLines.length > 0
+                        ? `${toRoman(classIndex + 1)} / ${toRoman(classLines.length)}`
+                        : `${filteredThemes.length} Tema`
+                }
+                spreadKey={`${chapter}-${classIndex}`}
+            />
         </div>
     );
 }
