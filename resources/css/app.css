@@ -1585,7 +1585,7 @@
 }
 
 /* ==========================================================================
-   Game Master Study <-> Desk Camera Zoom & Parchment Transitions
+   Game Master Study <-> Desk Vertical Slide & Parchment Transitions
    ========================================================================== */
 @keyframes deskPaperSlideIn {
   0% {
@@ -1598,47 +1598,39 @@
   }
 }
 
-@keyframes studyZoomIn {
+@keyframes studySlideUp {
   0% {
-    opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    opacity: 0;
-    transform: scale(1.48);
+    transform: translate3d(0, -100%, 0);
   }
 }
 
-@keyframes studyZoomOut {
+@keyframes studySlideDown {
   0% {
-    opacity: 0;
-    transform: scale(1.42);
+    transform: translate3d(0, -100%, 0);
   }
   100% {
-    opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes deskStageEnter {
+@keyframes deskSlideUp {
   0% {
-    opacity: 0;
-    transform: scale(0.94) translateY(20px);
+    transform: translate3d(0, 100%, 0);
   }
   100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes deskStageExit {
+@keyframes deskSlideDown {
   0% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    opacity: 0;
-    transform: scale(0.94) translateY(20px);
+    transform: translate3d(0, 100%, 0);
   }
 }
 
@@ -1647,27 +1639,23 @@
 }
 
 .study-zoom-to-desk {
-  transform-origin: 50% 88%;
-  will-change: transform, opacity;
-  animation: studyZoomIn 520ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: transform;
+  animation: studySlideUp 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .study-zoom-from-desk {
-  transform-origin: 50% 88%;
-  will-change: transform, opacity;
-  animation: studyZoomOut 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+  animation: studySlideDown 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .desk-stage-enter {
-  transform-origin: 50% 20%;
-  will-change: transform, opacity;
-  animation: deskStageEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+  animation: deskSlideUp 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .desk-stage-exit {
-  transform-origin: 50% 20%;
-  will-change: transform, opacity;
-  animation: deskStageExit 460ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: transform;
+  animation: deskSlideDown 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .study-room-night {

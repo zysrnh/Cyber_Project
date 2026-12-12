@@ -69,7 +69,7 @@ const SHUTTER_STAGE_MASK_STYLE = {
     maskRepeat: 'no-repeat',
 } as const;
 
-const TRANSITION_MS = 520;
+const TRANSITION_MS = 540;
 
 export function DashboardLayout({
     title,
@@ -233,7 +233,7 @@ export function DashboardLayout({
             setView('study');
             setPhase('idle');
             window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-        }, 480);
+        }, TRANSITION_MS);
     };
 
     const renderUtilityButtons = () => (
@@ -360,9 +360,9 @@ export function DashboardLayout({
 
     const deskLayerMotionClass =
         phase === 'zooming-to-desk'
-            ? 'fixed inset-0 z-30 desk-stage-enter overflow-hidden'
+            ? 'fixed inset-0 z-40 desk-stage-enter overflow-hidden'
             : phase === 'zooming-to-study'
-              ? 'relative min-h-screen w-full desk-stage-exit'
+              ? 'fixed inset-0 z-40 desk-stage-exit overflow-hidden'
               : 'relative min-h-screen w-full';
 
     const shutterLabel = isWindowOpen ? 'Tutup daun jendela' : 'Buka daun jendela';
@@ -438,27 +438,20 @@ export function DashboardLayout({
                         )}
                     </div>
 
-                    {/* Edge desk printilan matching study room props */}
+                    {/* Edge desk props matching Study Room (top-down scrolls+inkwell left, book+hourglass right) */}
                     <img
-                        src="/landing/tavern/staged/candle.webp"
+                        src="/landing/dashboard/desk-prop-quill.webp"
                         alt=""
                         aria-hidden="true"
                         draggable={false}
-                        className="pointer-events-none select-none hidden 2xl:block absolute left-4 top-20 h-24 w-auto opacity-85 drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]"
+                        className="pointer-events-none select-none hidden xl:block absolute left-3 top-24 w-28 2xl:w-40 h-auto opacity-95 drop-shadow-[0_10px_16px_rgba(0,0,0,0.72)]"
                     />
                     <img
-                        src="/landing/tavern/staged/pewter-mug.webp"
+                        src="/landing/dashboard/desk-prop-hourglass.webp"
                         alt=""
                         aria-hidden="true"
                         draggable={false}
-                        className="pointer-events-none select-none hidden 2xl:block absolute right-5 bottom-6 h-24 w-auto opacity-80 drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)]"
-                    />
-                    <img
-                        src="/landing/tavern/props/coin-gold-1.webp"
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        className="pointer-events-none select-none hidden 2xl:block absolute right-24 bottom-8 h-9 w-9 opacity-85 drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]"
+                        className="pointer-events-none select-none hidden xl:block absolute right-3 bottom-6 w-28 2xl:w-40 h-auto opacity-95 drop-shadow-[0_10px_16px_rgba(0,0,0,0.72)]"
                     />
 
                     <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-8 py-6 sm:py-8 space-y-5 flex-1">
