@@ -1,5 +1,6 @@
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { LandingLang, LandingMode, LandingTime, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import type { SharedPageProps } from '@/types/auth';
 
 export interface NavbarProps {
     mode: LandingMode;
@@ -22,10 +23,12 @@ export function Navbar({
     activeSection,
     onNavigate,
 }: NavbarProps) {
+    const { auth } = usePage<SharedPageProps>().props;
     const isNight = timeMode === 'night';
     const modeLabel = pickText(landingContent.nav.modeToggle, mode, lang);
     const timeLabel = pickText(isNight ? landingContent.nav.toSunset : landingContent.nav.toNight, mode, lang);
     const loginLabel = pickText(landingContent.nav.login, mode, lang);
+    const logoutLabel = lang === 'en' ? 'Sign Out' : 'Keluar';
 
     return (
         <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.58)] to-transparent">
@@ -138,22 +141,60 @@ export function Navbar({
                     </span>
                 </button>
 
-                <Link
-                    href="/login"
-                    aria-label={loginLabel}
-                    className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
-                >
-                    <img
-                        src="/landing/ui/nav-login.webp"
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        className="h-full w-full object-contain pointer-events-none select-none"
-                    />
-                    <span role="tooltip" className="wood-tooltip">
-                        {loginLabel}
-                    </span>
-                </Link>
+                {auth?.user ? (
+                    <>
+                        <Link
+                            href="/dashboard"
+                            aria-label="Dashboard"
+                            className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                        >
+                            <img
+                                src="/landing/ui/nav-login.webp"
+                                alt=""
+                                aria-hidden="true"
+                                draggable={false}
+                                className="h-full w-full object-contain pointer-events-none select-none"
+                            />
+                            <span role="tooltip" className="wood-tooltip">
+                                Dashboard
+                            </span>
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => router.post('/logout')}
+                            aria-label={logoutLabel}
+                            className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                        >
+                            <img
+                                src="/landing/ui/nav-logout.webp"
+                                alt=""
+                                aria-hidden="true"
+                                draggable={false}
+                                className="h-full w-full object-contain pointer-events-none select-none"
+                            />
+                            <span role="tooltip" className="wood-tooltip">
+                                {logoutLabel}
+                            </span>
+                        </button>
+                    </>
+                ) : (
+                    <Link
+                        href="/login"
+                        aria-label={loginLabel}
+                        className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                    >
+                        <img
+                            src="/landing/ui/nav-login.webp"
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className="h-full w-full object-contain pointer-events-none select-none"
+                        />
+                        <span role="tooltip" className="wood-tooltip">
+                            {loginLabel}
+                        </span>
+                    </Link>
+                )}
             </div>
         </header>
     );

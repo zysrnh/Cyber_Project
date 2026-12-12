@@ -1,0 +1,69 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class SuperAdminSeeder extends Seeder
+{
+    /**
+     * Membuat akun awal Super Admin (Game Master) dan akun contoh per role.
+     */
+    public function run(): void
+    {
+        $accounts = [
+            [
+                'name' => 'Game Master CyberTavern',
+                'email' => 'su@cybertavern.test',
+                'role' => UserRole::SUPER_ADMIN,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Pembina SMK Negeri 1',
+                'email' => 'leader@cybertavern.test',
+                'role' => UserRole::GUILD_LEADER,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Pembina Cyberlabs',
+                'email' => 'questmaster@cybertavern.test',
+                'role' => UserRole::QUEST_MASTER,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Mentor Teknis',
+                'email' => 'trainer@cybertavern.test',
+                'role' => UserRole::TRAINER,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Penilai Utama Cyberlabs',
+                'email' => 'boss@cybertavern.test',
+                'role' => UserRole::MAIN_BOSS,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Traveler Demo',
+                'email' => 'traveler@cybertavern.test',
+                'role' => UserRole::TRAVELER,
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($accounts as $account) {
+            User::query()->updateOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => Hash::make('password'),
+                    'email_verified_at' => now(),
+                    'role' => $account['role'],
+                    'is_active' => $account['is_active'],
+                ],
+            );
+        }
+    }
+}
