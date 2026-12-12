@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
+import gsap from 'gsap';
 import { HERO_LAYERS, NIGHT_STARS, resolveHeroLayerFilterClass } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import type { SharedPageProps, UiMode } from '@/types/auth';
@@ -55,9 +56,18 @@ export const SUPER_ADMIN_TABS: DeskNavItem[] = [
 ];
 
 const STUDY_CANDLE_FLAMES = [
-    { x: 16.15, y: 32.8, size: '18%', alpha: 0.56, dur: '3.2s', delay: '0s' },
-    { x: 2.98, y: 64.29, size: '20%', alpha: 0.62, dur: '2.7s', delay: '-1.3s' },
+    { x: 16.14, y: 33.73, size: '18%', alpha: 0.56, dur: '3.2s', delay: '0s' },
+    { x: 3.24, y: 64.77, size: '20%', alpha: 0.62, dur: '2.7s', delay: '-1.3s' },
 ] as const;
+
+const SHUTTER_STAGE_MASK_STYLE = {
+    WebkitMaskImage: 'url(/landing/dashboard/shutter-stage-mask.png)',
+    maskImage: 'url(/landing/dashboard/shutter-stage-mask.png)',
+    WebkitMaskSize: '100% 100%',
+    maskSize: '100% 100%',
+    WebkitMaskRepeat: 'no-repeat',
+    maskRepeat: 'no-repeat',
+} as const;
 
 const TRANSITION_MS = 520;
 
@@ -72,8 +82,18 @@ export function DashboardLayout({
     const { auth, flash } = usePage<SharedPageProps>().props;
     const [view, setView] = useState<DashboardView>('study');
     const [phase, setPhase] = useState<TransitionPhase>('idle');
+    const [isWindowOpen, setIsWindowOpen] = useState<boolean>(true);
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
     const timerRef = useRef<number | null>(null);
+
+    // Parallax layer refs from farthest outdoor mountain vista to closest desk props
+    const vistaParallaxRef = useRef<HTMLDivElement | null>(null);
+    const wallParallaxRef = useRef<HTMLDivElement | null>(null);
+    const windowParallaxRef = useRef<HTMLDivElement | null>(null);
+    const sidePropsParallaxRef = useRef<HTMLDivElement | null>(null);
+    const deskParallaxRef = useRef<HTMLDivElement | null>(null);
+    const deskPropsParallaxRef = useRef<HTMLDivElement | null>(null);
+
     const [timeMode, setTimeMode] = useState<'sunset' | 'night'>(() => {
         if (typeof window === 'undefined') return 'sunset';
         return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
@@ -88,6 +108,50 @@ export function DashboardLayout({
             if (timerRef.current !== null) window.clearTimeout(timerRef.current);
         };
     }, []);
+
+    // 6-Layer Mouse Parallax across Study View
+    useEffect(() => {
+        if (view !== 'study' || phase !== 'idle') return;
+        if (typeof window === 'undefined') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.matchMedia('(hover: none)').matches) return;
+
+        const layers: Array<{ el: HTMLDivElement | null; factor: number }> = [
+            { el: vistaParallaxRef.current, factor: -0.35 },
+            { el: wallParallaxRef.current, factor: 0.2 },
+            { el: windowParallaxRef.current, factor: 0.3 },
+            { el: sidePropsParallaxRef.current, factor: 0.5 },
+            { el: deskParallaxRef.current, factor: 0.78 },
+            { el: deskPropsParallaxRef.current, factor: 1.0 },
+        ];
+
+        const setters = layers
+            .filter((item): item is { el: HTMLDivElement; factor: number } => item.el !== null)
+            .map((item) => ({
+                factor: item.factor,
+                xTo: gsap.quickTo(item.el, 'x', { duration: 0.75, ease: 'power3.out' }),
+                yTo: gsap.quickTo(item.el, 'y', { duration: 0.75, ease: 'power3.out' }),
+            }));
+
+        if (setters.length === 0) return;
+
+        const maxShiftX = 22;
+        const maxShiftY = 12;
+
+        const handleMouseMove = (event: MouseEvent) => {
+            const normX = event.clientX / window.innerWidth - 0.5;
+            const normY = event.clientY / window.innerHeight - 0.5;
+            setters.forEach((setter) => {
+                setter.xTo(normX * maxShiftX * setter.factor);
+                setter.yTo(normY * maxShiftY * setter.factor);
+            });
+        };
+
+        window.addEventListener('mousemove', handleMouseMove, { passive: true });
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+        };
+    }, [view, phase]);
 
     const user = auth.user;
     const isNight = timeMode === 'night';
@@ -105,6 +169,17 @@ export function DashboardLayout({
 
     const toggleTime = () => {
         setTimeMode((prev) => (prev === 'sunset' ? 'night' : 'sunset'));
+    };
+
+    const toggleWindowShutters = () => {
+        setIsWindowOpen((prev) => !prev);
+    };
+
+    const handleShutterKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleWindowShutters();
+        }
     };
 
     const clearPendingTimer = () => {
@@ -290,11 +365,12 @@ export function DashboardLayout({
               ? 'relative min-h-screen w-full desk-stage-exit'
               : 'relative min-h-screen w-full';
 
+    const shutterLabel = isWindowOpen ? 'Tutup daun jendela' : 'Buka daun jendela';
+
     return (
         <div className="min-h-screen w-full overflow-x-clip bg-[#160D09] text-[#F5EFE6] font-sans">
             {/* ====================================================================
                 VIEW 2: WORK DESK (table-clean.webp + Parchment Papers)
-                Mounted behind/under Study during zoom-to-desk crossfade
                ==================================================================== */}
             {showDeskLayer && (
                 <div
@@ -314,15 +390,29 @@ export function DashboardLayout({
                     <div className="sticky top-0 z-40 border-b-2 border-[#462918] bg-[#21130D]/95 shadow-[0_6px_18px_rgba(8,4,2,0.75)]">
                         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 py-2.5">
                             <div className="hidden lg:flex items-center gap-2 shrink-0">
-                                <WoodButton variant="icon" icon="prev" iconSize="sm" aria-label="Kembali ke Ruang Studi" onClick={returnToStudy} />
-                                <nav aria-label="Navigasi Meja Dashboard" className="flex flex-wrap items-center gap-2">
+                                <WoodButton
+                                    variant="icon"
+                                    icon="prev"
+                                    iconSize="sm"
+                                    aria-label="Kembali ke Ruang Studi"
+                                    onClick={returnToStudy}
+                                />
+                                <nav
+                                    aria-label="Navigasi Meja Dashboard"
+                                    className="flex flex-wrap items-center gap-2"
+                                >
                                     {renderDeskTabs(true)}
                                 </nav>
                             </div>
 
-                            {/* Tablet/Mobile left controls */}
                             <div className="flex lg:hidden items-center gap-2">
-                                <WoodButton variant="icon" icon="prev" iconSize="sm" aria-label="Kembali ke Ruang Studi" onClick={returnToStudy} />
+                                <WoodButton
+                                    variant="icon"
+                                    icon="prev"
+                                    iconSize="sm"
+                                    aria-label="Kembali ke Ruang Studi"
+                                    onClick={returnToStudy}
+                                />
                                 <WoodButton
                                     variant="icon"
                                     icon={mobileTabsOpen ? 'close' : 'menu'}
@@ -396,7 +486,7 @@ export function DashboardLayout({
             )}
 
             {/* ====================================================================
-                VIEW 1: FULL-SCREEN 100svh STUDY ROOM + OPEN MOUNTAIN WINDOW
+                VIEW 1: FULL-SCREEN 100svh STUDY ROOM (6-Layer Parallax + Shutters)
                ==================================================================== */}
             {showStudyLayer && (
                 <header
@@ -404,105 +494,284 @@ export function DashboardLayout({
                         isNight ? 'landing-night' : ''
                     }`}
                 >
-                    {/* Full-bleed 16:9 Stage locked so window cutout & mountain vista align 1:1 */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full overflow-hidden select-none"
-                    >
-                        {/* Live Hero Valley Vista behind arched window */}
+                    {/* 16:9 Stage with subtle 1.05x overscan so parallax never exposes edges */}
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full scale-[1.055] overflow-hidden select-none">
+                        {/* LAYER 0: Farthest Outdoor Valley Vista inside arched window */}
                         <div
-                            className="absolute overflow-hidden"
-                            style={{
-                                left: '35%',
-                                top: '19%',
-                                width: '30%',
-                                height: '51%',
-                            }}
+                            ref={vistaParallaxRef}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 will-change-transform"
                         >
-                            {HERO_LAYERS.map((layer) => (
-                                <img
-                                    key={layer.key}
-                                    src={layer.src}
-                                    alt=""
-                                    loading="eager"
-                                    decoding="sync"
-                                    draggable={false}
-                                    className={`absolute inset-0 h-full w-full object-cover object-center ${resolveHeroLayerFilterClass(layer.key)}`}
-                                />
-                            ))}
-
                             <div
-                                className={`absolute inset-0 transition-opacity duration-700 ${
-                                    isNight ? 'opacity-100' : 'opacity-0'
-                                }`}
+                                className="absolute overflow-hidden"
+                                style={{
+                                    left: '35%',
+                                    top: '19%',
+                                    width: '30%',
+                                    height: '51%',
+                                }}
                             >
-                                {NIGHT_STARS.slice(0, 14).map((star, idx) => (
-                                    <span
-                                        key={idx}
-                                        className="hero-night-star absolute rounded-full bg-[#FFF8E4]"
-                                        style={{
-                                            left: star.left,
-                                            top: star.top,
-                                            width: `${star.size}px`,
-                                            height: `${star.size}px`,
-                                            animationDelay: star.delay,
-                                            animationDuration: star.dur,
-                                        }}
+                                {HERO_LAYERS.map((layer) => (
+                                    <img
+                                        key={layer.key}
+                                        src={layer.src}
+                                        alt=""
+                                        loading="eager"
+                                        decoding="sync"
+                                        draggable={false}
+                                        className={`absolute inset-0 h-full w-full object-cover object-center ${resolveHeroLayerFilterClass(layer.key)}`}
                                     />
                                 ))}
-                                <span
-                                    className="absolute right-[22%] top-[18%] h-6 w-6 rounded-full"
-                                    style={{
-                                        boxShadow: 'inset -6px -2px 0 0 #F9EAC3',
-                                        filter: 'drop-shadow(0 0 8px rgba(246,227,176,0.5))',
-                                    }}
-                                />
+
+                                <div
+                                    className={`absolute inset-0 transition-opacity duration-700 ${
+                                        isNight ? 'opacity-100' : 'opacity-0'
+                                    }`}
+                                >
+                                    {NIGHT_STARS.slice(0, 14).map((star, idx) => (
+                                        <span
+                                            key={idx}
+                                            className="hero-night-star absolute rounded-full bg-[#FFF8E4]"
+                                            style={{
+                                                left: star.left,
+                                                top: star.top,
+                                                width: `${star.size}px`,
+                                                height: `${star.size}px`,
+                                                animationDelay: star.delay,
+                                                animationDuration: star.dur,
+                                            }}
+                                        />
+                                    ))}
+                                    <span
+                                        className="absolute right-[22%] top-[18%] h-6 w-6 rounded-full"
+                                        style={{
+                                            boxShadow: 'inset -6px -2px 0 0 #F9EAC3',
+                                            filter: 'drop-shadow(0 0 8px rgba(246,227,176,0.5))',
+                                        }}
+                                    />
+                                </div>
                             </div>
                         </div>
 
-                        {/* Chroma-keyed Red-Brick Study Room & Oak Desk */}
-                        <img
-                            src="/landing/dashboard/study-window.webp"
-                            alt=""
-                            loading="eager"
-                            decoding="sync"
-                            draggable={false}
-                            className={`absolute inset-0 h-full w-full object-cover ${
-                                isNight ? 'study-room-night' : 'study-room-day'
-                            }`}
-                        />
+                        {/* LAYER 1: Stone Brick Wall with arched window cutout */}
+                        <div
+                            ref={wallParallaxRef}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 z-[10] will-change-transform"
+                        >
+                            <img
+                                src="/landing/dashboard/study-wall.webp"
+                                alt=""
+                                loading="eager"
+                                decoding="sync"
+                                draggable={false}
+                                className={`h-full w-full object-cover ${
+                                    isNight ? 'study-room-night' : 'study-room-day'
+                                }`}
+                            />
+                        </div>
 
-                        {/* Living Candle Flame Glows */}
-                        {STUDY_CANDLE_FLAMES.map((flame) => (
+                        {/* LAYER 2: Interactive 3D Window Shutters + Static Wooden Frame & Sill */}
+                        <div
+                            ref={windowParallaxRef}
+                            className="absolute inset-0 z-[15] will-change-transform"
+                        >
+                            {/* Clipped Shutter Stage: open outside hinges, neatly tucked inside arch when closed */}
                             <div
-                                key={flame.x}
-                                className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                                className="absolute inset-0"
                                 style={{
-                                    left: `${flame.x}%`,
-                                    top: `${flame.y}%`,
-                                    width: flame.size,
+                                    perspective: '1400px',
+                                    ...SHUTTER_STAGE_MASK_STYLE,
                                 }}
                             >
+                                {/* Left Shutter Leaf */}
                                 <div
-                                    className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={!isWindowOpen}
+                                    aria-label={shutterLabel}
+                                    onClick={toggleWindowShutters}
+                                    onKeyDown={handleShutterKeyDown}
+                                    className="group absolute cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A85A]"
                                     style={{
-                                        opacity: isNight
-                                            ? Math.min(0.95, flame.alpha + 0.25)
-                                            : flame.alpha,
-                                        background:
-                                            'radial-gradient(circle, rgba(255, 224, 150, 0.72) 0%, rgba(226, 138, 62, 0.34) 36%, rgba(212, 148, 72, 0.1) 60%, transparent 76%)',
-                                        animationDuration: flame.dur,
-                                        animationDelay: flame.delay,
+                                        left: '24.485%',
+                                        top: '16.732%',
+                                        width: '10.478%',
+                                        height: '56.144%',
+                                        perspective: '1200px',
                                     }}
-                                />
+                                >
+                                    <img
+                                        src="/landing/dashboard/shutter-left.webp"
+                                        alt=""
+                                        loading="eager"
+                                        decoding="sync"
+                                        draggable={false}
+                                        className="block h-full w-full select-none transition-all duration-[820ms] ease-[cubic-bezier(0.32,0.08,0.24,1)] motion-reduce:transition-none group-hover:brightness-110"
+                                        style={{
+                                            transformOrigin: 'right center',
+                                            transform: isWindowOpen
+                                                ? 'rotateY(0deg) scaleX(1)'
+                                                : 'rotateY(180deg) scaleX(1.48)',
+                                            filter: isWindowOpen
+                                                ? isNight
+                                                    ? 'brightness(0.76)'
+                                                    : 'brightness(1)'
+                                                : 'brightness(0.84)',
+                                        }}
+                                    />
+                                </div>
+
+                                {/* Right Shutter Leaf */}
+                                <div
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={!isWindowOpen}
+                                    aria-label={shutterLabel}
+                                    onClick={toggleWindowShutters}
+                                    onKeyDown={handleShutterKeyDown}
+                                    className="group absolute cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A85A]"
+                                    style={{
+                                        left: '65.037%',
+                                        top: '16.732%',
+                                        width: '10.441%',
+                                        height: '55.752%',
+                                        perspective: '1200px',
+                                    }}
+                                >
+                                    <img
+                                        src="/landing/dashboard/shutter-right.webp"
+                                        alt=""
+                                        loading="eager"
+                                        decoding="sync"
+                                        draggable={false}
+                                        className="block h-full w-full select-none transition-all duration-[820ms] ease-[cubic-bezier(0.32,0.08,0.24,1)] motion-reduce:transition-none group-hover:brightness-110"
+                                        style={{
+                                            transformOrigin: 'left center',
+                                            transform: isWindowOpen
+                                                ? 'rotateY(0deg) scaleX(1)'
+                                                : 'rotateY(-180deg) scaleX(1.48)',
+                                            filter: isWindowOpen
+                                                ? isNight
+                                                    ? 'brightness(0.76)'
+                                                    : 'brightness(1)'
+                                                : 'brightness(0.84)',
+                                        }}
+                                    />
+                                </div>
                             </div>
-                        ))}
+
+                            {/* Window Arch Frame & Sill in front of shutters */}
+                            <img
+                                src="/landing/dashboard/study-window-frame.webp"
+                                alt=""
+                                aria-hidden="true"
+                                loading="eager"
+                                decoding="sync"
+                                draggable={false}
+                                className={`pointer-events-none absolute inset-0 h-full w-full object-cover select-none ${
+                                    isNight ? 'study-room-night' : 'study-room-day'
+                                }`}
+                            />
+                        </div>
+
+                        {/* LAYER 3: Shields, Candles + Flickering Glows, Scrolls & Bookshelf */}
+                        <div
+                            ref={sidePropsParallaxRef}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 z-[20] will-change-transform"
+                        >
+                            <img
+                                src="/landing/dashboard/study-side-props.webp"
+                                alt=""
+                                loading="eager"
+                                decoding="sync"
+                                draggable={false}
+                                className={`h-full w-full object-cover ${
+                                    isNight ? 'study-room-night' : 'study-room-day'
+                                }`}
+                            />
+
+                            {STUDY_CANDLE_FLAMES.map((flame) => (
+                                <div
+                                    key={flame.x}
+                                    className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                                    style={{
+                                        left: `${flame.x}%`,
+                                        top: `${flame.y}%`,
+                                        width: flame.size,
+                                    }}
+                                >
+                                    <div
+                                        className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                        style={{
+                                            opacity:
+                                                isNight || !isWindowOpen
+                                                    ? Math.min(0.95, flame.alpha + 0.28)
+                                                    : flame.alpha,
+                                            background:
+                                                'radial-gradient(circle, rgba(255, 224, 150, 0.72) 0%, rgba(226, 138, 62, 0.34) 36%, rgba(212, 148, 72, 0.1) 60%, transparent 76%)',
+                                            animationDuration: flame.dur,
+                                            animationDelay: flame.delay,
+                                        }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* LAYER 4: Foreground Oak Game Master Desk */}
+                        <div
+                            ref={deskParallaxRef}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 z-[24] will-change-transform"
+                        >
+                            <img
+                                src="/landing/dashboard/study-desk.webp"
+                                alt=""
+                                loading="eager"
+                                decoding="sync"
+                                draggable={false}
+                                className={`h-full w-full object-cover ${
+                                    isNight ? 'study-room-night' : 'study-room-day'
+                                }`}
+                            />
+                        </div>
+
+                        {/* LAYER 5: Closest Foreground Desk Props (Quill, Inkwell, Hourglass, Book) */}
+                        <div
+                            ref={deskPropsParallaxRef}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 z-[26] will-change-transform"
+                        >
+                            <img
+                                src="/landing/dashboard/study-desk-props.webp"
+                                alt=""
+                                loading="eager"
+                                decoding="sync"
+                                draggable={false}
+                                className={`h-full w-full object-cover ${
+                                    isNight ? 'study-room-night' : 'study-room-day'
+                                }`}
+                            />
+                        </div>
                     </div>
 
-                    {/* Top & bottom scrims for crisp text readability */}
+                    {/* Cozy warm interior dim when window shutters are closed */}
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24"
+                        className={`pointer-events-none absolute inset-0 z-[27] transition-opacity duration-700 ${
+                            isWindowOpen ? 'opacity-0' : 'opacity-100'
+                        }`}
+                        style={{
+                            background:
+                                'radial-gradient(circle at 12% 45%, rgba(24, 13, 8, 0.08) 0%, rgba(12, 7, 5, 0.32) 72%)',
+                        }}
+                    />
+
+                    {/* Top & bottom scrims */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 z-[28] h-24"
                         style={{
                             background:
                                 'linear-gradient(to bottom, rgba(16, 9, 6, 0.72) 0%, rgba(16, 9, 6, 0.34) 55%, transparent 100%)',
@@ -510,7 +779,7 @@ export function DashboardLayout({
                     />
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-36"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-[28] h-36"
                         style={{
                             background:
                                 'linear-gradient(to top, rgba(18, 10, 6, 0.85) 0%, rgba(18, 10, 6, 0.38) 55%, transparent 100%)',
@@ -518,8 +787,8 @@ export function DashboardLayout({
                     />
 
                     {/* Top Floating Bar */}
-                    <div className="absolute inset-x-0 top-0 z-30 h-[72px] px-4 sm:px-8 md:px-12 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[72px] px-4 sm:px-8 md:px-12 flex items-center justify-between gap-2">
+                        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <Link
                                 href="/"
                                 className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.85)]"
@@ -533,7 +802,7 @@ export function DashboardLayout({
                             )}
                         </div>
 
-                        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                             {user && (
                                 <div className="hidden md:flex flex-col items-end mr-1 rounded-[3px] border border-[#4A3123]/80 bg-[#18100C]/85 px-2.5 py-1 leading-tight">
                                     <span className="text-[11px] font-semibold text-[#F5EFE6]">
@@ -548,8 +817,8 @@ export function DashboardLayout({
                     </div>
 
                     {/* Foreground Oak Desk Action Bar inside Full-Screen Study Room */}
-                    <div className="absolute inset-x-0 bottom-6 sm:bottom-9 z-30 flex flex-col items-center gap-3.5 px-4">
-                        <div className="rounded-[4px] border border-[#D9A85A]/55 bg-[#19100B]/88 px-5 py-2 text-center shadow-[0_6px_18px_rgba(8,4,2,0.8)]">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-9 z-30 flex flex-col items-center gap-3.5 px-4">
+                        <div className="pointer-events-auto rounded-[4px] border border-[#D9A85A]/55 bg-[#19100B]/88 px-5 py-2 text-center shadow-[0_6px_18px_rgba(8,4,2,0.8)]">
                             <p className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9A85A]">
                                 {mode === 'rpg'
                                     ? 'Ruang Studi Lantai Dua CyberTavern'
@@ -560,15 +829,14 @@ export function DashboardLayout({
                             </h1>
                         </div>
 
-                        {/* Single row of Wooden Buttons -> Zoom straight into the Work Desk */}
                         <nav
                             aria-label="Pilih Gulungan Meja"
-                            className="hidden md:flex flex-wrap items-center justify-center gap-2.5"
+                            className="pointer-events-auto hidden md:flex flex-wrap items-center justify-center gap-2.5"
                         >
                             {renderDeskTabs(false)}
                         </nav>
 
-                        <div className="flex md:hidden items-center justify-center">
+                        <div className="pointer-events-auto flex md:hidden items-center justify-center">
                             <WoodButton
                                 variant="primary"
                                 onClick={() => enterDesk(activeKey)}
