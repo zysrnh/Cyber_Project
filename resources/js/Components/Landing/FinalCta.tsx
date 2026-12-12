@@ -111,6 +111,14 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                 className="relative w-full overflow-hidden [container-type:inline-size]"
                 style={{ aspectRatio: SCENE.aspectRatio }}
             >
+                <div
+                    className="absolute inset-0 motion-reduce:transform-none motion-reduce:transition-none"
+                    style={{
+                        transformOrigin: '50% 56%',
+                        transform: open ? 'scale(1.16)' : 'scale(1)',
+                        transition: 'transform 1.15s cubic-bezier(.42, .05, .2, 1)',
+                    }}
+                >
                 {/* 1. BASE: one complete facade picture, never cropped or zoomed */}
                 <img
                     src="/landing/door/facade.webp"
@@ -174,6 +182,15 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                         ...MASK_STYLE,
                     }}
                 >
+                    {/* Gambar 1: Warm 2-floor tavern interior revealed behind opening door */}
+                    <img
+                        src="/landing/door/door-interior.webp"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 block h-full w-full object-cover object-center select-none"
+                    />
                     <img
                         src="/landing/door/door.webp"
                         alt=""
@@ -235,6 +252,7 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                             'linear-gradient(to top, rgba(12, 8, 8, 0.62) 0%, transparent 100%)',
                     }}
                 />
+                </div>
 
                 {/* 5. MULAI button over the cobblestones (tablet and desktop) */}
                 <div
