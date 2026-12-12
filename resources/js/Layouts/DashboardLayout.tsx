@@ -125,6 +125,21 @@ const DESK_STAGE_PROPS: DeskStagePropConfig[] = [
     },
 ];
 
+interface StudyHotspotConfig {
+    key: AdminTabKey;
+    layer: 'sideProps' | 'deskProps';
+    left: string;
+    top: string;
+}
+
+const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
+    { key: 'guilds', layer: 'sideProps', left: '9.2%', top: '70.5%' },
+    { key: 'accounts', layer: 'sideProps', left: '90.2%', top: '36.5%' },
+    { key: 'dataset', layer: 'sideProps', left: '90.2%', top: '57.5%' },
+    { key: 'tokens', layer: 'deskProps', left: '17.8%', top: '85.5%' },
+    { key: 'overview', layer: 'deskProps', left: '84.5%', top: '86.5%' },
+];
+
 const DESK_PROP_DROP_SHADOW = 'drop-shadow(0 8px 12px rgba(0, 0, 0, 0.62))';
 
 export function DashboardLayout({
@@ -396,6 +411,61 @@ export function DashboardLayout({
         </>
     );
 
+    const renderTopNavLinks = (showActiveStar: boolean) =>
+        navItems.map((item) => {
+            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
+            const isActive = showActiveStar && activeKey === item.key;
+
+            return (
+                <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => enterDesk(item.key)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 cursor-pointer whitespace-nowrap drop-shadow-[0_1px_4px_rgba(12,6,4,0.75)] ${
+                        isActive
+                            ? 'text-[#F6E3B0]'
+                            : 'text-[#FFF8F1]/82 hover:text-[#F6E3B0]'
+                    }`}
+                >
+                    {label}
+                    {isActive && (
+                        <img
+                            src="/landing/ui/nav-active-star.webp"
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className="pointer-events-none select-none absolute -bottom-3.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 drop-shadow-[0_0_6px_rgba(246,227,176,0.5)]"
+                        />
+                    )}
+                </button>
+            );
+        });
+
+    const renderStudyHotspots = (layer: StudyHotspotConfig['layer']) =>
+        STUDY_OBJECT_HOTSPOTS.filter((spot) => spot.layer === layer).map((spot) => {
+            const item = navItems.find((nav) => nav.key === spot.key);
+            if (!item) return null;
+            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
+
+            return (
+                <div
+                    key={spot.key}
+                    className="pointer-events-auto hidden md:block absolute -translate-x-1/2 -translate-y-1/2 z-20"
+                    style={{ left: spot.left, top: spot.top }}
+                >
+                    <div className="scale-[0.84] xl:scale-[0.94] transition-transform duration-200 hover:scale-[0.92] xl:hover:scale-100 drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]">
+                        <WoodButton
+                            variant="compact"
+                            onClick={() => enterDesk(item.key)}
+                        >
+                            {label}
+                        </WoodButton>
+                    </div>
+                </div>
+            );
+        });
+
     const renderDeskTabs = (showActiveStar: boolean) =>
         navItems.map((item) => {
             const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
@@ -514,10 +584,10 @@ export function DashboardLayout({
                         ))}
                     </div>
 
-                    {/* Single clean wooden desk navigation header */}
-                    <div className="sticky top-0 z-40 border-b-2 border-[#462918] bg-[#21130D]/95 shadow-[0_6px_18px_rgba(8,4,2,0.75)]">
-                        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 py-2.5">
-                            <div className="hidden lg:flex items-center gap-2 shrink-0">
+                    {/* Single clean wooden desk navigation header aligned with Landing Navbar */}
+                    <div className="sticky top-0 z-40 h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/90 backdrop-blur-[2px] shadow-[0_6px_18px_rgba(8,4,2,0.72)]">
+                        <div className="h-full px-4 sm:px-8 md:px-12 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
                                 <WoodButton
                                     variant="icon"
                                     icon="prev"
@@ -525,41 +595,42 @@ export function DashboardLayout({
                                     aria-label="Kembali ke Ruang Studi"
                                     onClick={returnToStudy}
                                 />
+                                <Link
+                                    href="/"
+                                    className="hidden sm:inline-block font-cinzel text-[16px] md:text-[20px] font-bold uppercase tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.7)]"
+                                >
+                                    CyberTavern
+                                </Link>
+                                <div className="lg:hidden">
+                                    <WoodButton
+                                        variant="icon"
+                                        icon={mobileTabsOpen ? 'close' : 'menu'}
+                                        iconSize="sm"
+                                        aria-label={mobileTabsOpen ? 'Tutup menu' : 'Buka menu'}
+                                        aria-expanded={mobileTabsOpen}
+                                        onClick={() => setMobileTabsOpen((prev) => !prev)}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 md:gap-6 lg:gap-8 shrink-0">
                                 <nav
                                     aria-label="Navigasi Meja Dashboard"
-                                    className="flex flex-wrap items-center gap-2"
+                                    className="hidden lg:flex items-center lg:gap-6 xl:gap-8"
                                 >
-                                    {renderDeskTabs(true)}
+                                    {renderTopNavLinks(true)}
                                 </nav>
-                            </div>
 
-                            <div className="flex lg:hidden items-center gap-2">
-                                <WoodButton
-                                    variant="icon"
-                                    icon="prev"
-                                    iconSize="sm"
-                                    aria-label="Kembali ke Ruang Studi"
-                                    onClick={returnToStudy}
-                                />
-                                <WoodButton
-                                    variant="icon"
-                                    icon={mobileTabsOpen ? 'close' : 'menu'}
-                                    iconSize="sm"
-                                    aria-label={mobileTabsOpen ? 'Tutup menu' : 'Buka menu'}
-                                    aria-expanded={mobileTabsOpen}
-                                    onClick={() => setMobileTabsOpen((prev) => !prev)}
-                                />
-                            </div>
-
-                            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                                {renderUtilityButtons()}
+                                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                    {renderUtilityButtons()}
+                                </div>
                             </div>
                         </div>
 
                         {mobileTabsOpen && (
                             <nav
                                 aria-label="Menu Mobile Meja Kerja"
-                                className="lg:hidden border-t border-[#3E2416] bg-[#190F0A] px-4 py-3 flex flex-wrap gap-2"
+                                className="lg:hidden border-t border-[#3E2416] bg-[#190F0A]/95 px-4 py-3 flex flex-wrap gap-2"
                             >
                                 {renderDeskTabs(true)}
                             </nav>
@@ -780,15 +851,15 @@ export function DashboardLayout({
                             />
                         </div>
 
-                        {/* LAYER 3: Shields, Candles + Flickering Glows, Scrolls & Bookshelf */}
+                        {/* LAYER 3: Shields, Candles + Flickering Glows, Scrolls & Bookshelf + Diegetic Hotspots */}
                         <div
                             ref={sidePropsParallaxRef}
-                            aria-hidden="true"
                             className="pointer-events-none absolute inset-0 z-[20] will-change-transform"
                         >
                             <img
                                 src="/landing/dashboard/study-side-props.webp"
                                 alt=""
+                                aria-hidden="true"
                                 loading="eager"
                                 decoding="sync"
                                 draggable={false}
@@ -800,6 +871,7 @@ export function DashboardLayout({
                             {STUDY_CANDLE_FLAMES.map((flame) => (
                                 <div
                                     key={flame.x}
+                                    aria-hidden="true"
                                     className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
                                     style={{
                                         left: `${flame.x}%`,
@@ -822,6 +894,8 @@ export function DashboardLayout({
                                     />
                                 </div>
                             ))}
+
+                            {renderStudyHotspots('sideProps')}
                         </div>
 
                         {/* LAYER 4: Foreground Oak Game Master Desk */}
@@ -842,15 +916,15 @@ export function DashboardLayout({
                             />
                         </div>
 
-                        {/* LAYER 5: Closest Foreground Desk Props (Quill, Inkwell, Hourglass, Book) */}
+                        {/* LAYER 5: Closest Foreground Desk Props (Quill, Inkwell, Hourglass, Book) + Diegetic Hotspots */}
                         <div
                             ref={deskPropsParallaxRef}
-                            aria-hidden="true"
                             className="pointer-events-none absolute inset-0 z-[26] will-change-transform"
                         >
                             <img
                                 src="/landing/dashboard/study-desk-props.webp"
                                 alt=""
+                                aria-hidden="true"
                                 loading="eager"
                                 decoding="sync"
                                 draggable={false}
@@ -858,6 +932,8 @@ export function DashboardLayout({
                                     isNight ? 'study-room-night' : 'study-room-day'
                                 }`}
                             />
+
+                            {renderStudyHotspots('deskProps')}
                         </div>
                     </div>
 
@@ -884,46 +960,47 @@ export function DashboardLayout({
                     />
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 z-[28] h-36"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-[28] h-20"
                         style={{
                             background:
-                                'linear-gradient(to top, rgba(18, 10, 6, 0.85) 0%, rgba(18, 10, 6, 0.38) 55%, transparent 100%)',
+                                'linear-gradient(to top, rgba(18, 10, 6, 0.52) 0%, rgba(18, 10, 6, 0.2) 55%, transparent 100%)',
                         }}
                     />
 
-                    {/* Top Floating Bar */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[72px] px-4 sm:px-8 md:px-12 flex items-center justify-between gap-2">
+                    {/* Top Floating Bar aligned with Landing Navbar */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.58)] to-transparent">
                         <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <Link
                                 href="/"
-                                className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.85)]"
+                                className="font-cinzel text-[14px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.65)]"
                             >
                                 CyberTavern
                             </Link>
                         </div>
 
-                        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                            {renderUtilityButtons()}
+                        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
+                            <nav
+                                aria-label="Pilih Gulungan Ruang Studi"
+                                className="hidden lg:flex items-center lg:gap-6 xl:gap-8"
+                            >
+                                {renderTopNavLinks(false)}
+                            </nav>
+
+                            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                                {renderUtilityButtons()}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Foreground Oak Desk Action Bar inside Full-Screen Study Room */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-9 z-30 flex flex-col items-center gap-3.5 px-4">
-                        <h1 className="sr-only">{title}</h1>
-
-                        <nav
-                            aria-label="Pilih Gulungan Meja"
-                            className="pointer-events-auto hidden md:flex flex-wrap items-center justify-center gap-2.5"
-                        >
-                            {renderDeskTabs(false)}
-                        </nav>
-
-                        <div className="pointer-events-auto flex md:hidden items-center justify-center">
+                    {/* Accessible heading + Mobile-only CTA (Desktop uses diegetic object buttons) */}
+                    <h1 className="sr-only">{title}</h1>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-6 z-30 flex md:hidden items-center justify-center px-4">
+                        <div className="pointer-events-auto">
                             <WoodButton
                                 variant="primary"
                                 onClick={() => enterDesk(activeKey)}
                             >
-                                {mode === 'rpg' ? 'Buka Meja Kerja' : 'Buka Panel Kerja'}
+                                {mode === 'rpg' ? 'Buka Buku Besar' : 'Buka Panel Kerja'}
                             </WoodButton>
                         </div>
                     </div>
