@@ -29,6 +29,15 @@ type FlipDirection = 'next' | 'prev' | null;
 const FLIP_SWAP_MS = 250;
 const FLIP_TOTAL_MS = 580;
 
+/** Pixel-measured coordinates of the 5 painted right-edge parchment tabs on gmt-book-cover.webp */
+const BOOKMARK_TAB_SLOTS = [
+    { left: '94.3%', width: '5.0%', top: '17.5%', height: '9.2%' },
+    { left: '94.3%', width: '4.8%', top: '30.5%', height: '9.0%' },
+    { left: '94.3%', width: '4.9%', top: '43.6%', height: '9.2%' },
+    { left: '94.5%', width: '4.7%', top: '57.0%', height: '9.3%' },
+    { left: '94.5%', width: '4.8%', top: '70.1%', height: '9.2%' },
+] as const;
+
 /**
  * Reusable 3D page-turning leather Grimoire built from the pixel-aligned GMT Par layers:
  * gmt-book-cover.webp (no ribbon) + gmt-book-left.webp + gmt-book-right.webp + gmt-page-leaf.webp.
@@ -178,14 +187,12 @@ export function FantasyGrimoireBook({
                         }}
                     />
 
-                    {/* Interactive Right-Edge Bookmarks aligned 1:1 with the 5 painted tabs on gmt-book-cover.webp */}
+                    {/* Interactive Right-Edge Bookmarks positioned 1:1 on the exact measured paper tabs (no boxy borders) */}
                     {bookmarks.length > 0 && (
-                        <div className="hidden lg:grid grid-rows-5 gap-[2.6%] absolute right-[0.3%] top-[20.4%] w-[5.4%] h-[61.2%] z-30">
-                            {Array.from({ length: 5 }).map((_, slotIdx) => {
-                                const tab = bookmarks[slotIdx];
-                                if (!tab) {
-                                    return <div key={`empty-slot-${slotIdx}`} aria-hidden="true" />;
-                                }
+                        <div className="hidden lg:block">
+                            {bookmarks.slice(0, 5).map((tab, slotIdx) => {
+                                const slot = BOOKMARK_TAB_SLOTS[slotIdx];
+                                if (!slot) return null;
                                 const isActive = tab.id === activeBookmarkId;
                                 return (
                                     <button
@@ -195,17 +202,31 @@ export function FantasyGrimoireBook({
                                         title={tab.label}
                                         aria-label={tab.label}
                                         aria-pressed={isActive}
-                                        className={`group relative h-full w-full rounded-r-[3px] flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+                                        style={{
+                                            left: slot.left,
+                                            top: slot.top,
+                                            width: slot.width,
+                                            height: slot.height,
+                                        }}
+                                        className={`group absolute z-30 flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer focus:outline-none ${
                                             isActive
-                                                ? 'bg-[#6B2614]/32 ring-1 ring-[#7A2A16]/85 text-[#1D0B04] translate-x-[2px]'
-                                                : 'hover:bg-[#6B2614]/18 text-[#3D2212] hover:translate-x-[2px]'
+                                                ? 'text-[#6B1B0C] scale-105'
+                                                : 'text-[#4B2E19]/70 hover:text-[#231007] hover:scale-105'
                                         }`}
                                     >
-                                        {tab.icon}
+                                        <span className="transition-transform group-hover:scale-110">
+                                            {tab.icon}
+                                        </span>
                                         {tab.shortLabel && (
-                                            <span className="font-cinzel text-[8px] font-bold uppercase tracking-[0.06em] leading-none">
+                                            <span className="font-cinzel text-[7.5px] font-bold uppercase tracking-[0.04em] leading-none">
                                                 {tab.shortLabel}
                                             </span>
+                                        )}
+                                        {isActive && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="mt-0.5 h-1 w-4 rounded-full bg-[#6B1B0C]/85"
+                                            />
                                         )}
                                         <span
                                             role="tooltip"
