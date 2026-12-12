@@ -1802,19 +1802,65 @@
 }
 
 .manuscript-ink {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  color: #1C0E07;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.manuscript-ink p,
+.manuscript-ink li,
+.manuscript-ink span,
+.manuscript-ink label {
+  font-weight: 500;
+}
+
+.manuscript-ink .font-bold,
+.manuscript-ink strong,
+.manuscript-ink h1,
+.manuscript-ink h2,
+.manuscript-ink h3,
+.manuscript-ink .font-cinzel {
+  font-weight: 700;
+}
+
+.manuscript-ink input,
+.manuscript-ink select,
+.manuscript-ink textarea {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  color: #180B04;
+}
+
+.manuscript-ink input::placeholder,
+.manuscript-ink textarea::placeholder {
+  color: rgba(74, 43, 22, 0.72);
+  font-weight: 500;
+}
+
+.manuscript-ink .italic {
+  color: #3B2212;
+  font-weight: 500;
+}
+
+.manuscript-lore {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  color: #2B170D;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: #1B0D06;
 }
 
 .manuscript-dropcap::first-letter {
   float: left;
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 2.35rem;
+  font-size: 2.5rem;
   line-height: 0.86;
   font-weight: 700;
   color: #6B2614;
   padding-right: 0.45rem;
-  padding-top: 0.15rem;
+  padding-top: 0.14rem;
 }
 
 .manuscript-scroll::-webkit-scrollbar {

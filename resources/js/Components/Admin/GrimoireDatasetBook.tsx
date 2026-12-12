@@ -345,7 +345,7 @@ export function GrimoireDatasetBook({
                 <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
 
                 {/* Drop-cap fantasy manuscript description */}
-                <p className="manuscript-dropcap text-[15px] xl:text-[16px] leading-relaxed text-[#2B170D]">
+                <p className="manuscript-lore manuscript-dropcap">
                     {mode === 'rpg'
                         ? activeLine.descriptionRpg ||
                           'Jalur tempur pilihan bagi pengelana CyberTavern untuk menempa keahlian inti mereka.'
@@ -353,7 +353,7 @@ export function GrimoireDatasetBook({
                           'Jalur pengembangan proyek terarah sesuai minat dan tingkat kompetensi siswa.'}
                 </p>
 
-                <p className="mt-3 text-[13px] italic leading-relaxed text-[#5C3A24]">
+                <p className="mt-3 text-[13px] italic leading-relaxed text-[#3E2414]">
                     “{RANK_META[selectedRank].subtitle}”
                 </p>
 
@@ -509,7 +509,7 @@ export function GrimoireDatasetBook({
                     </span>
                 </div>
 
-                <p className="mt-4 manuscript-dropcap text-[15px] xl:text-[16px] leading-relaxed text-[#2B170D]">
+                <p className="mt-4 manuscript-lore manuscript-dropcap">
                     {activeTheme.description ||
                         'Topik proyek rekomendasi kuesioner untuk mencocokkan minat Traveler dengan tantangan nyata.'}
                 </p>
