@@ -1,19 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { KeyRound, LogIn } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
 import type { LandingMode } from '@/Pages/Landing/landingContent';
 
+type FocusedZone = 'login' | 'register' | null;
+
 export default function Enter() {
     const [mode, setMode] = useState<LandingMode>('rpg');
+    const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
     const [exiting, setExiting] = useState(false);
+
+    useEffect(() => {
+        if (!focusedZone) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setFocusedZone(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [focusedZone]);
 
     const toggleMode = () => {
         setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
     };
 
-    const navigateTo = (url: string) => {
+    const proceedTo = (url: string) => {
         setExiting(true);
         window.setTimeout(() => {
             router.visit(url);
@@ -22,82 +34,185 @@ export default function Enter() {
 
     const isRpg = mode === 'rpg';
 
+    const spotlightStyle =
+        focusedZone === 'login'
+            ? {
+                  background:
+                      'radial-gradient(ellipse 36% 48% at 20% 74%, rgba(255, 206, 128, 0.12) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)',
+              }
+            : focusedZone === 'register'
+              ? {
+                    background:
+                        'radial-gradient(ellipse 38% 48% at 76% 68%, rgba(255, 206, 128, 0.12) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)',
+                }
+              : undefined;
+
     return (
         <>
-            <Head title={isRpg ? 'Gerbang CyberTavern' : 'Pilih Akses CyberTavern'} />
+            <Head title={isRpg ? 'Aula CyberTavern' : 'Pilih Akses CyberTavern'} />
 
-            <SceneLayout mode={mode} onToggleMode={toggleMode} exiting={exiting}>
-                <section
-                    aria-label="Pilihan Masuk atau Daftar CyberTavern"
-                    className="scene-card-enter w-full max-w-[430px] p-8 rounded-[8px] border border-[#D4A15A]/35 shadow-[0_24px_60px_rgba(14,8,5,0.68)] backdrop-blur-[8px] text-center"
-                    style={{ backgroundColor: 'rgba(26, 16, 12, 0.88)' }}
+            <SceneLayout mode={mode} onToggleMode={toggleMode} exiting={exiting} fullStage>
+                <h1 className="sr-only">
+                    {isRpg ? 'Pilih Meja Masuk atau Meja Bar Daftar' : 'Pilih Masuk atau Daftar'}
+                </h1>
+
+                {/* Subtle spotlight dim overlay when user clicks Login (left seating) or Register (right bar) */}
+                <div
+                    onClick={() => setFocusedZone(null)}
+                    aria-hidden={!focusedZone}
+                    className={`fixed inset-0 z-20 transition-opacity duration-500 ${
+                        focusedZone
+                            ? 'opacity-100 pointer-events-auto cursor-pointer'
+                            : 'opacity-0 pointer-events-none'
+                    }`}
+                    style={spotlightStyle}
+                />
+
+                {/* =================================================================
+                    LEFT DIEGETIC BUTTON — TAVERN SEATING AREA (LOGIN / MASUK)
+                   ================================================================= */}
+                <div
+                    className={`fixed left-[18%] sm:left-[17%] top-[72%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                        focusedZone === 'login'
+                            ? 'z-30 scale-105'
+                            : focusedZone === 'register'
+                              ? 'z-10 opacity-35 pointer-events-none'
+                              : 'z-30'
+                    }`}
                 >
-                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#D9A85A]">
-                        {isRpg ? 'Selamat Datang di Aula Tavern' : 'Portal Akses Sistem'}
-                    </p>
-
-                    <h1 className="mt-2 font-cinzel text-2xl sm:text-[26px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
-                        CyberTavern
-                    </h1>
-
-                    <div className="my-4 flex items-center justify-center gap-3 w-full" role="separator">
-                        <span className="h-px flex-1 bg-[#D4A15A]/35" />
+                    <div className="relative flex flex-col items-center">
                         <span
-                            className="h-2 w-2 rotate-45 border border-[#D4A15A] bg-[#2B170D] shrink-0"
                             aria-hidden="true"
+                            className="pointer-events-none absolute -inset-6 rounded-full"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(246, 212, 134, 0.34) 0%, transparent 70%)',
+                                mixBlendMode: 'screen',
+                            }}
                         />
-                        <span className="h-px flex-1 bg-[#D4A15A]/35" />
+                        <WoodButton
+                            variant="primary"
+                            pulse={!focusedZone}
+                            onClick={() => setFocusedZone('login')}
+                        >
+                            {isRpg ? 'Masuk' : 'Login'}
+                        </WoodButton>
                     </div>
+                </div>
 
-                    <p className="font-sans text-[13.5px] leading-relaxed text-[#E8DDD1]">
-                        {isRpg
-                            ? 'Apakah kamu penghuni lama yang hendak kembali ke meja, atau pengelana baru yang membawa Segel Undangan?'
-                            : 'Apakah kamu sudah memiliki akun terdaftar, atau ingin mendaftar baru menggunakan kode undangan?'}
-                    </p>
+                {/* =================================================================
+                    RIGHT DIEGETIC BUTTON — TAVERN BAR COUNTER (REGISTER / DAFTAR)
+                   ================================================================= */}
+                <div
+                    className={`fixed left-[78%] sm:left-[76%] top-[67%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                        focusedZone === 'register'
+                            ? 'z-30 scale-105'
+                            : focusedZone === 'login'
+                              ? 'z-10 opacity-35 pointer-events-none'
+                              : 'z-30'
+                    }`}
+                >
+                    <div className="relative flex flex-col items-center">
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-6 rounded-full"
+                            style={{
+                                background:
+                                    'radial-gradient(circle, rgba(246, 212, 134, 0.34) 0%, transparent 70%)',
+                                mixBlendMode: 'screen',
+                            }}
+                        />
+                        <WoodButton
+                            variant="primary"
+                            pulse={!focusedZone}
+                            onClick={() => setFocusedZone('register')}
+                        >
+                            {isRpg ? 'Daftar' : 'Register'}
+                        </WoodButton>
+                    </div>
+                </div>
 
-                    <div className="mt-7 space-y-3.5">
-                        <div className="flex flex-col items-center">
-                            <WoodButton
-                                variant="primary"
-                                pulse
-                                onClick={() => navigateTo('/login')}
-                                className="w-full"
-                            >
-                                {isRpg ? 'Masuk ke Tavern' : 'Masuk (Login)'}
-                            </WoodButton>
-                            <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-[#C8B8A6]">
-                                <LogIn className="h-3 w-3 text-[#D9A85A]" />
-                                {isRpg
-                                    ? 'Sudah punya akun & kartu penghuni'
-                                    : 'Masuk dengan email dan kata sandi'}
-                            </p>
+                {/* =================================================================
+                    SPOTLIGHT EXPLANATION CALLOUT (NO HEAVY BOX — CLEAN RPG NARRATION)
+                   ================================================================= */}
+                {focusedZone && (
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className={`fixed z-40 top-1/2 -translate-y-1/2 max-w-[380px] px-5 sm:px-0 desk-paper-enter ${
+                            focusedZone === 'login'
+                                ? 'left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-[10%] text-center md:text-left'
+                                : 'left-1/2 -translate-x-1/2 md:translate-x-0 md:left-[10%] text-center md:text-left'
+                        }`}
+                    >
+                        <p className="font-cinzel text-[11px] font-bold uppercase tracking-[0.22em] text-[#D9A85A] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                            {focusedZone === 'login'
+                                ? isRpg
+                                    ? 'Meja Penghuni Tavern'
+                                    : 'Akses Pengguna Terdaftar'
+                                : isRpg
+                                  ? 'Meja Bar Pendaftaran'
+                                  : 'Pendaftaran Pengguna Baru'}
+                        </p>
+
+                        <h2 className="mt-2 font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.1em] text-[#FFF8F1] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
+                            {focusedZone === 'login'
+                                ? isRpg
+                                    ? 'Kembali ke Petualangan'
+                                    : 'Masuk ke Akun'
+                                : isRpg
+                                  ? 'Lantik Kartu Pertamamu'
+                                  : 'Daftar dengan Token'}
+                        </h2>
+
+                        <div className="my-3.5 flex items-center justify-center md:justify-start gap-3">
+                            <span className="h-[1px] w-16 bg-[#D4A15A]/70" />
+                            <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0]" />
+                            <span className="h-[1px] w-10 bg-[#D4A15A]/35" />
                         </div>
 
-                        <div className="flex items-center gap-3 py-1">
-                            <span className="h-px flex-1 bg-white/15" />
-                            <span className="font-cinzel text-[10px] uppercase tracking-[0.18em] text-[#C8B8A6]/70">
-                                atau
-                            </span>
-                            <span className="h-px flex-1 bg-white/15" />
-                        </div>
+                        <p className="font-sans text-sm leading-relaxed text-[#F5EFE6]/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                            {focusedZone === 'login'
+                                ? isRpg
+                                    ? 'Duduk kembali di mejamu. Gunakan email dan kata sandi yang telah disahkan untuk melanjutkan Quest, memantau Guild, atau mengelola CyberTavern.'
+                                    : 'Masuk menggunakan email dan kata sandi akun yang sudah terdaftar untuk membuka dashboard sesuai peranmu.'
+                                : isRpg
+                                  ? 'Hampiri meja bar dengan membawa Kode Segel Undangan (CTV-XXXX-XXXX) dari Guild Leader atau Game Master untuk mendaftarkan dirimu sebagai penghuni baru.'
+                                  : 'Siapkan Kode Token Undangan dari pembina untuk membuat akun baru yang langsung terhubung ke sekolah dan periode PKL-mu.'}
+                        </p>
 
-                        <div className="flex flex-col items-center">
+                        <div className="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
                             <WoodButton
                                 variant="secondary"
-                                onClick={() => navigateTo('/register')}
-                                className="w-full"
+                                onClick={() =>
+                                    proceedTo(focusedZone === 'login' ? '/login' : '/register')
+                                }
                             >
-                                {isRpg ? 'Daftar dengan Segel' : 'Daftar Akun Baru'}
+                                <span className="inline-flex items-center gap-1.5">
+                                    <span>
+                                        {focusedZone === 'login'
+                                            ? isRpg
+                                                ? 'Lanjut Masuk'
+                                                : 'Ke Halaman Login'
+                                            : isRpg
+                                              ? 'Lanjut Daftar'
+                                              : 'Ke Halaman Daftar'}
+                                    </span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                </span>
                             </WoodButton>
-                            <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-[#C8B8A6]">
-                                <KeyRound className="h-3 w-3 text-[#D9A85A]" />
-                                {isRpg
-                                    ? 'Bawa kode Segel Undangan dari Guild Leader'
-                                    : 'Daftar baru menggunakan kode token undangan'}
-                            </p>
+
+                            <button
+                                type="button"
+                                onClick={() => setFocusedZone(null)}
+                                className="inline-flex items-center gap-1 px-3 py-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#E8DDD1]/80 hover:text-[#F6E3B0] transition-colors cursor-pointer"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                                <span>Kembali</span>
+                            </button>
                         </div>
                     </div>
-                </section>
+                )}
             </SceneLayout>
         </>
     );

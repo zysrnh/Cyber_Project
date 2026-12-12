@@ -1,24 +1,112 @@
-import React from 'react';
-import { Link } from '@inertiajs/react';
-import { ArrowLeft, Repeat } from 'lucide-react';
-import { useParallax } from '@/hooks/useParallax';
-import { ParallaxLayer } from '@/Components/Landing/ParallaxLayer';
+import React, { useEffect, useRef } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import gsap from 'gsap';
 import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface SceneLayoutProps {
     mode: LandingMode;
     onToggleMode: () => void;
     exiting?: boolean;
+    /** When true (used by /enter), main fills the full interactive parallax stage without a right-aligned card container */
+    fullStage?: boolean;
     children: React.ReactNode;
 }
+
+interface IntavernLayerConfig {
+    key: string;
+    src: string;
+    factor: number;
+    zClass: string;
+}
+
+const INTAVERN_PARALLAX_LAYERS: IntavernLayerConfig[] = [
+    {
+        key: 'base',
+        src: '/landing/login/tavern-interior.webp',
+        factor: 0.14,
+        zClass: 'z-[1]',
+    },
+    {
+        key: 'structure',
+        src: '/landing/login/intavern-structure.webp',
+        factor: 0.3,
+        zClass: 'z-[2]',
+    },
+    {
+        key: 'mid',
+        src: '/landing/login/intavern-mid.webp',
+        factor: 0.5,
+        zClass: 'z-[3]',
+    },
+    {
+        key: 'bar',
+        src: '/landing/login/intavern-bar.webp',
+        factor: 0.78,
+        zClass: 'z-[4]',
+    },
+    {
+        key: 'seating',
+        src: '/landing/login/intavern-seating.webp',
+        factor: 1.0,
+        zClass: 'z-[5]',
+    },
+];
 
 export function SceneLayout({
     mode,
     onToggleMode,
     exiting = false,
+    fullStage = false,
     children,
 }: SceneLayoutProps) {
-    const parallax = useParallax();
+    const { url } = usePage();
+    const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.matchMedia('(hover: none)').matches) return;
+
+        const setters = INTAVERN_PARALLAX_LAYERS.map((layer, index) => {
+            const el = layerRefs.current[index];
+            if (!el) return null;
+            return {
+                factor: layer.factor,
+                xTo: gsap.quickTo(el, 'x', { duration: 0.75, ease: 'power3.out' }),
+                yTo: gsap.quickTo(el, 'y', { duration: 0.75, ease: 'power3.out' }),
+            };
+        }).filter((item): item is NonNullable<typeof item> => item !== null);
+
+        if (setters.length === 0) return;
+
+        const maxShiftX = 20;
+        const maxShiftY = 10;
+
+        const onMouseMove = (event: MouseEvent) => {
+            const normX = event.clientX / window.innerWidth - 0.5;
+            const normY = event.clientY / window.innerHeight - 0.5;
+            setters.forEach((s) => {
+                s.xTo(normX * maxShiftX * s.factor);
+                s.yTo(normY * maxShiftY * s.factor);
+            });
+        };
+
+        window.addEventListener('mousemove', onMouseMove, { passive: true });
+        return () => window.removeEventListener('mousemove', onMouseMove);
+    }, []);
+
+    const isLogin = url.startsWith('/login');
+    const isRegister = url.startsWith('/register');
+    const isEnter = url.startsWith('/enter');
+
+    const navLinks = [
+        { href: '/', label: mode === 'rpg' ? 'Gerbang' : 'Beranda', active: false },
+        { href: '/enter', label: mode === 'rpg' ? 'Aula Tavern' : 'Pilih Akses', active: isEnter },
+        { href: '/login', label: 'Masuk', active: isLogin },
+        { href: '/register', label: 'Daftar', active: isRegister },
+    ];
+
+    const modeTooltip = pickText(landingContent.nav.modeToggle, mode);
 
     return (
         <div
@@ -26,35 +114,44 @@ export function SceneLayout({
                 exiting ? 'opacity-0' : 'scene-fade-in'
             }`}
         >
-            {/* Tavern Interior Background (Gambar 2) with slight overscan so parallax never exposes borders */}
-            <ParallaxLayer
-                parallax={parallax}
-                scrollFactor={0}
-                mouseFactor={0.35}
-                className="pointer-events-none absolute -inset-[2%]"
-            >
-                <img
-                    src="/landing/login/tavern-interior.webp"
-                    alt="Interior kedai CyberTavern"
-                    loading="eager"
-                    decoding="sync"
-                    draggable={false}
-                    className="h-full w-full object-cover object-center select-none"
-                />
-            </ParallaxLayer>
-
-            {/* Warm lantern glow near ceiling/bar + subtle right-side contrast vignette behind the login card */}
+            {/* 5-Layer Tavern Interior Mouse Parallax Stage (1.06x overscan so edges never expose) */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10"
+                className="pointer-events-none select-none fixed inset-0 overflow-hidden"
+            >
+                {INTAVERN_PARALLAX_LAYERS.map((layer, index) => (
+                    <div
+                        key={layer.key}
+                        ref={(el) => {
+                            layerRefs.current[index] = el;
+                        }}
+                        className={`absolute inset-0 scale-[1.06] will-change-transform ${layer.zClass}`}
+                    >
+                        <img
+                            src={layer.src}
+                            alt=""
+                            loading="eager"
+                            decoding="sync"
+                            draggable={false}
+                            className="block h-full w-full object-cover object-center"
+                        />
+                    </div>
+                ))}
+            </div>
+
+            {/* Warm ambient lighting & subtle contrast vignette */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 z-10"
                 style={{
-                    background:
-                        'radial-gradient(ellipse 75% 75% at 36% 48%, rgba(255, 195, 110, 0.08) 0%, transparent 55%), linear-gradient(90deg, rgba(16, 10, 8, 0.14) 0%, rgba(16, 10, 8, 0.34) 55%, rgba(14, 9, 8, 0.56) 100%)',
+                    background: fullStage
+                        ? 'radial-gradient(ellipse 75% 75% at 50% 48%, rgba(255, 195, 110, 0.06) 0%, rgba(16, 10, 8, 0.14) 68%, rgba(10, 6, 4, 0.42) 100%)'
+                        : 'radial-gradient(ellipse 75% 75% at 36% 48%, rgba(255, 195, 110, 0.08) 0%, transparent 55%), linear-gradient(90deg, rgba(16, 10, 8, 0.14) 0%, rgba(16, 10, 8, 0.34) 55%, rgba(14, 9, 8, 0.58) 100%)',
                 }}
             />
 
-            {/* Compact Navbar */}
-            <header className="relative z-40 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(18,11,9,0.72)] to-transparent">
+            {/* Unified Navbar aligned with Landing & Dashboard */}
+            <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.78)] to-transparent">
                 <Link
                     href="/"
                     className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
@@ -62,31 +159,67 @@ export function SceneLayout({
                     {landingContent.brand}
                 </Link>
 
-                <div className="flex items-center gap-2.5 sm:gap-5 md:gap-8 shrink-0">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-1.5 font-cinzel text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#FFF8F1]/85 hover:text-[#F6E3B0] transition-colors whitespace-nowrap"
+                <div className="flex items-center gap-3 sm:gap-6 md:gap-8 shrink-0">
+                    <nav
+                        aria-label="Navigasi Gerbang CyberTavern"
+                        className="hidden sm:flex items-center gap-5 md:gap-7"
                     >
-                        <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{pickText(landingContent.login.backHome, mode)}</span>
-                    </Link>
+                        {navLinks.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={`relative font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors whitespace-nowrap drop-shadow-[0_1px_4px_rgba(12,6,4,0.8)] ${
+                                    item.active
+                                        ? 'text-[#F6E3B0]'
+                                        : 'text-[#FFF8F1]/80 hover:text-[#F6E3B0]'
+                                }`}
+                            >
+                                {item.label}
+                                {item.active && (
+                                    <img
+                                        src="/landing/ui/nav-active-star.webp"
+                                        alt=""
+                                        aria-hidden="true"
+                                        draggable={false}
+                                        className="pointer-events-none select-none absolute -bottom-3.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 drop-shadow-[0_0_6px_rgba(246,227,176,0.5)]"
+                                    />
+                                )}
+                            </Link>
+                        ))}
+                    </nav>
 
                     <button
                         type="button"
                         onClick={onToggleMode}
-                        title={pickText(landingContent.nav.modeToggle, mode)}
-                        className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 font-cinzel text-[10px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#F6E3B0]/90 hover:text-white border border-[#D9A85A]/45 rounded-[4px] bg-[#180F0B]/40 transition-colors cursor-pointer whitespace-nowrap"
+                        aria-label={modeTooltip}
+                        aria-pressed={mode === 'rpg'}
+                        className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
                     >
-                        <Repeat className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        <span>{pickText(landingContent.nav.modeToggle, mode)}</span>
+                        <img
+                            src={
+                                mode === 'rpg'
+                                    ? '/landing/ui/nav-mode-rpg.webp'
+                                    : '/landing/ui/nav-mode-normal.webp'
+                            }
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className="h-full w-full object-contain pointer-events-none select-none"
+                        />
+                        <span role="tooltip" className="wood-tooltip hidden sm:block">
+                            {modeTooltip}
+                        </span>
                     </button>
                 </div>
             </header>
 
-            {/* Right-center slot on desktop, centered with 16px margin on mobile */}
-            <main className="relative z-30 flex-1 w-full max-w-7xl mx-auto px-4 md:px-12 py-8 flex items-center justify-center md:justify-end">
-                {children}
-            </main>
+            {fullStage ? (
+                <main className="relative z-30 flex-1 w-full min-h-screen">{children}</main>
+            ) : (
+                <main className="relative z-30 flex-1 w-full max-w-7xl mx-auto px-4 md:px-12 pt-[88px] pb-8 flex items-center justify-center md:justify-end">
+                    {children}
+                </main>
+            )}
         </div>
     );
 }
