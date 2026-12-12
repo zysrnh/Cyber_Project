@@ -214,7 +214,7 @@ export default function AdminDashboard({
                             <section
                                 className="min-w-0 px-8 sm:px-9 pt-8 pb-7 text-[#261710] drop-shadow-[0_10px_18px_rgba(8,4,2,0.68)]"
                                 style={{
-                                    backgroundImage: "url('/landing/board/paper-2.webp')",
+                                    backgroundImage: "url('/landing/board/paper-6.webp')",
                                     backgroundSize: '100% 100%',
                                     backgroundRepeat: 'no-repeat',
                                 }}

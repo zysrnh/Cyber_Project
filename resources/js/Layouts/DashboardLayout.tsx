@@ -67,6 +67,7 @@ export function DashboardLayout({
     const { auth, flash } = usePage<SharedPageProps>().props;
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
     const deskAnchorRef = useRef<HTMLDivElement | null>(null);
+    const studyTopRef = useRef<HTMLElement | null>(null);
     const [timeMode, setTimeMode] = useState<'sunset' | 'night'>(() => {
         if (typeof window === 'undefined') return 'sunset';
         return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
@@ -94,56 +95,194 @@ export function DashboardLayout({
         setTimeMode((prev) => (prev === 'sunset' ? 'night' : 'sunset'));
     };
 
+    const scrollToEl = (el: HTMLElement | null) => {
+        if (!el) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    };
+
     const handleTabPress = (key: AdminTabKey) => {
         onSelectTab?.(key);
         setMobileTabsOpen(false);
-        const anchor = deskAnchorRef.current;
-        if (anchor) {
-            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            anchor.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-        }
+        scrollToEl(deskAnchorRef.current);
     };
+
+    const renderDeskTabs = (isCompactHeader = false) =>
+        navItems.map((item) => {
+            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
+            const isActive = activeKey === item.key;
+
+            if (onSelectTab) {
+                return (
+                    <div key={item.key} className="relative inline-flex items-center">
+                        <WoodButton
+                            variant="compact"
+                            aria-pressed={isActive}
+                            onClick={() => handleTabPress(item.key)}
+                        >
+                            {label}
+                        </WoodButton>
+                        {isActive && !isCompactHeader && (
+                            <img
+                                src="/landing/ui/nav-active-star.webp"
+                                alt=""
+                                aria-hidden="true"
+                                draggable={false}
+                                className="pointer-events-none select-none absolute -bottom-2.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2"
+                            />
+                        )}
+                    </div>
+                );
+            }
+
+            return (
+                <WoodButton
+                    key={item.key}
+                    variant="compact"
+                    href={item.href ?? '/admin/dashboard'}
+                    aria-pressed={isActive}
+                >
+                    {label}
+                </WoodButton>
+            );
+        });
 
     return (
         <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#160D09] text-[#F5EFE6] font-sans">
             {/* ====================================================================
-                UPPER GAME MASTER STUDY ROOM + CHROMA-KEYED OPEN MOUNTAIN WINDOW
+                SCREEN 1 (100vw x 100vh FULL SCREEN): STUDY ROOM + OPEN MOUNTAIN WINDOW
                ==================================================================== */}
             <header
-                className={`landing-theme relative w-full overflow-hidden bg-[#190F0A] border-b border-[#3D2315] ${
+                ref={studyTopRef}
+                className={`landing-theme relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[#190F0A] ${
                     isNight ? 'landing-night' : ''
                 }`}
             >
-                {/* Flanking brick wall backdrop so ultrawide 1920 screens blend seamlessly */}
+                {/* Full-bleed 16:9 Stage locked so window cutout & mountain vista never misalign */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-45"
-                    style={{
-                        backgroundImage: "url('/landing/board/wall.webp')",
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                    }}
-                />
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full overflow-hidden select-none"
+                >
+                    {/* Layer A: Live Hero Valley Vista positioned directly inside the arched window */}
+                    <div
+                        className="absolute overflow-hidden"
+                        style={{
+                            left: '35%',
+                            top: '19%',
+                            width: '30%',
+                            height: '51%',
+                        }}
+                    >
+                        {HERO_LAYERS.map((layer) => (
+                            <img
+                                key={layer.key}
+                                src={layer.src}
+                                alt=""
+                                loading="eager"
+                                decoding="sync"
+                                draggable={false}
+                                className={`absolute inset-0 h-full w-full object-cover object-center ${resolveHeroLayerFilterClass(layer.key)}`}
+                            />
+                        ))}
+
+                        {/* Night sky stars + crescent moon outside the window */}
+                        <div
+                            className={`absolute inset-0 transition-opacity duration-700 ${
+                                isNight ? 'opacity-100' : 'opacity-0'
+                            }`}
+                        >
+                            {NIGHT_STARS.slice(0, 14).map((star, idx) => (
+                                <span
+                                    key={idx}
+                                    className="hero-night-star absolute rounded-full bg-[#FFF8E4]"
+                                    style={{
+                                        left: star.left,
+                                        top: star.top,
+                                        width: `${star.size}px`,
+                                        height: `${star.size}px`,
+                                        animationDelay: star.delay,
+                                        animationDuration: star.dur,
+                                    }}
+                                />
+                            ))}
+                            <span
+                                className="absolute right-[22%] top-[18%] h-6 w-6 rounded-full"
+                                style={{
+                                    boxShadow: 'inset -6px -2px 0 0 #F9EAC3',
+                                    filter: 'drop-shadow(0 0 8px rgba(246,227,176,0.5))',
+                                }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Layer B: Full-screen Chroma-keyed Red-Brick Study Room & Oak Desk */}
+                    <img
+                        src="/landing/dashboard/study-window.webp"
+                        alt=""
+                        loading="eager"
+                        decoding="sync"
+                        draggable={false}
+                        className={`absolute inset-0 h-full w-full object-cover ${
+                            isNight ? 'study-room-night' : 'study-room-day'
+                        }`}
+                    />
+
+                    {/* Layer C: Flickering Warm Amber Candle Flame Glows */}
+                    {STUDY_CANDLE_FLAMES.map((flame) => (
+                        <div
+                            key={flame.x}
+                            className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                            style={{
+                                left: `${flame.x}%`,
+                                top: `${flame.y}%`,
+                                width: flame.size,
+                            }}
+                        >
+                            <div
+                                className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
+                                style={{
+                                    opacity: isNight ? Math.min(0.95, flame.alpha + 0.25) : flame.alpha,
+                                    background:
+                                        'radial-gradient(circle, rgba(255, 224, 150, 0.72) 0%, rgba(226, 138, 62, 0.34) 36%, rgba(212, 148, 72, 0.1) 60%, transparent 76%)',
+                                    animationDuration: flame.dur,
+                                    animationDelay: flame.delay,
+                                }}
+                            />
+                        </div>
+                    ))}
+                </div>
+
+                {/* Top gradient scrim so floating topbar stays readable without a solid box */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24"
                     style={{
                         background:
-                            'radial-gradient(ellipse 68% 85% at 50% 50%, rgba(20, 11, 7, 0.15) 45%, rgba(13, 8, 5, 0.94) 100%)',
+                            'linear-gradient(to bottom, rgba(16, 9, 6, 0.72) 0%, rgba(16, 9, 6, 0.34) 55%, transparent 100%)',
                     }}
                 />
 
-                {/* Top Floating Navigation & Status Strip */}
-                <div className="relative z-30 mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:px-8 pt-3 pb-1">
+                {/* Bottom subtle shadow fade near desk edge */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32"
+                    style={{
+                        background:
+                            'linear-gradient(to top, rgba(18, 10, 6, 0.82) 0%, rgba(18, 10, 6, 0.36) 55%, transparent 100%)',
+                    }}
+                />
+
+                {/* Top Floating Navbar Bar */}
+                <div className="absolute inset-x-0 top-0 z-30 h-[72px] px-4 sm:px-8 md:px-12 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <Link
                             href="/"
-                            className="font-cinzel text-[15px] sm:text-[19px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.85)]"
+                            className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.85)]"
                         >
                             CyberTavern
                         </Link>
                         {user && (
-                            <span className="hidden sm:inline-flex items-center rounded-[3px] border border-[#D9A85A]/65 bg-[#1B120E]/90 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
+                            <span className="hidden sm:inline-flex items-center rounded-[3px] border border-[#D9A85A]/65 bg-[#1B120E]/85 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
                                 {roleDisplay}
                             </span>
                         )}
@@ -242,180 +381,84 @@ export function DashboardLayout({
                     </div>
                 </div>
 
-                {/* Centered 16:9 Tavern Study Window Stage */}
-                <div className="relative z-10 mx-auto w-full max-w-[1040px] aspect-[16/9] overflow-hidden shadow-[0_0_40px_rgba(12,6,4,0.85)]">
-                    {/* Layer A: Live Hero Valley Vista positioned directly inside the open arched window */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute overflow-hidden select-none"
-                        style={{
-                            left: '35%',
-                            top: '19%',
-                            width: '30%',
-                            height: '51%',
-                        }}
-                    >
-                        {HERO_LAYERS.map((layer) => (
-                            <img
-                                key={layer.key}
-                                src={layer.src}
-                                alt=""
-                                loading="eager"
-                                decoding="async"
-                                draggable={false}
-                                className={`absolute inset-0 h-full w-full object-cover object-center ${resolveHeroLayerFilterClass(layer.key)}`}
-                            />
-                        ))}
-
-                        {/* Night sky stars + crescent moon looking outside the window */}
-                        <div
-                            className={`absolute inset-0 transition-opacity duration-700 ${
-                                isNight ? 'opacity-100' : 'opacity-0'
-                            }`}
-                        >
-                            {NIGHT_STARS.slice(0, 12).map((star, idx) => (
-                                <span
-                                    key={idx}
-                                    className="hero-night-star absolute rounded-full bg-[#FFF8E4]"
-                                    style={{
-                                        left: star.left,
-                                        top: star.top,
-                                        width: `${star.size}px`,
-                                        height: `${star.size}px`,
-                                        animationDelay: star.delay,
-                                        animationDuration: star.dur,
-                                    }}
-                                />
-                            ))}
-                            <span
-                                className="absolute right-[22%] top-[18%] h-5 w-5 rounded-full"
-                                style={{
-                                    boxShadow: 'inset -5px -2px 0 0 #F9EAC3',
-                                    filter: 'drop-shadow(0 0 8px rgba(246,227,176,0.5))',
-                                }}
-                            />
-                        </div>
+                {/* Foreground Desk Action Dock anchored at bottom of Screen 1 (over the oak desk) */}
+                <div className="absolute inset-x-0 bottom-5 sm:bottom-8 z-30 flex flex-col items-center gap-3.5 px-4">
+                    <div className="rounded-[4px] border border-[#D9A85A]/55 bg-[#19100B]/88 px-5 py-2 text-center shadow-[0_6px_18px_rgba(8,4,2,0.8)]">
+                        <p className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9A85A]">
+                            {mode === 'rpg'
+                                ? 'Ruang Studi Lantai Dua CyberTavern'
+                                : 'Ruang Kerja Kendali Sistem'}
+                        </p>
+                        <h1 className="font-cinzel text-sm sm:text-lg font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
+                            {title}
+                        </h1>
                     </div>
 
-                    {/* Layer B: Chroma-keyed Warm Red-Brick Game Master Study Room & Open Shutters */}
-                    <img
-                        src="/landing/dashboard/study-window.webp"
-                        alt=""
-                        aria-hidden="true"
-                        loading="eager"
-                        decoding="sync"
-                        draggable={false}
-                        className={`pointer-events-none absolute inset-0 h-full w-full object-cover select-none ${
-                            isNight ? 'study-room-night' : 'study-room-day'
-                        }`}
-                    />
+                    {/* Desktop wooden desk action buttons right inside the full-screen study view */}
+                    <nav
+                        aria-label="Navigasi Ruang Studi"
+                        className="hidden md:flex flex-wrap items-center justify-center gap-2.5"
+                    >
+                        {renderDeskTabs(false)}
+                    </nav>
 
-                    {/* Layer C: Living Warm Amber Candle Flame Glows matching wall sconce & desk candle */}
-                    {STUDY_CANDLE_FLAMES.map((flame) => (
-                        <div
-                            key={flame.x}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute aspect-square -translate-x-1/2 -translate-y-1/2"
-                            style={{
-                                left: `${flame.x}%`,
-                                top: `${flame.y}%`,
-                                width: flame.size,
-                            }}
+                    {/* Mobile compact button to open desk & menu */}
+                    <div className="flex md:hidden items-center gap-2.5">
+                        <WoodButton
+                            variant="compact"
+                            onClick={() => handleTabPress(activeKey)}
                         >
-                            <div
-                                className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen"
-                                style={{
-                                    opacity: isNight ? Math.min(0.95, flame.alpha + 0.25) : flame.alpha,
-                                    background:
-                                        'radial-gradient(circle, rgba(255, 224, 150, 0.72) 0%, rgba(226, 138, 62, 0.34) 36%, rgba(212, 148, 72, 0.1) 60%, transparent 76%)',
-                                    animationDuration: flame.dur,
-                                    animationDelay: flame.delay,
-                                }}
-                            />
-                        </div>
-                    ))}
-
-                    {/* Title badge tucked cleanly above the oak desk front center */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-5 z-20 flex justify-center px-3">
-                        <div className="rounded-[4px] border border-[#D9A85A]/55 bg-[#19100B]/90 px-4 py-1.5 text-center shadow-[0_4px_14px_rgba(8,4,2,0.75)]">
-                            <p className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9A85A]">
-                                {mode === 'rpg'
-                                    ? 'Ruang Studi Lantai Dua CyberTavern'
-                                    : 'Ruang Kerja Kendali Sistem'}
-                            </p>
-                            <h1 className="font-cinzel text-xs sm:text-base font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
-                                {title}
-                            </h1>
-                        </div>
+                            {mode === 'rpg' ? 'Buka Meja Kerja' : 'Buka Panel Kerja'}
+                        </WoodButton>
                     </div>
                 </div>
             </header>
 
             {/* ====================================================================
-                WOODEN DESK EDGE + OPSI 1 HORIZONTAL WOODBUTTON TAB BAR
+                SCREEN 2: STICKY DESK TAB BAR + OAK WORK DESK PARCHMENT LEDGERS
                ==================================================================== */}
             <div
                 ref={deskAnchorRef}
-                className="relative z-30 border-y-2 border-[#462918] bg-[#21130D] shadow-[0_6px_16px_rgba(8,4,2,0.75)]"
+                className="sticky top-0 z-40 border-y-2 border-[#462918] bg-[#21130D] shadow-[0_6px_16px_rgba(8,4,2,0.75)]"
             >
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 py-2.5">
                     <nav
                         aria-label="Navigasi Meja Dashboard"
-                        className="hidden md:flex flex-wrap items-center gap-2.5"
+                        className="hidden md:flex flex-wrap items-center gap-2"
                     >
-                        {navItems.map((item) => {
-                            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
-                            const isActive = activeKey === item.key;
-
-                            if (onSelectTab) {
-                                return (
-                                    <div key={item.key} className="relative inline-flex items-center">
-                                        <WoodButton
-                                            variant="compact"
-                                            aria-pressed={isActive}
-                                            onClick={() => handleTabPress(item.key)}
-                                        >
-                                            {label}
-                                        </WoodButton>
-                                        {isActive && (
-                                            <img
-                                                src="/landing/ui/nav-active-star.webp"
-                                                alt=""
-                                                aria-hidden="true"
-                                                draggable={false}
-                                                className="pointer-events-none select-none absolute -bottom-2.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2"
-                                            />
-                                        )}
-                                    </div>
-                                );
-                            }
-
-                            return (
-                                <WoodButton
-                                    key={item.key}
-                                    variant="compact"
-                                    href={item.href ?? '/admin/dashboard'}
-                                    aria-pressed={isActive}
-                                >
-                                    {label}
-                                </WoodButton>
-                            );
-                        })}
+                        {renderDeskTabs(true)}
                     </nav>
 
-                    {/* Mobile menu toggle with WoodButton Menu / Close icon */}
+                    <div className="hidden md:flex items-center gap-2 shrink-0">
+                        <WoodButton
+                            variant="compact"
+                            onClick={() => scrollToEl(studyTopRef.current)}
+                        >
+                            {mode === 'rpg' ? 'Lihat Jendela' : 'Kembali ke Atas'}
+                        </WoodButton>
+                    </div>
+
+                    {/* Mobile bar */}
                     <div className="flex w-full items-center justify-between md:hidden">
                         <span className="font-cinzel text-xs font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
                             {roleDisplay}
                         </span>
-                        <WoodButton
-                            variant="icon"
-                            icon={mobileTabsOpen ? 'close' : 'menu'}
-                            iconSize="sm"
-                            aria-label={mobileTabsOpen ? 'Tutup menu' : 'Buka menu'}
-                            aria-expanded={mobileTabsOpen}
-                            onClick={() => setMobileTabsOpen((prev) => !prev)}
-                        />
+                        <div className="flex items-center gap-2">
+                            <WoodButton
+                                variant="compact"
+                                onClick={() => scrollToEl(studyTopRef.current)}
+                            >
+                                Atas
+                            </WoodButton>
+                            <WoodButton
+                                variant="icon"
+                                icon={mobileTabsOpen ? 'close' : 'menu'}
+                                iconSize="sm"
+                                aria-label={mobileTabsOpen ? 'Tutup menu' : 'Buka menu'}
+                                aria-expanded={mobileTabsOpen}
+                                onClick={() => setMobileTabsOpen((prev) => !prev)}
+                            />
+                        </div>
                     </div>
                 </div>
 
@@ -424,41 +467,14 @@ export function DashboardLayout({
                         aria-label="Menu Mobile Dashboard"
                         className="md:hidden border-t border-[#3E2416] bg-[#190F0A] px-4 py-3 flex flex-wrap gap-2"
                     >
-                        {navItems.map((item) => {
-                            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
-                            const isActive = activeKey === item.key;
-                            if (onSelectTab) {
-                                return (
-                                    <WoodButton
-                                        key={item.key}
-                                        variant="compact"
-                                        aria-pressed={isActive}
-                                        onClick={() => handleTabPress(item.key)}
-                                    >
-                                        {label}
-                                    </WoodButton>
-                                );
-                            }
-                            return (
-                                <WoodButton
-                                    key={item.key}
-                                    variant="compact"
-                                    href={item.href ?? '/admin/dashboard'}
-                                    aria-pressed={isActive}
-                                >
-                                    {label}
-                                </WoodButton>
-                            );
-                        })}
+                        {renderDeskTabs(true)}
                     </nav>
                 )}
             </div>
 
-            {/* ====================================================================
-                OAK DESK SURFACE (table-clean.webp) WITH PARCHMENT LEDGER CONTAINERS
-               ==================================================================== */}
+            {/* Oak Work Desk Surface (table-clean.webp) */}
             <div
-                className="relative flex-1 overflow-x-clip bg-[#24160F]"
+                className="relative flex-1 min-h-[calc(100vh-58px)] overflow-x-clip bg-[#24160F]"
                 style={{
                     backgroundImage: "url('/landing/tavern/table-clean.webp')",
                     backgroundSize: 'cover',
@@ -470,7 +486,6 @@ export function DashboardLayout({
                     className="pointer-events-none absolute inset-0 bg-[#120C09]/35"
                 />
 
-                {/* Edge desk printilan matching study desk theme */}
                 <img
                     src="/landing/tavern/staged/candle.webp"
                     alt=""
