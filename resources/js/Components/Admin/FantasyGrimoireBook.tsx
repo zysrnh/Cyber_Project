@@ -178,10 +178,14 @@ export function FantasyGrimoireBook({
                         }}
                     />
 
-                    {/* Interactive Right-Edge Bookmarks aligned with the painted tabs on gmt-book-cover.webp */}
+                    {/* Interactive Right-Edge Bookmarks aligned 1:1 with the 5 painted tabs on gmt-book-cover.webp */}
                     {bookmarks.length > 0 && (
-                        <div className="hidden lg:flex flex-col gap-[2.3%] absolute right-[0.2%] top-[19.2%] w-[5.6%] h-[62%] z-30">
-                            {bookmarks.slice(0, 5).map((tab) => {
+                        <div className="hidden lg:grid grid-rows-5 gap-[2.6%] absolute right-[0.3%] top-[20.4%] w-[5.4%] h-[61.2%] z-30">
+                            {Array.from({ length: 5 }).map((_, slotIdx) => {
+                                const tab = bookmarks[slotIdx];
+                                if (!tab) {
+                                    return <div key={`empty-slot-${slotIdx}`} aria-hidden="true" />;
+                                }
                                 const isActive = tab.id === activeBookmarkId;
                                 return (
                                     <button
@@ -191,10 +195,10 @@ export function FantasyGrimoireBook({
                                         title={tab.label}
                                         aria-label={tab.label}
                                         aria-pressed={isActive}
-                                        className={`group relative flex-1 w-full rounded-r-[3px] flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+                                        className={`group relative h-full w-full rounded-r-[3px] flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
                                             isActive
-                                                ? 'bg-[#6B2614]/35 ring-2 ring-[#7A2A16] text-[#1D0B04] translate-x-[3px] shadow-md'
-                                                : 'bg-[#3D2212]/10 hover:bg-[#6B2614]/22 text-[#3D2212] hover:translate-x-[3px]'
+                                                ? 'bg-[#6B2614]/32 ring-1 ring-[#7A2A16]/85 text-[#1D0B04] translate-x-[2px]'
+                                                : 'hover:bg-[#6B2614]/18 text-[#3D2212] hover:translate-x-[2px]'
                                         }`}
                                     >
                                         {tab.icon}

@@ -164,82 +164,68 @@ export function GrimoireDatasetBook({
 
     // ==================== CHAPTER 1: 14 CLASS LINES ENCYCLOPEDIA ====================
     const classLeftPage = activeLine ? (
-        <div className="flex h-full flex-col items-center justify-between py-1">
-            <div className="w-full text-center">
-                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A351E]">
+        <div className="flex h-full flex-col py-0.5">
+            {/* TOP 50%: Arch-framed Full-Width Character Bust anchored cleanly onto the center divider line */}
+            <div className="relative flex-1 min-h-[210px] flex flex-col items-center justify-end overflow-hidden border-b-2 border-[#6E4A2E]/60">
+                <p className="absolute top-0 inset-x-0 text-center font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A351E] z-10">
                     {mode === 'rpg'
                         ? `Arkanum Jalur ${toRoman(activeLine.lineNumber)}`
                         : `Master Jalur #${activeLine.lineNumber}`}
                 </p>
-                <div className="mx-auto mt-1.5 flex items-center justify-center gap-2">
-                    <span className="h-[1px] w-10 bg-[#6E4A2E]/45" />
-                    <span className="h-1.5 w-1.5 rotate-45 bg-[#7A351E]/75" />
-                    <span className="h-[1px] w-10 bg-[#6E4A2E]/45" />
+
+                {/* Subtle antique arched backdrop tint sitting flush on the divider */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-[8%] top-[10%] bottom-0 rounded-t-full border-t border-x border-[#6E4A2E]/35"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse 75% 75% at 50% 62%, rgba(164, 114, 58, 0.22) 0%, rgba(130, 86, 42, 0.08) 58%, transparent 82%)',
+                    }}
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-[12%] top-[14%] bottom-0 rounded-t-full border-t border-x border-dashed border-[#6E4A2E]/25"
+                />
+
+                {/* Character cutout scaled generously and grounded flush on the divider baseline (zero floating cut edge) */}
+                <div className="relative w-full h-[88%] flex items-end justify-center overflow-hidden">
+                    <img
+                        src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
+                        alt={getRankName(activeLine, selectedRank)}
+                        draggable={false}
+                        className={`h-[146%] w-auto max-w-none translate-y-[16%] object-contain object-bottom transition-all duration-300 ${
+                            selectedRank === 'C'
+                                ? 'drop-shadow-[0_6px_10px_rgba(32,16,6,0.30)]'
+                                : 'brightness-[0.14] sepia-[0.45] opacity-75'
+                        }`}
+                    />
                 </div>
+
+                {/* Sealed rank ink crest for Rank B / A / S */}
+                {selectedRank !== 'C' && (
+                    <div className="pointer-events-none absolute inset-0 top-6 flex flex-col items-center justify-center z-10">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D4A15A]/80 bg-[#1F120A]/88 text-[#F6E3B0] shadow-[0_6px_16px_rgba(0,0,0,0.65)]">
+                            <Lock className="h-4 w-4" />
+                        </span>
+                        <span className="mt-1.5 rounded-[2px] border border-[#D4A15A]/65 bg-[#1F120A]/88 px-2.5 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
+                            Segel Rank {selectedRank}
+                        </span>
+                    </div>
+                )}
             </div>
 
-            {/* Direct-on-parchment Character Portrait (no card box, larger, blended into the page) */}
-            <div className="relative my-auto flex w-full flex-col items-center">
-                <div className="relative flex items-center justify-center w-[235px] sm:w-[260px] xl:w-[295px] h-[230px] sm:h-[255px] xl:h-[285px]">
-                    {/* Subtle antique ink medallion halo behind portrait */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-4 rounded-full border border-[#6E4A2E]/25"
-                        style={{
-                            background:
-                                'radial-gradient(circle, rgba(164, 114, 58, 0.20) 0%, rgba(130, 86, 42, 0.08) 54%, transparent 74%)',
-                        }}
-                    />
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-7 rounded-full border border-dashed border-[#6E4A2E]/25"
-                    />
+            {/* Center diamond ornament sitting right on the 50/50 split line */}
+            <div aria-hidden="true" className="relative flex justify-center -mt-[5px] z-10">
+                <span className="h-2 w-2 rotate-45 border border-[#6E4A2E] bg-[#EAD6B0]" />
+            </div>
 
-                    {/* Character cutout directly on the paper, scaled up & feathered at bottom shoulder cut */}
-                    <div
-                        className="relative h-full w-full overflow-hidden flex items-center justify-center"
-                        style={{
-                            WebkitMaskImage:
-                                'linear-gradient(to bottom, black 0%, black 80%, transparent 94%)',
-                            maskImage:
-                                'linear-gradient(to bottom, black 0%, black 80%, transparent 94%)',
-                        }}
-                    >
-                        <img
-                            src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
-                            alt={getRankName(activeLine, selectedRank)}
-                            draggable={false}
-                            className={`h-[132%] w-auto max-w-none object-contain transition-all duration-300 ${
-                                selectedRank === 'C'
-                                    ? 'drop-shadow-[0_10px_14px_rgba(32,16,6,0.34)] hover:scale-[1.03]'
-                                    : 'brightness-[0.14] sepia-[0.45] opacity-75'
-                            }`}
-                        />
-                    </div>
-
-                    {/* Sealed rank ink crest for Rank B / A / S */}
-                    {selectedRank !== 'C' && (
-                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D4A15A]/80 bg-[#1F120A]/85 text-[#F6E3B0] shadow-[0_6px_16px_rgba(0,0,0,0.65)]">
-                                <Lock className="h-4 w-4" />
-                            </span>
-                            <span className="mt-1.5 rounded-[2px] border border-[#D4A15A]/65 bg-[#1F120A]/85 px-2.5 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
-                                Segel Rank {selectedRank}
-                            </span>
-                        </div>
-                    )}
-                </div>
-
-                {/* Separated ink nameplate directly below portrait */}
-                <div className="mt-1 flex flex-col items-center text-center">
-                    <div className="flex items-center gap-2.5">
-                        <span className="h-[1px] w-7 bg-[#6E4A2E]/50" />
-                        <p className="font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.16em] text-[#1E0F08]">
-                            {getRankName(activeLine, selectedRank)}
-                        </p>
-                        <span className="h-[1px] w-7 bg-[#6E4A2E]/50" />
-                    </div>
-                    <div className="mt-1 flex items-center gap-1.5 text-[#8A541C]">
+            {/* BOTTOM 50%: Balanced Nameplate, Stars, Codex Spec & Rank Selector */}
+            <div className="flex-1 flex flex-col justify-between pt-3 text-center">
+                <div>
+                    <p className="font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.16em] text-[#1E0F08] leading-tight">
+                        {getRankName(activeLine, selectedRank)}
+                    </p>
+                    <div className="mt-1 flex items-center justify-center gap-1.5 text-[#8A541C]">
                         {Array.from({ length: 4 }).map((_, i) => (
                             <Star
                                 key={i}
@@ -251,29 +237,51 @@ export function GrimoireDatasetBook({
                             />
                         ))}
                     </div>
-                </div>
-            </div>
 
-            {/* Ink Rank Selector (C / B / A / S) */}
-            <div className="w-full border-t border-[#6E4A2E]/30 pt-2.5">
-                <div className="grid grid-cols-4 gap-1.5">
-                    {(['C', 'B', 'A', 'S'] as const).map((rank) => {
-                        const isSelected = selectedRank === rank;
-                        return (
-                            <button
-                                key={rank}
-                                type="button"
-                                onClick={() => setSelectedRank(rank)}
-                                className={`py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] border-b-2 transition-colors cursor-pointer ${
-                                    isSelected
-                                        ? 'border-[#7A2A16] text-[#5B1A0B]'
-                                        : 'border-transparent text-[#6E4A2E]/80 hover:text-[#2B170D] hover:border-[#6E4A2E]/40'
-                                }`}
-                            >
-                                Rank {rank}
-                            </button>
-                        );
-                    })}
+                    {/* Codex ink summary lines filling lower half evenly */}
+                    <div className="mt-3 mx-auto max-w-[92%] space-y-1.5 border-y border-[#6E4A2E]/30 py-2.5 text-left text-xs">
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                Bidang
+                            </span>
+                            <span className="font-semibold text-[#2B170D] text-right">
+                                {activeLine.domainFocus}
+                            </span>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                Tingkat
+                            </span>
+                            <span className="italic text-[#4D2E1A] text-right">
+                                {mode === 'rpg'
+                                    ? RANK_META[selectedRank].titleRpg
+                                    : RANK_META[selectedRank].titleNormal}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Ink Rank Selector (C / B / A / S) */}
+                <div className="pt-2">
+                    <div className="grid grid-cols-4 gap-1">
+                        {(['C', 'B', 'A', 'S'] as const).map((rank) => {
+                            const isSelected = selectedRank === rank;
+                            return (
+                                <button
+                                    key={rank}
+                                    type="button"
+                                    onClick={() => setSelectedRank(rank)}
+                                    className={`py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] border-b-2 transition-colors cursor-pointer ${
+                                        isSelected
+                                            ? 'border-[#7A2A16] text-[#5B1A0B]'
+                                            : 'border-transparent text-[#6E4A2E]/80 hover:text-[#2B170D] hover:border-[#6E4A2E]/40'
+                                    }`}
+                                >
+                                    Rank {rank}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
         </div>
