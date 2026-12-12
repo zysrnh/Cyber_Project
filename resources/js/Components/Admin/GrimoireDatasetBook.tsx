@@ -139,12 +139,14 @@ export function GrimoireDatasetBook({
         {
             id: 'classes',
             label: mode === 'rpg' ? 'Bab I · 14 Jalur Class' : 'Bab I · Master Jalur',
-            icon: <Sparkles className="h-4 w-4" />,
+            shortLabel: 'Class',
+            icon: <Sparkles className="h-3.5 w-3.5" />,
         },
         {
             id: 'themes',
             label: mode === 'rpg' ? 'Bab II · Dataset Tema' : 'Bab II · Tema Proyek',
-            icon: <Layers className="h-4 w-4" />,
+            shortLabel: 'Tema',
+            icon: <Layers className="h-3.5 w-3.5" />,
         },
     ];
 
@@ -177,8 +179,8 @@ export function GrimoireDatasetBook({
             </div>
 
             {/* Authentic Card Showcase resting cleanly on aged parchment */}
-            <div className="relative my-2 flex flex-col items-center">
-                <div className="relative w-[178px] sm:w-[205px] xl:w-[228px] aspect-[2/3] transition-transform duration-300 hover:-translate-y-1">
+            <div className="relative my-1.5 flex flex-col items-center">
+                <div className="relative w-[156px] sm:w-[178px] xl:w-[196px] aspect-[2/3] transition-transform duration-300 hover:-translate-y-1">
                     <img
                         src={
                             selectedRank === 'C'
@@ -448,9 +450,9 @@ export function GrimoireDatasetBook({
     );
 
     return (
-        <div className="desk-paper-enter relative w-full lg:pl-14 xl:pl-20">
-            {/* Minimal Chapter Legend on mobile */}
-            <div className="mb-3 flex lg:hidden items-center justify-center gap-4">
+        <div className="desk-paper-enter relative w-full lg:pl-16 xl:pl-24">
+            {/* Chapter Switcher Pills (visible across desktop & mobile so switching Class <-> Tema is crystal clear) */}
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-5">
                 {bookmarks.map((tab) => {
                     const active = chapter === tab.id;
                     return (
@@ -458,13 +460,22 @@ export function GrimoireDatasetBook({
                             key={tab.id}
                             type="button"
                             onClick={() => setChapter(tab.id as BookChapter)}
-                            className={`font-cinzel text-[11px] font-bold uppercase tracking-[0.14em] pb-1 border-b-2 cursor-pointer ${
+                            className={`relative font-cinzel text-[11px] font-bold uppercase tracking-[0.16em] pb-1 transition-colors cursor-pointer drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] ${
                                 active
-                                    ? 'border-[#D4A15A] text-[#F6E3B0]'
-                                    : 'border-transparent text-[#F5EFE6]/65'
+                                    ? 'text-[#F6E3B0]'
+                                    : 'text-[#F5EFE6]/65 hover:text-[#F6E3B0]'
                             }`}
                         >
                             {tab.label}
+                            {active && (
+                                <img
+                                    src="/landing/ui/nav-active-star.webp"
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="pointer-events-none select-none absolute -bottom-2.5 left-1/2 h-3 w-3 -translate-x-1/2"
+                                />
+                            )}
                         </button>
                     );
                 })}
