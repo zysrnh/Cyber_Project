@@ -1575,18 +1575,22 @@
 
   .hero-night-star,
   .hero-night-glow,
-  .desk-paper-enter {
+  .desk-paper-enter,
+  .study-zoom-to-desk,
+  .study-zoom-from-desk,
+  .desk-stage-enter,
+  .desk-stage-exit {
     animation: none !important;
   }
 }
 
 /* ==========================================================================
-   Game Master Study Desk Parchment Sheet Transition
+   Game Master Study <-> Desk Camera Zoom & Parchment Transitions
    ========================================================================== */
 @keyframes deskPaperSlideIn {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(16px) scale(0.975);
   }
   100% {
     opacity: 1;
@@ -1594,8 +1598,76 @@
   }
 }
 
+@keyframes studyZoomIn {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
+@keyframes studyZoomOut {
+  0% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes deskStageEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes deskStageExit {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translateY(20px);
+  }
+}
+
 .desk-paper-enter {
-  animation: deskPaperSlideIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: deskPaperSlideIn 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.study-zoom-to-desk {
+  transform-origin: 50% 88%;
+  will-change: transform, opacity;
+  animation: studyZoomIn 520ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.study-zoom-from-desk {
+  transform-origin: 50% 88%;
+  will-change: transform, opacity;
+  animation: studyZoomOut 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.desk-stage-enter {
+  transform-origin: 50% 20%;
+  will-change: transform, opacity;
+  animation: deskStageEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.desk-stage-exit {
+  transform-origin: 50% 20%;
+  will-change: transform, opacity;
+  animation: deskStageExit 460ms cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 
 .study-room-night {
