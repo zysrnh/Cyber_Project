@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\ProjectTheme;
+use App\Models\RpgClassLine;
 use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -61,6 +63,39 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        $classLines = RpgClassLine::query()
+            ->orderBy('line_number')
+            ->get()
+            ->map(fn (RpgClassLine $line): array => [
+                'id' => $line->id,
+                'lineNumber' => $line->line_number,
+                'slug' => $line->slug,
+                'rankCName' => $line->rank_c_name,
+                'rankBName' => $line->rank_b_name,
+                'rankAName' => $line->rank_a_name,
+                'rankSName' => $line->rank_s_name,
+                'domainFocus' => $line->domain_focus,
+                'descriptionRpg' => $line->description_rpg ?? '',
+                'descriptionNormal' => $line->description_normal ?? '',
+                'isActive' => $line->is_active,
+            ])
+            ->values();
+
+        $projectThemes = ProjectTheme::query()
+            ->orderByRaw("CASE difficulty WHEN 'basic' THEN 1 WHEN 'advance' THEN 2 ELSE 3 END")
+            ->orderBy('title')
+            ->get()
+            ->map(fn (ProjectTheme $theme): array => [
+                'id' => $theme->id,
+                'title' => $theme->title,
+                'category' => $theme->category,
+                'difficulty' => $theme->difficulty,
+                'weight' => $theme->weight,
+                'description' => $theme->description ?? '',
+                'isActive' => $theme->is_active,
+            ])
+            ->values();
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'totalUsers' => $totalUsers,
@@ -71,6 +106,8 @@ class DashboardController extends Controller
             ],
             'roleBreakdown' => $roleBreakdown,
             'recentUsers' => $recentUsers,
+            'classLines' => $classLines,
+            'projectThemes' => $projectThemes,
         ]);
     }
 }

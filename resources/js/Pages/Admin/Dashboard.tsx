@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import { ShieldCheck, UserCheck, Users, UserX } from 'lucide-react';
+import {
+    GrimoireDatasetBook,
+    ProjectThemeItem,
+    RpgClassLineItem,
+} from '@/Components/Admin/GrimoireDatasetBook';
 import { AdminTabKey, DashboardLayout, SUPER_ADMIN_TABS } from '@/Layouts/DashboardLayout';
 import type { UiMode, UserRoleValue } from '@/types/auth';
 
@@ -32,10 +37,12 @@ export interface AdminDashboardProps {
     };
     roleBreakdown: RoleBreakdownItem[];
     recentUsers: RecentUserItem[];
+    classLines: RpgClassLineItem[];
+    projectThemes: ProjectThemeItem[];
 }
 
 const UPCOMING_MODULE_NOTES: Record<
-    Exclude<AdminTabKey, 'overview'>,
+    Exclude<AdminTabKey, 'overview' | 'dataset'>,
     { rpgDesc: string; normalDesc: string; paper: string }
 > = {
     guilds: {
@@ -59,19 +66,14 @@ const UPCOMING_MODULE_NOTES: Record<
             'Halaman ini akan membuat Token Pendaftaran yang otomatis mengikat siswa ke Sekolah & Periode tertentu lengkap dengan batas waktu berlaku.',
         paper: '/landing/board/paper-5.webp',
     },
-    dataset: {
-        rpgDesc:
-            'Lembaran ini akan mengatur 14 jalur evolusi Class (Rank C ke Rank S), bobot dataset tema proyek Basic/Advance/Expert, serta poin EXP Minigame.',
-        normalDesc:
-            'Halaman ini akan mengatur master 14 jalur tingkat proyek, aturan bobot rekomendasi topik kuesioner, dan konfigurasi aktivitas pendukung.',
-        paper: '/landing/board/paper-6.webp',
-    },
 };
 
 export default function AdminDashboard({
     stats,
     roleBreakdown,
     recentUsers,
+    classLines,
+    projectThemes,
 }: AdminDashboardProps) {
     const [activeTab, setActiveTab] = useState<AdminTabKey>('overview');
     const [mode, setMode] = useState<UiMode>(() => {
@@ -338,6 +340,12 @@ export default function AdminDashboard({
                             </section>
                         </div>
                     </div>
+                ) : activeTab === 'dataset' ? (
+                    <GrimoireDatasetBook
+                        mode={mode}
+                        classLines={classLines}
+                        projectThemes={projectThemes}
+                    />
                 ) : (
                     <section
                         key={`tab-${activeTab}`}

@@ -1579,7 +1579,11 @@
   .study-zoom-to-desk,
   .study-zoom-from-desk,
   .desk-stage-enter,
-  .desk-stage-exit {
+  .desk-stage-exit,
+  .study-slide-left,
+  .study-slide-from-left,
+  .bookshelf-stage-enter,
+  .bookshelf-stage-exit {
     animation: none !important;
   }
 }
@@ -1656,6 +1660,62 @@
 .desk-stage-exit {
   will-change: transform;
   animation: deskSlideDown 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes studySlideLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes studySlideFromLeft {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bookshelfSlideFromRight {
+  0% {
+    transform: translate3d(100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bookshelfSlideToRight {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.study-slide-left {
+  will-change: transform;
+  animation: studySlideLeft 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.study-slide-from-left {
+  will-change: transform;
+  animation: studySlideFromLeft 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bookshelf-stage-enter {
+  will-change: transform;
+  animation: bookshelfSlideFromRight 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bookshelf-stage-exit {
+  will-change: transform;
+  animation: bookshelfSlideToRight 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .study-room-night {
