@@ -9,7 +9,7 @@ export type AdminTabKey = 'overview' | 'guilds' | 'accounts' | 'tokens' | 'datas
 
 type DashboardView = 'study' | 'desk';
 type TransitionPhase = 'idle' | 'zooming-to-desk' | 'zooming-to-study';
-type TransitionAxis = 'vertical' | 'horizontal';
+type TransitionAxis = 'vertical' | 'right' | 'left';
 
 export interface DashboardLayoutProps {
     title: string;
@@ -59,6 +59,11 @@ export const SUPER_ADMIN_TABS: DeskNavItem[] = [
 const STUDY_CANDLE_FLAMES = [
     { x: 16.14, y: 33.73, size: '18%', alpha: 0.56, dur: '3.2s', delay: '0s' },
     { x: 3.24, y: 64.77, size: '20%', alpha: 0.62, dur: '2.7s', delay: '-1.3s' },
+] as const;
+
+const GUILD_WALL_CANDLES = [
+    { x: 96.09, y: 31.48, size: '24vw', alpha: 0.62, dur: '3.0s', delay: '0s' },
+    { x: 76.41, y: 61.3, size: '26vw', alpha: 0.66, dur: '2.6s', delay: '-1.1s' },
 ] as const;
 
 const SHUTTER_STAGE_MASK_STYLE = {
@@ -281,6 +286,12 @@ export function DashboardLayout({
         }
     };
 
+    const resolveTransitionAxis = (key: AdminTabKey): TransitionAxis => {
+        if (key === 'dataset') return 'right';
+        if (key === 'guilds' || key === 'accounts') return 'left';
+        return 'vertical';
+    };
+
     const enterDesk = (key: AdminTabKey) => {
         onSelectTab?.(key);
         setMobileTabsOpen(false);
@@ -299,7 +310,7 @@ export function DashboardLayout({
         if (phase === 'zooming-to-desk') return;
 
         clearPendingTimer();
-        setTransitionAxis(key === 'dataset' ? 'horizontal' : 'vertical');
+        setTransitionAxis(resolveTransitionAxis(key));
         setPhase('zooming-to-desk');
         timerRef.current = window.setTimeout(() => {
             setView('desk');
@@ -321,7 +332,7 @@ export function DashboardLayout({
         if (phase === 'zooming-to-study') return;
 
         clearPendingTimer();
-        setTransitionAxis(activeKey === 'dataset' ? 'horizontal' : 'vertical');
+        setTransitionAxis(resolveTransitionAxis(activeKey));
         setPhase('zooming-to-study');
         timerRef.current = window.setTimeout(() => {
             setView('study');
@@ -501,20 +512,48 @@ export function DashboardLayout({
     const showDeskLayer = view === 'desk' || phase !== 'idle';
     const isBookshelfStage = activeKey === 'dataset';
     const isGmtOverviewStage = activeKey === 'overview' || activeKey === 'tokens';
-    const isHorizontalTransition = transitionAxis === 'horizontal';
+    const isGuildWallStage = activeKey === 'guilds' || activeKey === 'accounts';
+
+    const studyExitClass =
+        transitionAxis === 'right'
+            ? 'study-slide-left'
+            : transitionAxis === 'left'
+              ? 'study-slide-right'
+              : 'study-zoom-to-desk';
+
+    const studyEnterClass =
+        transitionAxis === 'right'
+            ? 'study-slide-from-left'
+            : transitionAxis === 'left'
+              ? 'study-slide-from-right'
+              : 'study-zoom-from-desk';
+
+    const deskEnterClass =
+        transitionAxis === 'right'
+            ? 'bookshelf-stage-enter'
+            : transitionAxis === 'left'
+              ? 'guild-stage-enter'
+              : 'desk-stage-enter';
+
+    const deskExitClass =
+        transitionAxis === 'right'
+            ? 'bookshelf-stage-exit'
+            : transitionAxis === 'left'
+              ? 'guild-stage-exit'
+              : 'desk-stage-exit';
 
     const studyLayerMotionClass =
         phase === 'zooming-to-desk'
-            ? `fixed inset-0 z-50 pointer-events-none ${isHorizontalTransition ? 'study-slide-left' : 'study-zoom-to-desk'}`
+            ? `fixed inset-0 z-50 pointer-events-none ${studyExitClass}`
             : phase === 'zooming-to-study'
-              ? `fixed inset-0 z-50 pointer-events-none ${isHorizontalTransition ? 'study-slide-from-left' : 'study-zoom-from-desk'}`
+              ? `fixed inset-0 z-50 pointer-events-none ${studyEnterClass}`
               : 'relative h-[100svh] w-full';
 
     const deskLayerMotionClass =
         phase === 'zooming-to-desk'
-            ? `fixed inset-0 z-40 overflow-hidden ${isHorizontalTransition ? 'bookshelf-stage-enter' : 'desk-stage-enter'}`
+            ? `fixed inset-0 z-40 overflow-hidden ${deskEnterClass}`
             : phase === 'zooming-to-study'
-              ? `fixed inset-0 z-40 overflow-hidden ${isHorizontalTransition ? 'bookshelf-stage-exit' : 'desk-stage-exit'}`
+              ? `fixed inset-0 z-40 overflow-hidden ${deskExitClass}`
               : 'relative min-h-screen w-full';
 
     const shutterLabel = isWindowOpen ? 'Tutup daun jendela' : 'Buka daun jendela';
@@ -539,7 +578,9 @@ export function DashboardLayout({
                                     ? '/landing/dashboard/bookshelf-bg.webp'
                                     : isGmtOverviewStage
                                       ? '/landing/dashboard/gmt-table-bg.webp'
-                                      : '/landing/tavern/table-clean.webp'
+                                      : isGuildWallStage
+                                        ? '/landing/dashboard/guild-wall-bg.webp'
+                                        : '/landing/tavern/table-clean.webp'
                             }
                             alt=""
                             decoding="async"
@@ -552,7 +593,9 @@ export function DashboardLayout({
                                     ? 'bg-[#120A07]/42'
                                     : isGmtOverviewStage
                                       ? 'bg-[#120A06]/18'
-                                      : 'bg-[#120C09]/30'
+                                      : isGuildWallStage
+                                        ? 'bg-[#120A07]/38'
+                                        : 'bg-[#120C09]/30'
                             }`}
                         />
                         <div
@@ -629,6 +672,34 @@ export function DashboardLayout({
                                         }}
                                     />
                                 </div>
+                            </div>
+                        ) : isGuildWallStage ? (
+                            /* Flickering amber glows on the 2 lit candles of Guild Wall (guild-wall-bg.webp) */
+                            <div className="hidden lg:block fixed inset-0 pointer-events-none">
+                                {GUILD_WALL_CANDLES.map((flame) => (
+                                    <div
+                                        key={flame.x}
+                                        className="absolute aspect-square max-w-[340px] -translate-x-1/2 -translate-y-1/2"
+                                        style={{
+                                            left: `${flame.x}%`,
+                                            top: `${flame.y}%`,
+                                            width: flame.size,
+                                        }}
+                                    >
+                                        <div
+                                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                            style={{
+                                                opacity: isNight
+                                                    ? Math.min(0.92, flame.alpha + 0.2)
+                                                    : flame.alpha,
+                                                background:
+                                                    'radial-gradient(circle, rgba(255, 224, 150, 0.62) 0%, rgba(226, 138, 62, 0.28) 38%, transparent 74%)',
+                                                animationDuration: flame.dur,
+                                                animationDelay: flame.delay,
+                                            }}
+                                        />
+                                    </div>
+                                ))}
                             </div>
                         ) : (
                             /* Staggered entrance desk props (scrolls+inkwell, hourglass, leather book) */

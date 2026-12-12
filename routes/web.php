@@ -1,8 +1,10 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Admin\AccountController as AdminAccountController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DatasetController as AdminDatasetController;
+use App\Http\Controllers\Admin\GuildController as AdminGuildController;
 use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Illuminate\Http\Request;
@@ -49,4 +51,17 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::post('/tokens', [AdminInviteTokenController::class, 'store'])->name('tokens.store');
         Route::patch('/tokens/{inviteToken}/toggle', [AdminInviteTokenController::class, 'toggle'])->name('tokens.toggle');
         Route::delete('/tokens/{inviteToken}', [AdminInviteTokenController::class, 'destroy'])->name('tokens.destroy');
+
+        Route::post('/guilds', [AdminGuildController::class, 'storeGuild'])->name('guilds.store');
+        Route::patch('/guilds/{guild}/toggle', [AdminGuildController::class, 'toggleGuild'])->name('guilds.toggle');
+        Route::delete('/guilds/{guild}', [AdminGuildController::class, 'destroyGuild'])->name('guilds.destroy');
+
+        Route::post('/periods', [AdminGuildController::class, 'storePeriod'])->name('periods.store');
+        Route::patch('/periods/{period}/toggle', [AdminGuildController::class, 'togglePeriod'])->name('periods.toggle');
+        Route::delete('/periods/{period}', [AdminGuildController::class, 'destroyPeriod'])->name('periods.destroy');
+
+        Route::post('/accounts', [AdminAccountController::class, 'store'])->name('accounts.store');
+        Route::patch('/accounts/{user}/role', [AdminAccountController::class, 'updateRole'])->name('accounts.role');
+        Route::patch('/accounts/{user}/toggle', [AdminAccountController::class, 'toggle'])->name('accounts.toggle');
+        Route::delete('/accounts/{user}', [AdminAccountController::class, 'destroy'])->name('accounts.destroy');
     });

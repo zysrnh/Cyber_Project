@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {
+    AccountRowItem,
+    AccountScrollPanel,
+} from '@/Components/Admin/AccountScrollPanel';
+import {
     GrimoireDatasetBook,
     ProjectThemeItem,
     RpgClassLineItem,
@@ -9,8 +13,13 @@ import {
     GrimoireInviteTokenBook,
     InviteTokenItem,
 } from '@/Components/Admin/GrimoireInviteTokenBook';
+import {
+    GuildItem,
+    GuildScrollPanel,
+    PklPeriodItem,
+} from '@/Components/Admin/GuildScrollPanel';
 import { FantasyGrimoireBook } from '@/Components/Admin/FantasyGrimoireBook';
-import { AdminTabKey, DashboardLayout, SUPER_ADMIN_TABS } from '@/Layouts/DashboardLayout';
+import { AdminTabKey, DashboardLayout } from '@/Layouts/DashboardLayout';
 import type { UiMode, UserRoleValue } from '@/types/auth';
 
 export interface RoleBreakdownItem {
@@ -44,27 +53,10 @@ export interface AdminDashboardProps {
     classLines: RpgClassLineItem[];
     projectThemes: ProjectThemeItem[];
     inviteTokens: InviteTokenItem[];
+    guilds: GuildItem[];
+    pklPeriods: PklPeriodItem[];
+    accounts: AccountRowItem[];
 }
-
-const UPCOMING_MODULE_NOTES: Record<
-    Exclude<AdminTabKey, 'overview' | 'dataset' | 'tokens'>,
-    { rpgDesc: string; normalDesc: string; paper: string }
-> = {
-    guilds: {
-        rpgDesc:
-            'Lembaran ini akan menampung pendaftaran Guild (Sekolah mitra), kontrak Periode PKL (1, 3, 6 bulan / custom), serta status aktif setiap periode.',
-        normalDesc:
-            'Halaman ini akan mengelola daftar Sekolah mitra PKL, pengaturan Periode PKL (1, 3, 6 bulan / custom), dan masa berlaku tiap gelombang.',
-        paper: '/landing/board/paper-2.webp',
-    },
-    accounts: {
-        rpgDesc:
-            'Lembaran ini akan mengelola pembuatan & status akun Guild Leader, Quest Master, Trainer, Main Boss, serta kontrol akses Traveler.',
-        normalDesc:
-            'Halaman ini akan mengelola pembuatan akun Pembina Sekolah, Pembina Cyberlabs, Mentor, Penilai Utama, serta aktivasi akun Siswa PKL.',
-        paper: '/landing/board/paper-4.webp',
-    },
-};
 
 const USERS_PER_PAGE = 5;
 
@@ -75,6 +67,9 @@ export default function AdminDashboard({
     classLines,
     projectThemes,
     inviteTokens,
+    guilds,
+    pklPeriods,
+    accounts,
 }: AdminDashboardProps) {
     const [activeTab, setActiveTab] = useState<AdminTabKey>('overview');
     const [overviewPage, setOverviewPage] = useState(0);
@@ -92,7 +87,6 @@ export default function AdminDashboard({
     };
 
     const pageTitle = mode === 'rpg' ? 'Dashboard Game Master' : 'Dashboard Super Admin';
-    const activeTabMeta = SUPER_ADMIN_TABS.find((t) => t.key === activeTab);
 
     const totalUserPages = Math.max(1, Math.ceil(recentUsers.length / USERS_PER_PAGE));
     const safeOverviewPage = Math.min(overviewPage, totalUserPages - 1);
@@ -298,45 +292,10 @@ export default function AdminDashboard({
                     />
                 ) : activeTab === 'tokens' ? (
                     <GrimoireInviteTokenBook mode={mode} inviteTokens={inviteTokens} />
+                ) : activeTab === 'guilds' ? (
+                    <GuildScrollPanel mode={mode} guilds={guilds} pklPeriods={pklPeriods} />
                 ) : (
-                    <section
-                        key={`tab-${activeTab}`}
-                        className="desk-paper-enter mx-auto max-w-2xl px-7 sm:px-10 py-8 text-[#261710] drop-shadow-[0_12px_22px_rgba(8,4,2,0.72)]"
-                        style={{
-                            backgroundImage: `url('${UPCOMING_MODULE_NOTES[activeTab].paper}')`,
-                            backgroundSize: '100% 100%',
-                            backgroundRepeat: 'no-repeat',
-                        }}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A351E]">
-                                    {mode === 'rpg' ? 'Gulungan Meja Kerja' : 'Modul Pengelolaan'}
-                                </p>
-                                <h2 className="mt-1 font-cinzel text-lg sm:text-xl font-bold text-[#1F120C]">
-                                    {activeTabMeta
-                                        ? mode === 'rpg'
-                                            ? activeTabMeta.rpgLabel
-                                            : activeTabMeta.normalLabel
-                                        : ''}
-                                </h2>
-                            </div>
-                            <span className="shrink-0 rounded-[3px] border border-[#7A2424] bg-[#691D1D] px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#FDE8E8]">
-                                Segera Hadir
-                            </span>
-                        </div>
-
-                        <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#4A3122]">
-                            {mode === 'rpg'
-                                ? UPCOMING_MODULE_NOTES[activeTab].rpgDesc
-                                : UPCOMING_MODULE_NOTES[activeTab].normalDesc}
-                        </p>
-
-                        <p className="mt-4 text-[11px] font-semibold text-[#6B4830]">
-                            Klik tab <span className="underline">Ringkasan</span> di navigasi atas
-                            untuk kembali membuka Kitab Besar Game Master.
-                        </p>
-                    </section>
+                    <AccountScrollPanel mode={mode} accounts={accounts} />
                 )}
             </DashboardLayout>
         </>

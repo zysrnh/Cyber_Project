@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Guild;
 use App\Models\InviteToken;
+use App\Models\PklPeriod;
 use App\Models\ProjectTheme;
 use App\Models\RpgClassLine;
 use App\Models\User;
@@ -116,6 +118,52 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        $guilds = Guild::query()
+            ->withCount('periods')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Guild $guild): array => [
+                'id' => $guild->id,
+                'name' => $guild->name,
+                'code' => $guild->code,
+                'city' => $guild->city,
+                'isActive' => $guild->is_active,
+                'periodsCount' => $guild->periods_count,
+            ])
+            ->values();
+
+        $pklPeriods = PklPeriod::query()
+            ->with('guild:id,name,code')
+            ->latest('start_date')
+            ->get()
+            ->map(fn (PklPeriod $period): array => [
+                'id' => $period->id,
+                'guildId' => $period->guild_id,
+                'guildName' => $period->guild?->name ?? '-',
+                'guildCode' => $period->guild?->code ?? '-',
+                'name' => $period->name,
+                'durationType' => $period->duration_type,
+                'startDate' => $period->start_date->format('d M Y'),
+                'endDate' => $period->end_date->format('d M Y'),
+                'isActive' => $period->is_active,
+            ])
+            ->values();
+
+        $allAccounts = User::query()
+            ->latest('id')
+            ->get(['id', 'name', 'email', 'role', 'is_active', 'created_at'])
+            ->map(fn (User $account): array => [
+                'id' => $account->id,
+                'name' => $account->name,
+                'email' => $account->email,
+                'role' => $account->role->value,
+                'rpgLabel' => $account->role->rpgLabel(),
+                'normalLabel' => $account->role->normalLabel(),
+                'isActive' => $account->is_active,
+                'createdAt' => $account->created_at?->format('d M Y') ?? '-',
+            ])
+            ->values();
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'totalUsers' => $totalUsers,
@@ -129,6 +177,9 @@ class DashboardController extends Controller
             'classLines' => $classLines,
             'projectThemes' => $projectThemes,
             'inviteTokens' => $inviteTokens,
+            'guilds' => $guilds,
+            'pklPeriods' => $pklPeriods,
+            'accounts' => $allAccounts,
         ]);
     }
 }
