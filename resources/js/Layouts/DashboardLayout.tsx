@@ -30,29 +30,29 @@ interface DeskNavItem {
 export const SUPER_ADMIN_TABS: DeskNavItem[] = [
     {
         key: 'overview',
-        rpgLabel: 'Ringkasan',
-        normalLabel: 'Dashboard',
+        rpgLabel: 'Kitab Tavern',
+        normalLabel: 'Ringkasan',
         href: '/admin/dashboard',
     },
     {
         key: 'guilds',
-        rpgLabel: 'Guild & Periode',
+        rpgLabel: 'Piagam Guild',
         normalLabel: 'Sekolah & Periode',
     },
     {
         key: 'accounts',
-        rpgLabel: 'Akun Peran',
+        rpgLabel: 'Dewan Peran',
         normalLabel: 'Manajemen Akun',
     },
     {
         key: 'tokens',
-        rpgLabel: 'Invite Token',
+        rpgLabel: 'Segel Undangan',
         normalLabel: 'Token Daftar',
     },
     {
         key: 'dataset',
-        rpgLabel: 'Dataset & Class',
-        normalLabel: 'Master Tema',
+        rpgLabel: 'Grimoire Class',
+        normalLabel: 'Dataset & Class',
     },
 ];
 
@@ -73,31 +73,31 @@ const WINDOW_VISTA_LAYERS: WindowVistaLayerConfig[] = [
         key: 'sky',
         src: '/landing/dashboard/window-vista-sky.webp',
         factor: -0.18,
-        filterClass: 'hero-night-sky',
+        filterClass: 'study-vista-layer study-vista-layer--sky',
     },
     {
         key: 'far-peaks',
         src: '/landing/dashboard/window-vista-far-peaks.webp',
         factor: -0.34,
-        filterClass: 'hero-night-far',
+        filterClass: 'study-vista-layer study-vista-layer--far',
     },
     {
         key: 'mid-peaks',
         src: '/landing/dashboard/window-vista-mid-peaks.webp',
         factor: -0.52,
-        filterClass: 'hero-night-mid',
+        filterClass: 'study-vista-layer study-vista-layer--mid',
     },
     {
         key: 'valley',
         src: '/landing/dashboard/window-vista-valley.webp',
         factor: -0.7,
-        filterClass: 'hero-night-mid',
+        filterClass: 'study-vista-layer study-vista-layer--valley',
     },
     {
         key: 'cliffs',
         src: '/landing/dashboard/window-vista-cliffs.webp',
         factor: -0.92,
-        filterClass: 'hero-night-near',
+        filterClass: 'study-vista-layer study-vista-layer--cliffs',
     },
 ];
 
@@ -176,14 +176,63 @@ interface StudyHotspotConfig {
     layer: 'sideProps' | 'deskProps';
     left: string;
     top: string;
+    width: string;
+    height: string;
+    objectHintRpg: string;
+    objectHintNormal: string;
 }
 
 const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
-    { key: 'accounts', layer: 'sideProps', left: '8.2%', top: '44.5%' },
-    { key: 'guilds', layer: 'sideProps', left: '9.2%', top: '70.5%' },
-    { key: 'dataset', layer: 'sideProps', left: '90.2%', top: '48.0%' },
-    { key: 'tokens', layer: 'deskProps', left: '17.8%', top: '85.5%' },
-    { key: 'overview', layer: 'deskProps', left: '84.5%', top: '86.5%' },
+    {
+        key: 'accounts',
+        layer: 'sideProps',
+        left: '7.5%',
+        top: '44%',
+        width: '10%',
+        height: '32%',
+        objectHintRpg: 'Perisai Dewan Peran',
+        objectHintNormal: 'Manajemen Akun',
+    },
+    {
+        key: 'guilds',
+        layer: 'sideProps',
+        left: '8.8%',
+        top: '70.5%',
+        width: '11%',
+        height: '14%',
+        objectHintRpg: 'Gulungan Piagam Guild',
+        objectHintNormal: 'Sekolah & Periode',
+    },
+    {
+        key: 'tokens',
+        layer: 'deskProps',
+        left: '17.2%',
+        top: '83.5%',
+        width: '13%',
+        height: '18%',
+        objectHintRpg: 'Pena Segel Undangan',
+        objectHintNormal: 'Token Pendaftaran',
+    },
+    {
+        key: 'overview',
+        layer: 'deskProps',
+        left: '85.2%',
+        top: '86%',
+        width: '13%',
+        height: '16%',
+        objectHintRpg: 'Kitab Induk Tavern',
+        objectHintNormal: 'Ringkasan Sistem',
+    },
+    {
+        key: 'dataset',
+        layer: 'sideProps',
+        left: '91.5%',
+        top: '48%',
+        width: '12%',
+        height: '44%',
+        objectHintRpg: 'Rak Grimoire Class',
+        objectHintNormal: 'Dataset & Class',
+    },
 ];
 
 const DESK_PROP_DROP_SHADOW = 'drop-shadow(0 8px 12px rgba(0, 0, 0, 0.62))';
@@ -203,6 +252,7 @@ export function DashboardLayout({
     const [isWindowOpen, setIsWindowOpen] = useState<boolean>(true);
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
     const [deskPropsSettled, setDeskPropsSettled] = useState<boolean>(false);
+    const [focusedStudyTab, setFocusedStudyTab] = useState<AdminTabKey>(activeKey);
     const timerRef = useRef<number | null>(null);
 
     // Parallax layer refs from 5-depth outdoor mountain vista to closest desk props
@@ -302,6 +352,20 @@ export function DashboardLayout({
     const isNight = timeMode === 'night';
 
     const navItems = user?.role === 'super_admin' ? SUPER_ADMIN_TABS : SUPER_ADMIN_TABS.slice(0, 1);
+
+    useEffect(() => {
+        setFocusedStudyTab(activeKey);
+    }, [activeKey]);
+
+    const cycleFocusedStudyTab = (delta: number) => {
+        const idx = navItems.findIndex((item) => item.key === focusedStudyTab);
+        const currentIdx = idx >= 0 ? idx : 0;
+        const nextIdx = (currentIdx + delta + navItems.length) % navItems.length;
+        setFocusedStudyTab(navItems[nextIdx].key);
+    };
+
+    const focusedNavItem =
+        navItems.find((item) => item.key === focusedStudyTab) ?? navItems[0];
 
     const handleLogout = () => {
         router.post('/logout');
@@ -505,22 +569,75 @@ export function DashboardLayout({
             const item = navItems.find((nav) => nav.key === spot.key);
             if (!item) return null;
             const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
+            const hint = mode === 'rpg' ? spot.objectHintRpg : spot.objectHintNormal;
+            const isHighlighted = focusedStudyTab === spot.key;
 
             return (
-                <div
+                <button
                     key={spot.key}
-                    className="pointer-events-auto hidden md:block absolute -translate-x-1/2 -translate-y-1/2 z-20"
-                    style={{ left: spot.left, top: spot.top }}
+                    type="button"
+                    aria-label={`Buka ${label}`}
+                    onMouseEnter={() => setFocusedStudyTab(item.key)}
+                    onFocus={() => setFocusedStudyTab(item.key)}
+                    onClick={() => enterDesk(item.key)}
+                    style={{
+                        left: spot.left,
+                        top: spot.top,
+                        width: spot.width,
+                        height: spot.height,
+                    }}
+                    className="group pointer-events-auto hidden md:flex items-center justify-center absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none"
                 >
-                    <div className="scale-[0.84] xl:scale-[0.94] transition-transform duration-200 hover:scale-[0.92] xl:hover:scale-100 drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]">
-                        <WoodButton
-                            variant="compact"
-                            onClick={() => enterDesk(item.key)}
-                        >
+                    {/* Soft golden diegetic aura that intensifies when highlighted or hovered */}
+                    <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 rounded-full transition-all duration-300 ${
+                            isHighlighted
+                                ? 'opacity-100 scale-105'
+                                : 'opacity-35 group-hover:opacity-100 group-hover:scale-105'
+                        }`}
+                        style={{
+                            background: isHighlighted
+                                ? 'radial-gradient(circle, rgba(246, 212, 134, 0.44) 0%, rgba(212, 152, 68, 0.20) 45%, transparent 74%)'
+                                : 'radial-gradient(circle, rgba(246, 212, 134, 0.28) 0%, rgba(212, 152, 68, 0.10) 45%, transparent 72%)',
+                            mixBlendMode: 'screen',
+                        }}
+                    />
+
+                    {/* Subtle pulsing arcane glint diamond at object center */}
+                    <span className="relative flex items-center justify-center">
+                        <span
+                            aria-hidden="true"
+                            className={`study-hotspot-ring absolute h-7 w-7 rounded-full border ${
+                                isHighlighted
+                                    ? 'border-[#F6E3B0]/85'
+                                    : 'border-[#D4A15A]/50 group-hover:border-[#F6E3B0]/85'
+                            }`}
+                        />
+                        <span
+                            aria-hidden="true"
+                            className={`study-hotspot-pulse h-2.5 w-2.5 rotate-45 transition-all duration-300 ${
+                                isHighlighted
+                                    ? 'bg-[#FFF3CC] shadow-[0_0_14px_rgba(255,224,140,0.95)] scale-125'
+                                    : 'bg-[#F6E3B0]/80 shadow-[0_0_8px_rgba(212,161,90,0.75)] group-hover:scale-125 group-hover:bg-[#FFF3CC]'
+                            }`}
+                        />
+                    </span>
+
+                    {/* Floating parchment-dark RPG label appearing cleanly on hover or active focus */}
+                    <span
+                        className={`pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[3px] border border-[#D4A15A]/75 bg-[#190F0A]/92 px-3 py-1 text-center shadow-[0_8px_18px_rgba(0,0,0,0.85)] transition-all duration-200 ${
+                            isHighlighted
+                                ? 'opacity-100 translate-y-[-100%]'
+                                : 'opacity-0 translate-y-[-80%] group-hover:opacity-100 group-hover:translate-y-[-100%]'
+                        }`}
+                    >
+                        <span className="block font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
                             {label}
-                        </WoodButton>
-                    </div>
-                </div>
+                        </span>
+                        <span className="block text-[9px] italic text-[#D9C7B0]/85">{hint}</span>
+                    </span>
+                </button>
             );
         });
 
@@ -649,34 +766,7 @@ export function DashboardLayout({
                             }}
                         />
 
-                        {isBookshelfStage ? (
-                            /* Subtle shadowed Game Master silhouette reading/opening the Grimoire */
-                            <div
-                                className={`hidden lg:block fixed left-0 bottom-0 w-[25vw] max-w-[360px] min-w-[220px] transition-[transform,opacity] ${
-                                    deskPropsSettled
-                                        ? 'duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-                                        : 'duration-200 ease-out'
-                                } motion-reduce:transition-none will-change-transform`}
-                                style={{
-                                    opacity: deskPropsSettled ? 0.82 : 0,
-                                    transform: deskPropsSettled
-                                        ? 'translate3d(-10%, 4%, 0px) scale(1)'
-                                        : 'translate3d(-32%, 14%, 0px) scale(0.94)',
-                                    transitionDelay: deskPropsSettled ? '120ms' : '0ms',
-                                }}
-                            >
-                                <img
-                                    src="/landing/dashboard/game-master-silhouette.webp"
-                                    alt=""
-                                    decoding="async"
-                                    draggable={false}
-                                    className="block h-auto w-full"
-                                    style={{
-                                        filter: 'brightness(0.46) contrast(1.18) saturate(0.75) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.92))',
-                                    }}
-                                />
-                            </div>
-                        ) : isGmtOverviewStage ? (
+                        {isBookshelfStage ? null : isGmtOverviewStage ? (
                             /* GMT Par pixel-aligned props overlay (lit candle + inkwell + quill top-left, hourglass top-right) */
                             <div
                                 className={`hidden lg:block fixed inset-0 top-[52px] transition-[transform,opacity] ${
@@ -786,6 +876,33 @@ export function DashboardLayout({
                                 </div>
                             ))
                         )}
+
+                        {/* Game Master Silhouette present across ALL feature views (subtle shadowed observer at bottom-left) */}
+                        <div
+                            className={`hidden xl:block fixed left-0 bottom-0 z-[5] w-[20vw] max-w-[300px] min-w-[200px] transition-[transform,opacity] ${
+                                deskPropsSettled
+                                    ? 'duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                    : 'duration-200 ease-out'
+                            } motion-reduce:transition-none will-change-transform`}
+                            style={{
+                                opacity: deskPropsSettled ? 0.78 : 0,
+                                transform: deskPropsSettled
+                                    ? 'translate3d(-14%, 6%, 0px) scale(1)'
+                                    : 'translate3d(-36%, 16%, 0px) scale(0.94)',
+                                transitionDelay: deskPropsSettled ? '120ms' : '0ms',
+                            }}
+                        >
+                            <img
+                                src="/landing/dashboard/game-master-silhouette.webp"
+                                alt=""
+                                decoding="async"
+                                draggable={false}
+                                className="block h-auto w-full"
+                                style={{
+                                    filter: 'brightness(0.40) contrast(1.18) saturate(0.72) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.92))',
+                                }}
+                            />
+                        </div>
                     </div>
 
                     {/* Single clean wooden desk navigation header aligned with Landing Navbar */}
@@ -909,12 +1026,21 @@ export function DashboardLayout({
                                     </div>
                                 ))}
 
+                                {/* Deep midnight indigo wash + twinkling stars + crescent moon in open sky */}
                                 <div
                                     className={`absolute inset-0 transition-opacity duration-700 ${
                                         isNight ? 'opacity-100' : 'opacity-0'
                                     }`}
                                 >
-                                    {NIGHT_STARS.slice(0, 14).map((star, idx) => (
+                                    <div
+                                        className="absolute inset-0"
+                                        style={{
+                                            background:
+                                                'linear-gradient(to bottom, rgba(10, 14, 34, 0.62) 0%, rgba(14, 18, 42, 0.38) 52%, rgba(8, 10, 24, 0.45) 100%)',
+                                            mixBlendMode: 'multiply',
+                                        }}
+                                    />
+                                    {NIGHT_STARS.slice(0, 16).map((star, idx) => (
                                         <span
                                             key={idx}
                                             className="hero-night-star absolute rounded-full bg-[#FFF8E4]"
@@ -929,10 +1055,10 @@ export function DashboardLayout({
                                         />
                                     ))}
                                     <span
-                                        className="absolute right-[22%] top-[18%] h-6 w-6 rounded-full"
+                                        className="absolute left-[46%] top-[15%] h-6 w-6 rounded-full"
                                         style={{
                                             boxShadow: 'inset -6px -2px 0 0 #F9EAC3',
-                                            filter: 'drop-shadow(0 0 8px rgba(246,227,176,0.5))',
+                                            filter: 'drop-shadow(0 0 10px rgba(246,227,176,0.65))',
                                         }}
                                     />
                                 </div>
@@ -1202,16 +1328,35 @@ export function DashboardLayout({
                         </div>
                     </div>
 
-                    {/* Accessible heading + Mobile-only CTA (Desktop uses diegetic object buttons) */}
+                    {/* Accessible heading + Center Oak Desk Prev / Primary Feature / Next Selector */}
                     <h1 className="sr-only">{title}</h1>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-6 z-30 flex md:hidden items-center justify-center px-4">
-                        <div className="pointer-events-auto">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-30 flex items-center justify-center px-4">
+                        <div className="pointer-events-auto flex items-center gap-3 sm:gap-4">
+                            <WoodButton
+                                variant="icon"
+                                icon="prev"
+                                iconSize="sm"
+                                aria-label="Pilih fitur sebelumnya"
+                                onClick={() => cycleFocusedStudyTab(-1)}
+                            />
+
                             <WoodButton
                                 variant="primary"
-                                onClick={() => enterDesk(activeKey)}
+                                pulse
+                                onClick={() => enterDesk(focusedNavItem.key)}
                             >
-                                {mode === 'rpg' ? 'Buka Buku Besar' : 'Buka Panel Kerja'}
+                                {mode === 'rpg'
+                                    ? focusedNavItem.rpgLabel
+                                    : focusedNavItem.normalLabel}
                             </WoodButton>
+
+                            <WoodButton
+                                variant="icon"
+                                icon="next"
+                                iconSize="sm"
+                                aria-label="Pilih fitur berikutnya"
+                                onClick={() => cycleFocusedStudyTab(1)}
+                            />
                         </div>
                     </div>
                 </header>

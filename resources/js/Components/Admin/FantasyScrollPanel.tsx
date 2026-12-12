@@ -9,7 +9,7 @@ interface FantasyScrollPanelProps {
 /**
  * Unrolling medieval parchment scroll composed from the 3 separated Guild GM Par layers:
  * guild-scroll-top.webp (wooden roller + side tassels) + guild-scroll-body.webp + guild-scroll-bottom.webp.
- * Horizontal padding (14.5%) keeps all text cleanly inside the painted double vertical border lines.
+ * Overlap (-mt-[32.5%] / -mb-[4.8%]) seals the paper seamlessly beneath both wooden rollers.
  */
 export function FantasyScrollPanel({
     children,
@@ -34,19 +34,37 @@ export function FantasyScrollPanel({
                 />
             </div>
 
-            {/* Expandable Unrolling Parchment Body */}
+            {/* Expandable Unrolling Parchment Body tucked seamlessly underneath both rollers */}
             <div
-                className="guild-scroll-unroll relative z-10 mx-auto w-[81.5%] -mt-[26.5%] -mb-[3.4%]"
+                className="guild-scroll-unroll relative z-10 mx-auto w-[81.5%] -mt-[32.5%] -mb-[4.8%]"
                 style={{ animationDelay: `${delayMs + 60}ms` }}
             >
                 <div
-                    className="relative w-full min-h-[450px] px-[14.5%] pt-[16%] pb-[11%] text-[#2B170D] manuscript-ink"
+                    className="relative w-full min-h-[460px] px-[14.5%] pt-[22%] pb-[12%] text-[#2B170D] manuscript-ink overflow-hidden"
                     style={{
                         backgroundImage: "url('/landing/dashboard/guild-scroll-body.webp')",
                         backgroundSize: '100% 100%',
                         backgroundRepeat: 'no-repeat',
                     }}
                 >
+                    {/* Soft top & bottom roller cast shadows on parchment */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-14 z-0"
+                        style={{
+                            background:
+                                'linear-gradient(to bottom, rgba(36, 17, 7, 0.34) 0%, rgba(36, 17, 7, 0.10) 55%, transparent 100%)',
+                        }}
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 z-0"
+                        style={{
+                            background:
+                                'linear-gradient(to top, rgba(36, 17, 7, 0.28) 0%, transparent 100%)',
+                        }}
+                    />
+
                     <div
                         className="guild-scroll-ink-in relative z-10 min-w-0"
                         style={{ animationDelay: `${delayMs + 220}ms` }}

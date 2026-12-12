@@ -1596,7 +1596,9 @@
   .guild-stage-exit,
   .guild-scroll-unroll,
   .guild-scroll-roller-in,
-  .guild-scroll-ink-in {
+  .guild-scroll-ink-in,
+  .study-hotspot-pulse,
+  .study-hotspot-ring {
     animation: none !important;
   }
 }
@@ -1975,6 +1977,63 @@
 
 .guild-scroll-ink-in {
   animation: guildScrollInkIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+/* ==========================================================================
+   Study Window 5-Layer Night Mode & Interactive Diegetic Object Hotspots
+   ========================================================================== */
+.study-vista-layer {
+  transition: filter 750ms ease;
+}
+
+.landing-night .study-vista-layer--sky {
+  filter: brightness(0.24) contrast(1.22) saturate(0.85) hue-rotate(192deg);
+}
+
+.landing-night .study-vista-layer--far {
+  filter: brightness(0.32) contrast(1.16) saturate(0.75) hue-rotate(188deg);
+}
+
+.landing-night .study-vista-layer--mid {
+  filter: brightness(0.35) contrast(1.18) saturate(0.72) hue-rotate(185deg);
+}
+
+.landing-night .study-vista-layer--valley {
+  filter: brightness(0.34) contrast(1.14) saturate(0.68) hue-rotate(182deg);
+}
+
+.landing-night .study-vista-layer--cliffs {
+  filter: brightness(0.30) contrast(1.20) saturate(0.70) hue-rotate(178deg);
+}
+
+@keyframes studyHotspotPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes studyHotspotRing {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+.study-hotspot-pulse {
+  animation: studyHotspotPulse 2.8s ease-in-out infinite;
+}
+
+.study-hotspot-ring {
+  animation: studyHotspotRing 2.6s ease-out infinite;
 }
 
 .study-room-night {

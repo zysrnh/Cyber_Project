@@ -124,14 +124,14 @@ export function GrimoireInviteTokenBook({
         <div className="flex h-full flex-col justify-between py-1">
             <div>
                 <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                    {mode === 'rpg' ? 'Penerbitan Segel Undangan' : 'Generator Token Daftar'}
+                    {mode === 'rpg' ? 'Tempaan Segel Undangan' : 'Generator Token Daftar'}
                 </p>
                 <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08] leading-snug">
-                    {mode === 'rpg' ? 'Buat Invite Token' : 'Terbitkan Token Baru'}
+                    {mode === 'rpg' ? 'Cetak Segel Masuk' : 'Terbitkan Token Baru'}
                 </h2>
                 <p className="mt-1 text-xs italic text-[#5C3A24]">
                     {mode === 'rpg'
-                        ? 'Segel undangan unik akan tercetak otomatis untuk dibagikan kepada Guild Leader atau Traveler.'
+                        ? 'Cetak sandi undangan bersegel untuk disebarkan oleh Guild Leader kepada calon pengelana.'
                         : 'Kode pendaftaran otomatis dibuat dengan kuota dan masa berlaku sesuai kebutuhan.'}
                 </p>
 
@@ -236,13 +236,15 @@ export function GrimoireInviteTokenBook({
         <div className="flex h-full flex-col justify-between py-1">
             <div>
                 <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                    Arsip Segel Terbit
+                    {mode === 'rpg' ? 'Arsip Segel Bercap' : 'Daftar Token Aktif'}
                 </p>
                 <h3 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
-                    {mode === 'rpg' ? 'Daftar Invite Token' : 'Daftar Token Pendaftaran'}
+                    {mode === 'rpg' ? 'Segel Undangan' : 'Daftar Token Pendaftaran'}
                 </h3>
                 <p className="mt-1 text-xs italic text-[#5C3A24]">
-                    Klik ikon salin untuk membagikan kode pendaftaran ke pembina atau siswa.
+                    {mode === 'rpg'
+                        ? 'Ketuk sandi segel untuk menyalin dan menyerahkannya kepada utusan Guild.'
+                        : 'Klik ikon salin untuk membagikan kode pendaftaran ke pembina atau siswa.'}
                 </p>
 
                 <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />

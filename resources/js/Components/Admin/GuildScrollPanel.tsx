@@ -136,15 +136,15 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                 <div className="flex items-center gap-2 text-[#7A351E]">
                     <Building2 className="h-4 w-4 shrink-0" />
                     <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
-                        {mode === 'rpg' ? 'Piagam Guild Mitra' : 'Master Sekolah Mitra'}
+                        {mode === 'rpg' ? 'Piagam Aliansi Guild' : 'Master Sekolah Mitra'}
                     </p>
                 </div>
                 <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
-                    {mode === 'rpg' ? 'Daftar Guild' : 'Daftar Sekolah'}
+                    {mode === 'rpg' ? 'Daftar Guild Mitra' : 'Daftar Sekolah'}
                 </h2>
                 <p className="mt-0.5 text-xs italic text-[#5C3A24]">
                     {mode === 'rpg'
-                        ? 'Catat setiap Guild sekolah asal para Traveler yang bergabung di CyberTavern.'
+                        ? 'Daftarkan panji sekolah sekutu tempat lahirnya para Traveler muda.'
                         : 'Tambahkan sekolah mitra PKL dan kelola status aktif masing-masing.'}
                 </p>
 
@@ -199,7 +199,11 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
 
                     <div className="pt-2.5 flex justify-center">
                         <WoodButton type="submit" variant="secondary" disabled={submittingGuild}>
-                            {submittingGuild ? 'Menyimpan...' : 'Daftarkan'}
+                            {submittingGuild
+                                ? 'Mengesahkan...'
+                                : mode === 'rpg'
+                                  ? 'Sahkan Guild'
+                                  : 'Daftarkan'}
                         </WoodButton>
                     </div>
                 </form>
@@ -282,14 +286,16 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                 <div className="flex items-center gap-2 text-[#7A351E]">
                     <CalendarDays className="h-4 w-4 shrink-0" />
                     <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
-                        {mode === 'rpg' ? 'Kontrak Gelombang PKL' : 'Jadwal Periode PKL'}
+                        {mode === 'rpg' ? 'Sumpah Musim Ekspedisi' : 'Jadwal Periode PKL'}
                     </p>
                 </div>
                 <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
-                    {mode === 'rpg' ? 'Periode Petualangan' : 'Periode PKL'}
+                    {mode === 'rpg' ? 'Musim Petualangan' : 'Periode PKL'}
                 </h2>
                 <p className="mt-0.5 text-xs italic text-[#5C3A24]">
-                    Tentukan durasi kontrak (1, 3, 6 bulan atau custom) untuk tiap Guild.
+                    {mode === 'rpg'
+                        ? 'Tetapkan panjang musim pengembaraan (1, 3, 6 bulan atau khusus) bagi setiap Guild.'
+                        : 'Tentukan durasi kontrak (1, 3, 6 bulan atau custom) untuk tiap sekolah.'}
                 </p>
 
                 <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
@@ -397,7 +403,11 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                             variant="secondary"
                             disabled={submittingPeriod || guilds.length === 0}
                         >
-                            {submittingPeriod ? 'Mencatat...' : 'Catat Periode'}
+                            {submittingPeriod
+                                ? 'Mencatat...'
+                                : mode === 'rpg'
+                                  ? 'Tetapkan Musim'
+                                  : 'Catat Periode'}
                         </WoodButton>
                     </div>
                 </form>

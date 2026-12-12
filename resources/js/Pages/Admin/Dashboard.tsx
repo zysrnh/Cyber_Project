@@ -97,24 +97,29 @@ export default function AdminDashboard({
 
     const kpiEntries = [
         {
-            label: mode === 'rpg' ? 'Total Penghuni' : 'Total Pengguna',
+            label: mode === 'rpg' ? 'Penghuni Tavern' : 'Total Pengguna',
             value: stats.totalUsers,
-            hint: `${stats.activeUsers} aktif · ${stats.inactiveUsers} nonaktif`,
+            hint: `${stats.activeUsers} aktif · ${stats.inactiveUsers} tersegel`,
         },
         {
-            label: mode === 'rpg' ? 'Akun Aktif' : 'Pengguna Aktif',
+            label: mode === 'rpg' ? 'Segel Aktif' : 'Pengguna Aktif',
             value: stats.activeUsers,
-            hint: 'Dapat masuk ke sistem',
+            hint: mode === 'rpg' ? 'Bebas melintas gerbang' : 'Dapat masuk ke sistem',
         },
         {
-            label: mode === 'rpg' ? 'Pengelola & Penilai' : 'Pembina & Mentor',
+            label: mode === 'rpg' ? 'Dewan Pengurus' : 'Pembina & Mentor',
             value: stats.managersCount,
             hint: mode === 'rpg' ? 'Leader · QM · Trainer · Boss' : 'Sekolah · Mentor · Penilai',
         },
         {
-            label: mode === 'rpg' ? 'Traveler' : 'Siswa PKL',
+            label: mode === 'rpg' ? 'Para Traveler' : 'Siswa PKL',
             value: stats.travelersCount,
-            hint: stats.inactiveUsers > 0 ? `${stats.inactiveUsers} nonaktif` : 'Semua aktif',
+            hint:
+                stats.inactiveUsers > 0
+                    ? `${stats.inactiveUsers} nonaktif`
+                    : mode === 'rpg'
+                      ? 'Siap menjalankan Quest'
+                      : 'Semua aktif',
         },
     ];
 
@@ -123,14 +128,14 @@ export default function AdminDashboard({
         <div className="flex h-full flex-col justify-between py-1">
             <div>
                 <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                    {mode === 'rpg' ? 'Kitab Besar Meja Game Master' : 'Ringkasan Sistem'}
+                    {mode === 'rpg' ? 'Kitab Induk Meja Game Master' : 'Ringkasan Sistem'}
                 </p>
                 <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08] leading-snug">
-                    {mode === 'rpg' ? 'Kendali Ekosistem' : 'Ikhtisar Akun & Peran'}
+                    {mode === 'rpg' ? 'Tatanan CyberTavern' : 'Ikhtisar Akun & Peran'}
                 </h2>
                 <p className="mt-1 text-xs italic text-[#5C3A24]">
                     {mode === 'rpg'
-                        ? 'Catatan resmi penghuni Tavern pada meja kerja lantai dua.'
+                        ? 'Kronik seluruh penghuni Tavern, para Dewan, dan Traveler yang bernaung di bawah menara.'
                         : 'Rekapitulasi distribusi peran pengguna aktif di dalam sistem.'}
                 </p>
 
@@ -197,13 +202,15 @@ export default function AdminDashboard({
         <div className="flex h-full flex-col justify-between py-1">
             <div>
                 <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                    Jurnal Registrasi
+                    {mode === 'rpg' ? 'Kronik Gerbang Masuk' : 'Jurnal Registrasi'}
                 </p>
                 <h3 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
-                    {mode === 'rpg' ? 'Penghuni Terbaru' : 'Pengguna Terbaru'}
+                    {mode === 'rpg' ? 'Pendatang Terbaru' : 'Pengguna Terbaru'}
                 </h3>
                 <p className="mt-1 text-xs italic text-[#5C3A24]">
-                    Tercatat langsung dari buku induk tabel pengguna.
+                    {mode === 'rpg'
+                        ? 'Nama-nama terakhir yang menapaki gerbang Tavern dan disahkan sumpahnya.'
+                        : 'Tercatat langsung dari buku induk tabel pengguna.'}
                 </p>
 
                 <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />

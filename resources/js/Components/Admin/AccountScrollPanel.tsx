@@ -77,14 +77,16 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                     <div className="flex items-center gap-2 text-[#7A351E]">
                         <UserPlus className="h-4 w-4 shrink-0" />
                         <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
-                            {mode === 'rpg' ? 'Pelantikan Penghuni Baru' : 'Tambah Akun Sistem'}
+                            {mode === 'rpg' ? 'Ritual Pelantikan Gelar' : 'Tambah Akun Sistem'}
                         </p>
                     </div>
                     <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
-                        {mode === 'rpg' ? 'Angkat Peran' : 'Buat Akun Baru'}
+                        {mode === 'rpg' ? 'Lantik Penghuni' : 'Buat Akun Baru'}
                     </h2>
                     <p className="mt-0.5 text-xs italic text-[#5C3A24]">
-                        Daftarkan akun Pembina, Mentor, Penilai Utama, atau Traveler secara langsung.
+                        {mode === 'rpg'
+                            ? 'Anugerahkan mandat kepada Guild Leader, Quest Master, Trainer, Main Boss, atau Traveler.'
+                            : 'Daftarkan akun Pembina, Mentor, Penilai Utama, atau Siswa PKL secara langsung.'}
                     </p>
 
                     <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
@@ -162,7 +164,11 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
 
                         <div className="pt-3 flex justify-center">
                             <WoodButton type="submit" variant="secondary" disabled={submitting}>
-                                {submitting ? 'Mendaftarkan...' : 'Lantik Akun'}
+                                {submitting
+                                    ? 'Mendaftarkan...'
+                                    : mode === 'rpg'
+                                      ? 'Sahkan Gelar'
+                                      : 'Buat Akun'}
                             </WoodButton>
                         </div>
                     </form>
@@ -173,12 +179,12 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                     <div className="flex items-center gap-2 text-[#7A351E]">
                         <Shield className="h-4 w-4 shrink-0" />
                         <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
-                            {mode === 'rpg' ? 'Daftar Penghuni Perisai Guild' : 'Manajemen Hak Akses'}
+                            {mode === 'rpg' ? 'Daftar Mandat Perisai' : 'Manajemen Hak Akses'}
                         </p>
                     </div>
                     <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
                         {mode === 'rpg'
-                            ? `Akun Peran (${filteredAccounts.length})`
+                            ? `Dewan Peran (${filteredAccounts.length})`
                             : `Daftar Pengguna (${filteredAccounts.length})`}
                     </h2>
 
