@@ -71,10 +71,9 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
         'block font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#6E4A2E] mb-0.5';
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 xl:gap-8 items-start">
             {/* LEFT SCROLL: REGISTER NEW ROLE ACCOUNT */}
-            <div className="lg:col-span-5">
-                <FantasyScrollPanel delayMs={40}>
+            <FantasyScrollPanel delayMs={40}>
                     <div className="flex items-center gap-2 text-[#7A351E]">
                         <UserPlus className="h-4 w-4 shrink-0" />
                         <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
@@ -168,11 +167,9 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                         </div>
                     </form>
                 </FantasyScrollPanel>
-            </div>
 
             {/* RIGHT SCROLL: 6-ROLE ROSTER & ACCESS CONTROL */}
-            <div className="lg:col-span-7">
-                <FantasyScrollPanel delayMs={150}>
+            <FantasyScrollPanel delayMs={150}>
                     <div className="flex items-center gap-2 text-[#7A351E]">
                         <Shield className="h-4 w-4 shrink-0" />
                         <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
@@ -214,7 +211,7 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                         ))}
                     </div>
 
-                    <div className="mt-3 max-h-[380px] overflow-y-auto manuscript-scroll pr-1">
+                    <div className="mt-3 max-h-[340px] overflow-y-auto manuscript-scroll pr-1">
                         {filteredAccounts.length === 0 ? (
                             <p className="py-8 text-center italic text-sm text-[#6E4A2E]">
                                 Belum ada akun pada peran ini.
@@ -225,109 +222,105 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                                     const isSelf = acc.id === currentUserId;
                                     return (
                                         <li key={acc.id} className="py-2.5 first:pt-0">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <div className="min-w-0">
-                                                    <p className="font-cinzel text-xs font-bold text-[#1E0F08] truncate">
-                                                        {acc.name}{' '}
-                                                        {isSelf && (
-                                                            <span className="font-sans text-[10px] font-normal italic text-[#7A351E]">
-                                                                (Anda)
-                                                            </span>
-                                                        )}
-                                                    </p>
-                                                    <p className="text-xs italic text-[#5C3A24] truncate">
-                                                        {acc.email}
-                                                    </p>
-                                                </div>
+                                            <div className="flex items-baseline justify-between gap-2">
+                                                <p className="font-cinzel text-xs font-bold text-[#1E0F08] truncate">
+                                                    {acc.name}{' '}
+                                                    {isSelf && (
+                                                        <span className="font-sans text-[10px] font-normal italic text-[#7A351E]">
+                                                            (Anda)
+                                                        </span>
+                                                    )}
+                                                </p>
+                                                <span
+                                                    className={`shrink-0 font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] border-b ${
+                                                        acc.isActive
+                                                            ? 'text-[#1E5631] border-[#1E5631]/55'
+                                                            : 'text-[#7A1E1E] border-[#7A1E1E]/55'
+                                                    }`}
+                                                >
+                                                    {acc.isActive ? 'Aktif' : 'Nonaktif'}
+                                                </span>
+                                            </div>
 
-                                                <div className="flex items-center gap-2 shrink-0">
-                                                    <select
-                                                        aria-label={`Ubah peran ${acc.name}`}
-                                                        disabled={isSelf}
-                                                        value={acc.role}
-                                                        onChange={(e) =>
-                                                            router.patch(
-                                                                `/admin/accounts/${acc.id}/role`,
-                                                                { role: e.target.value },
-                                                                {
-                                                                    preserveScroll: true,
-                                                                    preserveState: true,
-                                                                },
-                                                            )
-                                                        }
-                                                        className="bg-transparent border-0 border-b border-[#6E4A2E]/55 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.06em] text-[#5B1A0B] focus:outline-none disabled:opacity-60 cursor-pointer"
-                                                    >
-                                                        {ROLE_OPTIONS.map((opt) => (
-                                                            <option
-                                                                key={opt.value}
-                                                                value={opt.value}
-                                                                className="bg-[#EFE0C2] text-[#1E0F08]"
-                                                            >
-                                                                {mode === 'rpg'
-                                                                    ? opt.rpg
-                                                                    : opt.normal}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                            <p className="text-xs italic text-[#5C3A24] truncate">
+                                                {acc.email}
+                                            </p>
 
-                                                    <span
-                                                        className={`font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] border-b ${
-                                                            acc.isActive
-                                                                ? 'text-[#1E5631] border-[#1E5631]/55'
-                                                                : 'text-[#7A1E1E] border-[#7A1E1E]/55'
-                                                        }`}
-                                                    >
-                                                        {acc.isActive ? 'Aktif' : 'Nonaktif'}
-                                                    </span>
+                                            <div className="mt-1.5 flex items-center justify-between gap-2">
+                                                <select
+                                                    aria-label={`Ubah peran ${acc.name}`}
+                                                    disabled={isSelf}
+                                                    value={acc.role}
+                                                    onChange={(e) =>
+                                                        router.patch(
+                                                            `/admin/accounts/${acc.id}/role`,
+                                                            { role: e.target.value },
+                                                            {
+                                                                preserveScroll: true,
+                                                                preserveState: true,
+                                                            },
+                                                        )
+                                                    }
+                                                    className="bg-transparent border-0 border-b border-[#6E4A2E]/55 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.06em] text-[#5B1A0B] focus:outline-none disabled:opacity-60 cursor-pointer"
+                                                >
+                                                    {ROLE_OPTIONS.map((opt) => (
+                                                        <option
+                                                            key={opt.value}
+                                                            value={opt.value}
+                                                            className="bg-[#EFE0C2] text-[#1E0F08]"
+                                                        >
+                                                            {mode === 'rpg' ? opt.rpg : opt.normal}
+                                                        </option>
+                                                    ))}
+                                                </select>
 
-                                                    {!isSelf && (
-                                                        <>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    router.patch(
-                                                                        `/admin/accounts/${acc.id}/toggle`,
-                                                                        {},
+                                                {!isSelf && (
+                                                    <div className="flex items-center gap-2 shrink-0">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                router.patch(
+                                                                    `/admin/accounts/${acc.id}/toggle`,
+                                                                    {},
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                        preserveState: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                            title={
+                                                                acc.isActive
+                                                                    ? 'Nonaktifkan akun'
+                                                                    : 'Aktifkan akun'
+                                                            }
+                                                            className="p-0.5 text-[#5C3A24] hover:text-[#1E0F08] cursor-pointer"
+                                                        >
+                                                            <Power className="h-3.5 w-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                if (
+                                                                    window.confirm(
+                                                                        `Hapus permanen akun ${acc.name}?`,
+                                                                    )
+                                                                ) {
+                                                                    router.delete(
+                                                                        `/admin/accounts/${acc.id}`,
                                                                         {
                                                                             preserveScroll: true,
                                                                             preserveState: true,
                                                                         },
-                                                                    )
+                                                                    );
                                                                 }
-                                                                title={
-                                                                    acc.isActive
-                                                                        ? 'Nonaktifkan akun'
-                                                                        : 'Aktifkan akun'
-                                                                }
-                                                                className="p-0.5 text-[#5C3A24] hover:text-[#1E0F08] cursor-pointer"
-                                                            >
-                                                                <Power className="h-3.5 w-3.5" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    if (
-                                                                        window.confirm(
-                                                                            `Hapus permanen akun ${acc.name}?`,
-                                                                        )
-                                                                    ) {
-                                                                        router.delete(
-                                                                            `/admin/accounts/${acc.id}`,
-                                                                            {
-                                                                                preserveScroll: true,
-                                                                                preserveState: true,
-                                                                            },
-                                                                        );
-                                                                    }
-                                                                }}
-                                                                title="Hapus akun"
-                                                                className="p-0.5 text-[#7A1E1E]/80 hover:text-[#7A1E1E] cursor-pointer"
-                                                            >
-                                                                <Trash2 className="h-3.5 w-3.5" />
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
+                                                            }}
+                                                            title="Hapus akun"
+                                                            className="p-0.5 text-[#7A1E1E]/80 hover:text-[#7A1E1E] cursor-pointer"
+                                                        >
+                                                            <Trash2 className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
                                         </li>
                                     );
@@ -336,7 +329,6 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                         )}
                     </div>
                 </FantasyScrollPanel>
-            </div>
         </div>
     );
 }

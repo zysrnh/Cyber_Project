@@ -9,6 +9,7 @@ interface FantasyScrollPanelProps {
 /**
  * Unrolling medieval parchment scroll composed from the 3 separated Guild GM Par layers:
  * guild-scroll-top.webp (wooden roller + side tassels) + guild-scroll-body.webp + guild-scroll-bottom.webp.
+ * Horizontal padding (14.5%) keeps all text cleanly inside the painted double vertical border lines.
  */
 export function FantasyScrollPanel({
     children,
@@ -17,7 +18,7 @@ export function FantasyScrollPanel({
 }: FantasyScrollPanelProps) {
     return (
         <section
-            className={`relative mx-auto w-full drop-shadow-[0_18px_28px_rgba(8,4,2,0.78)] ${className}`}
+            className={`relative mx-auto w-full max-w-[560px] drop-shadow-[0_18px_28px_rgba(8,4,2,0.78)] ${className}`}
         >
             {/* Top Wooden Roller with Red-Gold Tassels hanging cleanly outside parchment edges */}
             <div
@@ -39,7 +40,7 @@ export function FantasyScrollPanel({
                 style={{ animationDelay: `${delayMs + 60}ms` }}
             >
                 <div
-                    className="relative w-full min-h-[420px] px-7 sm:px-9 pt-14 sm:pt-16 pb-10 text-[#2B170D] manuscript-ink"
+                    className="relative w-full min-h-[450px] px-[14.5%] pt-[16%] pb-[11%] text-[#2B170D] manuscript-ink"
                     style={{
                         backgroundImage: "url('/landing/dashboard/guild-scroll-body.webp')",
                         backgroundSize: '100% 100%',
@@ -47,7 +48,7 @@ export function FantasyScrollPanel({
                     }}
                 >
                     <div
-                        className="guild-scroll-ink-in relative z-10"
+                        className="guild-scroll-ink-in relative z-10 min-w-0"
                         style={{ animationDelay: `${delayMs + 220}ms` }}
                     >
                         {children}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { HERO_LAYERS, NIGHT_STARS, resolveHeroLayerFilterClass } from '@/Components/Landing/Hero';
+import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
@@ -60,6 +60,46 @@ const STUDY_CANDLE_FLAMES = [
     { x: 16.14, y: 33.73, size: '18%', alpha: 0.56, dur: '3.2s', delay: '0s' },
     { x: 3.24, y: 64.77, size: '20%', alpha: 0.62, dur: '2.7s', delay: '-1.3s' },
 ] as const;
+
+interface WindowVistaLayerConfig {
+    key: string;
+    src: string;
+    factor: number;
+    filterClass: string;
+}
+
+const WINDOW_VISTA_LAYERS: WindowVistaLayerConfig[] = [
+    {
+        key: 'sky',
+        src: '/landing/dashboard/window-vista-sky.webp',
+        factor: -0.18,
+        filterClass: 'hero-night-sky',
+    },
+    {
+        key: 'far-peaks',
+        src: '/landing/dashboard/window-vista-far-peaks.webp',
+        factor: -0.34,
+        filterClass: 'hero-night-far',
+    },
+    {
+        key: 'mid-peaks',
+        src: '/landing/dashboard/window-vista-mid-peaks.webp',
+        factor: -0.52,
+        filterClass: 'hero-night-mid',
+    },
+    {
+        key: 'valley',
+        src: '/landing/dashboard/window-vista-valley.webp',
+        factor: -0.7,
+        filterClass: 'hero-night-mid',
+    },
+    {
+        key: 'cliffs',
+        src: '/landing/dashboard/window-vista-cliffs.webp',
+        factor: -0.92,
+        filterClass: 'hero-night-near',
+    },
+];
 
 const GUILD_WALL_CANDLES = [
     { x: 96.09, y: 31.48, size: '24vw', alpha: 0.62, dur: '3.0s', delay: '0s' },
@@ -165,8 +205,8 @@ export function DashboardLayout({
     const [deskPropsSettled, setDeskPropsSettled] = useState<boolean>(false);
     const timerRef = useRef<number | null>(null);
 
-    // Parallax layer refs from farthest outdoor mountain vista to closest desk props
-    const vistaParallaxRef = useRef<HTMLDivElement | null>(null);
+    // Parallax layer refs from 5-depth outdoor mountain vista to closest desk props
+    const vistaLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
     const wallParallaxRef = useRef<HTMLDivElement | null>(null);
     const windowParallaxRef = useRef<HTMLDivElement | null>(null);
     const sidePropsParallaxRef = useRef<HTMLDivElement | null>(null);
@@ -219,7 +259,10 @@ export function DashboardLayout({
         if (window.matchMedia('(hover: none)').matches) return;
 
         const layers: Array<{ el: HTMLDivElement | null; factor: number }> = [
-            { el: vistaParallaxRef.current, factor: -0.35 },
+            ...WINDOW_VISTA_LAYERS.map((vistaLayer, index) => ({
+                el: vistaLayerRefs.current[index] ?? null,
+                factor: vistaLayer.factor,
+            })),
             { el: wallParallaxRef.current, factor: 0.2 },
             { el: windowParallaxRef.current, factor: 0.3 },
             { el: sidePropsParallaxRef.current, factor: 0.5 },
@@ -833,31 +876,37 @@ export function DashboardLayout({
                 >
                     {/* 16:9 Stage with subtle 1.05x overscan so parallax never exposes edges */}
                     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full scale-[1.055] overflow-hidden select-none">
-                        {/* LAYER 0: Farthest Outdoor Valley Vista inside arched window */}
+                        {/* LAYER 0: 5-Depth Outdoor Mountain Valley Vista (Window Par) inside arched window */}
                         <div
-                            ref={vistaParallaxRef}
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 will-change-transform"
+                            className="pointer-events-none absolute inset-0"
                         >
                             <div
                                 className="absolute overflow-hidden"
                                 style={{
-                                    left: '35%',
-                                    top: '19%',
-                                    width: '30%',
-                                    height: '51%',
+                                    left: '34.2%',
+                                    top: '18.2%',
+                                    width: '31.6%',
+                                    height: '53%',
                                 }}
                             >
-                                {HERO_LAYERS.map((layer) => (
-                                    <img
+                                {WINDOW_VISTA_LAYERS.map((layer, index) => (
+                                    <div
                                         key={layer.key}
-                                        src={layer.src}
-                                        alt=""
-                                        loading="eager"
-                                        decoding="sync"
-                                        draggable={false}
-                                        className={`absolute inset-0 h-full w-full object-cover object-center ${resolveHeroLayerFilterClass(layer.key)}`}
-                                    />
+                                        ref={(el) => {
+                                            vistaLayerRefs.current[index] = el;
+                                        }}
+                                        className="absolute inset-0 scale-[1.15] will-change-transform"
+                                    >
+                                        <img
+                                            src={layer.src}
+                                            alt=""
+                                            loading="eager"
+                                            decoding="sync"
+                                            draggable={false}
+                                            className={`block h-full w-full object-cover object-center ${layer.filterClass}`}
+                                        />
+                                    </div>
                                 ))}
 
                                 <div
