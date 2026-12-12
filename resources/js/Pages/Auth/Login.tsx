@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Check, Eye, EyeOff, Loader2, LogIn } from 'lucide-react';
 import { SceneLayout } from '@/Layouts/SceneLayout';
-import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import {
+    LandingLang,
+    LandingMode,
+    landingContent,
+    pickText,
+} from '@/Pages/Landing/landingContent';
 
 interface LoginFormData {
     email: string;
@@ -12,9 +17,18 @@ interface LoginFormData {
 
 export default function Login() {
     const [mode, setMode] = useState<LandingMode>('rpg');
+    const [lang, setLang] = useState<LandingLang>(() => {
+        if (typeof window === 'undefined') return 'id';
+        return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+    });
     const [showPassword, setShowPassword] = useState(false);
     const [shake, setShake] = useState(false);
     const [exiting, setExiting] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+        window.localStorage.setItem('lang', lang);
+    }, [lang]);
 
     const { data, setData, post, processing, errors } = useForm<LoginFormData>({
         email: '',
@@ -45,14 +59,21 @@ export default function Login() {
     };
 
     const generalError = (errors as Record<string, string | undefined>).general;
+    const isEn = lang === 'en';
 
     return (
         <>
-            <Head title={pickText(landingContent.login.submit, mode)} />
+            <Head title={pickText(landingContent.login.submit, mode, lang)} />
 
-            <SceneLayout mode={mode} onToggleMode={toggleMode} exiting={exiting}>
+            <SceneLayout
+                mode={mode}
+                lang={lang}
+                onChangeLang={setLang}
+                onToggleMode={toggleMode}
+                exiting={exiting}
+            >
                 <section
-                    aria-label={pickText(landingContent.login.submit, mode)}
+                    aria-label={pickText(landingContent.login.submit, mode, lang)}
                     className={`w-full max-w-[400px] p-8 rounded-[8px] border border-white/[0.14] shadow-[0_20px_50px_rgba(27,20,48,0.35)] backdrop-blur-[8px] ${
                         shake ? 'scene-card-shake' : 'scene-card-enter'
                     }`}
@@ -90,7 +111,7 @@ export default function Login() {
                         </div>
 
                         <p className="font-sans text-[13px] text-[var(--l-text-dim)]">
-                            {pickText(landingContent.login.subtitle, mode)}
+                            {pickText(landingContent.login.subtitle, mode, lang)}
                         </p>
                     </header>
 
@@ -104,7 +125,7 @@ export default function Login() {
                                 htmlFor="login-email"
                                 className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                             >
-                                {pickText(landingContent.login.emailLabel, mode)}
+                                {pickText(landingContent.login.emailLabel, mode, lang)}
                             </label>
                             <input
                                 id="login-email"
@@ -136,7 +157,7 @@ export default function Login() {
                                 htmlFor="login-password"
                                 className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                             >
-                                {pickText(landingContent.login.passwordLabel, mode)}
+                                {pickText(landingContent.login.passwordLabel, mode, lang)}
                             </label>
                             <div className="relative">
                                 <input
@@ -208,7 +229,7 @@ export default function Login() {
                                     )}
                                 </span>
                                 <span className="font-sans text-[13px] text-[var(--l-text-dim)]">
-                                    {pickText(landingContent.login.remember, mode)}
+                                    {pickText(landingContent.login.remember, mode, lang)}
                                 </span>
                             </label>
                         </div>
@@ -234,14 +255,14 @@ export default function Login() {
                                             aria-hidden="true"
                                         />
                                         <span>
-                                            {pickText(landingContent.login.processing, mode)}
+                                            {pickText(landingContent.login.processing, mode, lang)}
                                         </span>
                                     </>
                                 ) : (
                                     <>
                                         <LogIn className="h-4 w-4" aria-hidden="true" />
                                         <span>
-                                            {pickText(landingContent.login.submit, mode)}
+                                            {pickText(landingContent.login.submit, mode, lang)}
                                         </span>
                                     </>
                                 )}
@@ -249,14 +270,18 @@ export default function Login() {
                         </div>
 
                         <p className="pt-1 text-center font-sans text-[12px] text-[var(--l-text-dim)]">
-                            {mode === 'rpg'
-                                ? 'Membawa Segel Undangan?'
-                                : 'Punya kode undangan pendaftaran?'}{' '}
+                            {isEn
+                                ? mode === 'rpg'
+                                    ? 'Carrying an Invite Seal?'
+                                    : 'Have a registration invite code?'
+                                : mode === 'rpg'
+                                  ? 'Membawa Segel Undangan?'
+                                  : 'Punya kode undangan pendaftaran?'}{' '}
                             <Link
                                 href="/register"
                                 className="font-semibold text-[#F6E3B0] hover:underline"
                             >
-                                Daftar di sini
+                                {isEn ? 'Register here' : 'Daftar di sini'}
                             </Link>
                         </p>
                     </form>

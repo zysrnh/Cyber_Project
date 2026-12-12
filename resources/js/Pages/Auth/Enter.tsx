@@ -3,15 +3,24 @@ import { Head, router } from '@inertiajs/react';
 import { ArrowRight, X } from 'lucide-react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
-import type { LandingMode } from '@/Pages/Landing/landingContent';
+import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 
 type FocusedZone = 'login' | 'register' | null;
 
 export default function Enter() {
     const [mode, setMode] = useState<LandingMode>('rpg');
+    const [lang, setLang] = useState<LandingLang>(() => {
+        if (typeof window === 'undefined') return 'id';
+        return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+    });
     const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
     const [hoveredZone, setHoveredZone] = useState<FocusedZone>(null);
     const [exiting, setExiting] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+        window.localStorage.setItem('lang', lang);
+    }, [lang]);
 
     useEffect(() => {
         if (!focusedZone) return;
@@ -34,6 +43,7 @@ export default function Enter() {
     };
 
     const isRpg = mode === 'rpg';
+    const isEn = lang === 'en';
     const activeHighlight = focusedZone ?? hoveredZone;
 
     const spotlightStyle =
@@ -56,11 +66,34 @@ export default function Enter() {
 
     return (
         <>
-            <Head title={isRpg ? 'Aula CyberTavern' : 'Pilih Akses CyberTavern'} />
+            <Head
+                title={
+                    isEn
+                        ? isRpg
+                            ? 'CyberTavern Hall'
+                            : 'Choose Access — CyberTavern'
+                        : isRpg
+                          ? 'Aula CyberTavern'
+                          : 'Pilih Akses CyberTavern'
+                }
+            />
 
-            <SceneLayout mode={mode} onToggleMode={toggleMode} exiting={exiting} fullStage>
+            <SceneLayout
+                mode={mode}
+                lang={lang}
+                onChangeLang={setLang}
+                onToggleMode={toggleMode}
+                exiting={exiting}
+                fullStage
+            >
                 <h1 className="sr-only">
-                    {isRpg ? 'Pilih Meja Masuk atau Meja Bar Daftar' : 'Pilih Masuk atau Daftar'}
+                    {isEn
+                        ? isRpg
+                            ? 'Choose Login Table or Register Bar Counter'
+                            : 'Choose Login or Register'
+                        : isRpg
+                          ? 'Pilih Meja Masuk atau Meja Bar Daftar'
+                          : 'Pilih Masuk atau Daftar'}
                 </h1>
 
                 {/* Dynamic Spotlight Overlay: soft preview on hover, dramatic focus on click */}
@@ -126,7 +159,7 @@ export default function Enter() {
                             onBlur={() => setHoveredZone((prev) => (prev === 'login' ? null : prev))}
                             onClick={() => setFocusedZone('login')}
                         >
-                            {isRpg ? 'Masuk' : 'Login'}
+                            {isEn ? (isRpg ? 'Enter' : 'Login') : isRpg ? 'Masuk' : 'Login'}
                         </WoodButton>
 
                         {/* Hover preview micro-caption ("mau dipilih") — positioned outside button box so it never shifts alignment */}
@@ -140,7 +173,13 @@ export default function Enter() {
                         >
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0] shadow-[0_0_8px_rgba(255,224,140,0.9)] mb-1" />
                             <span className="whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                                {isRpg ? 'Meja Penghuni Lama' : 'Masuk ke Akun'}
+                                {isEn
+                                    ? isRpg
+                                        ? 'Returning Adventurer Table'
+                                        : 'Sign In to Account'
+                                    : isRpg
+                                      ? 'Meja Penghuni Lama'
+                                      : 'Masuk ke Akun'}
                             </span>
                         </div>
                     </div>
@@ -197,7 +236,7 @@ export default function Enter() {
                             }
                             onClick={() => setFocusedZone('register')}
                         >
-                            {isRpg ? 'Daftar' : 'Register'}
+                            {isEn ? 'Register' : isRpg ? 'Daftar' : 'Register'}
                         </WoodButton>
 
                         {/* Hover preview micro-caption ("mau dipilih") — positioned outside button box so it never shifts alignment */}
@@ -211,7 +250,13 @@ export default function Enter() {
                         >
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0] shadow-[0_0_8px_rgba(255,224,140,0.9)] mb-1" />
                             <span className="whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                                {isRpg ? 'Meja Bar Segel Undangan' : 'Daftar Akun Baru'}
+                                {isEn
+                                    ? isRpg
+                                        ? 'Invite Seal Bar Counter'
+                                        : 'Create New Account'
+                                    : isRpg
+                                      ? 'Meja Bar Segel Undangan'
+                                      : 'Daftar Akun Baru'}
                             </span>
                         </div>
                     </div>
@@ -232,22 +277,38 @@ export default function Enter() {
                     >
                         <p className="font-cinzel text-[11px] font-bold uppercase tracking-[0.22em] text-[#D9A85A] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                             {focusedZone === 'login'
-                                ? isRpg
-                                    ? 'Meja Penghuni Tavern'
-                                    : 'Akses Pengguna Terdaftar'
-                                : isRpg
-                                  ? 'Meja Bar Pendaftaran'
-                                  : 'Pendaftaran Pengguna Baru'}
+                                ? isEn
+                                    ? isRpg
+                                        ? 'Tavern Member Table'
+                                        : 'Registered User Access'
+                                    : isRpg
+                                      ? 'Meja Penghuni Tavern'
+                                      : 'Akses Pengguna Terdaftar'
+                                : isEn
+                                  ? isRpg
+                                      ? 'Registration Bar Counter'
+                                      : 'New Account Registration'
+                                  : isRpg
+                                    ? 'Meja Bar Pendaftaran'
+                                    : 'Pendaftaran Pengguna Baru'}
                         </p>
 
                         <h2 className="mt-2 font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.1em] text-[#FFF8F1] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
                             {focusedZone === 'login'
-                                ? isRpg
-                                    ? 'Kembali ke Petualangan'
-                                    : 'Masuk ke Akun'
-                                : isRpg
-                                  ? 'Lantik Kartu Pertamamu'
-                                  : 'Daftar dengan Token'}
+                                ? isEn
+                                    ? isRpg
+                                        ? 'Return to Adventure'
+                                        : 'Sign In to Account'
+                                    : isRpg
+                                      ? 'Kembali ke Petualangan'
+                                      : 'Masuk ke Akun'
+                                : isEn
+                                  ? isRpg
+                                      ? 'Claim Your First Card'
+                                      : 'Register with Token'
+                                  : isRpg
+                                    ? 'Lantik Kartu Pertamamu'
+                                    : 'Daftar dengan Token'}
                         </h2>
 
                         <div className="my-3.5 flex items-center justify-center md:justify-start gap-3">
@@ -258,12 +319,20 @@ export default function Enter() {
 
                         <p className="font-sans text-sm leading-relaxed text-[#F5EFE6]/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
                             {focusedZone === 'login'
-                                ? isRpg
-                                    ? 'Duduk kembali di mejamu. Gunakan email dan kata sandi yang telah disahkan untuk melanjutkan Quest, memantau Guild, atau mengelola CyberTavern.'
-                                    : 'Masuk menggunakan email dan kata sandi akun yang sudah terdaftar untuk membuka dashboard sesuai peranmu.'
-                                : isRpg
-                                  ? 'Hampiri meja bar dengan membawa Kode Segel Undangan (CTV-XXXX-XXXX) dari Guild Leader atau Game Master untuk mendaftarkan dirimu sebagai penghuni baru.'
-                                  : 'Siapkan Kode Token Undangan dari pembina untuk membuat akun baru yang langsung terhubung ke sekolah dan periode PKL-mu.'}
+                                ? isEn
+                                    ? isRpg
+                                        ? 'Take your seat again. Use your verified email and password to continue your Quests, monitor your Guild, or manage CyberTavern.'
+                                        : 'Sign in with your registered email and password to open your role-based dashboard.'
+                                    : isRpg
+                                      ? 'Duduk kembali di mejamu. Gunakan email dan kata sandi yang telah disahkan untuk melanjutkan Quest, memantau Guild, atau mengelola CyberTavern.'
+                                      : 'Masuk menggunakan email dan kata sandi akun yang sudah terdaftar untuk membuka dashboard sesuai peranmu.'
+                                : isEn
+                                  ? isRpg
+                                      ? 'Step up to the bar counter with your Invite Seal Code (CTV-XXXX-XXXX) from your Guild Leader or Game Master to register as a new member.'
+                                      : 'Prepare the Invite Token Code from your supervisor to create a new account automatically linked to your school and internship period.'
+                                  : isRpg
+                                    ? 'Hampiri meja bar dengan membawa Kode Segel Undangan (CTV-XXXX-XXXX) dari Guild Leader atau Game Master untuk mendaftarkan dirimu sebagai penghuni baru.'
+                                    : 'Siapkan Kode Token Undangan dari pembina untuk membuat akun baru yang langsung terhubung ke sekolah dan periode PKL-mu.'}
                         </p>
 
                         <div className="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
@@ -276,12 +345,20 @@ export default function Enter() {
                                 <span className="inline-flex items-center gap-1.5">
                                     <span>
                                         {focusedZone === 'login'
-                                            ? isRpg
-                                                ? 'Lanjut Masuk'
-                                                : 'Ke Halaman Login'
-                                            : isRpg
-                                              ? 'Lanjut Daftar'
-                                              : 'Ke Halaman Daftar'}
+                                            ? isEn
+                                                ? isRpg
+                                                    ? 'Continue to Enter'
+                                                    : 'Go to Login'
+                                                : isRpg
+                                                  ? 'Lanjut Masuk'
+                                                  : 'Ke Halaman Login'
+                                            : isEn
+                                              ? isRpg
+                                                  ? 'Continue to Register'
+                                                  : 'Go to Register'
+                                              : isRpg
+                                                ? 'Lanjut Daftar'
+                                                : 'Ke Halaman Daftar'}
                                     </span>
                                     <ArrowRight className="h-3.5 w-3.5" />
                                 </span>
@@ -293,7 +370,7 @@ export default function Enter() {
                                 className="inline-flex items-center gap-1 px-3 py-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#E8DDD1]/80 hover:text-[#F6E3B0] transition-colors cursor-pointer"
                             >
                                 <X className="h-3.5 w-3.5" />
-                                <span>Kembali</span>
+                                <span>{isEn ? 'Back' : 'Kembali'}</span>
                             </button>
                         </div>
                     </div>

@@ -1,10 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import {
+    LandingLang,
+    LandingMode,
+    landingContent,
+    pickText,
+} from '@/Pages/Landing/landingContent';
 
 export interface SceneLayoutProps {
     mode: LandingMode;
+    lang?: LandingLang;
+    onChangeLang?: (lang: LandingLang) => void;
     onToggleMode: () => void;
     exiting?: boolean;
     /** When true (used by /enter), main fills the full interactive parallax stage without a right-aligned card container */
@@ -54,6 +61,8 @@ const INTAVERN_PARALLAX_LAYERS: IntavernLayerConfig[] = [
 
 export function SceneLayout({
     mode,
+    lang = 'id',
+    onChangeLang,
     onToggleMode,
     exiting = false,
     fullStage = false,
@@ -99,14 +108,36 @@ export function SceneLayout({
     const isRegister = url.startsWith('/register');
     const isEnter = url.startsWith('/enter');
 
+    const isEn = lang === 'en';
+
     const navLinks = [
-        { href: '/', label: mode === 'rpg' ? 'Gerbang' : 'Beranda', active: false },
-        { href: '/enter', label: mode === 'rpg' ? 'Aula Tavern' : 'Pilih Akses', active: isEnter },
-        { href: '/login', label: 'Masuk', active: isLogin },
-        { href: '/register', label: 'Daftar', active: isRegister },
+        {
+            href: '/',
+            label: isEn
+                ? mode === 'rpg'
+                    ? 'Gate'
+                    : 'Home'
+                : mode === 'rpg'
+                  ? 'Gerbang'
+                  : 'Beranda',
+            active: false,
+        },
+        {
+            href: '/enter',
+            label: isEn
+                ? mode === 'rpg'
+                    ? 'Tavern Hall'
+                    : 'Choose Access'
+                : mode === 'rpg'
+                  ? 'Aula Tavern'
+                  : 'Pilih Akses',
+            active: isEnter,
+        },
+        { href: '/login', label: isEn ? 'Login' : 'Masuk', active: isLogin },
+        { href: '/register', label: isEn ? 'Register' : 'Daftar', active: isRegister },
     ];
 
-    const modeTooltip = pickText(landingContent.nav.modeToggle, mode);
+    const modeTooltip = pickText(landingContent.nav.modeToggle, mode, lang);
 
     return (
         <div
@@ -187,6 +218,40 @@ export function SceneLayout({
                             </Link>
                         ))}
                     </nav>
+
+                    {onChangeLang && (
+                        <div
+                            className="nav-thin-lang h-9 sm:h-10"
+                            role="group"
+                            aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
+                        >
+                            <img
+                                src={
+                                    lang === 'en'
+                                        ? '/landing/ui/nav-lang-en.webp'
+                                        : '/landing/ui/nav-lang-id.webp'
+                                }
+                                alt=""
+                                aria-hidden="true"
+                                draggable={false}
+                                className="h-full w-full object-contain pointer-events-none select-none"
+                            />
+                            <button
+                                type="button"
+                                aria-label="Bahasa Indonesia"
+                                aria-pressed={lang === 'id'}
+                                onClick={() => onChangeLang('id')}
+                                className="nav-thin-lang__btn nav-thin-lang__btn--id"
+                            />
+                            <button
+                                type="button"
+                                aria-label="English"
+                                aria-pressed={lang === 'en'}
+                                onClick={() => onChangeLang('en')}
+                                className="nav-thin-lang__btn nav-thin-lang__btn--en"
+                            />
+                        </div>
+                    )}
 
                     <button
                         type="button"

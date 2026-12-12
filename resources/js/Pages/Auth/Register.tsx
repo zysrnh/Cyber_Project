@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
 import { SceneLayout } from '@/Layouts/SceneLayout';
-import type { LandingMode } from '@/Pages/Landing/landingContent';
+import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 
 interface RegisterPageProps {
     prefillCode?: string;
@@ -28,9 +28,18 @@ interface TokenPreview {
 
 export default function Register({ prefillCode = '' }: RegisterPageProps) {
     const [mode, setMode] = useState<LandingMode>('rpg');
+    const [lang, setLang] = useState<LandingLang>(() => {
+        if (typeof window === 'undefined') return 'id';
+        return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+    });
     const [showPassword, setShowPassword] = useState(false);
     const [shake, setShake] = useState(false);
     const [exiting, setExiting] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+        window.localStorage.setItem('lang', lang);
+    }, [lang]);
 
     const [checkingToken, setCheckingToken] = useState(false);
     const [tokenPreview, setTokenPreview] = useState<TokenPreview | null>(null);
@@ -108,12 +117,29 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
     };
 
     const isRpg = mode === 'rpg';
+    const isEn = lang === 'en';
 
     return (
         <>
-            <Head title={isRpg ? 'Daftar dengan Segel Undangan' : 'Daftar Akun CyberTavern'} />
+            <Head
+                title={
+                    isEn
+                        ? isRpg
+                            ? 'Register with Invite Seal'
+                            : 'Register CyberTavern Account'
+                        : isRpg
+                          ? 'Daftar dengan Segel Undangan'
+                          : 'Daftar Akun CyberTavern'
+                }
+            />
 
-            <SceneLayout mode={mode} onToggleMode={toggleMode} exiting={exiting}>
+            <SceneLayout
+                mode={mode}
+                lang={lang}
+                onChangeLang={setLang}
+                onToggleMode={toggleMode}
+                exiting={exiting}
+            >
                 <section
                     aria-label="Formulir Pendaftaran CyberTavern"
                     className={`w-full max-w-[440px] p-7 sm:p-8 rounded-[8px] border border-white/[0.14] shadow-[0_20px_50px_rgba(27,20,48,0.38)] backdrop-blur-[8px] ${
@@ -138,7 +164,13 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 className="relative font-cinzel font-bold uppercase text-white tracking-[0.12em] text-[26px] leading-none"
                                 style={{ textShadow: '0 4px 18px rgba(27, 20, 48, 0.45)' }}
                             >
-                                {isRpg ? 'Segel Pendaftaran' : 'Daftar Akun'}
+                                {isEn
+                                    ? isRpg
+                                        ? 'Registration Seal'
+                                        : 'Create Account'
+                                    : isRpg
+                                      ? 'Segel Pendaftaran'
+                                      : 'Daftar Akun'}
                             </h1>
                         </div>
 
@@ -152,9 +184,13 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                         </div>
 
                         <p className="font-sans text-[12.5px] text-[var(--l-text-dim)]">
-                            {isRpg
-                                ? 'Masukkan Kode Segel Undangan dari Guild Leader atau Game Master untuk melantik akunmu.'
-                                : 'Gunakan kode undangan pendaftaran yang diberikan oleh pembina untuk membuat akun.'}
+                            {isEn
+                                ? isRpg
+                                    ? 'Enter the Invite Seal Code from your Guild Leader or Game Master to inaugurate your account.'
+                                    : 'Use the registration invite code provided by your supervisor to create an account.'
+                                : isRpg
+                                  ? 'Masukkan Kode Segel Undangan dari Guild Leader atau Game Master untuk melantik akunmu.'
+                                  : 'Gunakan kode undangan pendaftaran yang diberikan oleh pembina untuk membuat akun.'}
                         </p>
                     </header>
 
@@ -165,7 +201,13 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 htmlFor="reg-code"
                                 className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                             >
-                                {isRpg ? 'Kode Segel Undangan' : 'Kode Token Undangan'}
+                                {isEn
+                                    ? isRpg
+                                        ? 'Invite Seal Code'
+                                        : 'Invite Token Code'
+                                    : isRpg
+                                      ? 'Kode Segel Undangan'
+                                      : 'Kode Token Undangan'}
                             </label>
                             <div className="flex gap-2">
                                 <div className="relative flex-1">
@@ -201,6 +243,8 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 >
                                     {checkingToken ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : isEn ? (
+                                        'Check'
                                     ) : (
                                         'Cek'
                                     )}
@@ -242,7 +286,13 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 htmlFor="reg-name"
                                 className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                             >
-                                {isRpg ? 'Nama Pengelana' : 'Nama Lengkap'}
+                                {isEn
+                                    ? isRpg
+                                        ? 'Adventurer Name'
+                                        : 'Full Name'
+                                    : isRpg
+                                      ? 'Nama Pengelana'
+                                      : 'Nama Lengkap'}
                             </label>
                             <input
                                 id="reg-name"
@@ -252,7 +302,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 required
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                placeholder="Nama lengkap kamu"
+                                placeholder={isEn ? 'Your full name' : 'Nama lengkap kamu'}
                                 className={`scene-input w-full h-11 px-3.5 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] focus:ring-2 focus:ring-[rgba(164,85,123,0.35)] ${
                                     errors.name ? 'border-[var(--l-stamp)]' : 'border-white/[0.18]'
                                 }`}
@@ -270,7 +320,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 htmlFor="reg-email"
                                 className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                             >
-                                Alamat Email
+                                {isEn ? 'Email Address' : 'Alamat Email'}
                             </label>
                             <input
                                 id="reg-email"
@@ -302,7 +352,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                     htmlFor="reg-password"
                                     className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                                 >
-                                    Kata Sandi
+                                    {isEn ? 'Password' : 'Kata Sandi'}
                                 </label>
                                 <div className="relative">
                                     <input
@@ -314,7 +364,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                         required
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
-                                        placeholder="Min. 6 karakter"
+                                        placeholder={isEn ? 'Min. 6 characters' : 'Min. 6 karakter'}
                                         className={`scene-input w-full h-11 pl-3.5 pr-9 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] ${
                                             errors.password
                                                 ? 'border-[var(--l-stamp)]'
@@ -345,7 +395,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                     htmlFor="reg-password-confirm"
                                     className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
                                 >
-                                    Ulangi Sandi
+                                    {isEn ? 'Confirm Password' : 'Ulangi Sandi'}
                                 </label>
                                 <input
                                     id="reg-password-confirm"
@@ -358,7 +408,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                     onChange={(e) =>
                                         setData('password_confirmation', e.target.value)
                                     }
-                                    placeholder="Ulangi sandi"
+                                    placeholder={isEn ? 'Repeat password' : 'Ulangi sandi'}
                                     className="scene-input w-full h-11 px-3.5 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border border-white/[0.18] transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)]"
                                 />
                             </div>
@@ -380,13 +430,19 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 {processing ? (
                                     <>
                                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                                        <span>Mendaftarkan...</span>
+                                        <span>{isEn ? 'Registering...' : 'Mendaftarkan...'}</span>
                                     </>
                                 ) : (
                                     <>
                                         <UserPlus className="h-4 w-4" aria-hidden="true" />
                                         <span>
-                                            {isRpg ? 'Sahkan Pendaftaran' : 'Daftar Sekarang'}
+                                            {isEn
+                                                ? isRpg
+                                                    ? 'Confirm Registration'
+                                                    : 'Register Now'
+                                                : isRpg
+                                                  ? 'Sahkan Pendaftaran'
+                                                  : 'Daftar Sekarang'}
                                         </span>
                                     </>
                                 )}
@@ -394,12 +450,12 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                         </div>
 
                         <p className="pt-1 text-center font-sans text-[12px] text-[var(--l-text-dim)]">
-                            Sudah punya akun?{' '}
+                            {isEn ? 'Already have an account?' : 'Sudah punya akun?'}{' '}
                             <Link
                                 href="/login"
                                 className="font-semibold text-[#F6E3B0] hover:underline"
                             >
-                                Masuk ke Tavern
+                                {isEn ? 'Enter the Tavern' : 'Masuk ke Tavern'}
                             </Link>
                         </p>
                     </form>
