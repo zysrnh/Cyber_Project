@@ -206,17 +206,16 @@ export function GrimoireInviteTokenBook({
                         </div>
                     </div>
 
-                    <div className="pt-4 flex justify-center">
+                    <div className="pt-3 flex justify-center px-1">
                         <WoodButton
                             type="submit"
-                            variant="primary"
+                            variant="secondary"
                             disabled={submitting}
-                            className="w-full"
                         >
                             {submitting
                                 ? 'Mencetak...'
                                 : mode === 'rpg'
-                                  ? 'Terbitkan Segel'
+                                  ? 'Terbitkan'
                                   : 'Buat Token'}
                         </WoodButton>
                     </div>
