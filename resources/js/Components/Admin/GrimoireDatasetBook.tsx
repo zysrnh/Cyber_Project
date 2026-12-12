@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Layers, Sparkles, Star } from 'lucide-react';
+import { BookOpen, Layers, Lock, Sparkles, Star } from 'lucide-react';
 import {
     FantasyGrimoireBook,
     type GrimoireBookmarkTab,
@@ -178,43 +178,79 @@ export function GrimoireDatasetBook({
                 </div>
             </div>
 
-            {/* Authentic Card Showcase resting cleanly on aged parchment */}
-            <div className="relative my-1.5 flex flex-col items-center">
-                <div className="relative w-[156px] sm:w-[178px] xl:w-[196px] aspect-[2/3] transition-transform duration-300 hover:-translate-y-1">
-                    <img
-                        src={
-                            selectedRank === 'C'
-                                ? `/landing/cards/${activeLine.slug}.webp`
-                                : '/landing/cards/unknown.webp'
-                        }
-                        alt={getRankName(activeLine, selectedRank)}
-                        draggable={false}
-                        className="block h-full w-full object-contain drop-shadow-[0_12px_18px_rgba(24,11,5,0.48)]"
+            {/* Direct-on-parchment Character Portrait (no card box, larger, blended into the page) */}
+            <div className="relative my-auto flex w-full flex-col items-center">
+                <div className="relative flex items-center justify-center w-[235px] sm:w-[260px] xl:w-[295px] h-[230px] sm:h-[255px] xl:h-[285px]">
+                    {/* Subtle antique ink medallion halo behind portrait */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-4 rounded-full border border-[#6E4A2E]/25"
+                        style={{
+                            background:
+                                'radial-gradient(circle, rgba(164, 114, 58, 0.20) 0%, rgba(130, 86, 42, 0.08) 54%, transparent 74%)',
+                        }}
                     />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-7 rounded-full border border-dashed border-[#6E4A2E]/25"
+                    />
+
+                    {/* Character cutout directly on the paper, scaled up & feathered at bottom shoulder cut */}
+                    <div
+                        className="relative h-full w-full overflow-hidden flex items-center justify-center"
+                        style={{
+                            WebkitMaskImage:
+                                'linear-gradient(to bottom, black 0%, black 80%, transparent 94%)',
+                            maskImage:
+                                'linear-gradient(to bottom, black 0%, black 80%, transparent 94%)',
+                        }}
+                    >
+                        <img
+                            src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
+                            alt={getRankName(activeLine, selectedRank)}
+                            draggable={false}
+                            className={`h-[132%] w-auto max-w-none object-contain transition-all duration-300 ${
+                                selectedRank === 'C'
+                                    ? 'drop-shadow-[0_10px_14px_rgba(32,16,6,0.34)] hover:scale-[1.03]'
+                                    : 'brightness-[0.14] sepia-[0.45] opacity-75'
+                            }`}
+                        />
+                    </div>
+
+                    {/* Sealed rank ink crest for Rank B / A / S */}
                     {selectedRank !== 'C' && (
-                        <div className="pointer-events-none absolute inset-x-3 bottom-5 text-center">
-                            <span className="inline-block rounded-[2px] border border-[#D4A15A]/75 bg-[#1B100B]/88 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0]">
-                                {getRankName(activeLine, selectedRank)} · Rank {selectedRank}
+                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D4A15A]/80 bg-[#1F120A]/85 text-[#F6E3B0] shadow-[0_6px_16px_rgba(0,0,0,0.65)]">
+                                <Lock className="h-4 w-4" />
+                            </span>
+                            <span className="mt-1.5 rounded-[2px] border border-[#D4A15A]/65 bg-[#1F120A]/85 px-2.5 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
+                                Segel Rank {selectedRank}
                             </span>
                         </div>
                     )}
                 </div>
 
-                {/* Ink caption underneath card */}
-                <p className="mt-2 font-cinzel text-xs font-bold uppercase tracking-[0.18em] text-[#2B170D]">
-                    {getRankName(activeLine, selectedRank)}
-                </p>
-                <div className="mt-0.5 flex items-center gap-1 text-[#8A541C]">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <Star
-                            key={i}
-                            className={`h-3 w-3 ${
-                                i < RANK_META[selectedRank].stars
-                                    ? 'fill-[#8A541C] text-[#8A541C]'
-                                    : 'text-[#8A541C]/30'
-                            }`}
-                        />
-                    ))}
+                {/* Separated ink nameplate directly below portrait */}
+                <div className="mt-1 flex flex-col items-center text-center">
+                    <div className="flex items-center gap-2.5">
+                        <span className="h-[1px] w-7 bg-[#6E4A2E]/50" />
+                        <p className="font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.16em] text-[#1E0F08]">
+                            {getRankName(activeLine, selectedRank)}
+                        </p>
+                        <span className="h-[1px] w-7 bg-[#6E4A2E]/50" />
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5 text-[#8A541C]">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <Star
+                                key={i}
+                                className={`h-3.5 w-3.5 ${
+                                    i < RANK_META[selectedRank].stars
+                                        ? 'fill-[#8A541C] text-[#8A541C]'
+                                        : 'text-[#8A541C]/28'
+                                }`}
+                            />
+                        ))}
+                    </div>
                 </div>
             </div>
 
