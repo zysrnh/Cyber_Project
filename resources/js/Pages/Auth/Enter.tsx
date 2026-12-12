@@ -40,14 +40,14 @@ export default function Enter() {
         activeHighlight === 'login'
             ? {
                   background: focusedZone
-                      ? 'radial-gradient(ellipse 36% 48% at 19% 64%, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)'
-                      : 'radial-gradient(ellipse 34% 46% at 19% 64%, rgba(255, 214, 138, 0.16) 0%, rgba(16, 9, 5, 0.24) 46%, rgba(8, 4, 3, 0.56) 86%)',
+                      ? 'radial-gradient(ellipse 36% 48% at 18% 58%, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)'
+                      : 'radial-gradient(ellipse 34% 46% at 18% 58%, rgba(255, 214, 138, 0.14) 0%, rgba(16, 9, 5, 0.24) 48%, rgba(8, 4, 3, 0.56) 86%)',
               }
             : activeHighlight === 'register'
               ? {
                     background: focusedZone
-                        ? 'radial-gradient(ellipse 38% 48% at 76% 59%, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)'
-                        : 'radial-gradient(ellipse 36% 46% at 76% 59%, rgba(255, 214, 138, 0.16) 0%, rgba(16, 9, 5, 0.24) 46%, rgba(8, 4, 3, 0.56) 86%)',
+                        ? 'radial-gradient(ellipse 38% 48% at 75.5% 58%, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.56) 44%, rgba(8, 4, 3, 0.88) 82%)'
+                        : 'radial-gradient(ellipse 36% 46% at 75.5% 58%, rgba(255, 214, 138, 0.14) 0%, rgba(16, 9, 5, 0.24) 48%, rgba(8, 4, 3, 0.56) 86%)',
                 }
               : undefined;
 
@@ -87,7 +87,7 @@ export default function Enter() {
                         if (!focusedZone) setHoveredZone('login');
                     }}
                     onMouseLeave={() => setHoveredZone((prev) => (prev === 'login' ? null : prev))}
-                    className={`fixed left-[19%] sm:left-[18%] top-[61%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                    className={`fixed left-[19%] sm:left-[18%] top-[58%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
                         focusedZone === 'login'
                             ? 'z-30 scale-105'
                             : focusedZone === 'register'
@@ -99,20 +99,20 @@ export default function Enter() {
                                   : 'z-30'
                     }`}
                 >
-                    <div className="relative flex flex-col items-center">
-                        {/* Expanding golden aura on hover / focus */}
+                    <div className="relative flex items-center justify-center">
+                        {/* Unclipped soft golden aura centered behind the button */}
                         <span
                             aria-hidden="true"
-                            className={`pointer-events-none absolute rounded-full transition-all duration-300 ${
+                            className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
                                 isLoginHovered || focusedZone === 'login'
-                                    ? '-inset-10 opacity-100 scale-110'
-                                    : '-inset-6 opacity-70 scale-100'
+                                    ? 'w-[380px] h-[220px] opacity-100'
+                                    : 'w-[280px] h-[160px] opacity-65'
                             }`}
                             style={{
                                 background:
                                     isLoginHovered || focusedZone === 'login'
-                                        ? 'radial-gradient(circle, rgba(255, 224, 150, 0.56) 0%, rgba(212, 152, 68, 0.24) 48%, transparent 72%)'
-                                        : 'radial-gradient(circle, rgba(246, 212, 134, 0.30) 0%, transparent 70%)',
+                                        ? 'radial-gradient(closest-side, rgba(255, 224, 150, 0.48) 0%, rgba(212, 152, 68, 0.18) 52%, transparent 100%)'
+                                        : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.26) 0%, transparent 100%)',
                                 mixBlendMode: 'screen',
                             }}
                         />
@@ -129,10 +129,10 @@ export default function Enter() {
                             {isRpg ? 'Masuk' : 'Login'}
                         </WoodButton>
 
-                        {/* Hover preview micro-caption ("mau dipilih") */}
+                        {/* Hover preview micro-caption ("mau dipilih") — positioned outside button box so it never shifts alignment */}
                         <div
                             aria-hidden="true"
-                            className={`pointer-events-none mt-2.5 flex flex-col items-center transition-all duration-250 ${
+                            className={`pointer-events-none absolute top-full left-1/2 -translate-x-1/2 pt-3 flex flex-col items-center transition-all duration-250 ${
                                 isLoginHovered
                                     ? 'opacity-100 translate-y-0'
                                     : 'opacity-0 -translate-y-1'
@@ -156,7 +156,7 @@ export default function Enter() {
                     onMouseLeave={() =>
                         setHoveredZone((prev) => (prev === 'register' ? null : prev))
                     }
-                    className={`fixed left-[77%] sm:left-[75.5%] top-[56%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
+                    className={`fixed left-[77%] sm:left-[75.5%] top-[58%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
                         focusedZone === 'register'
                             ? 'z-30 scale-105'
                             : focusedZone === 'login'
@@ -168,20 +168,20 @@ export default function Enter() {
                                   : 'z-30'
                     }`}
                 >
-                    <div className="relative flex flex-col items-center">
-                        {/* Expanding golden aura on hover / focus */}
+                    <div className="relative flex items-center justify-center">
+                        {/* Unclipped soft golden aura centered behind the button */}
                         <span
                             aria-hidden="true"
-                            className={`pointer-events-none absolute rounded-full transition-all duration-300 ${
+                            className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
                                 isRegisterHovered || focusedZone === 'register'
-                                    ? '-inset-10 opacity-100 scale-110'
-                                    : '-inset-6 opacity-70 scale-100'
+                                    ? 'w-[380px] h-[220px] opacity-100'
+                                    : 'w-[280px] h-[160px] opacity-65'
                             }`}
                             style={{
                                 background:
                                     isRegisterHovered || focusedZone === 'register'
-                                        ? 'radial-gradient(circle, rgba(255, 224, 150, 0.56) 0%, rgba(212, 152, 68, 0.24) 48%, transparent 72%)'
-                                        : 'radial-gradient(circle, rgba(246, 212, 134, 0.30) 0%, transparent 70%)',
+                                        ? 'radial-gradient(closest-side, rgba(255, 224, 150, 0.48) 0%, rgba(212, 152, 68, 0.18) 52%, transparent 100%)'
+                                        : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.26) 0%, transparent 100%)',
                                 mixBlendMode: 'screen',
                             }}
                         />
@@ -200,10 +200,10 @@ export default function Enter() {
                             {isRpg ? 'Daftar' : 'Register'}
                         </WoodButton>
 
-                        {/* Hover preview micro-caption ("mau dipilih") */}
+                        {/* Hover preview micro-caption ("mau dipilih") — positioned outside button box so it never shifts alignment */}
                         <div
                             aria-hidden="true"
-                            className={`pointer-events-none mt-2.5 flex flex-col items-center transition-all duration-250 ${
+                            className={`pointer-events-none absolute top-full left-1/2 -translate-x-1/2 pt-3 flex flex-col items-center transition-all duration-250 ${
                                 isRegisterHovered
                                     ? 'opacity-100 translate-y-0'
                                     : 'opacity-0 -translate-y-1'
