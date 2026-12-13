@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
 export type AdminTabKey = 'overview' | 'guilds' | 'accounts' | 'tokens' | 'dataset';
@@ -14,6 +15,8 @@ type TransitionAxis = 'vertical' | 'right' | 'left';
 export interface DashboardLayoutProps {
     title: string;
     mode: UiMode;
+    lang?: LandingLang;
+    onChangeLang?: (lang: LandingLang) => void;
     onToggleMode: () => void;
     activeKey?: AdminTabKey;
     onSelectTab?: (key: AdminTabKey) => void;
@@ -23,7 +26,9 @@ export interface DashboardLayoutProps {
 interface DeskNavItem {
     key: AdminTabKey;
     rpgLabel: string;
+    rpgLabelEn: string;
     normalLabel: string;
+    normalLabelEn: string;
     href?: string;
 }
 
@@ -31,28 +36,38 @@ export const SUPER_ADMIN_TABS: DeskNavItem[] = [
     {
         key: 'overview',
         rpgLabel: 'Kitab Tavern',
+        rpgLabelEn: 'Tavern Codex',
         normalLabel: 'Ringkasan',
+        normalLabelEn: 'Overview',
         href: '/admin/dashboard',
     },
     {
         key: 'guilds',
         rpgLabel: 'Piagam Guild',
+        rpgLabelEn: 'Guild Charters',
         normalLabel: 'Sekolah & Periode',
+        normalLabelEn: 'Schools & Periods',
     },
     {
         key: 'accounts',
         rpgLabel: 'Dewan Peran',
+        rpgLabelEn: 'Role Council',
         normalLabel: 'Manajemen Akun',
+        normalLabelEn: 'Accounts',
     },
     {
         key: 'tokens',
         rpgLabel: 'Segel Undangan',
+        rpgLabelEn: 'Invite Seals',
         normalLabel: 'Token Daftar',
+        normalLabelEn: 'Invite Tokens',
     },
     {
         key: 'dataset',
         rpgLabel: 'Grimoire Class',
+        rpgLabelEn: 'Class Grimoire',
         normalLabel: 'Dataset & Class',
+        normalLabelEn: 'Dataset & Class',
     },
 ];
 
@@ -179,7 +194,9 @@ interface StudyHotspotConfig {
     width: string;
     height: string;
     objectHintRpg: string;
+    objectHintRpgEn: string;
     objectHintNormal: string;
+    objectHintNormalEn: string;
 }
 
 const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
@@ -191,7 +208,9 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
         width: '10%',
         height: '32%',
         objectHintRpg: 'Perisai Dewan Peran',
+        objectHintRpgEn: 'Council of Roles Shield',
         objectHintNormal: 'Manajemen Akun',
+        objectHintNormalEn: 'Account Management',
     },
     {
         key: 'guilds',
@@ -201,7 +220,9 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
         width: '11%',
         height: '14%',
         objectHintRpg: 'Gulungan Piagam Guild',
+        objectHintRpgEn: 'Guild Charter Scrolls',
         objectHintNormal: 'Sekolah & Periode',
+        objectHintNormalEn: 'Schools & Periods',
     },
     {
         key: 'tokens',
@@ -211,7 +232,9 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
         width: '13%',
         height: '18%',
         objectHintRpg: 'Pena Segel Undangan',
+        objectHintRpgEn: 'Invitation Seal Quill',
         objectHintNormal: 'Token Pendaftaran',
+        objectHintNormalEn: 'Registration Tokens',
     },
     {
         key: 'overview',
@@ -221,7 +244,9 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
         width: '13%',
         height: '16%',
         objectHintRpg: 'Kitab Induk Tavern',
+        objectHintRpgEn: 'Master Tavern Codex',
         objectHintNormal: 'Ringkasan Sistem',
+        objectHintNormalEn: 'System Overview',
     },
     {
         key: 'dataset',
@@ -231,7 +256,9 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
         width: '12%',
         height: '44%',
         objectHintRpg: 'Rak Grimoire Class',
+        objectHintRpgEn: 'Class Grimoire Shelf',
         objectHintNormal: 'Dataset & Class',
+        objectHintNormalEn: 'Dataset & Class',
     },
 ];
 
@@ -240,6 +267,8 @@ const DESK_PROP_DROP_SHADOW = 'drop-shadow(0 8px 12px rgba(0, 0, 0, 0.62))';
 export function DashboardLayout({
     title,
     mode,
+    lang: controlledLang,
+    onChangeLang,
     onToggleMode,
     activeKey = 'overview',
     onSelectTab,
@@ -253,6 +282,22 @@ export function DashboardLayout({
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
     const [deskPropsSettled, setDeskPropsSettled] = useState<boolean>(false);
     const [focusedStudyTab, setFocusedStudyTab] = useState<AdminTabKey>(activeKey);
+    const [hoveredStudyTab, setHoveredStudyTab] = useState<AdminTabKey | null>(null);
+    const [exiting, setExiting] = useState<boolean>(false);
+    const [internalLang, setInternalLang] = useState<LandingLang>(() => {
+        if (typeof window === 'undefined') return 'id';
+        return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+    });
+    const lang = controlledLang ?? internalLang;
+    const isEn = lang === 'en';
+    const handleChangeLang = (next: LandingLang) => {
+        setInternalLang(next);
+        onChangeLang?.(next);
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem('lang', next);
+            document.documentElement.lang = next;
+        }
+    };
     const timerRef = useRef<number | null>(null);
 
     // Parallax layer refs from 5-depth outdoor mountain vista to closest desk props
@@ -367,8 +412,35 @@ export function DashboardLayout({
     const focusedNavItem =
         navItems.find((item) => item.key === focusedStudyTab) ?? navItems[0];
 
+    const resolveTabLabel = (item: DeskNavItem) =>
+        isEn
+            ? mode === 'rpg'
+                ? item.rpgLabelEn
+                : item.normalLabelEn
+            : mode === 'rpg'
+              ? item.rpgLabel
+              : item.normalLabel;
+
+    const resolveSpotHint = (spot: StudyHotspotConfig) =>
+        isEn
+            ? mode === 'rpg'
+                ? spot.objectHintRpgEn
+                : spot.objectHintNormalEn
+            : mode === 'rpg'
+              ? spot.objectHintRpg
+              : spot.objectHintNormal;
+
     const handleLogout = () => {
-        router.post('/logout');
+        if (exiting) return;
+        setExiting(true);
+        window.setTimeout(() => router.post('/logout'), 180);
+    };
+
+    const navigateToGate = (event?: React.MouseEvent) => {
+        event?.preventDefault();
+        if (exiting) return;
+        setExiting(true);
+        window.setTimeout(() => router.visit('/'), 180);
     };
 
     const toggleTime = () => {
@@ -450,10 +522,46 @@ export function DashboardLayout({
 
     const renderUtilityButtons = () => (
         <>
+            <div
+                className="nav-thin-lang h-9 sm:h-10"
+                role="group"
+                aria-label={isEn ? 'Select Language' : 'Pilih Bahasa'}
+            >
+                <img
+                    src={isEn ? '/landing/ui/nav-lang-en.webp' : '/landing/ui/nav-lang-id.webp'}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="h-full w-full object-contain pointer-events-none select-none"
+                />
+                <button
+                    type="button"
+                    aria-label="Bahasa Indonesia"
+                    aria-pressed={!isEn}
+                    onClick={() => handleChangeLang('id')}
+                    className="nav-thin-lang__btn nav-thin-lang__btn--id"
+                />
+                <button
+                    type="button"
+                    aria-label="English"
+                    aria-pressed={isEn}
+                    onClick={() => handleChangeLang('en')}
+                    className="nav-thin-lang__btn nav-thin-lang__btn--en"
+                />
+            </div>
+
             <button
                 type="button"
                 onClick={toggleTime}
-                aria-label={isNight ? 'Mode Senja' : 'Mode Malam'}
+                aria-label={
+                    isNight
+                        ? isEn
+                            ? 'Sunset Mode'
+                            : 'Mode Senja'
+                        : isEn
+                          ? 'Night Mode'
+                          : 'Mode Malam'
+                }
                 aria-pressed={isNight}
                 className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
             >
@@ -469,14 +577,28 @@ export function DashboardLayout({
                     className="h-full w-full object-contain pointer-events-none select-none"
                 />
                 <span role="tooltip" className="wood-tooltip hidden sm:block">
-                    {isNight ? 'Mode Senja' : 'Mode Malam'}
+                    {isNight
+                        ? isEn
+                            ? 'Sunset Mode'
+                            : 'Mode Senja'
+                        : isEn
+                          ? 'Night Mode'
+                          : 'Mode Malam'}
                 </span>
             </button>
 
             <button
                 type="button"
                 onClick={onToggleMode}
-                aria-label={mode === 'rpg' ? 'Mode Normal' : 'Mode RPG'}
+                aria-label={
+                    mode === 'rpg'
+                        ? isEn
+                            ? 'Normal Mode'
+                            : 'Mode Normal'
+                        : isEn
+                          ? 'RPG Mode'
+                          : 'Mode RPG'
+                }
                 aria-pressed={mode === 'rpg'}
                 className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
             >
@@ -492,13 +614,20 @@ export function DashboardLayout({
                     className="h-full w-full object-contain pointer-events-none select-none"
                 />
                 <span role="tooltip" className="wood-tooltip hidden sm:block">
-                    {mode === 'rpg' ? 'Mode Normal' : 'Mode RPG'}
+                    {mode === 'rpg'
+                        ? isEn
+                            ? 'Normal Mode'
+                            : 'Mode Normal'
+                        : isEn
+                          ? 'RPG Mode'
+                          : 'Mode RPG'}
                 </span>
             </button>
 
-            <Link
+            <a
                 href="/"
-                aria-label="Gerbang Utama"
+                onClick={navigateToGate}
+                aria-label={isEn ? 'Main Gate' : 'Gerbang Utama'}
                 className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
             >
                 <img
@@ -509,14 +638,14 @@ export function DashboardLayout({
                     className="h-full w-full object-contain pointer-events-none select-none"
                 />
                 <span role="tooltip" className="wood-tooltip hidden sm:block">
-                    Gerbang Utama
+                    {isEn ? 'Main Gate' : 'Gerbang Utama'}
                 </span>
-            </Link>
+            </a>
 
             <button
                 type="button"
                 onClick={handleLogout}
-                aria-label="Keluar"
+                aria-label={isEn ? 'Sign Out' : 'Keluar'}
                 className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
             >
                 <img
@@ -527,7 +656,7 @@ export function DashboardLayout({
                     className="h-full w-full object-contain pointer-events-none select-none"
                 />
                 <span role="tooltip" className="wood-tooltip hidden sm:block">
-                    Keluar
+                    {isEn ? 'Sign Out' : 'Keluar'}
                 </span>
             </button>
         </>
@@ -535,7 +664,7 @@ export function DashboardLayout({
 
     const renderTopNavLinks = (showActiveStar: boolean) =>
         navItems.map((item) => {
-            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
+            const label = resolveTabLabel(item);
             const isActive = showActiveStar && activeKey === item.key;
 
             return (
@@ -568,17 +697,30 @@ export function DashboardLayout({
         STUDY_OBJECT_HOTSPOTS.filter((spot) => spot.layer === layer).map((spot) => {
             const item = navItems.find((nav) => nav.key === spot.key);
             if (!item) return null;
-            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
-            const hint = mode === 'rpg' ? spot.objectHintRpg : spot.objectHintNormal;
-            const isHighlighted = focusedStudyTab === spot.key;
+            const label = resolveTabLabel(item);
+            const isHighlighted =
+                hoveredStudyTab === spot.key ||
+                (!hoveredStudyTab && focusedStudyTab === spot.key);
 
             return (
                 <button
                     key={spot.key}
                     type="button"
-                    aria-label={`Buka ${label}`}
-                    onMouseEnter={() => setFocusedStudyTab(item.key)}
-                    onFocus={() => setFocusedStudyTab(item.key)}
+                    aria-label={`${isEn ? 'Open' : 'Buka'} ${label}`}
+                    onMouseEnter={() => {
+                        setHoveredStudyTab(item.key);
+                        setFocusedStudyTab(item.key);
+                    }}
+                    onMouseLeave={() =>
+                        setHoveredStudyTab((prev) => (prev === item.key ? null : prev))
+                    }
+                    onFocus={() => {
+                        setHoveredStudyTab(item.key);
+                        setFocusedStudyTab(item.key);
+                    }}
+                    onBlur={() =>
+                        setHoveredStudyTab((prev) => (prev === item.key ? null : prev))
+                    }
                     onClick={() => enterDesk(item.key)}
                     style={{
                         left: spot.left,
@@ -588,62 +730,28 @@ export function DashboardLayout({
                     }}
                     className="group pointer-events-auto hidden md:flex items-center justify-center absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none"
                 >
-                    {/* Soft golden diegetic aura that intensifies when highlighted or hovered */}
+                    {/* Soft golden diegetic aura that highlights hovered/focused object cleanly */}
                     <span
                         aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 rounded-full transition-all duration-300 ${
+                        className={`pointer-events-none absolute -inset-2 transition-all duration-300 ${
                             isHighlighted
                                 ? 'opacity-100 scale-105'
-                                : 'opacity-35 group-hover:opacity-100 group-hover:scale-105'
+                                : 'opacity-20 group-hover:opacity-100 group-hover:scale-105'
                         }`}
                         style={{
                             background: isHighlighted
-                                ? 'radial-gradient(circle, rgba(246, 212, 134, 0.44) 0%, rgba(212, 152, 68, 0.20) 45%, transparent 74%)'
-                                : 'radial-gradient(circle, rgba(246, 212, 134, 0.28) 0%, rgba(212, 152, 68, 0.10) 45%, transparent 72%)',
+                                ? 'radial-gradient(closest-side, rgba(255, 224, 146, 0.56) 0%, rgba(226, 162, 72, 0.24) 55%, transparent 100%)'
+                                : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.28) 0%, rgba(212, 152, 68, 0.08) 55%, transparent 100%)',
                             mixBlendMode: 'screen',
                         }}
                     />
-
-                    {/* Subtle pulsing arcane glint diamond at object center */}
-                    <span className="relative flex items-center justify-center">
-                        <span
-                            aria-hidden="true"
-                            className={`study-hotspot-ring absolute h-7 w-7 rounded-full border ${
-                                isHighlighted
-                                    ? 'border-[#F6E3B0]/85'
-                                    : 'border-[#D4A15A]/50 group-hover:border-[#F6E3B0]/85'
-                            }`}
-                        />
-                        <span
-                            aria-hidden="true"
-                            className={`study-hotspot-pulse h-2.5 w-2.5 rotate-45 transition-all duration-300 ${
-                                isHighlighted
-                                    ? 'bg-[#FFF3CC] shadow-[0_0_14px_rgba(255,224,140,0.95)] scale-125'
-                                    : 'bg-[#F6E3B0]/80 shadow-[0_0_8px_rgba(212,161,90,0.75)] group-hover:scale-125 group-hover:bg-[#FFF3CC]'
-                            }`}
-                        />
-                    </span>
-
-                    {/* Floating parchment-dark RPG label appearing cleanly on hover or active focus */}
-                    <span
-                        className={`pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[3px] border border-[#D4A15A]/75 bg-[#190F0A]/92 px-3 py-1 text-center shadow-[0_8px_18px_rgba(0,0,0,0.85)] transition-all duration-200 ${
-                            isHighlighted
-                                ? 'opacity-100 translate-y-[-100%]'
-                                : 'opacity-0 translate-y-[-80%] group-hover:opacity-100 group-hover:translate-y-[-100%]'
-                        }`}
-                    >
-                        <span className="block font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
-                            {label}
-                        </span>
-                        <span className="block text-[9px] italic text-[#D9C7B0]/85">{hint}</span>
-                    </span>
                 </button>
             );
         });
 
     const renderDeskTabs = (showActiveStar: boolean) =>
         navItems.map((item) => {
-            const label = mode === 'rpg' ? item.rpgLabel : item.normalLabel;
+            const label = resolveTabLabel(item);
             const isActive = activeKey === item.key;
 
             return (
@@ -716,10 +824,30 @@ export function DashboardLayout({
               ? `fixed inset-0 z-40 overflow-hidden ${deskExitClass}`
               : 'relative min-h-screen w-full';
 
-    const shutterLabel = isWindowOpen ? 'Tutup daun jendela' : 'Buka daun jendela';
+    const shutterLabel = isWindowOpen
+        ? isEn
+            ? 'Close shutters'
+            : 'Tutup daun jendela'
+        : isEn
+          ? 'Open shutters'
+          : 'Buka daun jendela';
+
+    const hoveredHudItem = hoveredStudyTab
+        ? navItems.find((nav) => nav.key === hoveredStudyTab) ?? null
+        : null;
+    const hoveredHudSpot = hoveredStudyTab
+        ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === hoveredStudyTab) ?? null
+        : null;
 
     return (
-        <div className="min-h-screen w-full overflow-x-clip bg-[#160D09] text-[#F5EFE6] font-sans">
+        <div className="min-h-screen w-full overflow-x-clip bg-[#160e0b] text-[#F5EFE6] font-sans">
+            {/* Warm dark exit transition veil — eliminates white flash when leaving Study/Desk */}
+            <div
+                aria-hidden="true"
+                className={`pointer-events-none fixed inset-0 z-[70] bg-[#160e0b] transition-opacity duration-[200ms] ${
+                    exiting ? 'opacity-100' : 'opacity-0'
+                }`}
+            />
             {/* ====================================================================
                 VIEW 2: WORK DESK (table-clean.webp + Parchment Papers)
                ==================================================================== */}
@@ -916,12 +1044,13 @@ export function DashboardLayout({
                                     aria-label="Kembali ke Ruang Studi"
                                     onClick={returnToStudy}
                                 />
-                                <Link
+                                <a
                                     href="/"
+                                    onClick={navigateToGate}
                                     className="hidden sm:inline-block font-cinzel text-[16px] md:text-[20px] font-bold uppercase tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.7)]"
                                 >
                                     CyberTavern
-                                </Link>
+                                </a>
                                 <div className="lg:hidden">
                                     <WoodButton
                                         variant="icon"
@@ -1303,20 +1432,25 @@ export function DashboardLayout({
                         }}
                     />
 
-                    {/* Top Floating Bar aligned with Landing Navbar */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.58)] to-transparent">
+                    {/* Top Floating Bar aligned with Landing & Scene Navbar */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.78)] to-transparent">
                         <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            <Link
+                            <a
                                 href="/"
-                                className="font-cinzel text-[14px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.65)]"
+                                onClick={navigateToGate}
+                                className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
                             >
                                 CyberTavern
-                            </Link>
+                            </a>
                         </div>
 
-                        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
+                        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
                             <nav
-                                aria-label="Pilih Gulungan Ruang Studi"
+                                aria-label={
+                                    isEn
+                                        ? 'Choose Study Room Tome'
+                                        : 'Pilih Gulungan Ruang Studi'
+                                }
                                 className="hidden lg:flex items-center lg:gap-6 xl:gap-8"
                             >
                                 {renderTopNavLinks(false)}
@@ -1328,6 +1462,32 @@ export function DashboardLayout({
                         </div>
                     </div>
 
+                    {/* Unboxed, bold RPG Hover Title right below CYBERTAVERN logo (matching /enter) */}
+                    <div
+                        aria-live="polite"
+                        className={`pointer-events-none fixed top-[74px] left-4 sm:left-6 md:left-12 z-30 transition-all duration-200 ${
+                            hoveredHudItem && hoveredHudSpot
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 -translate-y-1'
+                        }`}
+                    >
+                        {hoveredHudItem && hoveredHudSpot && (
+                            <div>
+                                <p className="font-cinzel text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                    {resolveSpotHint(hoveredHudSpot)}
+                                </p>
+                                <p className="mt-0.5 font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.1em] text-[#FFF8F1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.98)]">
+                                    {resolveTabLabel(hoveredHudItem)}
+                                </p>
+                                <p className="mt-1 font-sans text-xs sm:text-[13px] font-medium text-[#F5EFE6]/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                    {isEn
+                                        ? 'Click object to open'
+                                        : 'Klik objek untuk membuka'}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
                     {/* Accessible heading + Center Oak Desk Prev / Primary Feature / Next Selector */}
                     <h1 className="sr-only">{title}</h1>
                     <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-30 flex items-center justify-center px-4">
@@ -1336,7 +1496,7 @@ export function DashboardLayout({
                                 variant="icon"
                                 icon="prev"
                                 iconSize="sm"
-                                aria-label="Pilih fitur sebelumnya"
+                                aria-label={isEn ? 'Previous feature' : 'Pilih fitur sebelumnya'}
                                 onClick={() => cycleFocusedStudyTab(-1)}
                             />
 
@@ -1345,16 +1505,14 @@ export function DashboardLayout({
                                 pulse
                                 onClick={() => enterDesk(focusedNavItem.key)}
                             >
-                                {mode === 'rpg'
-                                    ? focusedNavItem.rpgLabel
-                                    : focusedNavItem.normalLabel}
+                                {resolveTabLabel(focusedNavItem)}
                             </WoodButton>
 
                             <WoodButton
                                 variant="icon"
                                 icon="next"
                                 iconSize="sm"
-                                aria-label="Pilih fitur berikutnya"
+                                aria-label={isEn ? 'Next feature' : 'Pilih fitur berikutnya'}
                                 onClick={() => cycleFocusedStudyTab(1)}
                             />
                         </div>
