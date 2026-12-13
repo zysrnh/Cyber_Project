@@ -46,6 +46,8 @@ class DatasetAndClassSeeder extends Seeder
         }
 
         $themes = [
+            ['Website Company Profile & Portofolio', 'Web & Branding', 'basic', 12, 'Profil perusahaan, daftar layanan, galeri portofolio karya, dan formulir kontak responsif.'],
+            ['Landing Page Produk & Kampanye Digital', 'Digital & Kreatif', 'basic', 12, 'Halaman promosi interaktif, highlight program unggulan, testimoni, dan CTA pendaftaran.'],
             ['Sistem Inventaris Gudang Sekolah', 'Manajemen Data', 'basic', 10, 'Pencatatan stok barang masuk-keluar, kategori, dan laporan peminjaman dasar.'],
             ['Portal Absensi & Jurnal Harian PKL', 'Pendidikan', 'basic', 12, 'Rekap kehadiran harian siswa, catatan progres, dan verifikasi pembina.'],
             ['Marketplace Produk Kreatif Siswa', 'E-Commerce', 'advance', 18, 'Katalog multi-toko, keranjang belanja, manajemen pesanan, dan ulasan pembeli.'],

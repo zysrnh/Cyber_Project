@@ -288,8 +288,8 @@ class TravelerController extends Controller
         }
 
         $validated = $request->validate([
-            'focus' => ['required', Rule::in(['operations', 'education', 'commerce'])],
-            'skillGoal' => ['required', Rule::in(['crud_flow', 'reporting', 'ui_clarity'])],
+            'focus' => ['required', Rule::in(['company_profile', 'landing_page', 'operations', 'education'])],
+            'skillGoal' => ['required', Rule::in(['ui_clarity', 'crud_flow', 'reporting'])],
             'workStyle' => ['required', Rule::in(['structured', 'collaborative'])],
         ]);
 
@@ -312,31 +312,32 @@ class TravelerController extends Controller
             return back()->with('error', 'Belum ada tema Main Quest aktif di sistem.');
         }
 
-        $focusCategoryMap = [
-            'operations' => ['Manajemen Data', 'Operasional'],
-            'education' => ['Pendidikan', 'Kolaborasi'],
-            'commerce' => ['E-Commerce', 'Manajemen Data'],
+        $focusTitleMap = [
+            'company_profile' => 'Company Profile',
+            'landing_page' => 'Landing Page',
+            'operations' => 'Inventaris',
+            'education' => 'Absensi',
         ];
-        $preferredCategories = $focusCategoryMap[$validated['focus']] ?? [];
+        $focusKeyword = strtolower($focusTitleMap[$validated['focus']] ?? '');
 
         // Score active Basic themes against survey preferences and assign the top 1 match
-        $assignedTheme = $themes->sortByDesc(function (ProjectTheme $theme) use ($validated, $preferredCategories): int {
+        $assignedTheme = $themes->sortByDesc(function (ProjectTheme $theme) use ($validated, $focusKeyword): int {
             $score = 0;
 
-            if (in_array($theme->category, $preferredCategories, true)) {
-                $score += 50;
+            if ($focusKeyword !== '' && str_contains(strtolower($theme->title), $focusKeyword)) {
+                $score += 80;
             }
 
             if ($validated['skillGoal'] === 'reporting' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'jurnal')) {
-                $score += 20;
+                $score += 15;
             } elseif ($validated['skillGoal'] === 'crud_flow' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'inventaris')) {
-                $score += 20;
+                $score += 15;
+            } elseif ($validated['skillGoal'] === 'ui_clarity' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'profil')) {
+                $score += 15;
             }
 
             if ($validated['workStyle'] === 'collaborative' && $theme->category === 'Pendidikan') {
-                $score += 10;
-            } elseif ($validated['workStyle'] === 'structured' && $theme->category === 'Manajemen Data') {
-                $score += 10;
+                $score += 5;
             }
 
             return $score;
