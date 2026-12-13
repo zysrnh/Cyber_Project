@@ -162,6 +162,30 @@ class TravelerController extends Controller
             })
             ->values();
 
+        $totalCompletedQuests = QuestLog::query()
+            ->where('user_id', $user->id)
+            ->count();
+
+        $totalXp = (int) QuestLog::query()
+            ->where('quest_logs.user_id', $user->id)
+            ->join('quests', 'quests.id', '=', 'quest_logs.quest_id')
+            ->sum('quests.xp_reward');
+
+        $totalReports = TravelerReport::query()
+            ->where('user_id', $user->id)
+            ->count();
+
+        $xpPerLevel = 100;
+        $level = intdiv($totalXp, $xpPerLevel) + 1;
+        $currentLevelXp = $totalXp % $xpPerLevel;
+        $progressPercent = (int) round(($currentLevelXp / $xpPerLevel) * 100);
+        $currentRank = match (true) {
+            $level >= 10 => 'S',
+            $level >= 6 => 'A',
+            $level >= 3 => 'B',
+            default => 'C',
+        };
+
         return Inertia::render('Traveler/Dashboard', [
             'profile' => [
                 'name' => $user->name,
@@ -214,6 +238,16 @@ class TravelerController extends Controller
             'questPeriods' => [
                 'dailyLabel' => now()->translatedFormat('d M Y'),
                 'weeklyLabel' => 'Minggu ' . now()->format('W · o'),
+            ],
+            'progression' => [
+                'totalXp' => $totalXp,
+                'level' => $level,
+                'currentLevelXp' => $currentLevelXp,
+                'nextLevelXp' => $xpPerLevel,
+                'progressPercent' => $progressPercent,
+                'currentRank' => $currentRank,
+                'totalCompletedQuests' => $totalCompletedQuests,
+                'totalReports' => $totalReports,
             ],
         ]);
     }

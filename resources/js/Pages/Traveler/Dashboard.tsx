@@ -15,7 +15,7 @@ import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
 
-type TravelerTabKey = 'profile' | 'class' | 'quests';
+type TravelerTabKey = 'profile' | 'status' | 'class' | 'quests';
 type RoomView = 'room' | 'desk';
 type TransitionPhase = 'idle' | 'zooming-to-desk' | 'zooming-to-room';
 type TransitionAxis = 'vertical' | 'left' | 'right';
@@ -71,6 +71,17 @@ interface QuestItem {
     completedAt: string | null;
 }
 
+interface TravelerProgression {
+    totalXp: number;
+    level: number;
+    currentLevelXp: number;
+    nextLevelXp: number;
+    progressPercent: number;
+    currentRank: 'C' | 'B' | 'A' | 'S';
+    totalCompletedQuests: number;
+    totalReports: number;
+}
+
 interface TravelerDashboardProps {
     profile: TravelerProfile;
     classLine: TravelerClassLine | null;
@@ -83,6 +94,7 @@ interface TravelerDashboardProps {
         dailyLabel: string;
         weeklyLabel: string;
     };
+    progression?: TravelerProgression;
 }
 
 interface ParallaxLayerConfig {
@@ -216,17 +228,17 @@ const ROOM_OBJECT_HOTSPOTS: RoomHotspotConfig[] = [
     },
     {
         id: 'scroll-lantern',
-        tabKey: 'quests',
+        tabKey: 'status',
         left: '65%',
         top: '57%',
         width: '20%',
         height: '32%',
         spotX: '75%',
         spotY: '74%',
-        hintRpgId: 'Gulungan & Lentera Meja · Misi Aktif',
-        hintRpgEn: 'Desk Scroll & Lantern · Active Quests',
-        hintNormalId: 'Dokumen & Lentera · Tema Proyek',
-        hintNormalEn: 'Scroll & Lantern · Project Themes',
+        hintRpgId: 'Gulungan Status · Profil, EXP & Milestone',
+        hintRpgEn: 'Status Scroll · Profile, EXP & Milestones',
+        hintNormalId: 'Gulungan Status · Profil, EXP & Progres',
+        hintNormalEn: 'Status Scroll · Profile, EXP & Progress',
     },
 ];
 
@@ -252,6 +264,16 @@ export default function TravelerDashboard({
     reports = [],
     quests = [],
     questPeriods,
+    progression = {
+        totalXp: 0,
+        level: 1,
+        currentLevelXp: 0,
+        nextLevelXp: 100,
+        progressPercent: 0,
+        currentRank: 'C',
+        totalCompletedQuests: 0,
+        totalReports: 0,
+    },
 }: TravelerDashboardProps) {
     const { flash } = usePage<SharedPageProps>().props;
     const [activeTab, setActiveTab] = useState<TravelerTabKey>('profile');
@@ -452,6 +474,16 @@ export default function TravelerDashboard({
                 : isRpg
                   ? 'Kamar Petualang'
                   : 'Profil & PKL',
+        },
+        {
+            key: 'status',
+            label: isEn
+                ? isRpg
+                    ? 'Status & EXP'
+                    : 'Progress & EXP'
+                : isRpg
+                  ? 'Status & EXP'
+                  : 'Progres & EXP',
         },
         {
             key: 'class',
@@ -1554,6 +1586,308 @@ export default function TravelerDashboard({
                                             lang={lang}
                                         />
                                     )}
+                                </section>
+                            ) : activeTab === 'status' ? (
+                                <section
+                                    key="stage-status-scroll"
+                                    aria-label={
+                                        isEn
+                                            ? 'Traveler Status & Milestones Scroll'
+                                            : 'Gulungan Status & Milestone Petualang'
+                                    }
+                                    className="traveler-tab-enter"
+                                >
+                                    {(() => {
+                                        const activeMainQuest =
+                                            projectThemes.find((t) => t.id === mainQuestId) ?? null;
+                                        const milestones = [
+                                            {
+                                                step: '01',
+                                                title: isEn
+                                                    ? 'Main Quest Calibration'
+                                                    : 'Kalibrasi Proyek Utama',
+                                                hint:
+                                                    mainQuestId !== null
+                                                        ? isEn
+                                                            ? 'Theme & project sealed'
+                                                            : 'Tema & proyek disegel'
+                                                        : isEn
+                                                          ? 'Complete initial survey'
+                                                          : 'Selesaikan survey awal',
+                                                done: mainQuestId !== null,
+                                            },
+                                            {
+                                                step: '02',
+                                                title: isEn
+                                                    ? 'Foundation & First Log'
+                                                    : 'Fondasi & Jurnal Awal',
+                                                hint:
+                                                    progression.totalReports >= 1
+                                                        ? isEn
+                                                            ? `${progression.totalReports} journal entries logged`
+                                                            : `${progression.totalReports} laporan tercatat`
+                                                        : isEn
+                                                          ? 'Log your first progress'
+                                                          : 'Catat laporan pertama',
+                                                done: progression.totalReports >= 1,
+                                            },
+                                            {
+                                                step: '03',
+                                                title: isEn
+                                                    ? 'Consistent Quests & Docs'
+                                                    : 'Konsistensi Misi & Progres',
+                                                hint: isEn
+                                                    ? '3+ quests or 3+ reports'
+                                                    : 'Minimal 3 quest atau 3 laporan',
+                                                done:
+                                                    progression.totalCompletedQuests >= 3 ||
+                                                    progression.totalReports >= 3,
+                                            },
+                                            {
+                                                step: '04',
+                                                title: isEn
+                                                    ? 'Final Demo & Evaluation'
+                                                    : 'Finalisasi & Evaluasi Akhir',
+                                                hint: isEn
+                                                    ? 'Reach Lv. 3 & 5+ reports'
+                                                    : 'Capai Lv. 3 & 5+ laporan',
+                                                done:
+                                                    progression.level >= 3 &&
+                                                    progression.totalReports >= 5,
+                                            },
+                                        ];
+                                        const completedMilestones = milestones.filter(
+                                            (m) => m.done,
+                                        ).length;
+                                        const activeClassRankTitle =
+                                            progression.currentRank === 'S'
+                                                ? classLine?.rankSName
+                                                : progression.currentRank === 'A'
+                                                  ? classLine?.rankAName
+                                                  : progression.currentRank === 'B'
+                                                    ? classLine?.rankBName
+                                                    : classLine?.rankCName;
+
+                                        return (
+                                            <div className="mx-auto w-full max-w-[600px]">
+                                                <div className="mb-2 md:mb-0 md:fixed md:top-[74px] md:left-12 z-40 pointer-events-none">
+                                                    <p className="font-cinzel text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.2em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
+                                                        {isRpg
+                                                            ? isEn
+                                                                ? `Status Charter · Lv. ${progression.level}`
+                                                                : `Piagam Status · Lv. ${progression.level}`
+                                                            : isEn
+                                                              ? `Progress Summary · Lv. ${progression.level}`
+                                                              : `Ringkasan Progres · Lv. ${progression.level}`}
+                                                    </p>
+                                                </div>
+
+                                                <FantasyScrollPanel
+                                                    compact
+                                                    className="w-full"
+                                                    bodyClassName="!px-[9.5%] sm:!px-[11.5%] !pt-[10%] !pb-[8%] !min-h-0"
+                                                >
+                                                    <div className="space-y-3.5 text-[#241108]">
+                                                        {/* Profile Header + Level Stamp */}
+                                                        <div className="flex items-start justify-between gap-3">
+                                                            <div className="min-w-0">
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A351E]">
+                                                                    {isRpg
+                                                                        ? profile.divisionRpgTitle
+                                                                        : divisionTitle}
+                                                                </p>
+                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.05em] text-[#1E0F08] leading-tight truncate">
+                                                                    {profile.name}
+                                                                </h2>
+                                                                <p className="mt-0.5 text-[11.5px] text-[#5C3A24] truncate">
+                                                                    {activeClassRankTitle ?? '-'}{' '}
+                                                                    · Rank {progression.currentRank} ·{' '}
+                                                                    {profile.guildName ??
+                                                                        (isEn
+                                                                            ? 'Unassigned Guild'
+                                                                            : 'Belum Ada Guild')}
+                                                                </p>
+                                                            </div>
+
+                                                            <div className="shrink-0 text-right border-l border-[#6E4A2E]/40 pl-3">
+                                                                <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
+                                                                    {isEn ? 'Level' : 'Level'}
+                                                                </p>
+                                                                <p className="font-cinzel text-xl sm:text-2xl font-extrabold leading-none text-[#1E0F08]">
+                                                                    {progression.level}
+                                                                </p>
+                                                                <p className="mt-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#5C3A24]">
+                                                                    Rank {progression.currentRank}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
+
+                                                        {/* EXP Progress Bar */}
+                                                        <div className="space-y-1.5">
+                                                            <div className="flex items-baseline justify-between gap-2">
+                                                                <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A351E]">
+                                                                    {isEn
+                                                                        ? `EXP to Level ${progression.level + 1}`
+                                                                        : `EXP Menuju Level ${progression.level + 1}`}
+                                                                </span>
+                                                                <span className="font-cinzel text-[10.5px] font-bold text-[#241108]">
+                                                                    {progression.currentLevelXp} /{' '}
+                                                                    {progression.nextLevelXp} XP
+                                                                </span>
+                                                            </div>
+
+                                                            <div
+                                                                role="progressbar"
+                                                                aria-valuenow={
+                                                                    progression.progressPercent
+                                                                }
+                                                                aria-valuemin={0}
+                                                                aria-valuemax={100}
+                                                                className="h-2.5 w-full overflow-hidden rounded-[2px] border border-[#6E4A2E]/70 bg-[#3A2212]/15"
+                                                            >
+                                                                <div
+                                                                    className="h-full bg-[#8A3A1B] border-r-2 border-[#E6B85C] transition-all duration-500"
+                                                                    style={{
+                                                                        width: `${Math.max(
+                                                                            progression.progressPercent,
+                                                                            progression.totalXp > 0
+                                                                                ? 4
+                                                                                : 0,
+                                                                        )}%`,
+                                                                    }}
+                                                                />
+                                                            </div>
+
+                                                            <div className="grid grid-cols-3 divide-x divide-[#6E4A2E]/35 pt-1 text-center">
+                                                                <div className="px-1">
+                                                                    <p className="font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                                                        {isEn
+                                                                            ? 'Total EXP'
+                                                                            : 'Total EXP'}
+                                                                    </p>
+                                                                    <p className="font-cinzel text-xs sm:text-sm font-bold text-[#1E0F08]">
+                                                                        {progression.totalXp} XP
+                                                                    </p>
+                                                                </div>
+                                                                <div className="px-1">
+                                                                    <p className="font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                                                        {isEn
+                                                                            ? 'Quests Done'
+                                                                            : 'Quest Tuntas'}
+                                                                    </p>
+                                                                    <p className="font-cinzel text-xs sm:text-sm font-bold text-[#1E0F08]">
+                                                                        {
+                                                                            progression.totalCompletedQuests
+                                                                        }
+                                                                    </p>
+                                                                </div>
+                                                                <div className="px-1">
+                                                                    <p className="font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                                                        {isEn
+                                                                            ? 'Journal Logs'
+                                                                            : 'Laporan Jurnal'}
+                                                                    </p>
+                                                                    <p className="font-cinzel text-xs sm:text-sm font-bold text-[#1E0F08]">
+                                                                        {progression.totalReports}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
+
+                                                        {/* Main Quest & Milestones */}
+                                                        <div className="space-y-2.5">
+                                                            <div className="flex items-baseline justify-between gap-2">
+                                                                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A351E]">
+                                                                    {isEn
+                                                                        ? 'Main Project Milestones'
+                                                                        : 'Milestone Project Utama'}
+                                                                </p>
+                                                                <span className="font-cinzel text-[9.5px] font-bold text-[#5C3A24]">
+                                                                    {completedMilestones}/
+                                                                    {milestones.length}
+                                                                </span>
+                                                            </div>
+
+                                                            {mainQuestId !== null ? (
+                                                                <div>
+                                                                    <p className="font-cinzel text-sm font-bold uppercase tracking-[0.04em] text-[#1E0F08] leading-snug">
+                                                                        {mainQuestTitle ||
+                                                                            activeMainQuest?.title}
+                                                                    </p>
+                                                                    {activeMainQuest && (
+                                                                        <p className="text-[11px] italic text-[#5C3A24]">
+                                                                            {activeMainQuest.title} ·{' '}
+                                                                            {activeMainQuest.category}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            ) : (
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <p className="text-[11.5px] italic text-[#5C3A24]">
+                                                                        {isEn
+                                                                            ? 'No Main Project sealed yet.'
+                                                                            : 'Project utama belum ditentukan.'}
+                                                                    </p>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setActiveTab('profile')
+                                                                        }
+                                                                        className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#7A351E] hover:underline cursor-pointer shrink-0"
+                                                                    >
+                                                                        {isEn
+                                                                            ? 'Start Survey →'
+                                                                            : 'Mulai Survey →'}
+                                                                    </button>
+                                                                </div>
+                                                            )}
+
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-0.5">
+                                                                {milestones.map((m) => (
+                                                                    <div
+                                                                        key={m.step}
+                                                                        className="flex items-start gap-2"
+                                                                    >
+                                                                        <span
+                                                                            className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] font-cinzel font-bold ${
+                                                                                m.done
+                                                                                    ? 'border-[#7A351E] bg-[#7A351E] text-[#FBF2DC]'
+                                                                                    : 'border-[#6E4A2E]/65 text-[#6E4A2E]'
+                                                                            }`}
+                                                                        >
+                                                                            {m.done ? (
+                                                                                <Check className="h-2.5 w-2.5" />
+                                                                            ) : (
+                                                                                m.step.slice(-1)
+                                                                            )}
+                                                                        </span>
+                                                                        <div className="min-w-0">
+                                                                            <p
+                                                                                className={`font-cinzel text-[10.5px] font-bold leading-snug ${
+                                                                                    m.done
+                                                                                        ? 'text-[#1E0F08]'
+                                                                                        : 'text-[#4A2E1B]'
+                                                                                }`}
+                                                                            >
+                                                                                {m.title}
+                                                                            </p>
+                                                                            <p className="text-[10.5px] leading-snug text-[#5C3A24]">
+                                                                                {m.hint}
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </FantasyScrollPanel>
+                                            </div>
+                                        );
+                                    })()}
                                 </section>
                             ) : (
                             <div
