@@ -36,31 +36,66 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
     {
         id: 'npc-dkv',
         layerKeys: ['frieren-table'],
+        sceneBgSrc: '/landing/login/dkv-frieren-bg.webp',
         spotX: '17%',
         spotY: '68%',
         hitboxClass: 'left-[8%] top-[52%] w-[19%] h-[32%]',
         labelPositionClass: '-top-8 left-1/2 -translate-x-1/2',
         portraits: [{ src: '/landing/login/npc/dkv-frieren.webp', alt: 'Senior DKV Illusionist' }],
         eyebrow: {
-            id: { rpg: 'Senior Divisi DKV · Illusionist', normal: 'Divisi Desain Komunikasi Visual' },
-            en: { rpg: 'DKV Division Senior · Illusionist', normal: 'Visual Communication Design' },
+            id: { rpg: 'Divisi DKV · Mage & Illusionist', normal: 'Divisi Desain Komunikasi Visual' },
+            en: { rpg: 'DKV Division · Mage & Illusionist', normal: 'Visual Communication Design' },
         },
         title: {
-            id: { rpg: 'Mage & Enchanter Visual', normal: 'Desain & Pengalaman Visual' },
-            en: { rpg: 'Visual Mage & Enchanter', normal: 'Design & Visual Experience' },
+            id: { rpg: 'Apa Itu Illusionist?', normal: 'Tentang Divisi DKV' },
+            en: { rpg: 'What Is an Illusionist?', normal: 'About Visual Design (DKV)' },
         },
         badge: { id: '4 Jalur Class', en: '4 Class Lines' },
         desc: {
             id: {
-                rpg: 'Mengubah ide abstrak menjadi karya visual yang memikat—mulai dari Visual Illusion, Color Enchantment, hingga UI/UX yang bikin audiens terpesona.',
-                normal: 'Fokus pada branding, desain antarmuka (UI/UX), tipografi, ilustrasi, serta produksi konten kreatif dan animasi.',
+                rpg: 'Illusionist & Enchanter mengubah ide abstrak menjadi karya visual yang memikat. Lewat Visual Illusion (estetika), Color Enchantment (warna & tipografi), dan Crowd Charm, mereka memoles benteng party agar mempesona.',
+                normal: 'Divisi DKV berfokus pada identitas visual, desain antarmuka (UI/UX), tipografi, ilustrasi, serta produksi konten kreatif dan animasi yang menarik perhatian audiens.',
             },
             en: {
-                rpg: 'Turns abstract ideas into captivating visual illusions—mastering Color Enchantment, interface design, and motion craft.',
-                normal: 'Focuses on branding, UI/UX design, typography, illustration, and creative motion media.',
+                rpg: 'Illusionists & Enchanters turn abstract ideas into captivating visuals—wielding Visual Illusion, Color Enchantment, and Crowd Charm to make the party stronghold unforgettable.',
+                normal: 'Visual Communication Design focuses on brand identity, UI/UX design, typography, illustration, and creative motion media.',
             },
         },
         classes: ['Apprentice', 'Scholar', 'Acolyte', 'Conjurer'],
+        classDetails: [
+            {
+                name: 'Apprentice',
+                path: 'Apprentice → Magus → Arcanist → Oracle',
+                focus: {
+                    id: 'Visual Design, Ilustrasi & Color Enchantment',
+                    en: 'Visual Design, Illustration & Color Enchantment',
+                },
+            },
+            {
+                name: 'Scholar',
+                path: 'Scholar → Wizard → Sage → Luminary',
+                focus: {
+                    id: 'Brand Identity, Tipografi & Konsep Visual',
+                    en: 'Brand Identity, Typography & Visual Concept',
+                },
+            },
+            {
+                name: 'Acolyte',
+                path: 'Acolyte → Cleric → Hierophant → Seraph',
+                focus: {
+                    id: 'UI/UX Design, Wireframe & Design System',
+                    en: 'UI/UX Design, Wireframing & Design Systems',
+                },
+            },
+            {
+                name: 'Conjurer',
+                path: 'Conjurer → Summoner → Astral → Paragon',
+                focus: {
+                    id: 'Motion Graphic, 3D & Creative Media',
+                    en: 'Motion Graphics, 3D & Creative Media',
+                },
+            },
+        ],
         dialogSide: 'right',
     },
     {
