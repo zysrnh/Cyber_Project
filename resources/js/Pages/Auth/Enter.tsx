@@ -165,7 +165,7 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
     },
     {
         id: 'npc-prog',
-        layerKeys: ['balcony-combined'],
+        layerKeys: ['kirito', 'eugeo'],
         sceneBgSrc: '/landing/login/prog-balcony-bg.webp',
         spotX: '47%',
         spotY: '20%',
