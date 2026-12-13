@@ -255,6 +255,9 @@ export default function TravelerDashboard({
     const deskRef = useRef<HTMLDivElement | null>(null);
     const backpackRef = useRef<HTMLDivElement | null>(null);
     const deskPropsRef = useRef<HTMLDivElement | null>(null);
+    const qwallBackdropRef = useRef<HTMLDivElement | null>(null);
+    const qwallBoardRef = useRef<HTMLDivElement | null>(null);
+    const qwallFrameRef = useRef<HTMLDivElement | null>(null);
     const transitionTimerRef = useRef<number | null>(null);
 
     useEffect(() => {
@@ -339,6 +342,50 @@ export default function TravelerDashboard({
         window.addEventListener('mousemove', handleMove, { passive: true });
         return () => window.removeEventListener('mousemove', handleMove);
     }, [view, phase]);
+
+    // Desktop 3-layer mouse parallax for Left-Wall Quest Board (Wall -> Cork+Papers -> Wooden Frame)
+    useEffect(() => {
+        if (view !== 'desk' || activeTab !== 'quests' || phase !== 'idle') return;
+        if (typeof window === 'undefined') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.matchMedia('(pointer: coarse)').matches) return;
+
+        const handleMove = (event: MouseEvent) => {
+            const nx = event.clientX / window.innerWidth - 0.5;
+            const ny = event.clientY / window.innerHeight - 0.5;
+
+            if (qwallBackdropRef.current) {
+                gsap.to(qwallBackdropRef.current, {
+                    x: nx * -14,
+                    y: ny * -8,
+                    duration: 0.75,
+                    ease: 'power2.out',
+                    overwrite: 'auto',
+                });
+            }
+            if (qwallBoardRef.current) {
+                gsap.to(qwallBoardRef.current, {
+                    x: nx * 10,
+                    y: ny * 6,
+                    duration: 0.7,
+                    ease: 'power2.out',
+                    overwrite: 'auto',
+                });
+            }
+            if (qwallFrameRef.current) {
+                gsap.to(qwallFrameRef.current, {
+                    x: nx * 18,
+                    y: ny * 10,
+                    duration: 0.65,
+                    ease: 'power2.out',
+                    overwrite: 'auto',
+                });
+            }
+        };
+
+        window.addEventListener('mousemove', handleMove, { passive: true });
+        return () => window.removeEventListener('mousemove', handleMove);
+    }, [view, activeTab, phase]);
 
     const isEn = lang === 'en';
     const isRpg = mode === 'rpg';
@@ -673,48 +720,53 @@ export default function TravelerDashboard({
                         >
                             {isQuestWallStage ? (
                                 <>
-                                    <img
-                                        src="/landing/traveler-room/qwall-bg.webp"
-                                        alt=""
-                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                            isNight ? 'study-room-night' : 'study-room-day'
-                                        }`}
-                                    />
-                                    <img
-                                        src="/landing/traveler-room/qwall-door.webp"
-                                        alt=""
-                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                            isNight ? 'study-room-night' : 'study-room-day'
-                                        }`}
-                                    />
-                                    <img
-                                        src="/landing/traveler-room/qwall-gear.webp"
-                                        alt=""
-                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                            isNight ? 'study-room-night' : 'study-room-day'
-                                        }`}
-                                    />
-                                    <img
-                                        src="/landing/traveler-room/qwall-candle-desk.webp"
-                                        alt=""
-                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                            isNight ? 'study-room-night' : 'study-room-day'
-                                        }`}
-                                    />
-                                    {/* Flickering wall candle glow on right side of Quest Wall */}
                                     <div
-                                        className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
-                                        style={{ left: '79.4%', top: '44.5%', width: '18%' }}
+                                        ref={qwallBackdropRef}
+                                        className="absolute -inset-[2.5%] will-change-transform"
                                     >
-                                        <div
-                                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
-                                            style={{
-                                                opacity: isNight ? 0.88 : 0.56,
-                                                background:
-                                                    'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.36) 38%, transparent 74%)',
-                                                animationDuration: '3s',
-                                            }}
+                                        <img
+                                            src="/landing/traveler-room/qwall-bg.webp"
+                                            alt=""
+                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                                isNight ? 'study-room-night' : 'study-room-day'
+                                            }`}
                                         />
+                                        <img
+                                            src="/landing/traveler-room/qwall-door.webp"
+                                            alt=""
+                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                                isNight ? 'study-room-night' : 'study-room-day'
+                                            }`}
+                                        />
+                                        <img
+                                            src="/landing/traveler-room/qwall-gear.webp"
+                                            alt=""
+                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                                isNight ? 'study-room-night' : 'study-room-day'
+                                            }`}
+                                        />
+                                        <img
+                                            src="/landing/traveler-room/qwall-candle-desk.webp"
+                                            alt=""
+                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                                isNight ? 'study-room-night' : 'study-room-day'
+                                            }`}
+                                        />
+                                        {/* Flickering wall candle glow on right side of Quest Wall */}
+                                        <div
+                                            className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                                            style={{ left: '79.4%', top: '44.5%', width: '18%' }}
+                                        >
+                                            <div
+                                                className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                                style={{
+                                                    opacity: isNight ? 0.88 : 0.56,
+                                                    background:
+                                                        'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.36) 38%, transparent 74%)',
+                                                    animationDuration: '3s',
+                                                }}
+                                            />
+                                        </div>
                                     </div>
                                     <div
                                         className="absolute inset-0"
@@ -887,22 +939,23 @@ export default function TravelerDashboard({
                                         </span>
                                     </div>
 
-                                    {/* Large Framed Corkboard (qwall-board-closeup.webp) with Pinned Quest Papers */}
-                                    <div className="relative w-full rounded-[6px] overflow-hidden shadow-[0_24px_56px_rgba(5,2,1,0.88)] border-2 border-[#3C2213]/90">
-                                        <img
-                                            src="/landing/traveler-room/qwall-board-closeup.webp"
-                                            alt=""
-                                            aria-hidden="true"
-                                            draggable={false}
-                                            className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill"
-                                        />
-                                        {/* Subtle warm darken over corkboard map so pinned papers pop cleanly */}
+                                    {/* 2-Layer Parallax Corkboard: Clean Cork + Pinned Quest Papers (mid) & Wooden Frame + Iron Corners (front) */}
+                                    <div className="relative w-full drop-shadow-[0_24px_48px_rgba(5,2,1,0.86)]">
                                         <div
-                                            aria-hidden="true"
-                                            className="pointer-events-none absolute inset-0 bg-[#1B0E07]/22"
-                                        />
+                                            ref={qwallBoardRef}
+                                            className="relative z-10 w-full will-change-transform"
+                                        >
+                                            <img
+                                                src="/landing/traveler-room/qwall-board-cork.webp"
+                                                alt=""
+                                                aria-hidden="true"
+                                                draggable={false}
+                                                className={`pointer-events-none select-none absolute inset-0 h-full w-full object-fill ${
+                                                    isNight ? 'brightness-[0.82]' : ''
+                                                }`}
+                                            />
 
-                                        <div className="relative z-10 px-6 sm:px-12 md:px-14 py-8 sm:py-11">
+                                            <div className="relative z-10 px-8 sm:px-14 md:px-16 py-9 sm:py-12">
                                             {projectThemes.length === 0 ? (
                                                 <div className="mx-auto max-w-md rounded-[4px] bg-[#1B100B]/85 border border-[#C89448]/55 px-5 py-6 text-center">
                                                     <p className="font-cinzel text-sm font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
@@ -1018,6 +1071,23 @@ export default function TravelerDashboard({
                                                     })}
                                                 </div>
                                             )}
+                                            </div>
+                                        </div>
+
+                                        {/* FOREGROUND LAYER: Wooden Frame & 4 Iron Corners floating over corkboard with parallax */}
+                                        <div
+                                            ref={qwallFrameRef}
+                                            aria-hidden="true"
+                                            className="pointer-events-none select-none absolute inset-0 z-20 will-change-transform"
+                                        >
+                                            <img
+                                                src="/landing/traveler-room/qwall-board-frame.webp"
+                                                alt=""
+                                                draggable={false}
+                                                className={`block h-full w-full object-fill ${
+                                                    isNight ? 'brightness-[0.80]' : ''
+                                                }`}
+                                            />
                                         </div>
                                     </div>
                                 </section>
