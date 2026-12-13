@@ -288,15 +288,25 @@ class TravelerController extends Controller
         }
 
         $validated = $request->validate([
-            'readiness' => ['required', Rule::in(['basic', 'advance', 'expert'])],
-            'focus' => ['required', Rule::in(['operations', 'education', 'commerce_analytics'])],
-            'workStyle' => ['required', Rule::in(['structured', 'exploratory'])],
+            'focus' => ['required', Rule::in(['operations', 'education', 'commerce'])],
+            'skillGoal' => ['required', Rule::in(['crud_flow', 'reporting', 'ui_clarity'])],
+            'workStyle' => ['required', Rule::in(['structured', 'collaborative'])],
         ]);
 
+        // All Travelers ALWAYS start their first Main Quest at 'basic' difficulty
         $themes = ProjectTheme::query()
             ->where('is_active', true)
+            ->where('difficulty', 'basic')
             ->orderBy('id')
             ->get();
+
+        if ($themes->isEmpty()) {
+            $themes = ProjectTheme::query()
+                ->where('is_active', true)
+                ->orderByRaw("CASE difficulty WHEN 'basic' THEN 1 WHEN 'advance' THEN 2 ELSE 3 END")
+                ->orderBy('id')
+                ->get();
+        }
 
         if ($themes->isEmpty()) {
             return back()->with('error', 'Belum ada tema Main Quest aktif di sistem.');
@@ -305,31 +315,28 @@ class TravelerController extends Controller
         $focusCategoryMap = [
             'operations' => ['Manajemen Data', 'Operasional'],
             'education' => ['Pendidikan', 'Kolaborasi'],
-            'commerce_analytics' => ['E-Commerce', 'Analitik Data'],
+            'commerce' => ['E-Commerce', 'Manajemen Data'],
         ];
         $preferredCategories = $focusCategoryMap[$validated['focus']] ?? [];
 
-        // Score every active ProjectTheme against survey answers and assign the top 1 match
+        // Score active Basic themes against survey preferences and assign the top 1 match
         $assignedTheme = $themes->sortByDesc(function (ProjectTheme $theme) use ($validated, $preferredCategories): int {
             $score = 0;
 
-            if ($theme->difficulty === $validated['readiness']) {
+            if (in_array($theme->category, $preferredCategories, true)) {
                 $score += 50;
-            } elseif (
-                ($validated['readiness'] === 'advance' && $theme->difficulty === 'basic') ||
-                ($validated['readiness'] === 'expert' && $theme->difficulty === 'advance')
-            ) {
+            }
+
+            if ($validated['skillGoal'] === 'reporting' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'jurnal')) {
+                $score += 20;
+            } elseif ($validated['skillGoal'] === 'crud_flow' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'inventaris')) {
                 $score += 20;
             }
 
-            if (in_array($theme->category, $preferredCategories, true)) {
-                $score += 35;
-            }
-
-            if ($validated['workStyle'] === 'exploratory' && $theme->difficulty !== 'basic') {
-                $score += 5;
-            } elseif ($validated['workStyle'] === 'structured' && $theme->difficulty === 'basic') {
-                $score += 5;
+            if ($validated['workStyle'] === 'collaborative' && $theme->category === 'Pendidikan') {
+                $score += 10;
+            } elseif ($validated['workStyle'] === 'structured' && $theme->category === 'Manajemen Data') {
+                $score += 10;
             }
 
             return $score;

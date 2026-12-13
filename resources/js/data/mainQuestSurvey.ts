@@ -7,7 +7,7 @@ export interface SurveyOption {
 }
 
 export interface SurveyQuestion {
-    id: 'readiness' | 'focus' | 'workStyle';
+    id: 'focus' | 'skillGoal' | 'workStyle';
     stepNumber: number;
     questionId: string;
     questionEn: string;
@@ -16,86 +16,86 @@ export interface SurveyQuestion {
 
 /**
  * Starter dataset untuk Survey Penentuan Main Quest Traveler.
- * Mudah ditambah/diubah sebelum dipindah ke tabel database di tahap lanjutan.
+ * Semua Traveler selalu memulai Main Quest pertama dari level Basic.
  */
 export const MAIN_QUEST_SURVEY_DATASET: SurveyQuestion[] = [
     {
-        id: 'readiness',
+        id: 'focus',
         stepNumber: 1,
-        questionId: 'Seberapa siap pengalamanmu mengerjakan proyek nyata saat ini?',
-        questionEn: 'How ready are you for building a real-world project right now?',
+        questionId: 'Bidang proyek Basic apa yang paling ingin kamu mulai dulu?',
+        questionEn: 'Which Basic project domain would you like to start with?',
         options: [
             {
-                value: 'basic',
-                labelId: 'Masih Fondasi (Basic)',
-                labelEn: 'Foundation Level (Basic)',
-                hintId: 'Ingin fokus memahami alur CRUD, form, dan struktur dasar.',
-                hintEn: 'Prefer focusing on core CRUD flows, forms, and fundamentals.',
+                value: 'operations',
+                labelId: 'Manajemen Data & Inventaris',
+                labelEn: 'Data & Inventory Management',
+                hintId: 'Pencatatan stok, kategori barang, dan laporan dasar yang rapi.',
+                hintEn: 'Structured stock logging, item categories, and basic reporting.',
             },
             {
-                value: 'advance',
-                labelId: 'Sudah Terbiasa (Menengah)',
-                labelEn: 'Comfortable (Intermediate)',
-                hintId: 'Siap menangani alur multi-role, transaksi, atau integrasi API.',
-                hintEn: 'Ready for multi-role workflows, transactions, or API integration.',
+                value: 'education',
+                labelId: 'Portal Pendidikan & Jurnal',
+                labelEn: 'Education & Journal Portal',
+                hintId: 'Rekap presensi, catatan progres harian, dan verifikasi pembina.',
+                hintEn: 'Attendance tracking, daily progress logs, and mentor verification.',
             },
             {
-                value: 'expert',
-                labelId: 'Siap Tantangan Berat (Expert)',
-                labelEn: 'Ready for Complex Systems (Expert)',
-                hintId: 'Tertarik pada analitik data, real-time, atau arsitektur kompleks.',
-                hintEn: 'Interested in data analytics, real-time systems, or complex architecture.',
+                value: 'commerce',
+                labelId: 'Katalog & Layanan Digital',
+                labelEn: 'Digital Catalog & Services',
+                hintId: 'Penyajian produk atau informasi layanan yang jelas bagi pengguna.',
+                hintEn: 'Clear product or service presentation for end users.',
             },
         ],
     },
     {
-        id: 'focus',
+        id: 'skillGoal',
         stepNumber: 2,
-        questionId: 'Bidang masalah apa yang paling ingin kamu pecahkan di proyek PKL?',
-        questionEn: 'Which problem domain interests you the most for your PKL project?',
+        questionId: 'Keterampilan fondasi apa yang ingin kamu perkuat di tahap Basic ini?',
+        questionEn: 'Which foundational skill do you want to strengthen in this Basic stage?',
         options: [
             {
-                value: 'operations',
-                labelId: 'Data, Inventaris & Operasional',
-                labelEn: 'Data, Inventory & Operations',
-                hintId: 'Sistem pencatatan, helpdesk, atau manajemen data terstruktur.',
-                hintEn: 'Record management, helpdesk ticketing, or structured operations.',
+                value: 'crud_flow',
+                labelId: 'Alur Input, Validasi & CRUD',
+                labelEn: 'Input Flows, Validation & CRUD',
+                hintId: 'Memastikan data masuk-keluar tersimpan akurat dan bebas error.',
+                hintEn: 'Ensuring reliable data entry, validation, and storage.',
             },
             {
-                value: 'education',
-                labelId: 'Pendidikan & Kolaborasi Tim',
-                labelEn: 'Education & Team Collaboration',
-                hintId: 'Portal belajar, absensi jurnal, atau ruang kerja kolaboratif.',
-                hintEn: 'Learning portals, attendance journals, or collaborative workspaces.',
+                value: 'reporting',
+                labelId: 'Rekap & Ringkasan Laporan',
+                labelEn: 'Summaries & Structured Reports',
+                hintId: 'Menyusun data mentah menjadi rekap harian yang mudah dibaca.',
+                hintEn: 'Turning raw records into clear daily summaries.',
             },
             {
-                value: 'commerce_analytics',
-                labelId: 'E-Commerce & Analitik Visual',
-                labelEn: 'E-Commerce & Visual Analytics',
-                hintId: 'Katalog produk, transaksi, atau dashboard prediksi performa.',
-                hintEn: 'Product catalogs, transactions, or performance analytics.',
+                value: 'ui_clarity',
+                labelId: 'Kejelasan Antarmuka & Alur User',
+                labelEn: 'Interface Clarity & User Flow',
+                hintId: 'Membuat tampilan form dan daftar mudah dipahami pengguna.',
+                hintEn: 'Crafting clean forms and lists that are effortless to use.',
             },
         ],
     },
     {
         id: 'workStyle',
         stepNumber: 3,
-        questionId: 'Gaya pengerjaan mana yang paling cocok denganmu?',
-        questionEn: 'Which working style suits you best?',
+        questionId: 'Gaya pengerjaan mana yang paling membantumu berkembang?',
+        questionEn: 'Which working style helps you grow best at the start?',
         options: [
             {
                 value: 'structured',
                 labelId: 'Terstruktur & Bertahap',
                 labelEn: 'Structured & Step-by-Step',
-                hintId: 'Nyaman mengikuti checklist harian dan milestone yang jelas.',
-                hintEn: 'Comfortable following clear daily checklists and milestones.',
+                hintId: 'Mengikuti checklist harian dan milestone dasar secara runtut.',
+                hintEn: 'Following clear daily checklists and foundational milestones.',
             },
             {
-                value: 'exploratory',
-                labelId: 'Eksploratif & Mandiri',
-                labelEn: 'Exploratory & Self-Driven',
-                hintId: 'Suka mencoba fitur baru dan merancang solusi sendiri.',
-                hintEn: 'Enjoy experimenting with new features and designing solutions.',
+                value: 'collaborative',
+                labelId: 'Aktif Diskusi & Feedback Mentor',
+                labelEn: 'Collaborative & Feedback-Driven',
+                hintId: 'Rutin verifikasi progres dengan Quest Master dan Trainer.',
+                hintEn: 'Frequent progress check-ins with Quest Master and Trainers.',
             },
         ],
     },

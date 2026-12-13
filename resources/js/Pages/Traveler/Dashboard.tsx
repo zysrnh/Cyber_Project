@@ -282,8 +282,8 @@ export default function TravelerDashboard({
     const [surveyStep, setSurveyStep] = useState(0);
 
     const surveyForm = useForm({
-        readiness: 'basic',
         focus: 'operations',
+        skillGoal: 'crud_flow',
         workStyle: 'structured',
     });
 
