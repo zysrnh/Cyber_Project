@@ -205,6 +205,17 @@ const ROOM_OBJECT_HOTSPOTS: RoomHotspotConfig[] = [
 
 const TRANSITION_MS = 560;
 
+const QUEST_PAPER_TEXTURES = [
+    '/landing/board/paper-1.webp',
+    '/landing/board/paper-2.webp',
+    '/landing/board/paper-3.webp',
+    '/landing/board/paper-4.webp',
+    '/landing/board/paper-5.webp',
+    '/landing/board/paper-6.webp',
+] as const;
+
+const QUEST_PAPER_TILTS = [-1.6, 1.2, -0.9, 1.5, -1.3, 1.0] as const;
+
 export default function TravelerDashboard({
     profile,
     classLine,
@@ -230,6 +241,11 @@ export default function TravelerDashboard({
         if (typeof window === 'undefined') return 'sunset';
         return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
     });
+    const [isWindowOpen, setIsWindowOpen] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return true;
+        return window.localStorage.getItem('traveler_window_open') !== 'closed';
+    });
+    const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
 
     const vistaRefs = useRef<Array<HTMLDivElement | null>>([]);
     const wallRef = useRef<HTMLDivElement | null>(null);
@@ -251,6 +267,21 @@ export default function TravelerDashboard({
     useEffect(() => {
         window.localStorage.setItem('cybertavern_ui_mode', mode);
     }, [mode]);
+
+    useEffect(() => {
+        window.localStorage.setItem('traveler_window_open', isWindowOpen ? 'open' : 'closed');
+    }, [isWindowOpen]);
+
+    const toggleWindowShutters = () => {
+        setIsWindowOpen((prev) => !prev);
+    };
+
+    const handleShutterKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleWindowShutters();
+        }
+    };
 
     useEffect(() => {
         return () => {
@@ -408,6 +439,14 @@ export default function TravelerDashboard({
 
     const divisionTitle = isEn ? profile.divisionLabelEn : profile.divisionLabelId;
     const focusedTab = tabs[focusedTabIdx] ?? tabs[0];
+    const isQuestWallStage = activeTab === 'quests';
+    const shutterLabel = isWindowOpen
+        ? isEn
+            ? 'Close window shutters'
+            : 'Tutup daun jendela'
+        : isEn
+          ? 'Open window shutters'
+          : 'Buka daun jendela';
 
     const hoveredSpot = hoveredSpotId
         ? ROOM_OBJECT_HOTSPOTS.find((s) => s.id === hoveredSpotId) ?? null
@@ -589,26 +628,86 @@ export default function TravelerDashboard({
                    ==================================================================== */}
                 {showDeskLayer && (
                     <div className={`${deskLayerMotionClass} flex flex-col`}>
-                        {/* Cozy Traveler Desk Backdrop Layer */}
+                        {/* Dynamic Backdrop: Left Wall Quest Board Room when on Quests tab, Cozy Desk otherwise */}
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden"
+                            className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden bg-[#160e0b]"
                         >
-                            <img
-                                src="/landing/tavern/table-clean.webp"
-                                alt=""
-                                className={`block h-full w-full object-cover object-center transition-all duration-700 ${
-                                    isNight ? 'brightness-[0.68] contrast-[1.06]' : 'brightness-90'
-                                }`}
-                            />
-                            <div
-                                className="absolute inset-0"
-                                style={{
-                                    background: isNight
-                                        ? 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 198, 118, 0.10) 0%, rgba(18, 10, 8, 0.65) 70%, rgba(10, 5, 4, 0.90) 100%)'
-                                        : 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 210, 134, 0.14) 0%, rgba(22, 13, 9, 0.45) 70%, rgba(12, 7, 5, 0.84) 100%)',
-                                }}
-                            />
+                            {isQuestWallStage ? (
+                                <>
+                                    <img
+                                        src="/landing/traveler-room/qwall-bg.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
+                                    />
+                                    <img
+                                        src="/landing/traveler-room/qwall-door.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
+                                    />
+                                    <img
+                                        src="/landing/traveler-room/qwall-gear.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
+                                    />
+                                    <img
+                                        src="/landing/traveler-room/qwall-candle-desk.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
+                                    />
+                                    {/* Flickering wall candle glow on right side of Quest Wall */}
+                                    <div
+                                        className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                                        style={{ left: '79.4%', top: '44.5%', width: '18%' }}
+                                    >
+                                        <div
+                                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                            style={{
+                                                opacity: isNight ? 0.88 : 0.56,
+                                                background:
+                                                    'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.36) 38%, transparent 74%)',
+                                                animationDuration: '3s',
+                                            }}
+                                        />
+                                    </div>
+                                    <div
+                                        className="absolute inset-0"
+                                        style={{
+                                            background: isNight
+                                                ? 'radial-gradient(ellipse 72% 72% at 50% 48%, rgba(255, 198, 118, 0.06) 0%, rgba(12, 7, 5, 0.58) 72%, rgba(8, 4, 3, 0.85) 100%)'
+                                                : 'radial-gradient(ellipse 75% 75% at 50% 48%, rgba(255, 210, 134, 0.08) 0%, rgba(18, 10, 6, 0.32) 72%, rgba(10, 5, 3, 0.68) 100%)',
+                                        }}
+                                    />
+                                </>
+                            ) : (
+                                <>
+                                    <img
+                                        src="/landing/tavern/table-clean.webp"
+                                        alt=""
+                                        className={`block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight
+                                                ? 'brightness-[0.68] contrast-[1.06]'
+                                                : 'brightness-90'
+                                        }`}
+                                    />
+                                    <div
+                                        className="absolute inset-0"
+                                        style={{
+                                            background: isNight
+                                                ? 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 198, 118, 0.10) 0%, rgba(18, 10, 8, 0.65) 70%, rgba(10, 5, 4, 0.90) 100%)'
+                                                : 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 210, 134, 0.14) 0%, rgba(22, 13, 9, 0.45) 70%, rgba(12, 7, 5, 0.84) 100%)',
+                                        }}
+                                    />
+                                </>
+                            )}
                         </div>
 
                         {/* Sticky Wooden Desk Navigation Header matching Super Admin Desk View */}
@@ -722,8 +821,169 @@ export default function TravelerDashboard({
                             )}
                         </header>
 
-                        {/* Main Content Desk */}
+                        {/* Main Content Desk OR Left-Wall Corkboard Quest Board */}
                         <main className="relative z-10 mx-auto w-full max-w-6xl px-3 sm:px-8 py-5 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 flex-1">
+                            {isQuestWallStage ? (
+                                <section
+                                    aria-label={isEn ? 'Quest Board' : 'Papan Quest'}
+                                    className="mx-auto w-full max-w-5xl desk-paper-enter"
+                                >
+                                    {/* Board Header Title floating cleanly above Corkboard */}
+                                    <div className="mb-3 sm:mb-4 flex flex-wrap items-end justify-between gap-2 px-1">
+                                        <div>
+                                            <p className="font-cinzel text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                                                {isRpg
+                                                    ? 'Papan Misi Kamar Pengelana'
+                                                    : 'Daftar Tema Proyek PKL'}
+                                            </p>
+                                            <h2 className="mt-0.5 font-cinzel text-xl sm:text-2xl font-bold uppercase tracking-[0.08em] text-[#FFF8F1] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]">
+                                                {isEn ? 'Available Quests' : 'Quest Tersedia'}
+                                            </h2>
+                                        </div>
+                                        <span className="tavern-frame-badge">
+                                            <ScrollText className="h-3.5 w-3.5 text-[#F0BE6E]" />
+                                            <span>
+                                                {projectThemes.length}{' '}
+                                                {isEn ? 'Quests' : 'Quest'}
+                                            </span>
+                                        </span>
+                                    </div>
+
+                                    {/* Large Framed Corkboard (qwall-board-closeup.webp) with Pinned Quest Papers */}
+                                    <div
+                                        className="relative w-full rounded-[6px] overflow-hidden shadow-[0_24px_56px_rgba(5,2,1,0.88)] border-2 border-[#3C2213]/90"
+                                        style={{
+                                            backgroundImage:
+                                                "url('/landing/traveler-room/qwall-board-closeup.webp')",
+                                            backgroundSize: '100% 100%',
+                                            backgroundRepeat: 'no-repeat',
+                                        }}
+                                    >
+                                        {/* Subtle warm darken over corkboard map so pinned papers pop cleanly */}
+                                        <div
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute inset-0 bg-[#1B0E07]/25"
+                                        />
+
+                                        <div className="relative z-10 px-5 sm:px-9 md:px-12 py-7 sm:py-10">
+                                            {projectThemes.length === 0 ? (
+                                                <div className="mx-auto max-w-md rounded-[4px] bg-[#1B100B]/85 border border-[#C89448]/55 px-5 py-6 text-center">
+                                                    <p className="font-cinzel text-sm font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
+                                                        {isEn
+                                                            ? 'No Quests Posted Yet'
+                                                            : 'Belum Ada Quest Terpasang'}
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                                                    {projectThemes.map((theme, idx) => {
+                                                        const paperSrc =
+                                                            QUEST_PAPER_TEXTURES[
+                                                                idx % QUEST_PAPER_TEXTURES.length
+                                                            ];
+                                                        const tilt =
+                                                            QUEST_PAPER_TILTS[
+                                                                idx % QUEST_PAPER_TILTS.length
+                                                            ];
+                                                        const isSelected =
+                                                            selectedQuestId === theme.id;
+
+                                                        return (
+                                                            <article
+                                                                key={theme.id}
+                                                                onClick={() =>
+                                                                    setSelectedQuestId((prev) =>
+                                                                        prev === theme.id
+                                                                            ? null
+                                                                            : theme.id,
+                                                                    )
+                                                                }
+                                                                style={{
+                                                                    transform: isSelected
+                                                                        ? 'rotate(0deg) scale(1.02)'
+                                                                        : `rotate(${tilt}deg)`,
+                                                                }}
+                                                                className="group relative cursor-pointer transition-transform duration-300 hover:scale-[1.03] hover:z-20 drop-shadow-[0_10px_18px_rgba(12,5,2,0.72)]"
+                                                            >
+                                                                {/* Iron Nail Pin at top center */}
+                                                                <span
+                                                                    aria-hidden="true"
+                                                                    className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-20 h-3 w-3 rounded-full border border-[#1B1008]"
+                                                                    style={{
+                                                                        background:
+                                                                            'radial-gradient(circle at 35% 35%, #D9B070, #4A321F 65%, #1D1109)',
+                                                                        boxShadow:
+                                                                            '0 2px 4px rgba(0,0,0,0.7)',
+                                                                    }}
+                                                                />
+
+                                                                <div
+                                                                    className={`manuscript-ink relative min-h-[195px] px-5 pt-7 pb-6 text-[#241108] flex flex-col justify-between gap-2.5 ${
+                                                                        isSelected
+                                                                            ? 'ring-2 ring-[#F0BE6E]/80 rounded-[3px]'
+                                                                            : ''
+                                                                    }`}
+                                                                    style={{
+                                                                        backgroundImage: `url('${paperSrc}')`,
+                                                                        backgroundSize: '100% 100%',
+                                                                        backgroundRepeat:
+                                                                            'no-repeat',
+                                                                    }}
+                                                                >
+                                                                    <div>
+                                                                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                                                            <span
+                                                                                className={`rounded-[2px] border px-2 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] ${difficultyStyle(
+                                                                                    theme.difficulty,
+                                                                                )}`}
+                                                                            >
+                                                                                {theme.difficulty} ·
+                                                                                +{theme.weight} XP
+                                                                            </span>
+                                                                            <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#6B3E21]">
+                                                                                {theme.category}
+                                                                            </span>
+                                                                        </div>
+
+                                                                        <h3 className="mt-2 font-cinzel text-[13.5px] font-bold leading-snug text-[#1F0F07]">
+                                                                            {theme.title}
+                                                                        </h3>
+
+                                                                        {theme.description && (
+                                                                            <p
+                                                                                className={`mt-1.5 font-sans text-[12px] leading-relaxed text-[#3F2414] ${
+                                                                                    isSelected
+                                                                                        ? ''
+                                                                                        : 'line-clamp-4'
+                                                                                }`}
+                                                                            >
+                                                                                {theme.description}
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+
+                                                                    <div className="pt-1 border-t border-[#6E4728]/30 flex items-center justify-between text-[10px] font-cinzel font-bold uppercase tracking-[0.12em] text-[#7A3415]">
+                                                                        <span>
+                                                                            {isSelected
+                                                                                ? isEn
+                                                                                    ? 'Selected'
+                                                                                    : 'Dipilih'
+                                                                                : isEn
+                                                                                  ? 'Inspect Quest'
+                                                                                  : 'Lihat Detail'}
+                                                                        </span>
+                                                                        <span>◆</span>
+                                                                    </div>
+                                                                </div>
+                                                            </article>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </section>
+                            ) : (
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                 {/* Left Column: Class Card Display */}
                                 <div className="lg:col-span-4 flex flex-col items-center">
@@ -905,60 +1165,10 @@ export default function TravelerDashboard({
                                                 </p>
                                             </div>
                                         )}
-
-                                        {activeTab === 'quests' && (
-                                            <div className="space-y-3.5">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <div>
-                                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
-                                                            {isRpg
-                                                                ? 'Katalog Tema Quest Tavern'
-                                                                : 'Daftar Tema Proyek PKL'}
-                                                        </p>
-                                                        <h2 className="mt-0.5 font-cinzel text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                            {isEn
-                                                                ? 'Available Quests'
-                                                                : 'Quest Tersedia'}
-                                                        </h2>
-                                                    </div>
-                                                    <ScrollText className="h-5 w-5 text-[#7A3415]" />
-                                                </div>
-
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    {projectThemes.map((theme) => (
-                                                        <div
-                                                            key={theme.id}
-                                                            className="rounded-[4px] border border-[#6E4728]/45 bg-[#FFFDF8]/78 p-3"
-                                                        >
-                                                            <div className="flex items-center justify-between gap-2">
-                                                                <span
-                                                                    className={`rounded-[2px] border px-2 py-0.5 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] ${difficultyStyle(
-                                                                        theme.difficulty,
-                                                                    )}`}
-                                                                >
-                                                                    {theme.difficulty} · +
-                                                                    {theme.weight} XP
-                                                                </span>
-                                                                <span className="font-sans text-[11px] font-semibold text-[#6E4728]">
-                                                                    {theme.category}
-                                                                </span>
-                                                            </div>
-                                                            <h3 className="mt-1.5 font-cinzel text-[13px] font-bold text-[#241108]">
-                                                                {theme.title}
-                                                            </h3>
-                                                            {theme.description && (
-                                                                <p className="mt-1 font-sans text-xs leading-snug text-[#4A2E1B]">
-                                                                    {theme.description}
-                                                                </p>
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        )}
                                     </FantasyScrollPanel>
                                 </div>
                             </div>
+                            )}
                         </main>
                     </div>
                 )}
@@ -1064,15 +1274,15 @@ export default function TravelerDashboard({
                                 />
                             </div>
 
-                            {/* LAYER 2: Wall Props (Quest Board, Candle, Shutters, Bookshelf & Cloak) */}
+                            {/* LAYER 2: Static Wall Props (Quest Board, Candle, Bookshelf & Cloak) + Interactive 3D Shutters */}
                             <div
                                 ref={wallPropsRef}
-                                aria-hidden="true"
                                 className="pointer-events-none absolute -inset-[3%] z-[12] will-change-transform"
                             >
                                 <img
-                                    src="/landing/traveler-room/room-wall-props.webp"
+                                    src="/landing/traveler-room/room-wall-props-static.webp"
                                     alt=""
+                                    aria-hidden="true"
                                     loading="eager"
                                     decoding="async"
                                     draggable={false}
@@ -1080,6 +1290,105 @@ export default function TravelerDashboard({
                                         isNight ? 'study-room-night' : 'study-room-day'
                                     }`}
                                 />
+
+                                {/* Left Wooden Shutter Leaf (3D swing inward to close) */}
+                                <div
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={!isWindowOpen}
+                                    aria-label={shutterLabel}
+                                    title={shutterLabel}
+                                    onClick={toggleWindowShutters}
+                                    onKeyDown={handleShutterKeyDown}
+                                    className="group pointer-events-auto absolute z-[29] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A85A]"
+                                    style={{
+                                        left: '22.86%',
+                                        top: '10.45%',
+                                        width: '13.33%',
+                                        height: '54.21%',
+                                        perspective: '1200px',
+                                    }}
+                                >
+                                    <img
+                                        src="/landing/traveler-room/room-shutter-left.webp"
+                                        alt=""
+                                        loading="eager"
+                                        decoding="async"
+                                        draggable={false}
+                                        className="block h-full w-full select-none transition-all duration-[820ms] ease-[cubic-bezier(0.32,0.08,0.24,1)] motion-reduce:transition-none group-hover:brightness-110"
+                                        style={{
+                                            transformOrigin: 'right center',
+                                            transform: isWindowOpen
+                                                ? 'rotateY(0deg) scaleX(1)'
+                                                : 'rotateY(180deg) scaleX(1.04)',
+                                            filter: isWindowOpen
+                                                ? isNight
+                                                    ? 'brightness(0.74)'
+                                                    : 'brightness(1)'
+                                                : isNight
+                                                  ? 'brightness(0.58)'
+                                                  : 'brightness(0.78)',
+                                        }}
+                                    />
+                                </div>
+
+                                {/* Right Wooden Shutter Leaf (3D swing inward to close) */}
+                                <div
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={!isWindowOpen}
+                                    aria-label={shutterLabel}
+                                    title={shutterLabel}
+                                    onClick={toggleWindowShutters}
+                                    onKeyDown={handleShutterKeyDown}
+                                    className="group pointer-events-auto absolute z-[29] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A85A]"
+                                    style={{
+                                        left: '63.54%',
+                                        top: '10.45%',
+                                        width: '13.23%',
+                                        height: '54.30%',
+                                        perspective: '1200px',
+                                    }}
+                                >
+                                    <img
+                                        src="/landing/traveler-room/room-shutter-right.webp"
+                                        alt=""
+                                        loading="eager"
+                                        decoding="async"
+                                        draggable={false}
+                                        className="block h-full w-full select-none transition-all duration-[820ms] ease-[cubic-bezier(0.32,0.08,0.24,1)] motion-reduce:transition-none group-hover:brightness-110"
+                                        style={{
+                                            transformOrigin: 'left center',
+                                            transform: isWindowOpen
+                                                ? 'rotateY(0deg) scaleX(1)'
+                                                : 'rotateY(-180deg) scaleX(1.04)',
+                                            filter: isWindowOpen
+                                                ? isNight
+                                                    ? 'brightness(0.74)'
+                                                    : 'brightness(1)'
+                                                : isNight
+                                                  ? 'brightness(0.58)'
+                                                  : 'brightness(0.78)',
+                                        }}
+                                    />
+                                </div>
+
+                                {/* Closed-Window Click Target so clicking anywhere on closed shutters reopens them */}
+                                {!isWindowOpen && (
+                                    <button
+                                        type="button"
+                                        onClick={toggleWindowShutters}
+                                        aria-label={shutterLabel}
+                                        title={shutterLabel}
+                                        className="pointer-events-auto absolute z-[30] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A85A] rounded-[4px]"
+                                        style={{
+                                            left: '36%',
+                                            top: '12%',
+                                            width: '28%',
+                                            height: '52%',
+                                        }}
+                                    />
+                                )}
                             </div>
 
                             {/* LAYER 3: Wooden Desk */}
@@ -1154,9 +1463,10 @@ export default function TravelerDashboard({
                                         <div
                                             className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
                                             style={{
-                                                opacity: isNight
-                                                    ? Math.min(0.95, flame.alpha + 0.3)
-                                                    : flame.alpha,
+                                                opacity:
+                                                    isNight || !isWindowOpen
+                                                        ? Math.min(0.96, flame.alpha + 0.34)
+                                                        : flame.alpha,
                                                 animationDuration: flame.dur,
                                                 animationDelay: flame.delay,
                                                 background:
@@ -1166,6 +1476,19 @@ export default function TravelerDashboard({
                                     </div>
                                 ))}
                             </div>
+
+                            {/* Cozy warm interior darkening when window shutters are closed */}
+                            <div
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute inset-0 z-[23] transition-opacity duration-700 ${
+                                    isWindowOpen ? 'opacity-0' : 'opacity-100'
+                                }`}
+                                style={{
+                                    background: isNight
+                                        ? 'radial-gradient(circle at 20% 28%, rgba(28, 15, 8, 0.14) 0%, rgba(10, 5, 3, 0.48) 70%)'
+                                        : 'radial-gradient(circle at 20% 28%, rgba(30, 16, 8, 0.16) 0%, rgba(12, 7, 4, 0.44) 72%)',
+                                }}
+                            />
 
                             {/* Floating Ambient Golden Fireflies / Dust Motes */}
                             <div className="pointer-events-none absolute inset-0 z-[25]">
