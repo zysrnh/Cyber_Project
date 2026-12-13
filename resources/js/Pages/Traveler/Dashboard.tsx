@@ -1432,7 +1432,7 @@ export default function TravelerDashboard({
                                                                                 Math.max(0, s - 1),
                                                                             )
                                                                         }
-                                                                        className="tavern-frame-btn !min-h-[34px] !px-3.5 !text-[10px]"
+                                                                        className="tavern-frame-btn !min-h-[36px] !px-4 !text-[10.5px]"
                                                                     >
                                                                         ←{' '}
                                                                         {isEn ? 'Back' : 'Kembali'}
@@ -1442,8 +1442,7 @@ export default function TravelerDashboard({
                                                                 )}
 
                                                                 {!isLastStep ? (
-                                                                    <WoodButton
-                                                                        variant="compact"
+                                                                    <button
                                                                         type="button"
                                                                         onClick={() =>
                                                                             setSurveyStep((s) =>
@@ -1454,18 +1453,19 @@ export default function TravelerDashboard({
                                                                                 ),
                                                                             )
                                                                         }
+                                                                        className="tavern-frame-btn !min-h-[36px] !px-4 !text-[10.5px]"
                                                                     >
                                                                         {isEn
                                                                             ? 'Next →'
                                                                             : 'Lanjut →'}
-                                                                    </WoodButton>
+                                                                    </button>
                                                                 ) : (
-                                                                    <WoodButton
-                                                                        variant="compact"
+                                                                    <button
                                                                         type="submit"
                                                                         disabled={
                                                                             surveyForm.processing
                                                                         }
+                                                                        className="tavern-frame-btn !min-h-[36px] !px-4 !text-[10.5px]"
                                                                     >
                                                                         {surveyForm.processing
                                                                             ? isEn
@@ -1474,7 +1474,7 @@ export default function TravelerDashboard({
                                                                             : isEn
                                                                               ? 'Seal Survey & Open Book'
                                                                               : 'Segel Survey & Buka Buku'}
-                                                                    </WoodButton>
+                                                                    </button>
                                                                 )}
                                                             </div>
                                                         </form>
