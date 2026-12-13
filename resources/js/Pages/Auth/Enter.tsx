@@ -131,6 +131,7 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
     {
         id: 'npc-prog',
         layerKeys: ['balcony-combined'],
+        sceneBgSrc: '/landing/login/prog-balcony-bg.webp',
         spotX: '47%',
         spotY: '20%',
         hitboxClass: 'left-[37%] top-[8%] w-[20%] h-[22%]',
@@ -140,25 +141,75 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
             { src: '/landing/login/npc/prog-eugeo.webp', alt: 'Senior Programmer Architect' },
         ],
         eyebrow: {
-            id: { rpg: 'Duo Senior Programmer · Artificer & Architect', normal: 'Divisi Pemrograman & Rekayasa' },
-            en: { rpg: 'Programmer Senior Duo · Artificer & Architect', normal: 'Software Engineering Division' },
+            id: { rpg: 'Divisi Programmer · Artificer & Architect', normal: 'Divisi Pemrograman & Rekayasa' },
+            en: { rpg: 'Programmer Division · Artificer & Architect', normal: 'Software Engineering Division' },
         },
         title: {
-            id: { rpg: 'Pembangun Benteng & Sistem', normal: 'Rekayasa Aplikasi & Infrastruktur' },
-            en: { rpg: 'System Builders & Architects', normal: 'App & Infrastructure Engineering' },
+            id: { rpg: 'Apa Itu Artificer?', normal: 'Tentang Programmer' },
+            en: { rpg: 'What Is an Artificer?', normal: 'About Programmer' },
         },
         badge: { id: '6 Jalur Class', en: '6 Class Lines' },
         desc: {
             id: {
-                rpg: 'Merakit aplikasi dari baris kode lewat System Summoning, membasmi monster bug, dan menjaga keamanan benteng server dari balik layar.',
-                normal: 'Fokus pada pengembangan web fullstack, frontend, backend, mobile real-time, DevOps, hingga audit keamanan sistem.',
+                rpg: 'Artificer & Architect adalah perakit sistem dari balik layar. Lewat System Summoning (membangun aplikasi dari kode), Bug Extermination (debugging), dan Fortress Defense (keamanan & server), mereka membangun benteng utama party.',
+                normal: 'Programmer bertanggung jawab membangun fondasi sistem dan aplikasi—mulai dari web fullstack, frontend, backend, mobile real-time, DevOps, hingga keamanan siber.',
             },
             en: {
-                rpg: 'Forges applications from raw code via System Summoning, hunts down bugs, and fortifies server infrastructure.',
-                normal: 'Focuses on fullstack web, frontend, backend, mobile real-time systems, DevOps, and security auditing.',
+                rpg: 'Artificers & Architects forge the foundation from behind the scenes—wielding System Summoning (code), Bug Extermination (debugging), and Fortress Defense (security & servers) to build the party stronghold.',
+                normal: 'Programmers build core applications and infrastructure—spanning fullstack web, frontend, backend, real-time mobile, DevOps, and cybersecurity.',
             },
         },
         classes: ['Warrior', 'Swordsman', 'Squire', 'Guard', 'Thief', 'Lancer'],
+        classDetails: [
+            {
+                name: 'Warrior',
+                path: 'Warrior → Berserker → Warlord → Conqueror',
+                focus: {
+                    id: 'Fullstack Web Core & Produksi',
+                    en: 'Fullstack Web Core & Production',
+                },
+            },
+            {
+                name: 'Swordsman',
+                path: 'Swordsman → Myrmidon → Blademaster → Sovereign',
+                focus: {
+                    id: 'Frontend Engineering & Interaksi UI',
+                    en: 'Frontend Engineering & UI Speed',
+                },
+            },
+            {
+                name: 'Squire',
+                path: 'Squire → Knight → Paladin → Templar',
+                focus: {
+                    id: 'Backend, Database & Arsitektur Server',
+                    en: 'Backend, Database & Server Architecture',
+                },
+            },
+            {
+                name: 'Guard',
+                path: 'Guard → Sentinel → Bulwark → Juggernaut',
+                focus: {
+                    id: 'DevOps, CI/CD & Cloud Infrastructure',
+                    en: 'DevOps, CI/CD & Cloud Infrastructure',
+                },
+            },
+            {
+                name: 'Thief',
+                path: 'Thief → Assassin → Phantom → Reaper',
+                focus: {
+                    id: 'Cybersecurity, Audit & Bug Hunting',
+                    en: 'Cybersecurity, Audit & Bug Hunting',
+                },
+            },
+            {
+                name: 'Lancer',
+                path: 'Lancer → Dragoon → Valkyrie → Centurion',
+                focus: {
+                    id: 'Mobile App & Real-Time Systems',
+                    en: 'Mobile App & Real-Time Systems',
+                },
+            },
+        ],
         dialogSide: 'right',
     },
 ];
