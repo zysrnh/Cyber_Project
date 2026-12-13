@@ -128,7 +128,6 @@ export default function Enter() {
     const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
     const [hoveredZone, setHoveredZone] = useState<FocusedZone>(null);
     const [exiting, setExiting] = useState(false);
-    const [zoomOrigin, setZoomOrigin] = useState<string | undefined>(undefined);
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -148,12 +147,11 @@ export default function Enter() {
         setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
     };
 
-    const proceedTo = (url: string, origin?: string) => {
-        setZoomOrigin(origin ?? (url === '/register' ? '82% 48%' : '22% 72%'));
+    const proceedTo = (url: string) => {
         setExiting(true);
         window.setTimeout(() => {
             router.visit(url);
-        }, 420);
+        }, 180);
     };
 
     const isRpg = mode === 'rpg';
@@ -218,7 +216,6 @@ export default function Enter() {
                 onToggleMode={toggleMode}
                 exiting={exiting}
                 highlightedLayerKeys={highlightedLayerKeys}
-                zoomOrigin={zoomOrigin}
                 fullStage
             >
                 <h1 className="sr-only">
