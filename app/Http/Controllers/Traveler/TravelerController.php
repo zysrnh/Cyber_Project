@@ -278,6 +278,70 @@ class TravelerController extends Controller
         return back()->with('success', "Main Quest \"{$theme->title}\" berhasil dipilih!");
     }
 
+    public function submitMainQuestSurvey(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($user->project_theme_id !== null) {
+            return back()->with('error', 'Main Quest kamu sudah ditentukan melalui survey.');
+        }
+
+        $validated = $request->validate([
+            'readiness' => ['required', Rule::in(['basic', 'advance', 'expert'])],
+            'focus' => ['required', Rule::in(['operations', 'education', 'commerce_analytics'])],
+            'workStyle' => ['required', Rule::in(['structured', 'exploratory'])],
+        ]);
+
+        $themes = ProjectTheme::query()
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
+
+        if ($themes->isEmpty()) {
+            return back()->with('error', 'Belum ada tema Main Quest aktif di sistem.');
+        }
+
+        $focusCategoryMap = [
+            'operations' => ['Manajemen Data', 'Operasional'],
+            'education' => ['Pendidikan', 'Kolaborasi'],
+            'commerce_analytics' => ['E-Commerce', 'Analitik Data'],
+        ];
+        $preferredCategories = $focusCategoryMap[$validated['focus']] ?? [];
+
+        // Score every active ProjectTheme against survey answers and assign the top 1 match
+        $assignedTheme = $themes->sortByDesc(function (ProjectTheme $theme) use ($validated, $preferredCategories): int {
+            $score = 0;
+
+            if ($theme->difficulty === $validated['readiness']) {
+                $score += 50;
+            } elseif (
+                ($validated['readiness'] === 'advance' && $theme->difficulty === 'basic') ||
+                ($validated['readiness'] === 'expert' && $theme->difficulty === 'advance')
+            ) {
+                $score += 20;
+            }
+
+            if (in_array($theme->category, $preferredCategories, true)) {
+                $score += 35;
+            }
+
+            if ($validated['workStyle'] === 'exploratory' && $theme->difficulty !== 'basic') {
+                $score += 5;
+            } elseif ($validated['workStyle'] === 'structured' && $theme->difficulty === 'basic') {
+                $score += 5;
+            }
+
+            return $score;
+        })->first();
+
+        $user->update([
+            'project_theme_id' => $assignedTheme->id,
+        ]);
+
+        return back()->with('success', "Survey selesai! Main Quest kamu adalah \"{$assignedTheme->title}\".");
+    }
+
     public function storeReport(Request $request): RedirectResponse
     {
         /** @var User $user */

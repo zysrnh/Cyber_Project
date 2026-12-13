@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { Award, Check, ScrollText } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
@@ -11,6 +11,7 @@ import {
     TravelerReportItem,
 } from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
+import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
 
@@ -278,6 +279,19 @@ export default function TravelerDashboard({
     const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
     const [questFrequency, setQuestFrequency] = useState<'daily' | 'weekly'>('daily');
     const [togglingQuestId, setTogglingQuestId] = useState<number | null>(null);
+
+    const surveyForm = useForm({
+        readiness: 'basic',
+        focus: 'operations',
+        workStyle: 'structured',
+    });
+
+    const handleSubmitSurvey = (event: React.FormEvent) => {
+        event.preventDefault();
+        surveyForm.post('/traveler/main-quest-survey', {
+            preserveScroll: true,
+        });
+    };
 
     const vistaRefs = useRef<Array<HTMLDivElement | null>>([]);
     const wallRef = useRef<HTMLDivElement | null>(null);
@@ -1281,24 +1295,136 @@ export default function TravelerDashboard({
                                 </section>
                             ) : activeTab === 'profile' ? (
                                 <section
-                                    key="stage-profile"
-                                    aria-label={isEn ? "Traveler's Quarters" : 'Kamar Petualang'}
+                                    key={mainQuestId === null ? 'stage-survey-scroll' : 'stage-profile'}
+                                    aria-label={
+                                        mainQuestId === null
+                                            ? isEn
+                                                ? 'Main Quest Survey Scroll'
+                                                : 'Gulungan Survey Main Quest'
+                                            : isEn
+                                              ? "Traveler's Quarters"
+                                              : 'Kamar Petualang'
+                                    }
                                     className="traveler-tab-enter"
                                 >
-                                    <TravelerQuartersBook
-                                        profile={profile}
-                                        classLine={classLine}
-                                        projectThemes={projectThemes}
-                                        mainQuestId={mainQuestId}
-                                        reports={reports}
-                                        completedQuestsCount={quests.filter((q) => q.completed).length}
-                                        totalQuestsCount={quests.length}
-                                        earnedQuestXp={quests
-                                            .filter((q) => q.completed)
-                                            .reduce((sum, q) => sum + q.xpReward, 0)}
-                                        mode={mode}
-                                        lang={lang}
-                                    />
+                                    {mainQuestId === null ? (
+                                        <div className="mx-auto w-full max-w-[540px]">
+                                            <FantasyScrollPanel
+                                                compact
+                                                className="w-full"
+                                                bodyClassName="!px-[10%] sm:!px-[12%] !pt-[12%] !pb-[8%]"
+                                            >
+                                                <form onSubmit={handleSubmitSurvey} className="space-y-4">
+                                                    <div className="text-center">
+                                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
+                                                            {isRpg
+                                                                ? 'Gulungan Penentuan Takdir'
+                                                                : 'Survey Penentuan Proyek Utama'}
+                                                        </p>
+                                                        <h2 className="mt-1 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                            {isEn
+                                                                ? 'Main Quest Calibration'
+                                                                : 'Survey Main Quest'}
+                                                        </h2>
+                                                        <p className="mt-1 text-xs leading-relaxed text-[#4A2E1B]">
+                                                            {isEn
+                                                                ? 'Answer these short questions so CyberTavern can assign 1 fitting Main Quest before opening your journal book.'
+                                                                : 'Jawab pertanyaan singkat ini agar CyberTavern menentukan 1 Main Quest yang paling pas sebelum membuka buku jurnalmu.'}
+                                                        </p>
+                                                    </div>
+
+                                                    <div className="space-y-3.5">
+                                                        {MAIN_QUEST_SURVEY_DATASET.map((q) => {
+                                                            const selectedVal = surveyForm.data[q.id];
+                                                            return (
+                                                                <fieldset key={q.id} className="space-y-1.5">
+                                                                    <legend className="font-cinzel text-[11px] font-bold text-[#241108] leading-snug">
+                                                                        {q.stepNumber}.{' '}
+                                                                        {isEn ? q.questionEn : q.questionId}
+                                                                    </legend>
+                                                                    <div className="space-y-1.5">
+                                                                        {q.options.map((opt) => {
+                                                                            const active =
+                                                                                selectedVal === opt.value;
+                                                                            return (
+                                                                                <button
+                                                                                    key={opt.value}
+                                                                                    type="button"
+                                                                                    onClick={() =>
+                                                                                        surveyForm.setData(
+                                                                                            q.id,
+                                                                                            opt.value,
+                                                                                        )
+                                                                                    }
+                                                                                    aria-pressed={active}
+                                                                                    className={`w-full text-left rounded-[4px] border px-3 py-2 transition-colors cursor-pointer ${
+                                                                                        active
+                                                                                            ? 'border-[#7A2A14] bg-[#7A2A14]/12 text-[#1C0D06]'
+                                                                                            : 'border-[#6E4728]/35 bg-[#FFFDF8]/55 text-[#3B2112] hover:border-[#7A2A14]/65'
+                                                                                    }`}
+                                                                                >
+                                                                                    <div className="flex items-center justify-between gap-2">
+                                                                                        <span className="font-cinzel text-[11px] font-bold">
+                                                                                            {isEn
+                                                                                                ? opt.labelEn
+                                                                                                : opt.labelId}
+                                                                                        </span>
+                                                                                        {active && (
+                                                                                            <Check className="h-3.5 w-3.5 text-[#7A2A14] shrink-0" />
+                                                                                        )}
+                                                                                    </div>
+                                                                                    {(opt.hintId || opt.hintEn) && (
+                                                                                        <p className="mt-0.5 text-[11px] text-[#5C3A24]">
+                                                                                            {isEn
+                                                                                                ? opt.hintEn
+                                                                                                : opt.hintId}
+                                                                                        </p>
+                                                                                    )}
+                                                                                </button>
+                                                                            );
+                                                                        })}
+                                                                    </div>
+                                                                </fieldset>
+                                                            );
+                                                        })}
+                                                    </div>
+
+                                                    <div className="pt-1 flex justify-center">
+                                                        <WoodButton
+                                                            variant="compact"
+                                                            type="submit"
+                                                            disabled={surveyForm.processing}
+                                                        >
+                                                            {surveyForm.processing
+                                                                ? isEn
+                                                                    ? 'Assigning...'
+                                                                    : 'Menentukan...'
+                                                                : isEn
+                                                                  ? 'Seal Survey & Open Book'
+                                                                  : 'Segel Survey & Buka Buku'}
+                                                        </WoodButton>
+                                                    </div>
+                                                </form>
+                                            </FantasyScrollPanel>
+                                        </div>
+                                    ) : (
+                                        <TravelerQuartersBook
+                                            profile={profile}
+                                            classLine={classLine}
+                                            projectThemes={projectThemes}
+                                            mainQuestId={mainQuestId}
+                                            reports={reports}
+                                            completedQuestsCount={
+                                                quests.filter((q) => q.completed).length
+                                            }
+                                            totalQuestsCount={quests.length}
+                                            earnedQuestXp={quests
+                                                .filter((q) => q.completed)
+                                                .reduce((sum, q) => sum + q.xpReward, 0)}
+                                            mode={mode}
+                                            lang={lang}
+                                        />
+                                    )}
                                 </section>
                             ) : (
                             <div

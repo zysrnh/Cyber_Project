@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { BookOpen, Check, Compass, Feather, ScrollText, Shield, Trash2 } from 'lucide-react';
+import { BookOpen, Compass, Feather, ScrollText, Shield, Sparkles, Trash2 } from 'lucide-react';
 import {
     FantasyGrimoireBook,
     GrimoireBookmarkTab,
@@ -65,7 +65,6 @@ export interface TravelerQuartersBookProps {
     lang: LandingLang;
 }
 
-const THEMES_PER_PAGE = 3;
 const REPORTS_PER_PAGE = 3;
 
 export function TravelerQuartersBook({
@@ -84,9 +83,7 @@ export function TravelerQuartersBook({
     const isRpg = mode === 'rpg';
 
     const [section, setSection] = useState<BookSectionId>('main-quest');
-    const [themePage, setThemePage] = useState(0);
     const [reportPage, setReportPage] = useState(0);
-    const [selectingThemeId, setSelectingThemeId] = useState<number | null>(null);
     const [deletingReportId, setDeletingReportId] = useState<number | null>(null);
 
     const reportForm = useForm({
@@ -98,32 +95,12 @@ export function TravelerQuartersBook({
 
     const activeMainQuest = projectThemes.find((t) => t.id === mainQuestId) ?? null;
 
-    const totalThemePages = Math.max(1, Math.ceil(projectThemes.length / THEMES_PER_PAGE));
-    const safeThemePage = Math.min(themePage, totalThemePages - 1);
-    const visibleThemes = projectThemes.slice(
-        safeThemePage * THEMES_PER_PAGE,
-        safeThemePage * THEMES_PER_PAGE + THEMES_PER_PAGE,
-    );
-
     const totalReportPages = Math.max(1, Math.ceil(reports.length / REPORTS_PER_PAGE));
     const safeReportPage = Math.min(reportPage, totalReportPages - 1);
     const visibleReports = reports.slice(
         safeReportPage * REPORTS_PER_PAGE,
         safeReportPage * REPORTS_PER_PAGE + REPORTS_PER_PAGE,
     );
-
-    const handleSelectMainQuest = (themeId: number) => {
-        if (selectingThemeId !== null || themeId === mainQuestId) return;
-        setSelectingThemeId(themeId);
-        router.post(
-            '/traveler/main-quest',
-            { project_theme_id: themeId },
-            {
-                preserveScroll: true,
-                onFinish: () => setSelectingThemeId(null),
-            },
-        );
-    };
 
     const handleSubmitReport = (event: React.FormEvent) => {
         event.preventDefault();
@@ -278,73 +255,67 @@ export function TravelerQuartersBook({
     const mainQuestRightPage = (
         <div className="flex h-full flex-col justify-between py-1">
             <div>
-                <div className="flex items-baseline justify-between gap-2">
-                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A351E]">
-                        {isEn ? 'Project Theme Catalog' : 'Katalog Tema Main Quest'}
-                    </p>
-                    <span className="font-cinzel text-[9.5px] font-semibold text-[#5C3A24]">
-                        {projectThemes.length} {isEn ? 'Themes' : 'Tema'}
-                    </span>
-                </div>
+                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A351E]">
+                    {isRpg ? 'Panduan & Progres Misi' : 'Tahapan Pengerjaan Proyek'}
+                </p>
+                <h3 className="mt-1 font-cinzel text-base font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
+                    {isEn ? 'Mission Milestones' : 'Alur Penyelesaian'}
+                </h3>
 
                 <div className="my-2.5 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/60 via-[#6E4A2E]/30 to-transparent" />
 
-                <div className="space-y-3">
-                    {visibleThemes.map((theme) => {
-                        const isPicked = theme.id === mainQuestId;
-                        const isBusy = selectingThemeId === theme.id;
+                <ol className="space-y-2.5 text-[12px] text-[#2B170D]">
+                    <li className="flex items-start gap-2">
+                        <span className="font-cinzel text-[10px] font-bold text-[#7A351E] mt-0.5">
+                            I.
+                        </span>
+                        <span>
+                            {isEn
+                                ? 'Break down your assigned Main Quest into weekly milestones with your Trainer & Quest Master.'
+                                : 'Pecah Main Quest menjadi target mingguan bersama Trainer & Quest Master.'}
+                        </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                        <span className="font-cinzel text-[10px] font-bold text-[#7A351E] mt-0.5">
+                            II.
+                        </span>
+                        <span>
+                            {isEn
+                                ? 'Complete Daily & Weekly Quests on the Wall Quest Board to earn XP.'
+                                : 'Kerjakan Quest Harian & Mingguan di Papan Quest untuk mengumpulkan XP.'}
+                        </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                        <span className="font-cinzel text-[10px] font-bold text-[#7A351E] mt-0.5">
+                            III.
+                        </span>
+                        <span>
+                            {isEn
+                                ? 'Record daily & weekly progress logs inside the Journal & Reports bookmark.'
+                                : 'Catat progres harian & mingguanmu pada tab Jurnal & Laporan di buku ini.'}
+                        </span>
+                    </li>
+                </ol>
+            </div>
 
-                        return (
-                            <div
-                                key={theme.id}
-                                className={`pb-3 border-b border-[#6E4A2E]/30 last:border-b-0 ${
-                                    isPicked ? 'bg-[#7A351E]/[0.06] -mx-2 px-2 py-2 rounded-[3px]' : ''
-                                }`}
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] text-[#7A3415]">
-                                        {theme.difficulty} · +{theme.weight} XP
-                                    </span>
-                                    <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.08em] text-[#5C3A24]">
-                                        {theme.category}
-                                    </span>
-                                </div>
-
-                                <h3 className="mt-1 font-cinzel text-[13px] font-bold text-[#1E0F08] leading-snug">
-                                    {theme.title}
-                                </h3>
-
-                                {theme.description && (
-                                    <p className="mt-1 text-[11.5px] leading-snug text-[#462916] line-clamp-2">
-                                        {theme.description}
-                                    </p>
-                                )}
-
-                                <div className="mt-2 flex items-center justify-end">
-                                    {isPicked ? (
-                                        <span className="inline-flex items-center gap-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A2A14]">
-                                            <Check className="h-3 w-3" />
-                                            <span>{isEn ? 'Active Main Quest' : 'Main Quest Aktif'}</span>
-                                        </span>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            disabled={isBusy}
-                                            onClick={() => handleSelectMainQuest(theme.id)}
-                                            className="tavern-frame-btn !min-h-[28px] !px-3 !text-[9.5px]"
-                                        >
-                                            {isBusy
-                                                ? '...'
-                                                : isEn
-                                                  ? 'Select Main Quest'
-                                                  : 'Pilih Main Quest'}
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        );
-                    })}
+            <div className="mt-4 pt-3 border-t border-[#6E4A2E]/35 flex items-center justify-between gap-2">
+                <div>
+                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                        {isEn ? 'Total Progress' : 'Ringkasan Progres'}
+                    </p>
+                    <p className="mt-0.5 font-cinzel text-xs font-bold text-[#1E0F08]">
+                        {completedQuestsCount}/{totalQuestsCount}{' '}
+                        {isEn ? 'Quests' : 'Quest'} · +{earnedQuestXp} XP
+                    </p>
                 </div>
+                <button
+                    type="button"
+                    onClick={() => setSection('reports')}
+                    className="tavern-frame-btn !min-h-[30px] !px-3 !text-[9.5px]"
+                >
+                    <Sparkles className="h-3 w-3" />
+                    <span>{isEn ? 'Write Report' : 'Tulis Laporan'}</span>
+                </button>
             </div>
         </div>
     );
@@ -674,27 +645,21 @@ export function TravelerQuartersBook({
           ? reportsRightPage
           : profileRightPage;
 
-    const canPrev = isThemes ? safeThemePage > 0 : isReports ? safeReportPage > 0 : false;
-    const canNext = isThemes
-        ? safeThemePage < totalThemePages - 1
-        : isReports
-          ? safeReportPage < totalReportPages - 1
-          : false;
+    const canPrev = isReports ? safeReportPage > 0 : false;
+    const canNext = isReports ? safeReportPage < totalReportPages - 1 : false;
 
-    const onPrevPage = isThemes
-        ? () => setThemePage((p) => Math.max(0, p - 1))
-        : isReports
-          ? () => setReportPage((p) => Math.max(0, p - 1))
-          : undefined;
+    const onPrevPage = isReports
+        ? () => setReportPage((p) => Math.max(0, p - 1))
+        : undefined;
 
-    const onNextPage = isThemes
-        ? () => setThemePage((p) => Math.min(totalThemePages - 1, p + 1))
-        : isReports
-          ? () => setReportPage((p) => Math.min(totalReportPages - 1, p + 1))
-          : undefined;
+    const onNextPage = isReports
+        ? () => setReportPage((p) => Math.min(totalReportPages - 1, p + 1))
+        : undefined;
 
     const pageLabel = isThemes
-        ? `${isEn ? 'Main Quest Catalog' : 'Katalog Main Quest'} · ${safeThemePage + 1} / ${totalThemePages}`
+        ? isEn
+            ? 'Assigned Main Quest'
+            : 'Main Quest Terpilih'
         : isReports
           ? `${isEn ? 'Journal Entries' : 'Halaman Jurnal'} · ${safeReportPage + 1} / ${totalReportPages}`
           : isEn
@@ -713,7 +678,7 @@ export function TravelerQuartersBook({
             bookmarks={bookmarks}
             activeBookmarkId={section}
             onSelectBookmark={(id) => setSection(id as BookSectionId)}
-            spreadKey={`${section}-${isThemes ? safeThemePage : isReports ? safeReportPage : 0}`}
+            spreadKey={`${section}-${isReports ? safeReportPage : 0}`}
         />
     );
 }
