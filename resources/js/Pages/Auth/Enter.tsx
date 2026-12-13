@@ -279,10 +279,22 @@ export default function Enter() {
         });
     }, []);
 
+    const transitionToZone = (nextZone: FocusedZone) => {
+        if (nextZone === focusedZone) return;
+        setHoveredZone(null);
+        setExiting(true);
+        window.setTimeout(() => {
+            setFocusedZone(nextZone);
+            window.requestAnimationFrame(() => {
+                setExiting(false);
+            });
+        }, 210);
+    };
+
     useEffect(() => {
         if (!focusedZone) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setFocusedZone(null);
+            if (e.key === 'Escape') transitionToZone(null);
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
@@ -480,7 +492,7 @@ export default function Enter() {
                             onBlur={() =>
                                 setHoveredZone((prev) => (prev === npc.id ? null : prev))
                             }
-                            onClick={() => setFocusedZone(npc.id)}
+                            onClick={() => transitionToZone(npc.id)}
                             aria-label={npc.eyebrow[lang][mode]}
                             className={`fixed ${npc.hitboxClass} cursor-pointer focus:outline-none ${
                                 isOtherFocused ? 'pointer-events-none z-10' : 'z-30'
@@ -526,7 +538,7 @@ export default function Enter() {
                     >
                         {/* Click backdrop on left side to return to Tavern Hall */}
                         <div
-                            onClick={() => setFocusedZone(null)}
+                            onClick={() => transitionToZone(null)}
                             aria-hidden="true"
                             className="fixed inset-0 z-0 cursor-pointer"
                         />
@@ -583,7 +595,7 @@ export default function Enter() {
                                     <div className="pt-1.5 flex justify-center">
                                         <WoodButton
                                             variant="secondary"
-                                            onClick={() => setFocusedZone(null)}
+                                            onClick={() => transitionToZone(null)}
                                         >
                                             <span className="inline-flex items-center gap-1.5">
                                                 <ArrowLeft className="h-3.5 w-3.5" />
