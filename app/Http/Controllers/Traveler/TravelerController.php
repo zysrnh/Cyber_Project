@@ -8,6 +8,7 @@ use App\Models\ProjectTheme;
 use App\Models\Quest;
 use App\Models\QuestLog;
 use App\Models\RpgClassLine;
+use App\Models\TravelerReport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,6 +110,7 @@ class TravelerController extends Controller
             'guild:id,name,code,city',
             'period:id,name,duration_type,start_date,end_date',
             'classLine',
+            'projectTheme:id,title,category,difficulty,weight,description',
         ]);
 
         $classLine = $user->classLine;
@@ -188,6 +190,23 @@ class TravelerController extends Controller
                 'descriptionNormal' => $classLine->description_normal ?? '',
             ] : null,
             'projectThemes' => $projectThemes,
+            'mainQuestId' => $user->project_theme_id,
+            'reports' => TravelerReport::query()
+                ->where('user_id', $user->id)
+                ->orderByDesc('report_date')
+                ->orderByDesc('id')
+                ->limit(30)
+                ->get()
+                ->map(fn (TravelerReport $report): array => [
+                    'id' => $report->id,
+                    'reportDate' => $report->report_date?->format('Y-m-d') ?? '',
+                    'reportDateLabel' => $report->report_date?->translatedFormat('d M Y') ?? '',
+                    'type' => $report->type,
+                    'title' => $report->title,
+                    'content' => $report->content,
+                    'status' => $report->status,
+                ])
+                ->values(),
             'quests' => $quests,
             'questPeriods' => [
                 'dailyLabel' => now()->translatedFormat('d M Y'),
@@ -232,5 +251,69 @@ class TravelerController extends Controller
         ]);
 
         return back()->with('success', "Quest \"{$quest->title}\" selesai! (+{$quest->xp_reward} XP)");
+    }
+
+    public function selectMainQuest(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'project_theme_id' => ['required', 'integer', 'exists:project_themes,id'],
+        ]);
+
+        $theme = ProjectTheme::query()
+            ->where('id', $validated['project_theme_id'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $theme) {
+            return back()->with('error', 'Tema Main Quest tidak aktif atau tidak ditemukan.');
+        }
+
+        $user->update([
+            'project_theme_id' => $theme->id,
+        ]);
+
+        return back()->with('success', "Main Quest \"{$theme->title}\" berhasil dipilih!");
+    }
+
+    public function storeReport(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'report_date' => ['required', 'date'],
+            'type' => ['required', Rule::in(['daily', 'weekly', 'milestone'])],
+            'title' => ['required', 'string', 'min:3', 'max:160'],
+            'content' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        TravelerReport::query()->create([
+            'user_id' => $user->id,
+            'report_date' => $validated['report_date'],
+            'type' => $validated['type'],
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'status' => 'submitted',
+        ]);
+
+        return back()->with('success', "Laporan \"{$validated['title']}\" berhasil dicatat ke jurnal!");
+    }
+
+    public function destroyReport(Request $request, TravelerReport $report): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($report->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $title = $report->title;
+        $report->delete();
+
+        return back()->with('success', "Laporan \"{$title}\" berhasil dihapus.");
     }
 }

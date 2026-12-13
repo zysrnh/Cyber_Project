@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { Award, Check, Compass, ScrollText, Shield } from 'lucide-react';
+import { Award, Check, ScrollText } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { Fireflies } from '@/Components/Landing/Fireflies';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import {
+    TravelerQuartersBook,
+    TravelerReportItem,
+} from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
@@ -70,6 +74,8 @@ interface TravelerDashboardProps {
     profile: TravelerProfile;
     classLine: TravelerClassLine | null;
     projectThemes: ProjectThemeSummary[];
+    mainQuestId?: number | null;
+    reports?: TravelerReportItem[];
     quests?: QuestItem[];
     questPeriods?: {
         dailyLabel: string;
@@ -238,6 +244,9 @@ const QUEST_PAPER_TILTS = [-1.6, 1.2, -0.9, 1.5, -1.3, 1.0] as const;
 export default function TravelerDashboard({
     profile,
     classLine,
+    projectThemes,
+    mainQuestId = null,
+    reports = [],
     quests = [],
     questPeriods,
 }: TravelerDashboardProps) {
@@ -755,27 +764,61 @@ export default function TravelerDashboard({
                             aria-hidden="true"
                             className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden bg-[#160e0b]"
                         >
-                            {/* Desk Backdrop Layer */}
+                            {/* Top-Down Traveler Wooden Desk Backdrop Layer (new Traveler Par desk assets) */}
                             <div
                                 className={`absolute inset-0 transition-opacity duration-500 ${
                                     isQuestWallStage ? 'opacity-0' : 'opacity-100'
                                 }`}
                             >
                                 <img
-                                    src="/landing/tavern/table-clean.webp"
+                                    src="/landing/traveler-room/desk-wood.webp"
                                     alt=""
-                                    className={`block h-full w-full object-cover object-center transition-all duration-700 ${
-                                        isNight
-                                            ? 'brightness-[0.68] contrast-[1.06]'
-                                            : 'brightness-90'
+                                    className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
                                     }`}
                                 />
+                                <img
+                                    src="/landing/traveler-room/desk-letters.webp"
+                                    alt=""
+                                    className={`hidden md:block absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
+                                />
+                                <img
+                                    src="/landing/traveler-room/desk-lantern.webp"
+                                    alt=""
+                                    className={`hidden md:block absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
+                                />
+                                <img
+                                    src="/landing/traveler-room/desk-compass.webp"
+                                    alt=""
+                                    className={`hidden md:block absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
+                                />
+                                {/* Warm flickering glow on top-right desk lantern */}
+                                <div
+                                    className="hidden md:block absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                                    style={{ left: '78.2%', top: '34%', width: '24%' }}
+                                >
+                                    <div
+                                        className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                        style={{
+                                            opacity: isNight ? 0.92 : 0.62,
+                                            background:
+                                                'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.36) 38%, transparent 74%)',
+                                            animationDuration: '2.9s',
+                                        }}
+                                    />
+                                </div>
                                 <div
                                     className="absolute inset-0"
                                     style={{
                                         background: isNight
-                                            ? 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 198, 118, 0.10) 0%, rgba(18, 10, 8, 0.65) 70%, rgba(10, 5, 4, 0.90) 100%)'
-                                            : 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 210, 134, 0.14) 0%, rgba(22, 13, 9, 0.45) 70%, rgba(12, 7, 5, 0.84) 100%)',
+                                            ? 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 198, 118, 0.08) 0%, rgba(16, 9, 6, 0.56) 70%, rgba(8, 4, 3, 0.86) 100%)'
+                                            : 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 210, 134, 0.10) 0%, rgba(20, 11, 7, 0.30) 70%, rgba(10, 5, 3, 0.72) 100%)',
                                     }}
                                 />
                             </div>
@@ -1236,6 +1279,27 @@ export default function TravelerDashboard({
                                         </div>
                                     </div>
                                 </section>
+                            ) : activeTab === 'profile' ? (
+                                <section
+                                    key="stage-profile"
+                                    aria-label={isEn ? "Traveler's Quarters" : 'Kamar Petualang'}
+                                    className="traveler-tab-enter"
+                                >
+                                    <TravelerQuartersBook
+                                        profile={profile}
+                                        classLine={classLine}
+                                        projectThemes={projectThemes}
+                                        mainQuestId={mainQuestId}
+                                        reports={reports}
+                                        completedQuestsCount={quests.filter((q) => q.completed).length}
+                                        totalQuestsCount={quests.length}
+                                        earnedQuestXp={quests
+                                            .filter((q) => q.completed)
+                                            .reduce((sum, q) => sum + q.xpReward, 0)}
+                                        mode={mode}
+                                        lang={lang}
+                                    />
+                                </section>
                             ) : (
                             <div
                                 key={`stage-${activeTab}`}
@@ -1270,88 +1334,10 @@ export default function TravelerDashboard({
                                     </div>
                                 </div>
 
-                                {/* Right Column: Parchment Panel matching Active Tab */}
+                                {/* Right Column: Parchment Panel for Class Lineage */}
                                 <div className="lg:col-span-8">
                                     <FantasyScrollPanel className="w-full">
-                                        {activeTab === 'profile' && (
-                                            <div className="space-y-4">
-                                                <div>
-                                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
-                                                        {isRpg
-                                                            ? 'Kamar Pengelana · Identitas Guild'
-                                                            : 'Profil & Penempatan PKL'}
-                                                    </p>
-                                                    <h2 className="mt-0.5 font-cinzel text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                        {profile.name}
-                                                    </h2>
-                                                    <p className="font-sans text-xs text-[#54321D]">
-                                                        {profile.email}
-                                                    </p>
-                                                </div>
-
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                    <div className="rounded-[4px] border border-[#6E4728]/45 bg-[#FFFDF8]/75 p-3">
-                                                        <div className="flex items-center gap-2 text-[#7A3415]">
-                                                            <Compass className="h-4 w-4" />
-                                                            <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em]">
-                                                                {isEn ? 'Division' : 'Divisi Aktif'}
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-1 font-sans text-sm font-bold text-[#1C0E07]">
-                                                            {divisionTitle}
-                                                        </p>
-                                                        <p className="font-sans text-xs text-[#54321D]">
-                                                            {profile.divisionRpgTitle}
-                                                        </p>
-                                                    </div>
-
-                                                    <div className="rounded-[4px] border border-[#6E4728]/45 bg-[#FFFDF8]/75 p-3">
-                                                        <div className="flex items-center gap-2 text-[#7A3415]">
-                                                            <Shield className="h-4 w-4" />
-                                                            <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em]">
-                                                                {isRpg
-                                                                    ? 'Asal Guild & Periode'
-                                                                    : 'Sekolah & Gelombang'}
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-1 font-sans text-sm font-bold text-[#1C0E07]">
-                                                            {profile.guildName ??
-                                                                (isEn
-                                                                    ? 'Not assigned'
-                                                                    : 'Belum terhubung')}
-                                                        </p>
-                                                        <p className="font-sans text-xs text-[#54321D]">
-                                                            {profile.periodName
-                                                                ? `${profile.periodName} (${profile.periodStart ?? '-'} s/d ${profile.periodEnd ?? '-'})`
-                                                                : isEn
-                                                                  ? 'No active period'
-                                                                  : 'Periode belum ditautkan'}
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                {classLine && (
-                                                    <div className="rounded-[4px] border border-[#6E4728]/45 bg-[#FFFDF8]/75 p-3.5">
-                                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
-                                                            {isEn
-                                                                ? 'Specialization Focus'
-                                                                : 'Fokus Spesialisasi'}
-                                                        </p>
-                                                        <p className="mt-1 font-sans text-sm font-bold text-[#1C0E07]">
-                                                            {classLine.rankCName} —{' '}
-                                                            {classLine.domainFocus}
-                                                        </p>
-                                                        <p className="mt-1 font-sans text-xs leading-relaxed text-[#3F2414]">
-                                                            {isRpg
-                                                                ? classLine.descriptionRpg
-                                                                : classLine.descriptionNormal}
-                                                        </p>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-
-                                        {activeTab === 'class' && classLine && (
+                                        {classLine && (
                                             <div className="space-y-4">
                                                 <div>
                                                     <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">

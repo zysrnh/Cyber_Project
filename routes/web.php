@@ -53,6 +53,9 @@ Route::middleware(['auth', 'role:traveler'])
         Route::post('/onboarding', [TravelerController::class, 'storeOnboarding'])->name('onboarding.store');
         Route::get('/dashboard', [TravelerController::class, 'dashboard'])->name('dashboard');
         Route::post('/quests/{quest}/toggle', [TravelerController::class, 'toggleQuest'])->name('quests.toggle');
+        Route::post('/main-quest', [TravelerController::class, 'selectMainQuest'])->name('main-quest.select');
+        Route::post('/reports', [TravelerController::class, 'storeReport'])->name('reports.store');
+        Route::delete('/reports/{report}', [TravelerController::class, 'destroyReport'])->name('reports.destroy');
     });
 
 Route::middleware(['auth', 'role:super_admin'])
