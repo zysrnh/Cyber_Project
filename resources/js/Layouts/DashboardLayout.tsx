@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
@@ -908,6 +909,12 @@ export function DashboardLayout({
 
     return (
         <div className="min-h-screen w-full overflow-x-clip bg-[#160e0b] text-[#F5EFE6] font-sans">
+            <TavernFlashNotice
+                success={flash.success}
+                error={flash.error}
+                mode={mode}
+                lang={lang}
+            />
             {/* Warm dark exit transition veil — eliminates white flash when leaving Study/Desk */}
             <div
                 aria-hidden="true"
@@ -1155,24 +1162,6 @@ export function DashboardLayout({
                     </div>
 
                     <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-8 py-6 sm:py-8 space-y-5 flex-1">
-                        {flash.success && (
-                            <div
-                                role="status"
-                                className="rounded-[4px] border border-[#2F6B48] bg-[#14251C] px-4 py-3 text-xs text-[#BCE8CC]"
-                            >
-                                {flash.success}
-                            </div>
-                        )}
-
-                        {flash.error && (
-                            <div
-                                role="alert"
-                                className="rounded-[4px] border border-[#7A3535] bg-[#281314] px-4 py-3 text-xs text-[#F4C2C0]"
-                            >
-                                {flash.error}
-                            </div>
-                        )}
-
                         {children}
                     </main>
                 </div>

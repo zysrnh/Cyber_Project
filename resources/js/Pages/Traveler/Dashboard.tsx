@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { Award, Compass, ScrollText, Shield } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
+import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
 
@@ -155,6 +156,12 @@ export default function TravelerDashboard({
                     isNight ? 'landing-night' : ''
                 }`}
             >
+                <TavernFlashNotice
+                    success={flash.success}
+                    error={flash.error}
+                    mode={mode}
+                    lang={lang}
+                />
                 {/* Exit veil — eliminates white flash when logging out or returning to Gate */}
                 <div
                     aria-hidden="true"
@@ -369,24 +376,6 @@ export default function TravelerDashboard({
 
                 {/* Main Content Desk */}
                 <main className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-8 py-6 sm:py-8 space-y-5 flex-1">
-                    {flash.success && (
-                        <div
-                            role="status"
-                            className="rounded-[4px] border border-[#2F6B48] bg-[#14251C]/95 px-4 py-3 text-xs text-[#BCE8CC]"
-                        >
-                            {flash.success}
-                        </div>
-                    )}
-
-                    {flash.error && (
-                        <div
-                            role="alert"
-                            className="rounded-[4px] border border-[#7A3535] bg-[#281314]/95 px-4 py-3 text-xs text-[#F4C2C0]"
-                        >
-                            {flash.error}
-                        </div>
-                    )}
-
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         {/* Left Column: Class Card Display */}
                         <div className="lg:col-span-4 flex flex-col items-center">

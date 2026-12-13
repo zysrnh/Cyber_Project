@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { Clock3 } from 'lucide-react';
+import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
 export default function PendingRole() {
-    const { auth } = usePage<SharedPageProps>().props;
+    const { auth, flash } = usePage<SharedPageProps>().props;
     const [mode, setMode] = useState<UiMode>('rpg');
     const [exiting, setExiting] = useState(false);
     const [lang, setLang] = useState<LandingLang>(() => {
@@ -44,6 +45,12 @@ export default function PendingRole() {
             <Head title={isEn ? 'Role Waiting Hall — CyberTavern' : 'Ruang Peran — CyberTavern'} />
 
             <div className="landing-theme relative min-h-screen w-full overflow-x-clip bg-[#160e0b] text-[#F5EFE6] font-sans flex flex-col">
+                <TavernFlashNotice
+                    success={flash.success}
+                    error={flash.error}
+                    mode={mode}
+                    lang={lang}
+                />
                 <div
                     aria-hidden="true"
                     className={`pointer-events-none fixed inset-0 z-[70] bg-[#160e0b] transition-opacity duration-[200ms] ${
