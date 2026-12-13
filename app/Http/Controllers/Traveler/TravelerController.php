@@ -292,7 +292,10 @@ class TravelerController extends Controller
 
         $validated = $request->validate([
             'focus' => ['required', Rule::in(['company_profile', 'landing_page', 'operations', 'education'])],
+            'audience' => ['required', Rule::in(['public_clients', 'sme_merchants', 'students_community', 'internal_team'])],
+            'featureStyle' => ['required', Rule::in(['showcase_gallery', 'booking_order', 'catalog_search', 'tracking_recap'])],
             'skillGoal' => ['required', Rule::in(['ui_clarity', 'crud_flow', 'reporting'])],
+            'workPace' => ['required', Rule::in(['creative_exploration', 'structured_logic', 'practical_impact'])],
             'projectName' => ['required', 'string', 'min:3', 'max:160'],
         ]);
 
@@ -315,32 +318,82 @@ class TravelerController extends Controller
             return back()->with('error', 'Belum ada tema Main Quest aktif di sistem.');
         }
 
-        $focusTitleMap = [
-            'company_profile' => 'Company Profile',
-            'landing_page' => 'Landing Page',
-            'operations' => 'Inventaris',
-            'education' => 'Absensi',
-        ];
-        $focusKeyword = strtolower($focusTitleMap[$validated['focus']] ?? '');
+        // Count how many travelers already use each theme so we spread assignments evenly
+        $assignedCounts = User::query()
+            ->whereNotNull('project_theme_id')
+            ->selectRaw('project_theme_id, COUNT(*) as total')
+            ->groupBy('project_theme_id')
+            ->pluck('total', 'project_theme_id');
 
-        // Score active Basic themes against survey preferences and assign the top 1 match
-        $assignedTheme = $themes->sortByDesc(function (ProjectTheme $theme) use ($validated, $focusKeyword): int {
+        $keywordBuckets = [
+            'focus' => [
+                'company_profile' => ['company profile', 'portofolio', 'studio', 'agensi', 'kafe', 'branding'],
+                'landing_page' => ['landing page', 'umkm', 'event', 'wisata', 'kampanye', 'donasi', 'promo'],
+                'operations' => ['inventaris', 'kasir', 'reservasi', 'jadwal', 'servis', 'helpdesk', 'stok'],
+                'education' => ['absensi', 'jurnal', 'perpustakaan', 'warga', 'komunitas', 'sosial', 'buku'],
+            ],
+            'audience' => [
+                'public_clients' => ['company profile', 'wisata', 'kafe', 'kos', 'portofolio', 'kampanye'],
+                'sme_merchants' => ['umkm', 'kasir', 'reservasi', 'kafe', 'produk', 'penjualan'],
+                'students_community' => ['absensi', 'perpustakaan', 'event', 'donasi', 'komunitas', 'buku'],
+                'internal_team' => ['inventaris', 'helpdesk', 'warga', 'servis', 'kasir', 'rekap'],
+            ],
+            'featureStyle' => [
+                'showcase_gallery' => ['galeri', 'portofolio', 'studio', 'kafe', 'wisata', 'testimoni'],
+                'booking_order' => ['reservasi', 'pendaftaran', 'event', 'order', 'whatsapp', 'meja', 'donasi'],
+                'catalog_search' => ['katalog', 'buku', 'kos', 'umkm', 'wisata', 'pencarian'],
+                'tracking_recap' => ['stok', 'kasir', 'rekap', 'tiket', 'servis', 'absensi', 'tindak lanjut'],
+            ],
+            'skillGoal' => [
+                'ui_clarity' => ['profil', 'galeri', 'landing', 'wisata', 'kafe', 'studio'],
+                'crud_flow' => ['inventaris', 'kasir', 'reservasi', 'peminjaman', 'servis', 'form'],
+                'reporting' => ['rekap', 'jurnal', 'katalog', 'warga', 'donasi', 'status'],
+            ],
+            'workPace' => [
+                'creative_exploration' => ['kreatif', 'desain', 'portofolio', 'wisata', 'kampanye'],
+                'structured_logic' => ['inventaris', 'perpustakaan', 'helpdesk', 'servis', 'absensi'],
+                'practical_impact' => ['umkm', 'kasir', 'reservasi', 'kos', 'warga', 'donasi'],
+            ],
+        ];
+
+        // Score each Basic theme by survey fit, penalize already-used themes, and add random jitter
+        $scored = $themes->map(function (ProjectTheme $theme) use ($validated, $keywordBuckets, $assignedCounts): array {
+            $haystack = strtolower($theme->title . ' ' . $theme->category . ' ' . ($theme->description ?? ''));
             $score = 0;
 
-            if ($focusKeyword !== '' && str_contains(strtolower($theme->title), $focusKeyword)) {
-                $score += 80;
+            foreach ($keywordBuckets as $field => $mapping) {
+                $answer = $validated[$field] ?? '';
+                foreach ($mapping[$answer] ?? [] as $keyword) {
+                    if (str_contains($haystack, $keyword)) {
+                        $score += 18;
+                    }
+                }
             }
 
-            if ($validated['skillGoal'] === 'reporting' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'jurnal')) {
-                $score += 15;
-            } elseif ($validated['skillGoal'] === 'crud_flow' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'inventaris')) {
-                $score += 15;
-            } elseif ($validated['skillGoal'] === 'ui_clarity' && str_contains(strtolower($theme->title . ' ' . $theme->description), 'profil')) {
-                $score += 15;
-            }
+            // Strongly prefer themes not yet assigned to other travelers to minimize duplicates
+            $usageCount = (int) ($assignedCounts[$theme->id] ?? 0);
+            $score -= $usageCount * 45;
 
-            return $score;
-        })->first();
+            // Random jitter so identical survey answers still spread across matching themes
+            $score += random_int(0, 24);
+
+            return [
+                'theme' => $theme,
+                'score' => $score,
+                'usage' => $usageCount,
+            ];
+        })->sortByDesc('score')->values();
+
+        // Pick randomly from top 5 candidates (weighted toward least-assigned)
+        $topPool = $scored->take(min(5, $scored->count()));
+        $minUsageInPool = $topPool->min('usage');
+        $leastUsedPool = $topPool->where('usage', $minUsageInPool)->values();
+        $chosen = $leastUsedPool->isNotEmpty()
+            ? $leastUsedPool->random()
+            : $topPool->random();
+
+        /** @var ProjectTheme $assignedTheme */
+        $assignedTheme = $chosen['theme'];
 
         $projectName = trim($validated['projectName']);
 

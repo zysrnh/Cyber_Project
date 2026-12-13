@@ -285,7 +285,10 @@ export default function TravelerDashboard({
 
     const surveyForm = useForm({
         focus: 'company_profile',
+        audience: 'public_clients',
+        featureStyle: 'showcase_gallery',
         skillGoal: 'ui_clarity',
+        workPace: 'creative_exploration',
         projectName: '',
     });
 
