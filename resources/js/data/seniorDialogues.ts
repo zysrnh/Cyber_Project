@@ -1,21 +1,26 @@
 export interface SeniorDialogueLine {
     speaker: { id: string; en: string };
     role: { id: string; en: string };
+    portraitSrc: string;
     accent: 'crimson' | 'sapphire' | 'violet' | 'amber';
     text: { id: string; en: string };
 }
 
 const KIRITO_SPEAKER = { id: 'Artificer', en: 'Artificer' };
 const KIRITO_ROLE = { id: 'Balkon · Programmer', en: 'Balcony · Programmer' };
+const KIRITO_PORTRAIT = '/landing/login/npc/prog-kirito.webp';
 
 const EUGEO_SPEAKER = { id: 'Architect', en: 'Architect' };
 const EUGEO_ROLE = { id: 'Balkon · Programmer', en: 'Balcony · Programmer' };
+const EUGEO_PORTRAIT = '/landing/login/npc/prog-eugeo.webp';
 
 const FRIEREN_SPEAKER = { id: 'Illusionist', en: 'Illusionist' };
 const FRIEREN_ROLE = { id: 'Meja Pojok · DKV', en: 'Corner Table · DKV' };
+const FRIEREN_PORTRAIT = '/landing/login/npc/dkv-frieren.webp';
 
 const GEN_SPEAKER = { id: 'Bard', en: 'Bard' };
 const GEN_ROLE = { id: 'Meja Bar · Digital Marketer', en: 'Main Bar · Digital Marketer' };
+const GEN_PORTRAIT = '/landing/login/npc/dm-gen.webp';
 
 export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
     // ── PROGRAMMER DIVISION (Artificer / Kirito & Architect / Eugeo banter) ──
@@ -23,6 +28,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Warrior, ya? Jalur klasik buat yang suka pegang kendali penuh dari depan sampai belakang. Aku sendiri dulu mulai dari gaya begini.”',
@@ -32,6 +38,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Eh, balik lagi ke Warrior? Tuh kan, dia sampai senyum-senyum sendiri di sebelahku—katanya mata kamu dari tadi emang ngincer jalur ini.”',
@@ -41,6 +48,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Hei, jangan buka kartu dong. Tapi jujur aja, kalau udah klik sama Warrior, biasanya nggak bakal nyesel pas ketemu Boss pertama.”',
@@ -52,6 +60,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Swordsman itu soal presisi tiap gerakan. Satu pixel meleset aja rasanya udah ganjel banget—mirip orang yang tiap hari ngurus detail.”',
@@ -61,6 +70,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Balik ke Swordsman lagi? Hati-hati, sekali jatuh cinta sama animasi mulus dan antarmuka cepat, kamu bakal susah berhenti nyari celah visual.”',
@@ -70,6 +80,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Haha, dia ngomong gitu tapi tiap aku nunjukin halaman baru, dia juga yang paling heboh nyobain klik sana-sini.”',
@@ -81,6 +92,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Squire jarang cari panggung, tapi kalau benteng data mereka runtuh, satu Tavern bisa ikut panik. Tenang, rapi, dan susah ditembus.”',
@@ -90,6 +102,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Nengok ke Squire lagi, ya? Aku akui sih, enak banget kerja bareng orang yang database dan arsitekturnya sekuat perisai.”',
@@ -99,6 +112,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Tuh dengar sendiri. Kalau kamu tipe yang suka struktur rapi di balik layar, meja ini pasti bakal rame cerita.”',
@@ -110,6 +124,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Guard! Jujur aja, mereka penyelamat paling nyata pas malam deploy. Waktu yang lain udah keringat dingin, Guard cuma ngopi santai.”',
@@ -119,6 +134,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Kamu balik ngecek Guard lagi? Kayaknya kamu udah kebayang ya serunya jaga server tetap nyala tanpa drama.”',
@@ -128,6 +144,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Asal jangan lupa tidur aja. Kadang anak Guard terlalu betah mantau log sampai lupa kalau matahari udah naik.”',
@@ -139,6 +156,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Ooh, Thief. Bukan buat nyuri beneran ya—tapi justru buat nyari celah sebelum penyusup beneran nemu duluan. Keren sih auranya.”',
@@ -148,6 +166,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Mampir ke Thief lagi? Minggu lalu aku sempat kaget gara-gara laporan audit celah mereka—detail banget, nggak ada yang lolos.”',
@@ -157,6 +176,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Kalau kamu suka mikir ‘gimana caranya bikin sistem ini jebol?’, kayaknya kamu bakal betah banget di sini.”',
@@ -168,6 +188,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Lancer itu serba cepat—notifikasi, sinkronisasi langsung, semuanya jalan barengan tanpa nunggu halaman di-refresh.”',
@@ -177,6 +198,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: KIRITO_SPEAKER,
             role: KIRITO_ROLE,
+            portraitSrc: KIRITO_PORTRAIT,
             accent: 'crimson',
             text: {
                 id: '“Balik ke Lancer lagi? Emang bikin nagih sih lihat dua layar berubah barengan dalam hitungan milidetik.”',
@@ -186,6 +208,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: EUGEO_SPEAKER,
             role: EUGEO_ROLE,
+            portraitSrc: EUGEO_PORTRAIT,
             accent: 'sapphire',
             text: {
                 id: '“Cuma satu pesan dari kami: siap-siap aja ketagihan ngejar latensi sekecil mungkin.”',
@@ -199,6 +222,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Apprentice... menarik. Dulu orang butuh berbulan-bulan buat eksperimen visual, sekarang kalian meraciknya bareng sihir teknologi modern.”',
@@ -208,6 +232,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Oh, kamu membuka halaman Apprentice lagi. Tidak perlu terburu-buru—grimoire yang bagus memang sering dilihat dua kali.”',
@@ -217,6 +242,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Kalau kamu penasaran bagaimana ilusi dan kecerdasan buatan bisa menyatu tanpa kehilangan rasa, jalur ini cukup menyenangkan.”',
@@ -228,6 +254,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Scholar itu tenang. Mereka suka mengumpulkan cerita di balik warna, huruf, dan simbol sampai semuanya punya makna sendiri.”',
@@ -237,6 +264,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Kembali ke Scholar? Hmm, aku bisa paham. Rasanya menenangkan saat semua elemen visual tersusun dengan alasan yang jelas.”',
@@ -246,6 +274,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Sepuluh tahun berlalu pun, identitas visual yang diriset dengan sabar biasanya tetap diingat orang.”',
@@ -257,6 +286,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Acolyte selalu memikirkan orang yang memakai karyanya. Kadang sihir paling hebat itu yang membuat pengguna merasa nyaman tanpa sadar.”',
@@ -266,6 +296,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Melihat Acolyte lagi, ya? Kamu tipe yang langsung resah kalau melihat tombol berantakan atau teks sulit dibaca, benar kan?”',
@@ -275,6 +306,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Tidak apa-apa, sifat seperti itu justru langka. Banyak petualang terlalu sibuk pamer sampai lupa membuat jalannya enak dilalui.”',
@@ -286,6 +318,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Conjurer... ah, yang ini paling mencolok. Ilustrasi bergerak, dunia interaktif—rasanya seperti membuka buku cerita yang tiba-tiba hidup.”',
@@ -295,6 +328,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Balik lagi ke Conjurer? Senyum kecilmu kelihatan, lho. Memang susah menolak sesuatu yang bisa bikin layar terasa hidup.”',
@@ -304,6 +338,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: FRIEREN_SPEAKER,
             role: FRIEREN_ROLE,
+            portraitSrc: FRIEREN_PORTRAIT,
             accent: 'violet',
             text: {
                 id: '“Ambil waktumu saja. Tapi kalau kamu suka bikin orang berhenti scroll cuma buat mengagumi gerak visualnya, ini tempatnya.”',
@@ -317,6 +352,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Aha, Archer! Nggak buang-buang panah, nggak buang-buang budget—sekali bidik langsung kena audiens yang tepat. Manis banget, kan?”',
@@ -326,6 +362,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Lho, balik lagi ke Archer? Udah ketebak sih dari cara kamu scroll pelan tadi—kamu suka angka yang jelas dan tepat sasaran.”',
@@ -335,6 +372,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Serunya jadi Archer itu pas lihat grafik konversi naik pelan-pelan... rasanya lebih nagih dari minuman di bar ini.”',
@@ -346,6 +384,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Scout ini mata-matanya pasar. Sebelum tren meledak di mana-mana, biasanya anak Scout udah duluan mencium aromanya.”',
@@ -355,6 +394,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Balik ngintip Scout lagi? Jujur deh, kamu emang suka penasaran kenapa satu topik tiba-tiba viral sementara yang lain tenggelam.”',
@@ -364,6 +404,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Organik itu sabar-sabar memuaskan. Begitu kata kuncinya nangkring di atas, pengunjung datang sendiri tanpa dipanggil.”',
@@ -375,6 +416,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Hehe, Rogue! Favoritku buat main psikologi audiens—bikin pesan otomatis yang datang di momen pas sampai orang mikir ‘kok tau aja sih?’”',
@@ -384,6 +426,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Mampir lagi ke Rogue? Hati-hati, kalau udah jago baca alur funnel dan retensi, kamu bakal susah berhenti menganalisis setiap promo.”',
@@ -393,6 +436,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Narik orang datang itu satu hal, bikin mereka betah balik lagi... nah, di situ seninya Rogue.”',
@@ -404,6 +448,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Brawler langsung to the point! Copywriting nendang, alur checkout sat-set—nggak ada cerita pelanggan kabur di detik terakhir.”',
@@ -413,6 +458,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Eh, scroll balik ke Brawler? Kelihatan banget nih jiwa eksekutornya—suka lihat hasil nyata langsung pecah telur.”',
@@ -422,6 +468,7 @@ export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
         {
             speaker: GEN_SPEAKER,
             role: GEN_ROLE,
+            portraitSrc: GEN_PORTRAIT,
             accent: 'amber',
             text: {
                 id: '“Satu kalimat yang pas kadang lebih ampuh dari sepuluh poster. Kalau kamu suka tantangan itu, ayo ngobrol banyak nanti.”',

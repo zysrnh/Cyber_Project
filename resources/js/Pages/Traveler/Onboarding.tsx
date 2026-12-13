@@ -180,6 +180,10 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             '/landing/login/prog-balcony-bg.webp',
             '/landing/login/dkv-frieren-bg.webp',
             '/landing/login/npc/tavern-keeper.webp',
+            '/landing/login/npc/prog-kirito.webp',
+            '/landing/login/npc/prog-eugeo.webp',
+            '/landing/login/npc/dkv-frieren.webp',
+            '/landing/login/npc/dm-gen.webp',
             '/landing/tavern/table-clean.webp',
             ...classLines.map((c) => `/landing/cards/${c.slug}.webp`),
         ];
@@ -1145,7 +1149,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
                         {/* Reactive Division Senior RPG Banter Dialogue (updates on every scroll forward or back) */}
                         {isRpg && activeSeniorDialogue && (
-                            <div className="hidden md:block fixed bottom-5 left-6 lg:left-12 z-40 w-[min(450px,calc(100vw-580px))] lg:w-[min(490px,calc(100vw-600px))]">
+                            <div className="hidden md:block fixed bottom-5 left-6 lg:left-12 z-40 w-[min(560px,calc(100vw-570px))] lg:w-[min(600px,calc(100vw-590px))]">
                                 {seniorDialogOpen ? (
                                     <div
                                         role="region"
@@ -1170,7 +1174,16 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
                                         />
 
-                                        <div className="border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 py-3">
+                                        <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 pl-[144px] lg:pl-[164px] py-3 min-h-[118px] flex flex-col justify-between">
+                                            {/* Borderless transparent Senior portrait anchored bottom-left & rising above frame */}
+                                            <img
+                                                key={activeSeniorDialogue.portraitSrc}
+                                                src={activeSeniorDialogue.portraitSrc}
+                                                alt={activeSeniorDialogue.speaker[lang]}
+                                                draggable={false}
+                                                className="pointer-events-none select-none absolute left-2.5 bottom-0 h-[168px] lg:h-[188px] w-auto object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.92)] z-20 scene-fade-in"
+                                            />
+
                                             <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span
