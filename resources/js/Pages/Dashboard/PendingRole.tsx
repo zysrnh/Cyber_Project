@@ -70,17 +70,17 @@ export default function PendingRole() {
                     <div className="absolute inset-0 bg-[#120A07]/60" />
                 </div>
 
-                <header className="sticky top-0 z-40 h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/88 px-4 sm:px-8 md:px-12 flex items-center justify-between gap-3">
+                <header className="sticky top-0 z-40 h-[64px] sm:h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/88 px-3 sm:px-8 md:px-12 flex items-center justify-between gap-2">
                     <a
                         href="/"
                         onClick={navigateToGate}
-                        className="font-cinzel text-[16px] sm:text-[20px] font-bold uppercase tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0]"
+                        className="font-cinzel text-[14px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0]"
                     >
                         CyberTavern
                     </a>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                        <div className="nav-thin-lang h-9 sm:h-10" role="group" aria-label="Bahasa">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <div className="nav-thin-lang h-8 sm:h-10" role="group" aria-label="Bahasa">
                             <img
                                 src={isEn ? '/landing/ui/nav-lang-en.webp' : '/landing/ui/nav-lang-id.webp'}
                                 alt=""

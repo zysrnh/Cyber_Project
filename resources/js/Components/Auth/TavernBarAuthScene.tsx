@@ -172,7 +172,7 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
     const generalLoginError = (loginForm.errors as Record<string, string | undefined>).general;
 
     const inputClass =
-        'w-full h-10 bg-transparent border-b-2 border-[#6B3E21]/55 font-sans text-[14px] font-medium text-[#1C0E07] placeholder:text-[#6B4326]/65 transition-colors focus:outline-none focus:border-[#8B2C16]';
+        'w-full h-10 bg-transparent border-b-2 border-[#6B3E21]/55 font-sans text-[16px] sm:text-[14px] font-medium text-[#1C0E07] placeholder:text-[#6B4326]/65 transition-colors focus:outline-none focus:border-[#8B2C16]';
 
     const pageTitle = isLogin
         ? pickText(landingContent.login.submit, mode, lang)
@@ -197,7 +197,7 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
                 backgroundSrc="/landing/login/register-bar-bg.webp"
                 fullStage
             >
-                <div className="min-h-screen w-full flex items-end justify-center lg:justify-end px-4 sm:px-6 lg:pr-[3.5%] pt-[84px] pb-5 lg:pb-7">
+                <div className="min-h-[100dvh] w-full flex items-center lg:items-end justify-center lg:justify-end px-3 sm:px-6 lg:pr-[3.5%] pt-[74px] sm:pt-[84px] pb-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:pb-7">
                     {/* Single persistent Aged Parchment Sheet — instant tab swap with zero reload */}
                     <section
                         aria-label={pageTitle}
@@ -213,7 +213,7 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
                             className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill drop-shadow-[0_24px_48px_rgba(8,4,2,0.82)]"
                         />
 
-                        <div className="manuscript-ink relative z-10 px-8 sm:px-11 py-6 sm:py-7">
+                        <div className="manuscript-ink relative z-10 px-5 sm:px-11 py-5 sm:py-7">
                             {/* Reload-free Masuk | Daftar Switcher */}
                             <div
                                 role="tablist"

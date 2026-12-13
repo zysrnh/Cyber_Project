@@ -193,12 +193,12 @@ export default function TravelerDashboard({
                 </div>
 
                 {/* Top Navigation Bar */}
-                <header className="sticky top-0 z-40 h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/88 backdrop-blur-[2px] px-4 sm:px-8 md:px-12 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                <header className="sticky top-0 z-40 h-[64px] sm:h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/88 backdrop-blur-[2px] px-3 sm:px-8 md:px-12 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <a
                             href="/"
                             onClick={navigateToGate}
-                            className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0"
+                            className="font-cinzel text-[13px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.12em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0"
                         >
                             CyberTavern
                         </a>
@@ -240,9 +240,9 @@ export default function TravelerDashboard({
                             })}
                         </nav>
 
-                        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
                             <div
-                                className="nav-thin-lang h-9 sm:h-10"
+                                className="nav-thin-lang h-8 sm:h-10"
                                 role="group"
                                 aria-label={isEn ? 'Select Language' : 'Pilih Bahasa'}
                             >
@@ -288,7 +288,7 @@ export default function TravelerDashboard({
                                           : 'Mode Malam'
                                 }
                                 aria-pressed={isNight}
-                                className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                             >
                                 <img
                                     src={
@@ -308,7 +308,7 @@ export default function TravelerDashboard({
                                 onClick={() => setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'))}
                                 aria-label={mode === 'rpg' ? 'Mode Normal' : 'Mode RPG'}
                                 aria-pressed={mode === 'rpg'}
-                                className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                             >
                                 <img
                                     src={
@@ -327,7 +327,7 @@ export default function TravelerDashboard({
                                 href="/"
                                 onClick={navigateToGate}
                                 aria-label={isEn ? 'Main Gate' : 'Gerbang Utama'}
-                                className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                             >
                                 <img
                                     src="/landing/ui/nav-login.webp"
@@ -342,7 +342,7 @@ export default function TravelerDashboard({
                                 type="button"
                                 onClick={handleLogout}
                                 aria-label={isEn ? 'Sign Out' : 'Keluar'}
-                                className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                             >
                                 <img
                                     src="/landing/ui/nav-logout.webp"

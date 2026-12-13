@@ -212,7 +212,7 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
 
                     {/* Stable keyed cards positioned in 3D space so left/center/right glide smoothly */}
                     <div
-                        className="landing-card-stage relative z-10 w-full h-[395px] sm:h-[370px] md:h-[435px] overflow-visible"
+                        className="landing-card-stage relative z-10 w-full h-[350px] sm:h-[370px] md:h-[435px] overflow-visible"
                         style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
                     >
                         {cards.map((card, index) => {

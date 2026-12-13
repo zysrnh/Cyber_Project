@@ -240,9 +240,32 @@ export function FantasyGrimoireBook({
                         </div>
                     )}
 
+                    {/* Mobile Bookmark Tab Strip (replaces right-edge book tabs hidden on < lg) */}
+                    {bookmarks.length > 0 && (
+                        <div className="lg:hidden mb-3 flex flex-wrap items-center justify-center gap-1.5">
+                            {bookmarks.map((tab) => {
+                                const isActive = tab.id === activeBookmarkId;
+                                return (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        onClick={() => handleBookmarkClick(tab.id)}
+                                        aria-pressed={isActive}
+                                        className={`tavern-frame-btn !min-h-[34px] !px-3 !text-[10px] ${
+                                            isActive ? '!text-[#FFE8B0] brightness-115' : 'opacity-85'
+                                        }`}
+                                    >
+                                        {tab.icon}
+                                        <span>{tab.label}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+
                     {/* Mobile parchment container fallback */}
                     <div
-                        className="lg:hidden rounded-[4px] border-4 border-[#4A2B18] bg-[#E8D5B0] p-5 sm:p-7 text-[#2B170D] space-y-6 shadow-2xl"
+                        className="lg:hidden rounded-[4px] border-4 border-[#4A2B18] bg-[#E8D5B0] p-4 sm:p-7 text-[#2B170D] space-y-5 shadow-2xl overflow-x-clip"
                         style={{
                             backgroundImage:
                                 'radial-gradient(ellipse at center, #F3E5C8 0%, #DFC698 100%)',

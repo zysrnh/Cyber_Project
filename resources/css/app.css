@@ -2623,6 +2623,33 @@ body::-webkit-scrollbar-thumb:hover {
   color: #4A2F1A;
 }
 
+@media (max-width: 639px) {
+  .class-entry {
+    padding: 4px 2px 10px;
+  }
+
+  .class-entry__subtitle {
+    width: 94%;
+    font-size: 0.8125rem;
+  }
+
+  .class-entry__stamp {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    right: 4px;
+    bottom: 6px;
+  }
+
+  .poster-trail__step {
+    font-size: 0.82rem;
+    padding-bottom: 6px;
+  }
+
+  .poster-details-desc {
+    font-size: 0.84rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .class-entry,
   .class-entry--focused {

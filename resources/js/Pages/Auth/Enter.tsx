@@ -356,11 +356,65 @@ export default function Enter() {
                     }`}
                 />
 
+                {/* Mobile Quick-Access Dock in Tavern Hall (desktop keeps direct 16:9 hotspots) */}
+                {!focusedZone && (
+                    <div className="md:hidden fixed bottom-3 inset-x-3 z-40 pb-[env(safe-area-inset-bottom)]">
+                        <div className="rounded-[4px] border border-[#C59B5F]/65 bg-[#150C08]/92 backdrop-blur-md p-3 shadow-[0_14px_34px_rgba(0,0,0,0.88)] space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F0BE6E]">
+                                    {isEn
+                                        ? isRpg
+                                            ? 'Tavern Hall · Choose Destination'
+                                            : 'Choose Access or Division'
+                                        : isRpg
+                                          ? 'Aula Tavern · Pilih Tujuan'
+                                          : 'Pilih Akses atau Divisi'}
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => proceedTo('/login')}
+                                className="w-full tavern-frame-btn !min-h-[40px] justify-center !text-[11px]"
+                            >
+                                <span>
+                                    {isEn
+                                        ? isRpg
+                                            ? 'Tavern Keeper · Login / Register'
+                                            : 'Login / Register'
+                                        : isRpg
+                                          ? 'Tavern Keeper · Masuk / Daftar'
+                                          : 'Masuk / Daftar'}
+                                </span>
+                            </button>
+
+                            <div className="grid grid-cols-3 gap-1.5">
+                                {DIVISION_NPCS.map((npc) => (
+                                    <button
+                                        key={npc.id}
+                                        type="button"
+                                        onClick={() => transitionToZone(npc.id)}
+                                        className="tavern-frame-btn !min-h-[38px] !px-2 !text-[9.5px] justify-center text-center leading-tight"
+                                    >
+                                        <span>
+                                            {npc.id === 'npc-dkv'
+                                                ? 'DKV'
+                                                : npc.id === 'npc-dm'
+                                                  ? 'Digital'
+                                                  : 'Programmer'}
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* =================================================================
                     DEDICATED CLOSE-UP NPC SCENE + UNROLLING PARCHMENT SCROLL (Unified with Onboarding)
                    ================================================================= */}
                 {activeNpc && activeNpc.sceneBgSrc && (
-                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[72px] pb-3 overflow-y-auto no-scrollbar">
+                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between gap-2.5 px-3 sm:px-8 pt-[68px] sm:pt-[72px] pb-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto no-scrollbar">
                         {/* Click backdrop on left side to return to Tavern Hall */}
                         <div
                             onClick={() => transitionToZone(null)}
@@ -439,6 +493,61 @@ export default function Enter() {
                                 </FantasyScrollPanel>
                             </div>
                         </div>
+
+                        {/* Mobile Compact Senior Banter Strip (inline below scroll so it never overlaps CTA) */}
+                        {activeSeniorDialogue && (
+                            <div className="md:hidden relative z-30 w-full max-w-[500px] mx-auto pb-1">
+                                {seniorDialogOpen ? (
+                                    <div
+                                        role="region"
+                                        aria-live="polite"
+                                        aria-label={activeSeniorDialogue.speaker[lang]}
+                                        className="pointer-events-auto rounded-[3px] border border-[#C89448]/80 bg-[#180E09]/95 px-3 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.85)]"
+                                    >
+                                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#6E4427]/60">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <img
+                                                    src={activeSeniorDialogue.portraitSrc}
+                                                    alt={activeSeniorDialogue.speaker[lang]}
+                                                    draggable={false}
+                                                    className="h-8 w-8 rounded-full object-cover object-top bg-[#24130A] border border-[#C89448]/60 shrink-0"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFF3DC] truncate">
+                                                        {activeSeniorDialogue.speaker[lang]}
+                                                    </p>
+                                                    <p className="font-cinzel text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#F0BE6E]/85 truncate">
+                                                        {activeSeniorDialogue.role[lang]}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSeniorDialogOpen(false)}
+                                                aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
+                                                className="tavern-frame-icon !h-7 !w-7 shrink-0"
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+                                        <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-[#FFF9EE]">
+                                            {activeSeniorDialogue.text[lang]}
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="flex justify-center">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSeniorDialogOpen(true)}
+                                            className="pointer-events-auto tavern-frame-btn !min-h-[34px] !px-3.5 !text-[10px]"
+                                        >
+                                            <MessageSquareText className="h-3.5 w-3.5" />
+                                            <span>{activeSeniorDialogue.speaker[lang]}</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         {/* Reactive Division Senior RPG Banter Dialogue */}
                         {activeSeniorDialogue && (

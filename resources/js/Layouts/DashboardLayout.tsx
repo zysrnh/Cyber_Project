@@ -1108,8 +1108,8 @@ export function DashboardLayout({
                     </div>
 
                     {/* Single clean wooden desk navigation header aligned with Landing Navbar */}
-                    <div className="sticky top-0 z-40 h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/90 backdrop-blur-[2px] shadow-[0_6px_18px_rgba(8,4,2,0.72)]">
-                        <div className="h-full px-4 sm:px-8 md:px-12 flex items-center justify-between gap-3">
+                    <div className="sticky top-0 z-40 h-[64px] sm:h-[72px] border-b border-[#462918]/85 bg-[#1B100B]/90 backdrop-blur-[2px] shadow-[0_6px_18px_rgba(8,4,2,0.72)]">
+                        <div className="h-full px-3 sm:px-8 md:px-12 flex items-center justify-between gap-2 sm:gap-3">
                             <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
                                 <WoodButton
                                     variant="icon"
@@ -1161,7 +1161,7 @@ export function DashboardLayout({
                         )}
                     </div>
 
-                    <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-8 py-6 sm:py-8 space-y-5 flex-1">
+                    <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-3 sm:px-8 py-5 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 flex-1">
                         {children}
                     </main>
                 </div>
@@ -1504,18 +1504,18 @@ export function DashboardLayout({
                     />
 
                     {/* Top Floating Bar aligned with Landing & Scene Navbar */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.78)] to-transparent">
-                        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[64px] sm:h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-1.5 sm:gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.82)] to-transparent">
+                        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 min-w-0">
                             <a
                                 href="/"
                                 onClick={navigateToGate}
-                                className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                                className="font-cinzel text-[13px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
                             >
                                 CyberTavern
                             </a>
                         </div>
 
-                        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
+                        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
                             <nav
                                 aria-label={
                                     isEn
@@ -1561,8 +1561,27 @@ export function DashboardLayout({
 
                     {/* Accessible heading + Center Oak Desk Prev / Primary Feature / Next Selector */}
                     <h1 className="sr-only">{title}</h1>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-30 flex items-center justify-center px-4">
-                        <div className="pointer-events-auto flex items-center gap-3 sm:gap-4">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-7 z-30 flex flex-col items-center justify-center gap-2.5 px-3 sm:px-4 pb-[env(safe-area-inset-bottom)]">
+                        {/* Mobile Quick-Jump Strip for all 5 Study Room modules */}
+                        <div className="lg:hidden pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-md">
+                            {navItems.map((item) => {
+                                const isFocused = item.key === focusedNavItem.key;
+                                return (
+                                    <button
+                                        key={item.key}
+                                        type="button"
+                                        onClick={() => enterDesk(item.key)}
+                                        className={`tavern-frame-btn !min-h-[32px] !px-2.5 !text-[9.5px] ${
+                                            isFocused ? '!text-[#FFE8B0] brightness-115' : 'opacity-90'
+                                        }`}
+                                    >
+                                        {resolveTabLabel(item)}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-4">
                             <WoodButton
                                 variant="icon"
                                 icon="prev"

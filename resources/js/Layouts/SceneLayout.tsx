@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
+import { Menu, X } from 'lucide-react';
 import {
     LandingLang,
     LandingMode,
@@ -117,6 +118,7 @@ export function SceneLayout({
     children,
 }: SceneLayoutProps) {
     const { url } = usePage();
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
     const singleBgRef = useRef<HTMLDivElement | null>(null);
 
@@ -204,7 +206,7 @@ export function SceneLayout({
     const modeTooltip = pickText(landingContent.nav.modeToggle, mode, lang);
 
     return (
-        <div className="landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b]">
+        <div className="landing-theme relative min-h-[100dvh] w-full overflow-x-clip font-sans flex flex-col bg-[#160e0b]">
             {/* Warm dark transition veil — prevents white body flashbang on page exit */}
             <div
                 aria-hidden="true"
@@ -274,15 +276,15 @@ export function SceneLayout({
             />
 
             {/* Unified Navbar aligned with Landing & Dashboard */}
-            <header className="fixed top-0 inset-x-0 z-50 h-[72px] px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.78)] to-transparent">
+            <header className="fixed top-0 inset-x-0 z-50 h-[64px] sm:h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.86)] via-[rgba(22,13,9,0.52)] to-transparent">
                 <Link
                     href="/"
-                    className="font-cinzel text-[15px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                    className="font-cinzel text-[13.5px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
                 >
                     {landingContent.brand}
                 </Link>
 
-                <div className="flex items-center gap-3 sm:gap-6 md:gap-8 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-5 md:gap-8 shrink-0">
                     {!hideGuestLinks && (
                         <nav
                             aria-label="Navigasi Gerbang CyberTavern"
@@ -315,7 +317,7 @@ export function SceneLayout({
 
                     {onChangeLang && (
                         <div
-                            className="nav-thin-lang h-9 sm:h-10"
+                            className="nav-thin-lang h-8 sm:h-10"
                             role="group"
                             aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
                         >
@@ -352,7 +354,7 @@ export function SceneLayout({
                         onClick={onToggleMode}
                         aria-label={modeTooltip}
                         aria-pressed={mode === 'rpg'}
-                        className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                        className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                     >
                         <img
                             src={
@@ -375,7 +377,7 @@ export function SceneLayout({
                             type="button"
                             onClick={onLogout}
                             aria-label={isEn ? 'Sign Out' : 'Keluar'}
-                            className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                            className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                         >
                             <img
                                 src="/landing/ui/nav-logout.webp"
@@ -389,13 +391,48 @@ export function SceneLayout({
                             </span>
                         </button>
                     )}
+
+                    {!hideGuestLinks && (
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            aria-label={mobileMenuOpen ? (isEn ? 'Close menu' : 'Tutup menu') : (isEn ? 'Open menu' : 'Buka menu')}
+                            aria-expanded={mobileMenuOpen}
+                            className="sm:hidden tavern-frame-icon h-8 w-8"
+                        >
+                            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                        </button>
+                    )}
                 </div>
             </header>
 
+            {/* Mobile Guest Navigation Drawer */}
+            {!hideGuestLinks && mobileMenuOpen && (
+                <nav
+                    aria-label={isEn ? 'Mobile Gate Navigation' : 'Navigasi Mobile Gerbang'}
+                    className="sm:hidden fixed top-[64px] inset-x-0 z-50 border-b border-[#C59B5F]/40 bg-[#190F0A]/96 backdrop-blur-md px-4 py-3 shadow-[0_14px_30px_rgba(0,0,0,0.85)]"
+                >
+                    <div className="grid grid-cols-2 gap-2">
+                        {navLinks.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className={`tavern-frame-btn !min-h-[38px] !px-3 !text-[10.5px] justify-center ${
+                                    item.active ? '!text-[#FFE8B0] brightness-115' : ''
+                                }`}
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </div>
+                </nav>
+            )}
+
             {fullStage ? (
-                <main className="relative z-30 flex-1 w-full min-h-screen">{children}</main>
+                <main className="relative z-30 flex-1 w-full min-h-[100dvh]">{children}</main>
             ) : (
-                <main className="relative z-30 flex-1 w-full max-w-7xl mx-auto px-4 md:px-12 pt-[88px] pb-8 flex items-center justify-center md:justify-end">
+                <main className="relative z-30 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-12 pt-[76px] sm:pt-[88px] pb-8 pb-[max(2rem,env(safe-area-inset-bottom))] flex items-center justify-center md:justify-end">
                     {children}
                 </main>
             )}

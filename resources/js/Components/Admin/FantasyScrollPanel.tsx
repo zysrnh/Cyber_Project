@@ -40,14 +40,14 @@ export function FantasyScrollPanel({
 
             {/* Expandable Unrolling Parchment Body tucked seamlessly underneath both rollers */}
             <div
-                className="guild-scroll-unroll relative z-10 mx-auto w-[81.5%] -mt-[32.5%] -mb-[4.8%]"
+                className="guild-scroll-unroll relative z-10 mx-auto w-[91%] sm:w-[81.5%] -mt-[28%] sm:-mt-[32.5%] -mb-[4.8%]"
                 style={{ animationDelay: `${delayMs + 60}ms` }}
             >
                 <div
                     className={`relative w-full text-[#2B170D] manuscript-ink overflow-hidden ${
                         compact
-                            ? 'min-h-[300px] px-[12.5%] pt-[15%] pb-[8%]'
-                            : 'min-h-[460px] px-[14.5%] pt-[22%] pb-[12%]'
+                            ? 'min-h-[260px] sm:min-h-[300px] px-[8%] sm:px-[12.5%] pt-[14%] sm:pt-[15%] pb-[8%]'
+                            : 'min-h-[380px] sm:min-h-[460px] px-[8.5%] sm:px-[14.5%] pt-[19%] sm:pt-[22%] pb-[10%] sm:pb-[12%]'
                     } ${bodyClassName}`}
                     style={{
                         backgroundImage: "url('/landing/dashboard/guild-scroll-body.webp')",

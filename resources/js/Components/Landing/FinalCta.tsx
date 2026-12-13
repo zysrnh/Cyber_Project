@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { router } from '@inertiajs/react';
+import { WoodButton } from './WoodButton';
 import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface FinalCtaProps {
@@ -275,6 +276,16 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                         }}
                     />
                 </div>
+            </div>
+
+            {/* Mobile-friendly tap CTA beneath the 16:9 tavern facade */}
+            <div className="sm:hidden relative z-30 px-4 py-6 flex flex-col items-center text-center gap-3">
+                <p className="font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F0BE6E]">
+                    {pickText(landingContent.cta.heading, mode, lang)}
+                </p>
+                <WoodButton variant="compact" onClick={handleEnter}>
+                    {doorHint}
+                </WoodButton>
             </div>
         </section>
     );

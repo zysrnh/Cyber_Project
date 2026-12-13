@@ -823,27 +823,67 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                     : 'Klik salah satu Senior Divisi untuk lanjut'}
                                             </span>
                                         </div>
+
+                                        {/* Mobile Direct Division Buttons inside Keeper Dock (desktop uses 16:9 NPC hotspots) */}
+                                        <div className="md:hidden mt-3 pt-2.5 border-t border-[#6E4427]/65 grid grid-cols-3 gap-1.5">
+                                            {DIVISION_NPCS.map((npc) => (
+                                                <button
+                                                    key={npc.id}
+                                                    type="button"
+                                                    onClick={() => transitionToNpc(npc.id)}
+                                                    className="pointer-events-auto tavern-frame-btn !min-h-[38px] !px-2 !text-[9.5px] justify-center text-center leading-tight"
+                                                >
+                                                    <span>
+                                                        {npc.division === 'dkv'
+                                                            ? 'DKV'
+                                                            : npc.division === 'digital_marketer'
+                                                              ? 'Digital'
+                                                              : 'Programmer'}
+                                                    </span>
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         ) : (
-                            <button
-                                type="button"
-                                onClick={() => setKeeperDialogOpen(true)}
-                                className="pointer-events-auto tavern-frame-btn"
-                            >
-                                <MessageSquareText className="h-3.5 w-3.5" />
-                                <span>
-                                    {isEn ? 'Talk to Tavern Keeper' : 'Panggil Tavern Keeper'}
-                                </span>
-                            </button>
+                            <div className="pointer-events-auto flex flex-col items-center gap-2 w-full">
+                                <div className="md:hidden grid grid-cols-3 gap-1.5 w-full max-w-[380px]">
+                                    {DIVISION_NPCS.map((npc) => (
+                                        <button
+                                            key={npc.id}
+                                            type="button"
+                                            onClick={() => transitionToNpc(npc.id)}
+                                            className="tavern-frame-btn !min-h-[38px] !px-2 !text-[9.5px] justify-center text-center leading-tight"
+                                        >
+                                            <span>
+                                                {npc.division === 'dkv'
+                                                    ? 'DKV'
+                                                    : npc.division === 'digital_marketer'
+                                                      ? 'Digital'
+                                                      : 'Programmer'}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setKeeperDialogOpen(true)}
+                                    className="tavern-frame-btn"
+                                >
+                                    <MessageSquareText className="h-3.5 w-3.5" />
+                                    <span>
+                                        {isEn ? 'Talk to Tavern Keeper' : 'Panggil Tavern Keeper'}
+                                    </span>
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
 
                 {/* Close-Up Division Class Picker (Scrollable Parchment Dossier + Icon Gacha Trigger) */}
                 {activeNpc && !gachaOpen && (
-                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[72px] pb-3 overflow-y-auto no-scrollbar">
+                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between gap-2.5 px-3 sm:px-8 pt-[68px] sm:pt-[72px] pb-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto no-scrollbar">
                         <div className="flex flex-col items-start gap-1.5 shrink-0 md:fixed md:top-[74px] md:left-6 lg:left-12 md:z-50">
                             <p className="font-cinzel text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.18em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
                                 {activeNpc.eyebrow[lang][mode]}
@@ -949,6 +989,61 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                 </FantasyScrollPanel>
                             </div>
                         </div>
+
+                        {/* Mobile Compact Senior Banter Strip (inline below scroll so it never overlaps Lock button) */}
+                        {activeSeniorDialogue && (
+                            <div className="md:hidden relative z-30 w-full max-w-[500px] mx-auto pb-1">
+                                {seniorDialogOpen ? (
+                                    <div
+                                        role="region"
+                                        aria-live="polite"
+                                        aria-label={activeSeniorDialogue.speaker[lang]}
+                                        className="pointer-events-auto rounded-[3px] border border-[#C89448]/80 bg-[#180E09]/95 px-3 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.85)]"
+                                    >
+                                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#6E4427]/60">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <img
+                                                    src={activeSeniorDialogue.portraitSrc}
+                                                    alt={activeSeniorDialogue.speaker[lang]}
+                                                    draggable={false}
+                                                    className="h-8 w-8 rounded-full object-cover object-top bg-[#24130A] border border-[#C89448]/60 shrink-0"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFF3DC] truncate">
+                                                        {activeSeniorDialogue.speaker[lang]}
+                                                    </p>
+                                                    <p className="font-cinzel text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#F0BE6E]/85 truncate">
+                                                        {activeSeniorDialogue.role[lang]}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSeniorDialogOpen(false)}
+                                                aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
+                                                className="tavern-frame-icon !h-7 !w-7 shrink-0"
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+                                        <p className="mt-2 font-sans text-[12.5px] leading-relaxed text-[#FFF9EE]">
+                                            {activeSeniorDialogue.text[lang]}
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="flex justify-center">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSeniorDialogOpen(true)}
+                                            className="pointer-events-auto tavern-frame-btn !min-h-[34px] !px-3.5 !text-[10px]"
+                                        >
+                                            <MessageSquareText className="h-3.5 w-3.5" />
+                                            <span>{activeSeniorDialogue.speaker[lang]}</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         {/* Reactive Division Senior RPG Banter Dialogue (updates on every scroll forward or back) */}
                         {activeSeniorDialogue && (
@@ -1167,12 +1262,12 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                         role="dialog"
                         aria-modal="true"
                         aria-label={isEn ? 'Fate Card Gacha' : 'Undian Kartu Class'}
-                        className="landing-theme fixed inset-0 z-40 overflow-hidden bg-[#160e0b] flex flex-col justify-center pt-[72px] pb-4 px-4 md:px-12 scene-fade-in"
+                        className="landing-theme fixed inset-0 z-40 overflow-y-auto overflow-x-clip bg-[#160e0b] flex flex-col justify-start sm:justify-center pt-[68px] sm:pt-[72px] pb-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] px-3 sm:px-4 md:px-12 scene-fade-in"
                     >
                         <TavernTableBackground />
 
                         {/* Roll Quota Status Badge (no retreat once fate roll starts!) */}
-                        <div className="fixed top-[80px] left-4 sm:left-6 md:left-12 z-50">
+                        <div className="relative z-50 flex justify-center sm:block sm:fixed sm:top-[80px] sm:left-6 md:left-12 mb-2 sm:mb-0">
                             <span className="tavern-frame-badge">
                                 <Dices className="h-3.5 w-3.5 text-[#F0BE6E]" />
                                 <span>
