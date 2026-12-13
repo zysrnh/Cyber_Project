@@ -51,6 +51,12 @@ class SuperAdminSeeder extends Seeder
                 'role' => UserRole::TRAVELER,
                 'is_active' => true,
             ],
+            [
+                'name' => 'Traveler Demo 2',
+                'email' => 'traveler2@cybertavern.test',
+                'role' => UserRole::TRAVELER,
+                'is_active' => true,
+            ],
         ];
 
         foreach ($accounts as $account) {
