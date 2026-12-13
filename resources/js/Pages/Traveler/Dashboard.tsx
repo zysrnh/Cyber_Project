@@ -999,7 +999,7 @@ export default function TravelerDashboard({
                                             loading="eager"
                                             decoding="async"
                                             draggable={false}
-                                            className={`block h-full w-full object-cover object-bottom ${layer.filterClass ?? ''}`}
+                                            className={`block h-full w-full object-cover object-[28%_82%] scale-[1.12] ${layer.filterClass ?? ''}`}
                                         />
                                     </div>
                                 ))}
