@@ -149,11 +149,11 @@ export default function Enter() {
     };
 
     const proceedTo = (url: string, origin?: string) => {
-        setZoomOrigin(origin ?? (url === '/register' ? '82% 52%' : '22% 72%'));
+        setZoomOrigin(origin ?? (url === '/register' ? '82% 48%' : '22% 72%'));
         setExiting(true);
         window.setTimeout(() => {
             router.visit(url);
-        }, 360);
+        }, 420);
     };
 
     const isRpg = mode === 'rpg';

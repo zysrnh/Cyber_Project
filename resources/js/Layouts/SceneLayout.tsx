@@ -184,15 +184,15 @@ export function SceneLayout({
 
     return (
         <div
-            className={`landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b] transition-opacity duration-[380ms] ${
-                exiting ? 'opacity-0' : 'scene-fade-in'
+            className={`landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b] transition-opacity duration-[320ms] ${
+                exiting && !zoomOrigin ? 'opacity-0' : 'scene-fade-in'
             }`}
         >
             {/* Tavern Interior Parallax Stage OR Dedicated Scene Background */}
             <div
                 aria-hidden="true"
-                className={`pointer-events-none select-none fixed inset-0 z-0 overflow-hidden transition-transform duration-[450ms] ease-in-out ${
-                    exiting && zoomOrigin ? 'scale-[1.24]' : 'scale-100'
+                className={`pointer-events-none select-none fixed inset-0 z-0 overflow-hidden transition-transform duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    exiting && zoomOrigin ? 'scale-[1.65]' : 'scale-100'
                 }`}
                 style={zoomOrigin ? { transformOrigin: zoomOrigin } : undefined}
             >
@@ -349,7 +349,13 @@ export function SceneLayout({
             </header>
 
             {fullStage ? (
-                <main className="relative z-30 flex-1 w-full min-h-screen">{children}</main>
+                <main
+                    className={`relative z-30 flex-1 w-full min-h-screen transition-opacity duration-200 ${
+                        exiting && zoomOrigin ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                    }`}
+                >
+                    {children}
+                </main>
             ) : (
                 <main className="relative z-30 flex-1 w-full max-w-7xl mx-auto px-4 md:px-12 pt-[88px] pb-8 flex items-center justify-center md:justify-end">
                     {children}
