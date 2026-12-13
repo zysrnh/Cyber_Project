@@ -1343,6 +1343,95 @@
     transform: translate(-50%, 0);
     transition-delay: 0ms, 0ms;
   }
+
+  /* Unified Navbar-Style Framed Buttons & Badges (9-slice /landing/ui/nav-frame.webp) */
+  .tavern-frame-btn,
+  .tavern-frame-icon,
+  .tavern-frame-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-style: solid;
+    border-width: 0;
+    border-color: transparent;
+    background: transparent;
+    border-image: url('/landing/ui/nav-frame.webp') 28 28 28 28 fill / 10px 10px 10px 10px stretch;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #f6e3b0;
+    filter: drop-shadow(0 3px 6px rgba(10, 5, 3, 0.55));
+    user-select: none;
+  }
+
+  .tavern-frame-btn {
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 7px 16px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      filter 200ms var(--wood-ease),
+      transform 160ms var(--wood-spring),
+      color 180ms ease;
+  }
+
+  .tavern-frame-icon {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-image-width: 9px;
+    cursor: pointer;
+    transition:
+      filter 200ms var(--wood-ease),
+      transform 160ms var(--wood-spring),
+      color 180ms ease;
+  }
+
+  .tavern-frame-badge {
+    gap: 0.45rem;
+    min-height: 34px;
+    padding: 6px 15px;
+    font-size: 0.65625rem;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tavern-frame-btn:hover:not(:disabled),
+    .tavern-frame-icon:hover:not(:disabled) {
+      color: #fff8f1;
+      filter: brightness(1.16)
+        drop-shadow(0 0 10px rgba(212, 161, 90, 0.45))
+        drop-shadow(0 3px 6px rgba(10, 5, 3, 0.55));
+      transform: translateY(-1px) scale(1.03);
+    }
+  }
+
+  .tavern-frame-btn:active:not(:disabled),
+  .tavern-frame-icon:active:not(:disabled) {
+    transform: translateY(1px) scale(0.96);
+    transition-duration: 80ms;
+  }
+
+  .tavern-frame-btn:disabled,
+  .tavern-frame-icon:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .tavern-frame-btn:focus-visible,
+  .tavern-frame-icon:focus-visible {
+    outline: 2px solid #d4a15a;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 /* ==========================================================================
@@ -2321,27 +2410,40 @@ body::-webkit-scrollbar-thumb:hover {
 }
 
 .class-entry__details-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 5px 14px;
-  border-radius: 2px;
-  background: #2B1A0E;
-  border: 1px solid rgba(212, 161, 90, 0.72);
+  min-height: 34px;
+  padding: 6px 16px;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  background: transparent;
+  border-image: url('/landing/ui/nav-frame.webp') 28 28 28 28 fill / 10px 10px 10px 10px stretch;
   font-family: 'Cinzel', Georgia, serif;
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #F0BE6E;
+  line-height: 1;
+  color: #f6e3b0;
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  filter: drop-shadow(0 3px 6px rgba(32, 16, 6, 0.45));
+  transition: filter 200ms ease, transform 160ms ease, color 180ms ease;
 }
 
 .class-entry__details-btn:hover {
-  background: #3F2614;
-  border-color: #F0BE6E;
-  color: #FFF3DC;
+  color: #fff8f1;
+  filter: brightness(1.16)
+    drop-shadow(0 0 8px rgba(212, 161, 90, 0.42))
+    drop-shadow(0 3px 6px rgba(32, 16, 6, 0.45));
+  transform: translateY(-1px) scale(1.03);
+}
+
+.class-entry__details-btn:active {
+  transform: translateY(1px) scale(0.96);
 }
 
 .class-entry__details-btn:focus-visible {

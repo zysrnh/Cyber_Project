@@ -574,7 +574,7 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
                                                                     registerForm.data.invite_code,
                                                                 )
                                                             }
-                                                            className="h-9 px-3 rounded-[3px] border border-[#5A2D14] bg-[#7A2A14] font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFF3DC] hover:bg-[#8F3319] disabled:opacity-50 cursor-pointer shrink-0 transition-colors"
+                                                            className="tavern-frame-btn !min-h-[36px] !px-3.5 !text-[10px]"
                                                         >
                                                             {checkingToken ? (
                                                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

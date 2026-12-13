@@ -155,7 +155,7 @@ export function TavernFlashNotice({
                             isError ? setDismissedError(message) : setDismissedSuccess(message)
                         }
                         aria-label={isEn ? 'Dismiss notice' : 'Tutup notifikasi'}
-                        className="shrink-0 rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/80 hover:border-[#D4A15A] hover:text-[#FFF8F1] cursor-pointer transition-colors"
+                        className="tavern-frame-icon"
                     >
                         <X className="h-3.5 w-3.5" />
                     </button>

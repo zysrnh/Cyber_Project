@@ -363,10 +363,10 @@ export default function TravelerDashboard({
                             key={tab.key}
                             type="button"
                             onClick={() => setActiveTab(tab.key)}
-                            className={`rounded-[3px] border px-3 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] cursor-pointer ${
+                            className={`tavern-frame-btn !min-h-[32px] !px-3.5 !text-[10px] ${
                                 activeTab === tab.key
-                                    ? 'border-[#D4A15A] bg-[#5E2813] text-[#FFF3DC]'
-                                    : 'border-[#5C3A21] bg-[#24160F] text-[#D9C7B0]'
+                                    ? 'brightness-115 !text-[#FFF8F1]'
+                                    : 'opacity-80'
                             }`}
                         >
                             {tab.label}

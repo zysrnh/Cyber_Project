@@ -870,7 +870,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                 type="button"
                                                 onClick={() => setKeeperDialogOpen(false)}
                                                 aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
-                                                className="rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/85 hover:text-[#FFF3DC] hover:border-[#D4A15A] cursor-pointer transition-colors"
+                                                className="tavern-frame-icon"
                                             >
                                                 <X className="h-3.5 w-3.5" />
                                             </button>
@@ -895,7 +895,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             <button
                                 type="button"
                                 onClick={() => setKeeperDialogOpen(true)}
-                                className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-3.5 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.7)] hover:border-[#F0BE6E] cursor-pointer"
+                                className="pointer-events-auto tavern-frame-btn"
                             >
                                 <MessageSquareText className="h-3.5 w-3.5" />
                                 <span>
@@ -916,7 +916,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             <button
                                 type="button"
                                 onClick={() => transitionToNpc(null)}
-                                className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-3.5 py-1.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.68)] hover:border-[#F0BE6E] hover:bg-[#26160D] cursor-pointer transition-colors"
+                                className="pointer-events-auto tavern-frame-btn"
                             >
                                 <ArrowLeft className="h-3.5 w-3.5" />
                                 <span>{isEn ? 'Change Division' : 'Ganti Divisi'}</span>
@@ -1206,7 +1206,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                     type="button"
                                                     onClick={() => setSeniorDialogOpen(false)}
                                                     aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
-                                                    className="rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/85 hover:text-[#FFF3DC] hover:border-[#D4A15A] cursor-pointer transition-colors"
+                                                    className="tavern-frame-icon"
                                                 >
                                                     <X className="h-3.5 w-3.5" />
                                                 </button>
@@ -1234,7 +1234,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     <button
                                         type="button"
                                         onClick={() => setSeniorDialogOpen(true)}
-                                        className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-3.5 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.7)] hover:border-[#F0BE6E] cursor-pointer"
+                                        className="pointer-events-auto tavern-frame-btn"
                                     >
                                         <MessageSquareText className="h-3.5 w-3.5" />
                                         <span>
@@ -1310,7 +1310,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
                         {/* Roll Quota Status Badge (no retreat once fate roll starts!) */}
                         <div className="fixed top-[80px] left-4 sm:left-6 md:left-12 z-50">
-                            <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/65 bg-[#1B100A]/90 px-3.5 py-1.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.68)]">
+                            <span className="tavern-frame-badge">
                                 <Dices className="h-3.5 w-3.5 text-[#F0BE6E]" />
                                 <span>
                                     {remainingRolls > 0

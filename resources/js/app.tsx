@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { TavernPageLoader } from './Components/ui/TavernPageLoader';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Cyber_Project';
 
@@ -17,10 +18,12 @@ createInertiaApp({
     },
     setup({ el, App, props }) {
         if (!el) return;
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <>
+                <App {...props} />
+                <TavernPageLoader />
+            </>
+        );
     },
-    progress: {
-        color: '#477495',
-        showSpinner: false,
-    },
+    progress: false,
 });
