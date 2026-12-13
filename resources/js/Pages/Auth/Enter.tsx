@@ -9,9 +9,11 @@ type FocusedZone = 'login' | 'register' | 'npc-dkv' | 'npc-dm' | 'npc-prog' | nu
 
 interface NpcSpotlightMeta {
     id: 'npc-dkv' | 'npc-dm' | 'npc-prog';
+    layerKeys: string[];
     spotX: string;
     spotY: string;
-    beaconClass: string;
+    hitboxClass: string;
+    labelPositionClass: string;
     portraits: Array<{ src: string; alt: string }>;
     eyebrow: { id: { rpg: string; normal: string }; en: { rpg: string; normal: string } };
     title: { id: { rpg: string; normal: string }; en: { rpg: string; normal: string } };
@@ -24,9 +26,11 @@ interface NpcSpotlightMeta {
 const DIVISION_NPCS: NpcSpotlightMeta[] = [
     {
         id: 'npc-dkv',
+        layerKeys: ['frieren-table'],
         spotX: '17%',
         spotY: '68%',
-        beaconClass: 'left-[16.5%] top-[51%]',
+        hitboxClass: 'left-[8%] top-[52%] w-[19%] h-[32%]',
+        labelPositionClass: '-top-8 left-1/2 -translate-x-1/2',
         portraits: [{ src: '/landing/login/npc/dkv-frieren.webp', alt: 'Senior DKV Illusionist' }],
         eyebrow: {
             id: { rpg: 'Senior Divisi DKV · Illusionist', normal: 'Divisi Desain Komunikasi Visual' },
@@ -52,9 +56,11 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
     },
     {
         id: 'npc-dm',
+        layerKeys: ['gen'],
         spotX: '58%',
         spotY: '64%',
-        beaconClass: 'left-[58.5%] top-[43%]',
+        hitboxClass: 'left-[48%] top-[44%] w-[16%] h-[44%]',
+        labelPositionClass: '-top-7 left-1/2 -translate-x-1/2',
         portraits: [{ src: '/landing/login/npc/dm-gen.webp', alt: 'Senior Digital Marketer Strategist' }],
         eyebrow: {
             id: { rpg: 'Senior Digital Marketer · Strategist', normal: 'Divisi Digital Marketing' },
@@ -80,9 +86,11 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
     },
     {
         id: 'npc-prog',
+        layerKeys: ['balcony-combined'],
         spotX: '47%',
         spotY: '20%',
-        beaconClass: 'left-[47%] top-[9%]',
+        hitboxClass: 'left-[37%] top-[8%] w-[20%] h-[22%]',
+        labelPositionClass: 'top-full mt-1 left-1/2 -translate-x-1/2',
         portraits: [
             { src: '/landing/login/npc/prog-kirito.webp', alt: 'Senior Programmer Artificer' },
             { src: '/landing/login/npc/prog-eugeo.webp', alt: 'Senior Programmer Architect' },
@@ -120,6 +128,7 @@ export default function Enter() {
     const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
     const [hoveredZone, setHoveredZone] = useState<FocusedZone>(null);
     const [exiting, setExiting] = useState(false);
+    const [zoomOrigin, setZoomOrigin] = useState<string | undefined>(undefined);
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -139,11 +148,12 @@ export default function Enter() {
         setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
     };
 
-    const proceedTo = (url: string) => {
+    const proceedTo = (url: string, origin?: string) => {
+        setZoomOrigin(origin ?? (url === '/register' ? '82% 52%' : '22% 72%'));
         setExiting(true);
         window.setTimeout(() => {
             router.visit(url);
-        }, 180);
+        }, 360);
     };
 
     const isRpg = mode === 'rpg';
@@ -151,9 +161,18 @@ export default function Enter() {
     const activeHighlight = focusedZone ?? hoveredZone;
     const activeNpc = DIVISION_NPCS.find((n) => n.id === focusedZone) ?? null;
 
+    // Illuminate the actual separated PNG silhouette(s) when cursor hovers or focuses!
+    const highlightedLayerKeys: string[] = (() => {
+        if (!activeHighlight) return [];
+        if (activeHighlight === 'register') return ['tavern-keeper', 'bar-counter'];
+        if (activeHighlight === 'login') return ['barrels-backtable'];
+        const npc = DIVISION_NPCS.find((n) => n.id === activeHighlight);
+        return npc ? npc.layerKeys : [];
+    })();
+
     const getSpotlightCoords = (zone: FocusedZone): { x: string; y: string; rx: string; ry: string } | null => {
-        if (zone === 'login') return { x: '19%', y: '78%', rx: '34%', ry: '44%' };
-        if (zone === 'register') return { x: '82%', y: '68%', rx: '36%', ry: '48%' };
+        if (zone === 'login') return { x: '24%', y: '74%', rx: '34%', ry: '44%' };
+        if (zone === 'register') return { x: '82%', y: '62%', rx: '36%', ry: '50%' };
         const npc = DIVISION_NPCS.find((n) => n.id === zone);
         if (npc) {
             return {
@@ -170,8 +189,8 @@ export default function Enter() {
     const spotlightStyle = spot
         ? {
               background: focusedZone
-                  ? `radial-gradient(ellipse ${spot.rx} ${spot.ry} at ${spot.x} ${spot.y}, rgba(255, 206, 128, 0.14) 0%, rgba(14, 8, 5, 0.58) 46%, rgba(8, 4, 3, 0.88) 84%)`
-                  : `radial-gradient(ellipse ${spot.rx} ${spot.ry} at ${spot.x} ${spot.y}, rgba(255, 214, 138, 0.13) 0%, rgba(16, 9, 5, 0.24) 48%, rgba(8, 4, 3, 0.56) 86%)`,
+                  ? `radial-gradient(ellipse ${spot.rx} ${spot.ry} at ${spot.x} ${spot.y}, rgba(255, 206, 128, 0.12) 0%, rgba(14, 8, 5, 0.58) 46%, rgba(8, 4, 3, 0.88) 84%)`
+                  : `radial-gradient(ellipse ${spot.rx} ${spot.ry} at ${spot.x} ${spot.y}, rgba(255, 214, 138, 0.08) 0%, rgba(16, 9, 5, 0.22) 48%, rgba(8, 4, 3, 0.52) 86%)`,
           }
         : undefined;
 
@@ -198,6 +217,8 @@ export default function Enter() {
                 onChangeLang={setLang}
                 onToggleMode={toggleMode}
                 exiting={exiting}
+                highlightedLayerKeys={highlightedLayerKeys}
+                zoomOrigin={zoomOrigin}
                 fullStage
             >
                 <h1 className="sr-only">
@@ -227,7 +248,7 @@ export default function Enter() {
                 />
 
                 {/* =================================================================
-                    INTERACTIVE DIVISION SENIOR NPC BEACONS (Frieren, Gen, Kirito & Eugeo)
+                    INVISIBLE DIEGETIC HITBOXES — DIRECT CHARACTER GLOW ON HOVER (NO DOTS!)
                    ================================================================= */}
                 {DIVISION_NPCS.map((npc) => {
                     const isNpcFocused = focusedZone === npc.id;
@@ -244,51 +265,85 @@ export default function Enter() {
                             onMouseLeave={() =>
                                 setHoveredZone((prev) => (prev === npc.id ? null : prev))
                             }
+                            onFocus={() => {
+                                if (!focusedZone) setHoveredZone(npc.id);
+                            }}
+                            onBlur={() =>
+                                setHoveredZone((prev) => (prev === npc.id ? null : prev))
+                            }
                             onClick={() => setFocusedZone(npc.id)}
                             aria-label={npc.eyebrow[lang][mode]}
-                            className={`fixed ${npc.beaconClass} -translate-x-1/2 -translate-y-1/2 group cursor-pointer transition-all duration-300 focus:outline-none ${
-                                isNpcFocused
-                                    ? 'z-30 scale-110'
-                                    : isOtherFocused
-                                      ? 'z-10 opacity-20 pointer-events-none scale-90'
-                                      : 'z-30'
+                            className={`fixed ${npc.hitboxClass} cursor-pointer focus:outline-none ${
+                                isOtherFocused ? 'pointer-events-none z-10' : 'z-30'
                             }`}
                         >
-                            <span className="relative flex flex-col items-center">
-                                {/* Soft golden beacon diamond */}
-                                <span
-                                    className={`relative flex h-6 w-6 items-center justify-center transition-transform duration-300 ${
-                                        isNpcHovered || isNpcFocused ? 'scale-125' : 'scale-100'
-                                    }`}
-                                >
-                                    <span className="absolute inset-0 rounded-full bg-[#F6D486]/30 blur-[6px] animate-pulse" />
-                                    <span className="relative h-2.5 w-2.5 rotate-45 border border-[#FFF5D6] bg-[#E8B75D] shadow-[0_0_12px_rgba(255,220,130,0.95)]" />
-                                </span>
-
-                                {/* Hover label */}
-                                <span
-                                    className={`pointer-events-none mt-1.5 whitespace-nowrap rounded-[3px] border border-[#D4A15A]/45 bg-[#160D09]/85 px-2.5 py-0.5 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_4px_14px_rgba(0,0,0,0.85)] transition-all duration-200 ${
-                                        isNpcHovered || isNpcFocused
-                                            ? 'opacity-100 translate-y-0'
-                                            : 'opacity-0 -translate-y-1 group-focus-visible:opacity-100'
-                                    }`}
-                                >
-                                    {npc.id === 'npc-dkv'
-                                        ? isRpg
-                                            ? 'DKV · Illusionist'
-                                            : 'Divisi DKV'
-                                        : npc.id === 'npc-dm'
-                                          ? isRpg
-                                              ? 'Digital · Strategist'
-                                              : 'Digital Marketing'
-                                          : isRpg
-                                            ? 'Programmer · Artificer'
-                                            : 'Divisi Programmer'}
-                                </span>
+                            {/* Hover floating RPG caption only — zero permanent dots */}
+                            <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute ${npc.labelPositionClass} whitespace-nowrap font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)] transition-all duration-250 ${
+                                    isNpcHovered
+                                        ? 'opacity-100 translate-y-0'
+                                        : 'opacity-0 translate-y-1'
+                                }`}
+                            >
+                                {npc.id === 'npc-dkv'
+                                    ? isRpg
+                                        ? '✦ DKV · Illusionist ✦'
+                                        : 'Divisi DKV'
+                                    : npc.id === 'npc-dm'
+                                      ? isRpg
+                                          ? '✦ Digital · Strategist ✦'
+                                          : 'Digital Marketing'
+                                      : isRpg
+                                        ? '✦ Programmer · Artificer ✦'
+                                        : 'Divisi Programmer'}
                             </span>
                         </button>
                     );
                 })}
+
+                {/* Direct Hitbox over Tavern Keeper & Bar Counter → glows Tavern Keeper & jumps straight to /register */}
+                <button
+                    type="button"
+                    onMouseEnter={() => {
+                        if (!focusedZone) setHoveredZone('register');
+                    }}
+                    onMouseLeave={() =>
+                        setHoveredZone((prev) => (prev === 'register' ? null : prev))
+                    }
+                    onFocus={() => {
+                        if (!focusedZone) setHoveredZone('register');
+                    }}
+                    onBlur={() =>
+                        setHoveredZone((prev) => (prev === 'register' ? null : prev))
+                    }
+                    onClick={() => proceedTo('/register')}
+                    aria-label={
+                        isEn
+                            ? 'Tavern Keeper — Register with Invite Seal'
+                            : 'Tavern Keeper — Daftar dengan Segel Undangan'
+                    }
+                    className={`fixed left-[73%] top-[34%] w-[24%] h-[42%] cursor-pointer focus:outline-none ${
+                        focusedZone ? 'pointer-events-none z-10' : 'z-30'
+                    }`}
+                >
+                    <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)] transition-all duration-250 ${
+                            isRegisterHovered
+                                ? 'opacity-100 translate-y-0'
+                                : 'opacity-0 translate-y-1'
+                        }`}
+                    >
+                        {isEn
+                            ? isRpg
+                                ? '✦ Tavern Keeper · Register ✦'
+                                : 'Register Account'
+                            : isRpg
+                              ? '✦ Tavern Keeper · Daftar Segel ✦'
+                              : 'Daftar Akun Baru'}
+                    </span>
+                </button>
 
                 {/* =================================================================
                     LEFT DIEGETIC BUTTON — TAVERN SEATING AREA (LOGIN / MASUK)
@@ -364,7 +419,7 @@ export default function Enter() {
                 </div>
 
                 {/* =================================================================
-                    RIGHT DIEGETIC BUTTON — TAVERN BAR COUNTER (REGISTER / DAFTAR)
+                    RIGHT DIEGETIC BUTTON — TAVERN BAR COUNTER (DIRECT TO /register)
                    ================================================================= */}
                 <div
                     onMouseEnter={() => {
@@ -374,15 +429,13 @@ export default function Enter() {
                         setHoveredZone((prev) => (prev === 'register' ? null : prev))
                     }
                     className={`fixed left-[81%] sm:left-[81.5%] top-[85%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                        focusedZone === 'register'
-                            ? 'z-30 scale-105'
-                            : focusedZone !== null
-                              ? 'z-10 opacity-25 pointer-events-none scale-95'
-                              : isRegisterHovered
-                                ? 'z-30 -translate-y-[56%] scale-[1.06]'
-                                : isLoginHovered
-                                  ? 'z-30 opacity-55 scale-[0.97]'
-                                  : 'z-30'
+                        focusedZone !== null
+                            ? 'z-10 opacity-25 pointer-events-none scale-95'
+                            : isRegisterHovered
+                              ? 'z-30 -translate-y-[56%] scale-[1.06]'
+                              : isLoginHovered
+                                ? 'z-30 opacity-55 scale-[0.97]'
+                                : 'z-30'
                     }`}
                 >
                     <div className="relative flex items-center justify-center">
@@ -390,15 +443,14 @@ export default function Enter() {
                         <span
                             aria-hidden="true"
                             className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                                isRegisterHovered || focusedZone === 'register'
+                                isRegisterHovered
                                     ? 'w-[380px] h-[220px] opacity-100'
                                     : 'w-[280px] h-[160px] opacity-65'
                             }`}
                             style={{
-                                background:
-                                    isRegisterHovered || focusedZone === 'register'
-                                        ? 'radial-gradient(closest-side, rgba(255, 224, 150, 0.48) 0%, rgba(212, 152, 68, 0.18) 52%, transparent 100%)'
-                                        : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.26) 0%, transparent 100%)',
+                                background: isRegisterHovered
+                                    ? 'radial-gradient(closest-side, rgba(255, 224, 150, 0.48) 0%, rgba(212, 152, 68, 0.18) 52%, transparent 100%)'
+                                    : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.26) 0%, transparent 100%)',
                                 mixBlendMode: 'screen',
                             }}
                         />
@@ -412,7 +464,7 @@ export default function Enter() {
                             onBlur={() =>
                                 setHoveredZone((prev) => (prev === 'register' ? null : prev))
                             }
-                            onClick={() => setFocusedZone('register')}
+                            onClick={() => proceedTo('/register')}
                         >
                             {isEn ? 'Register' : isRpg ? 'Daftar' : 'Register'}
                         </WoodButton>
@@ -429,10 +481,10 @@ export default function Enter() {
                             <span className="whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
                                 {isEn
                                     ? isRpg
-                                        ? 'Tavern Keeper · Invite Seal'
+                                        ? 'Approach Tavern Keeper'
                                         : 'Create New Account'
                                     : isRpg
-                                      ? 'Meja Bar · Segel Undangan'
+                                      ? 'Hampiri Meja Bar Daftar'
                                       : 'Daftar Akun Baru'}
                             </span>
                             <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0] shadow-[0_0_8px_rgba(255,224,140,0.9)] mt-1" />
@@ -441,52 +493,32 @@ export default function Enter() {
                 </div>
 
                 {/* =================================================================
-                    SPOTLIGHT EXPLANATION CALLOUT — LOGIN / REGISTER
+                    SPOTLIGHT EXPLANATION CALLOUT — LOGIN
                    ================================================================= */}
-                {(focusedZone === 'login' || focusedZone === 'register') && (
+                {focusedZone === 'login' && (
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className={`fixed z-40 top-1/2 -translate-y-1/2 max-w-[390px] px-5 sm:px-0 desk-paper-enter ${
-                            focusedZone === 'login'
-                                ? 'left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-[10%] text-center md:text-left'
-                                : 'left-1/2 -translate-x-1/2 md:translate-x-0 md:left-[10%] text-center md:text-left'
-                        }`}
+                        className="fixed z-40 top-1/2 -translate-y-1/2 max-w-[390px] px-5 sm:px-0 desk-paper-enter left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-[10%] text-center md:text-left"
                     >
                         <p className="font-cinzel text-[11px] font-bold uppercase tracking-[0.22em] text-[#D9A85A] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                            {focusedZone === 'login'
-                                ? isEn
-                                    ? isRpg
-                                        ? 'Tavern Member Table'
-                                        : 'Registered User Access'
-                                    : isRpg
-                                      ? 'Meja Penghuni Tavern'
-                                      : 'Akses Pengguna Terdaftar'
-                                : isEn
-                                  ? isRpg
-                                      ? 'Tavern Keeper · Bar Counter'
-                                      : 'New Account Registration'
-                                  : isRpg
-                                    ? 'Meja Bar · Tavern Keeper'
-                                    : 'Pendaftaran Pengguna Baru'}
+                            {isEn
+                                ? isRpg
+                                    ? 'Tavern Member Table'
+                                    : 'Registered User Access'
+                                : isRpg
+                                  ? 'Meja Penghuni Tavern'
+                                  : 'Akses Pengguna Terdaftar'}
                         </p>
 
                         <h2 className="mt-2 font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.1em] text-[#FFF8F1] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-                            {focusedZone === 'login'
-                                ? isEn
-                                    ? isRpg
-                                        ? 'Return to Adventure'
-                                        : 'Sign In to Account'
-                                    : isRpg
-                                      ? 'Kembali ke Petualangan'
-                                      : 'Masuk ke Akun'
-                                : isEn
-                                  ? isRpg
-                                      ? 'Claim Your First Card'
-                                      : 'Register with Token'
-                                  : isRpg
-                                    ? 'Lantik Kartu Pertamamu'
-                                    : 'Daftar dengan Token'}
+                            {isEn
+                                ? isRpg
+                                    ? 'Return to Adventure'
+                                    : 'Sign In to Account'
+                                : isRpg
+                                  ? 'Kembali ke Petualangan'
+                                  : 'Masuk ke Akun'}
                         </h2>
 
                         <div className="my-3.5 flex items-center justify-center md:justify-start gap-3">
@@ -496,47 +528,29 @@ export default function Enter() {
                         </div>
 
                         <p className="font-sans text-sm leading-relaxed text-[#F5EFE6]/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                            {focusedZone === 'login'
-                                ? isEn
-                                    ? isRpg
-                                        ? 'Take your seat again. Use your verified email and password to continue your Quests, monitor your Guild, or manage CyberTavern.'
-                                        : 'Sign in with your registered email and password to open your role-based dashboard.'
-                                    : isRpg
-                                      ? 'Duduk kembali di mejamu. Gunakan email dan kata sandi yang telah disahkan untuk melanjutkan Quest, memantau Guild, atau mengelola CyberTavern.'
-                                      : 'Masuk menggunakan email dan kata sandi akun yang sudah terdaftar untuk membuka dashboard sesuai peranmu.'
-                                : isEn
-                                  ? isRpg
-                                      ? 'Step up to the Tavern Keeper with your Invite Seal Code (CTV-XXXX-XXXX) from your Guild Leader or Game Master to register as a new member.'
-                                      : 'Prepare the Invite Token Code from your supervisor to create a new account automatically linked to your school and internship period.'
-                                  : isRpg
-                                    ? 'Hampiri Tavern Keeper di meja bar dengan membawa Kode Segel Undangan (CTV-XXXX-XXXX) dari Guild Leader atau Game Master untuk melantik akunmu.'
-                                    : 'Siapkan Kode Token Undangan dari pembina untuk membuat akun baru yang langsung terhubung ke sekolah dan periode PKL-mu.'}
+                            {isEn
+                                ? isRpg
+                                    ? 'Take your seat again. Use your verified email and password to continue your Quests, monitor your Guild, or manage CyberTavern.'
+                                    : 'Sign in with your registered email and password to open your role-based dashboard.'
+                                : isRpg
+                                  ? 'Duduk kembali di mejamu. Gunakan email dan kata sandi yang telah disahkan untuk melanjutkan Quest, memantau Guild, atau mengelola CyberTavern.'
+                                  : 'Masuk menggunakan email dan kata sandi akun yang sudah terdaftar untuk membuka dashboard sesuai peranmu.'}
                         </p>
 
                         <div className="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
                             <WoodButton
                                 variant="secondary"
-                                onClick={() =>
-                                    proceedTo(focusedZone === 'login' ? '/login' : '/register')
-                                }
+                                onClick={() => proceedTo('/login')}
                             >
                                 <span className="inline-flex items-center gap-1.5">
                                     <span>
-                                        {focusedZone === 'login'
-                                            ? isEn
-                                                ? isRpg
-                                                    ? 'Continue to Enter'
-                                                    : 'Go to Login'
-                                                : isRpg
-                                                  ? 'Lanjut Masuk'
-                                                  : 'Ke Halaman Login'
-                                            : isEn
-                                              ? isRpg
-                                                  ? 'Continue to Register'
-                                                  : 'Go to Register'
-                                              : isRpg
-                                                ? 'Lanjut Daftar'
-                                                : 'Ke Halaman Daftar'}
+                                        {isEn
+                                            ? isRpg
+                                                ? 'Continue to Enter'
+                                                : 'Go to Login'
+                                            : isRpg
+                                              ? 'Lanjut Masuk'
+                                              : 'Ke Halaman Login'}
                                     </span>
                                     <ArrowRight className="h-3.5 w-3.5" />
                                 </span>

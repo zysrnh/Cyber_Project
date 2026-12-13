@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, ShieldAlert, UserPlus } from 'lucide-react';
+import {
+    CheckCircle2,
+    Eye,
+    EyeOff,
+    KeyRound,
+    Loader2,
+    ShieldAlert,
+    UserPlus,
+} from 'lucide-react';
+import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 
@@ -88,11 +97,18 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                 setTokenCheckError(null);
             } else {
                 setTokenPreview(null);
-                setTokenCheckError(payload.message ?? 'Kode segel tidak valid.');
+                setTokenCheckError(
+                    payload.message ??
+                        (lang === 'en' ? 'Invalid invite seal code.' : 'Kode segel tidak valid.'),
+                );
             }
         } catch {
             setTokenPreview(null);
-            setTokenCheckError('Gagal memeriksa kode segel. Coba lagi.');
+            setTokenCheckError(
+                lang === 'en'
+                    ? 'Failed to verify invite code. Please try again.'
+                    : 'Gagal memeriksa kode segel. Coba lagi.',
+            );
         } finally {
             setCheckingToken(false);
         }
@@ -119,6 +135,9 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
     const isRpg = mode === 'rpg';
     const isEn = lang === 'en';
 
+    const inputClass =
+        'w-full h-10 bg-transparent border-b-2 border-[#6B3E21]/55 font-sans text-[14px] font-medium text-[#1C0E07] placeholder:text-[#6B4326]/65 transition-colors focus:outline-none focus:border-[#8B2C16]';
+
     return (
         <>
             <Head
@@ -139,327 +158,403 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                 onChangeLang={setLang}
                 onToggleMode={toggleMode}
                 exiting={exiting}
+                backgroundSrc="/landing/login/register-bar-bg.webp"
+                fullStage
             >
-                <section
-                    aria-label="Formulir Pendaftaran CyberTavern"
-                    className={`w-full max-w-[440px] p-7 sm:p-8 rounded-[8px] border border-white/[0.14] shadow-[0_20px_50px_rgba(27,20,48,0.38)] backdrop-blur-[8px] ${
-                        shake ? 'scene-card-shake' : 'scene-card-enter'
-                    }`}
-                    style={{ backgroundColor: 'rgba(27, 20, 48, 0.84)' }}
-                >
-                    {/* Header */}
-                    <header className="text-center space-y-2.5 mb-6">
-                        <div className="relative inline-flex items-center justify-center px-4 py-1">
-                            <svg
-                                viewBox="0 0 280 70"
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 w-full h-full -rotate-6 opacity-50"
-                            >
-                                <polygon
-                                    points="10,8 272,4 276,62 6,66"
-                                    fill="var(--l-stamp)"
-                                />
-                            </svg>
-                            <h1
-                                className="relative font-cinzel font-bold uppercase text-white tracking-[0.12em] text-[26px] leading-none"
-                                style={{ textShadow: '0 4px 18px rgba(27, 20, 48, 0.45)' }}
-                            >
-                                {isEn
-                                    ? isRpg
-                                        ? 'Registration Seal'
-                                        : 'Create Account'
-                                    : isRpg
-                                      ? 'Segel Pendaftaran'
-                                      : 'Daftar Akun'}
-                            </h1>
-                        </div>
+                <div className="min-h-screen w-full flex items-end md:items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[6%] pt-[84px] pb-6">
+                    {/* Aged Worn Parchment Sheet Container */}
+                    <section
+                        aria-label={
+                            isEn
+                                ? 'CyberTavern Registration Form'
+                                : 'Formulir Pendaftaran CyberTavern'
+                        }
+                        className={`relative w-full max-w-[740px] ${
+                            shake ? 'scene-card-shake' : 'desk-paper-enter'
+                        }`}
+                    >
+                        {/* Transparent Aged Parchment Background */}
+                        <img
+                            src="/landing/login/register-parchment.webp"
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill drop-shadow-[0_26px_54px_rgba(8,4,2,0.82)]"
+                        />
 
-                        <div className="flex items-center justify-center gap-3 w-full" role="separator">
-                            <span className="h-px flex-1 bg-white/35" />
-                            <span
-                                className="h-2 w-2 rotate-45 border border-white/50 bg-[var(--l-night)] shrink-0"
-                                aria-hidden="true"
-                            />
-                            <span className="h-px flex-1 bg-white/35" />
-                        </div>
+                        {/* Manuscript Content Layer */}
+                        <div className="manuscript-ink relative z-10 px-8 sm:px-14 md:px-16 py-9 sm:py-11">
+                            {/* Header */}
+                            <header className="text-center mb-5">
+                                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A3415]">
+                                    {isEn
+                                        ? isRpg
+                                            ? 'Tavern Keeper Bar · New Adventurer Charter'
+                                            : 'CyberTavern Registration'
+                                        : isRpg
+                                          ? 'Meja Bar Tavern Keeper · Piagam Penghuni Baru'
+                                          : 'Pendaftaran Akun CyberTavern'}
+                                </p>
 
-                        <p className="font-sans text-[12.5px] text-[var(--l-text-dim)]">
-                            {isEn
-                                ? isRpg
-                                    ? 'Enter the Invite Seal Code from your Guild Leader or Game Master to inaugurate your account.'
-                                    : 'Use the registration invite code provided by your supervisor to create an account.'
-                                : isRpg
-                                  ? 'Masukkan Kode Segel Undangan dari Guild Leader atau Game Master untuk melantik akunmu.'
-                                  : 'Gunakan kode undangan pendaftaran yang diberikan oleh pembina untuk membuat akun.'}
-                        </p>
-                    </header>
+                                <h1 className="mt-1 font-cinzel text-2xl sm:text-[28px] font-bold uppercase tracking-[0.1em] text-[#241108]">
+                                    {isEn
+                                        ? isRpg
+                                            ? 'Registration Seal'
+                                            : 'Create Account'
+                                        : isRpg
+                                          ? 'Segel Pendaftaran'
+                                          : 'Daftar Akun'}
+                                </h1>
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        {/* Invite Token Code Field with Live Check */}
-                        <div className="scene-stagger space-y-1.5" style={{ animationDelay: '60ms' }}>
-                            <label
-                                htmlFor="reg-code"
-                                className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
-                            >
-                                {isEn
-                                    ? isRpg
-                                        ? 'Invite Seal Code'
-                                        : 'Invite Token Code'
-                                    : isRpg
-                                      ? 'Kode Segel Undangan'
-                                      : 'Kode Token Undangan'}
-                            </label>
-                            <div className="flex gap-2">
-                                <div className="relative flex-1">
-                                    <KeyRound className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/45" />
-                                    <input
-                                        id="reg-code"
-                                        name="invite_code"
-                                        type="text"
-                                        required
-                                        autoFocus
-                                        value={data.invite_code}
-                                        onChange={(e) => {
-                                            setData('invite_code', e.target.value.toUpperCase());
-                                            setTokenPreview(null);
-                                            setTokenCheckError(null);
-                                        }}
-                                        onBlur={() => verifyTokenCode(data.invite_code)}
-                                        placeholder="CTV-XXXX-XXXX"
-                                        className={`scene-input w-full h-11 pl-9 pr-3 rounded-[4px] bg-white/[0.06] font-cinzel text-[13px] tracking-[0.12em] uppercase text-white placeholder:text-white/35 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] focus:ring-2 focus:ring-[rgba(164,85,123,0.35)] ${
-                                            errors.invite_code || tokenCheckError
-                                                ? 'border-[var(--l-stamp)]'
-                                                : tokenPreview
-                                                  ? 'border-emerald-400/70'
-                                                  : 'border-white/[0.18]'
-                                        }`}
-                                    />
-                                </div>
-                                <button
-                                    type="button"
-                                    disabled={checkingToken || !data.invite_code.trim()}
-                                    onClick={() => verifyTokenCode(data.invite_code)}
-                                    className="h-11 px-3.5 rounded-[4px] border border-[#D4A15A]/55 bg-[#2A1911]/85 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] hover:bg-[#3A2217] disabled:opacity-50 cursor-pointer shrink-0 transition-colors"
+                                <div
+                                    className="mt-2.5 flex items-center justify-center gap-3"
+                                    role="separator"
                                 >
-                                    {checkingToken ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                    ) : isEn ? (
-                                        'Check'
-                                    ) : (
-                                        'Cek'
-                                    )}
-                                </button>
-                            </div>
+                                    <span className="h-[1px] w-20 bg-[#6B3E21]/45" />
+                                    <span
+                                        className="h-2 w-2 rotate-45 bg-[#8B2C16]"
+                                        aria-hidden="true"
+                                    />
+                                    <span className="h-[1px] w-20 bg-[#6B3E21]/45" />
+                                </div>
 
-                            {tokenPreview && (
-                                <div className="flex items-start gap-2 rounded-[4px] border border-emerald-400/40 bg-emerald-950/55 px-3 py-2 text-[11.5px] text-emerald-100">
-                                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                                    <div className="leading-snug">
-                                        <p className="font-semibold">
-                                            Segel Sah ·{' '}
-                                            {isRpg ? tokenPreview.roleRpg : tokenPreview.roleNormal}
-                                        </p>
-                                        <p className="text-emerald-200/80 text-[11px]">
-                                            {tokenPreview.guildName
-                                                ? `${tokenPreview.guildName}${tokenPreview.periodName ? ` · ${tokenPreview.periodName}` : ''}`
-                                                : tokenPreview.label}{' '}
-                                            · Sisa kuota {tokenPreview.remainingUses}
-                                        </p>
+                                <p className="mt-2 font-sans text-[12.5px] font-medium text-[#3F2312]/90 max-w-lg mx-auto">
+                                    {isEn
+                                        ? isRpg
+                                            ? 'Present your Invite Seal Code from your Guild Leader or Game Master to inscribe your name.'
+                                            : 'Use the registration invite code provided by your supervisor to create your account.'
+                                        : isRpg
+                                          ? 'Tunjukkan Kode Segel Undangan dari Guild Leader atau Game Master untuk melantik namamu di Tavern.'
+                                          : 'Gunakan kode token undangan dari pembina untuk membuat akun baru.'}
+                                </p>
+                            </header>
+
+                            <form onSubmit={handleSubmit}>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                                    {/* LEFT COLUMN: Invite Seal, Name, Email */}
+                                    <div className="space-y-4">
+                                        {/* Invite Token Code Field with Live Check */}
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="reg-code"
+                                                className="block font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#4A2510]"
+                                            >
+                                                {isEn
+                                                    ? isRpg
+                                                        ? 'Invite Seal Code'
+                                                        : 'Invite Token Code'
+                                                    : isRpg
+                                                      ? 'Kode Segel Undangan'
+                                                      : 'Kode Token Undangan'}
+                                            </label>
+                                            <div className="flex items-end gap-2">
+                                                <div className="relative flex-1">
+                                                    <KeyRound className="pointer-events-none absolute left-0.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7A3415]/80" />
+                                                    <input
+                                                        id="reg-code"
+                                                        name="invite_code"
+                                                        type="text"
+                                                        required
+                                                        autoFocus
+                                                        value={data.invite_code}
+                                                        onChange={(e) => {
+                                                            setData(
+                                                                'invite_code',
+                                                                e.target.value.toUpperCase(),
+                                                            );
+                                                            setTokenPreview(null);
+                                                            setTokenCheckError(null);
+                                                        }}
+                                                        onBlur={() =>
+                                                            verifyTokenCode(data.invite_code)
+                                                        }
+                                                        placeholder="CTV-XXXX-XXXX"
+                                                        className={`${inputClass} pl-6 font-cinzel text-[13px] font-bold tracking-[0.12em] uppercase ${
+                                                            errors.invite_code || tokenCheckError
+                                                                ? 'border-[#A61E1E]'
+                                                                : tokenPreview
+                                                                  ? 'border-[#1E6B3A]'
+                                                                  : ''
+                                                        }`}
+                                                    />
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    disabled={
+                                                        checkingToken || !data.invite_code.trim()
+                                                    }
+                                                    onClick={() =>
+                                                        verifyTokenCode(data.invite_code)
+                                                    }
+                                                    className="h-9 px-3 rounded-[3px] border border-[#5A2D14] bg-[#7A2A14] font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFF3DC] hover:bg-[#8F3319] disabled:opacity-50 cursor-pointer shrink-0 transition-colors"
+                                                >
+                                                    {checkingToken ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                    ) : isEn ? (
+                                                        'Check'
+                                                    ) : (
+                                                        'Cek'
+                                                    )}
+                                                </button>
+                                            </div>
+
+                                            {tokenPreview && (
+                                                <div className="mt-1.5 flex items-start gap-2 rounded-[3px] border border-[#1E6B3A]/55 bg-[#1E6B3A]/12 px-2.5 py-1.5 text-[11.5px] text-[#144726]">
+                                                    <CheckCircle2 className="h-4 w-4 text-[#1E6B3A] shrink-0 mt-0.5" />
+                                                    <div className="leading-snug">
+                                                        <p className="font-bold">
+                                                            {isEn ? 'Valid Seal' : 'Segel Sah'} ·{' '}
+                                                            {isRpg
+                                                                ? tokenPreview.roleRpg
+                                                                : tokenPreview.roleNormal}
+                                                        </p>
+                                                        <p className="text-[11px] font-medium">
+                                                            {tokenPreview.guildName
+                                                                ? `${tokenPreview.guildName}${tokenPreview.periodName ? ` · ${tokenPreview.periodName}` : ''}`
+                                                                : tokenPreview.label}{' '}
+                                                            · {isEn ? 'Quota' : 'Sisa'}{' '}
+                                                            {tokenPreview.remainingUses}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {(errors.invite_code || tokenCheckError) && (
+                                                <p
+                                                    className="mt-1 flex items-center gap-1.5 font-sans text-[11.5px] font-semibold text-[#9E1B1B]"
+                                                    role="alert"
+                                                >
+                                                    <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                                                    <span>
+                                                        {errors.invite_code ?? tokenCheckError}
+                                                    </span>
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Full Name */}
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="reg-name"
+                                                className="block font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#4A2510]"
+                                            >
+                                                {isEn
+                                                    ? isRpg
+                                                        ? 'Adventurer Name'
+                                                        : 'Full Name'
+                                                    : isRpg
+                                                      ? 'Nama Pengelana'
+                                                      : 'Nama Lengkap'}
+                                            </label>
+                                            <input
+                                                id="reg-name"
+                                                name="name"
+                                                type="text"
+                                                autoComplete="name"
+                                                required
+                                                value={data.name}
+                                                onChange={(e) => setData('name', e.target.value)}
+                                                placeholder={
+                                                    isEn ? 'Your full name' : 'Nama lengkap kamu'
+                                                }
+                                                className={`${inputClass} ${
+                                                    errors.name ? 'border-[#A61E1E]' : ''
+                                                }`}
+                                            />
+                                            {errors.name && (
+                                                <p
+                                                    className="font-sans text-[11.5px] font-semibold text-[#9E1B1B]"
+                                                    role="alert"
+                                                >
+                                                    {errors.name}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Email */}
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="reg-email"
+                                                className="block font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#4A2510]"
+                                            >
+                                                {isEn ? 'Email Address' : 'Alamat Email'}
+                                            </label>
+                                            <input
+                                                id="reg-email"
+                                                name="email"
+                                                type="email"
+                                                autoComplete="email"
+                                                required
+                                                value={data.email}
+                                                onChange={(e) => setData('email', e.target.value)}
+                                                placeholder="nama@email.com"
+                                                className={`${inputClass} ${
+                                                    errors.email ? 'border-[#A61E1E]' : ''
+                                                }`}
+                                            />
+                                            {errors.email && (
+                                                <p
+                                                    className="font-sans text-[11.5px] font-semibold text-[#9E1B1B]"
+                                                    role="alert"
+                                                >
+                                                    {errors.email}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* RIGHT COLUMN: Password, Confirm Password, Submit */}
+                                    <div className="flex flex-col justify-between space-y-4">
+                                        <div className="space-y-4">
+                                            {/* Password */}
+                                            <div className="space-y-1">
+                                                <label
+                                                    htmlFor="reg-password"
+                                                    className="block font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#4A2510]"
+                                                >
+                                                    {isEn ? 'Password' : 'Kata Sandi'}
+                                                </label>
+                                                <div className="relative">
+                                                    <input
+                                                        id="reg-password"
+                                                        name="password"
+                                                        type={showPassword ? 'text' : 'password'}
+                                                        autoComplete="new-password"
+                                                        minLength={6}
+                                                        required
+                                                        value={data.password}
+                                                        onChange={(e) =>
+                                                            setData('password', e.target.value)
+                                                        }
+                                                        placeholder={
+                                                            isEn
+                                                                ? 'Min. 6 characters'
+                                                                : 'Min. 6 karakter'
+                                                        }
+                                                        className={`${inputClass} pr-8 ${
+                                                            errors.password
+                                                                ? 'border-[#A61E1E]'
+                                                                : ''
+                                                        }`}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setShowPassword((prev) => !prev)
+                                                        }
+                                                        aria-label={
+                                                            showPassword
+                                                                ? 'Sembunyikan kata sandi'
+                                                                : 'Tampilkan kata sandi'
+                                                        }
+                                                        className="absolute right-1 top-1/2 -translate-y-1/2 text-[#5A3219]/75 hover:text-[#241108] cursor-pointer"
+                                                    >
+                                                        {showPassword ? (
+                                                            <EyeOff className="h-4 w-4" />
+                                                        ) : (
+                                                            <Eye className="h-4 w-4" />
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {/* Confirm Password */}
+                                            <div className="space-y-1">
+                                                <label
+                                                    htmlFor="reg-password-confirm"
+                                                    className="block font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#4A2510]"
+                                                >
+                                                    {isEn ? 'Confirm Password' : 'Ulangi Sandi'}
+                                                </label>
+                                                <input
+                                                    id="reg-password-confirm"
+                                                    name="password_confirmation"
+                                                    type={showPassword ? 'text' : 'password'}
+                                                    autoComplete="new-password"
+                                                    minLength={6}
+                                                    required
+                                                    value={data.password_confirmation}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            'password_confirmation',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder={
+                                                        isEn ? 'Repeat password' : 'Ulangi sandi'
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </div>
+
+                                            {errors.password && (
+                                                <p
+                                                    className="font-sans text-[11.5px] font-semibold text-[#9E1B1B]"
+                                                    role="alert"
+                                                >
+                                                    {errors.password}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Submit WoodButton + Login Link */}
+                                        <div className="pt-2 flex flex-col items-center gap-2.5">
+                                            <WoodButton
+                                                variant="secondary"
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    {processing ? (
+                                                        <>
+                                                            <Loader2
+                                                                className="h-3.5 w-3.5 animate-spin"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span>
+                                                                {isEn
+                                                                    ? 'Registering...'
+                                                                    : 'Mendaftarkan...'}
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <UserPlus
+                                                                className="h-3.5 w-3.5"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span>
+                                                                {isEn
+                                                                    ? isRpg
+                                                                        ? 'Confirm Seal'
+                                                                        : 'Register Now'
+                                                                    : isRpg
+                                                                      ? 'Sahkan Segel'
+                                                                      : 'Daftar Sekarang'}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </span>
+                                            </WoodButton>
+
+                                            <p className="text-center font-sans text-[12px] font-medium text-[#3F2312]">
+                                                {isEn
+                                                    ? 'Already have an account?'
+                                                    : 'Sudah punya akun?'}{' '}
+                                                <Link
+                                                    href="/login"
+                                                    className="font-bold text-[#7A2A14] underline-offset-2 hover:underline"
+                                                >
+                                                    {isEn ? 'Enter the Tavern' : 'Masuk ke Tavern'}
+                                                </Link>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            )}
-
-                            {(errors.invite_code || tokenCheckError) && (
-                                <p
-                                    className="flex items-center gap-1.5 font-sans text-[12px] text-[#F2B5B0]"
-                                    role="alert"
-                                >
-                                    <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                                    <span>{errors.invite_code ?? tokenCheckError}</span>
-                                </p>
-                            )}
+                            </form>
                         </div>
-
-                        {/* Full Name */}
-                        <div className="scene-stagger space-y-1.5" style={{ animationDelay: '110ms' }}>
-                            <label
-                                htmlFor="reg-name"
-                                className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
-                            >
-                                {isEn
-                                    ? isRpg
-                                        ? 'Adventurer Name'
-                                        : 'Full Name'
-                                    : isRpg
-                                      ? 'Nama Pengelana'
-                                      : 'Nama Lengkap'}
-                            </label>
-                            <input
-                                id="reg-name"
-                                name="name"
-                                type="text"
-                                autoComplete="name"
-                                required
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                placeholder={isEn ? 'Your full name' : 'Nama lengkap kamu'}
-                                className={`scene-input w-full h-11 px-3.5 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] focus:ring-2 focus:ring-[rgba(164,85,123,0.35)] ${
-                                    errors.name ? 'border-[var(--l-stamp)]' : 'border-white/[0.18]'
-                                }`}
-                            />
-                            {errors.name && (
-                                <p className="font-sans text-[12px] text-[#F2B5B0]" role="alert">
-                                    {errors.name}
-                                </p>
-                            )}
-                        </div>
-
-                        {/* Email */}
-                        <div className="scene-stagger space-y-1.5" style={{ animationDelay: '160ms' }}>
-                            <label
-                                htmlFor="reg-email"
-                                className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
-                            >
-                                {isEn ? 'Email Address' : 'Alamat Email'}
-                            </label>
-                            <input
-                                id="reg-email"
-                                name="email"
-                                type="email"
-                                autoComplete="email"
-                                required
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                placeholder="nama@email.com"
-                                className={`scene-input w-full h-11 px-3.5 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] focus:ring-2 focus:ring-[rgba(164,85,123,0.35)] ${
-                                    errors.email ? 'border-[var(--l-stamp)]' : 'border-white/[0.18]'
-                                }`}
-                            />
-                            {errors.email && (
-                                <p className="font-sans text-[12px] text-[#F2B5B0]" role="alert">
-                                    {errors.email}
-                                </p>
-                            )}
-                        </div>
-
-                        {/* Password & Confirm */}
-                        <div
-                            className="scene-stagger grid grid-cols-1 sm:grid-cols-2 gap-3"
-                            style={{ animationDelay: '210ms' }}
-                        >
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor="reg-password"
-                                    className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
-                                >
-                                    {isEn ? 'Password' : 'Kata Sandi'}
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        id="reg-password"
-                                        name="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        autoComplete="new-password"
-                                        minLength={6}
-                                        required
-                                        value={data.password}
-                                        onChange={(e) => setData('password', e.target.value)}
-                                        placeholder={isEn ? 'Min. 6 characters' : 'Min. 6 karakter'}
-                                        className={`scene-input w-full h-11 pl-3.5 pr-9 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)] ${
-                                            errors.password
-                                                ? 'border-[var(--l-stamp)]'
-                                                : 'border-white/[0.18]'
-                                        }`}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword((prev) => !prev)}
-                                        aria-label={
-                                            showPassword
-                                                ? 'Sembunyikan kata sandi'
-                                                : 'Tampilkan kata sandi'
-                                        }
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/55 hover:text-white cursor-pointer"
-                                    >
-                                        {showPassword ? (
-                                            <EyeOff className="h-4 w-4" />
-                                        ) : (
-                                            <Eye className="h-4 w-4" />
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor="reg-password-confirm"
-                                    className="block font-sans text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--l-text-dim)]"
-                                >
-                                    {isEn ? 'Confirm Password' : 'Ulangi Sandi'}
-                                </label>
-                                <input
-                                    id="reg-password-confirm"
-                                    name="password_confirmation"
-                                    type={showPassword ? 'text' : 'password'}
-                                    autoComplete="new-password"
-                                    minLength={6}
-                                    required
-                                    value={data.password_confirmation}
-                                    onChange={(e) =>
-                                        setData('password_confirmation', e.target.value)
-                                    }
-                                    placeholder={isEn ? 'Repeat password' : 'Ulangi sandi'}
-                                    className="scene-input w-full h-11 px-3.5 rounded-[4px] bg-white/[0.06] font-sans text-[14px] text-white placeholder:text-white/40 border border-white/[0.18] transition-colors focus:outline-none focus:border-[var(--l-magenta-hover)]"
-                                />
-                            </div>
-                        </div>
-
-                        {errors.password && (
-                            <p className="font-sans text-[12px] text-[#F2B5B0]" role="alert">
-                                {errors.password}
-                            </p>
-                        )}
-
-                        {/* Submit */}
-                        <div className="scene-stagger pt-1" style={{ animationDelay: '260ms' }}>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="w-full h-12 rounded-[8px] bg-white text-[var(--l-night)] font-sans text-[12px] font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(27,20,48,0.28)] transition-all duration-150 hover:bg-[#F2F6F8] hover:-translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                                {processing ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                                        <span>{isEn ? 'Registering...' : 'Mendaftarkan...'}</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <UserPlus className="h-4 w-4" aria-hidden="true" />
-                                        <span>
-                                            {isEn
-                                                ? isRpg
-                                                    ? 'Confirm Registration'
-                                                    : 'Register Now'
-                                                : isRpg
-                                                  ? 'Sahkan Pendaftaran'
-                                                  : 'Daftar Sekarang'}
-                                        </span>
-                                    </>
-                                )}
-                            </button>
-                        </div>
-
-                        <p className="pt-1 text-center font-sans text-[12px] text-[var(--l-text-dim)]">
-                            {isEn ? 'Already have an account?' : 'Sudah punya akun?'}{' '}
-                            <Link
-                                href="/login"
-                                className="font-semibold text-[#F6E3B0] hover:underline"
-                            >
-                                {isEn ? 'Enter the Tavern' : 'Masuk ke Tavern'}
-                            </Link>
-                        </p>
-                    </form>
-                </section>
+                    </section>
+                </div>
             </SceneLayout>
         </>
     );

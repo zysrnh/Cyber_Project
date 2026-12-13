@@ -14,8 +14,14 @@ export interface SceneLayoutProps {
     onChangeLang?: (lang: LandingLang) => void;
     onToggleMode: () => void;
     exiting?: boolean;
-    /** When true (used by /enter), main fills the full interactive parallax stage without a right-aligned card container */
+    /** When true (used by /enter & custom full-stage scenes), main fills the full interactive stage */
     fullStage?: boolean;
+    /** Optional dedicated single-scene background image (e.g. Tavern Keeper bar close-up on /register) */
+    backgroundSrc?: string;
+    /** Optional parallax layer keys to illuminate with a diegetic golden outline glow on hover/focus */
+    highlightedLayerKeys?: string[];
+    /** Optional CSS transform-origin (e.g. '82% 52%') to zoom the camera toward when exiting */
+    zoomOrigin?: string;
     children: React.ReactNode;
 }
 
@@ -84,15 +90,34 @@ export function SceneLayout({
     onToggleMode,
     exiting = false,
     fullStage = false,
+    backgroundSrc,
+    highlightedLayerKeys = [],
+    zoomOrigin,
     children,
 }: SceneLayoutProps) {
     const { url } = usePage();
     const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
+    const singleBgRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (window.matchMedia('(hover: none)').matches) return;
+
+        if (backgroundSrc) {
+            const el = singleBgRef.current;
+            if (!el) return;
+            const xTo = gsap.quickTo(el, 'x', { duration: 0.85, ease: 'power3.out' });
+            const yTo = gsap.quickTo(el, 'y', { duration: 0.85, ease: 'power3.out' });
+            const onMouseMove = (event: MouseEvent) => {
+                const normX = event.clientX / window.innerWidth - 0.5;
+                const normY = event.clientY / window.innerHeight - 0.5;
+                xTo(normX * 14);
+                yTo(normY * 7);
+            };
+            window.addEventListener('mousemove', onMouseMove, { passive: true });
+            return () => window.removeEventListener('mousemove', onMouseMove);
+        }
 
         const setters = INTAVERN_PARALLAX_LAYERS.map((layer, index) => {
             const el = layerRefs.current[index];
@@ -120,7 +145,7 @@ export function SceneLayout({
 
         window.addEventListener('mousemove', onMouseMove, { passive: true });
         return () => window.removeEventListener('mousemove', onMouseMove);
-    }, []);
+    }, [backgroundSrc]);
 
     const isLogin = url.startsWith('/login');
     const isRegister = url.startsWith('/register');
@@ -159,25 +184,25 @@ export function SceneLayout({
 
     return (
         <div
-            className={`landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b] transition-opacity duration-[250ms] ${
+            className={`landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b] transition-opacity duration-[380ms] ${
                 exiting ? 'opacity-0' : 'scene-fade-in'
             }`}
         >
-            {/* 11-Layer Tavern Interior Mouse Parallax Stage (1.06x overscan so edges never expose) */}
+            {/* Tavern Interior Parallax Stage OR Dedicated Scene Background */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden"
+                className={`pointer-events-none select-none fixed inset-0 z-0 overflow-hidden transition-transform duration-[450ms] ease-in-out ${
+                    exiting && zoomOrigin ? 'scale-[1.24]' : 'scale-100'
+                }`}
+                style={zoomOrigin ? { transformOrigin: zoomOrigin } : undefined}
             >
-                {INTAVERN_PARALLAX_LAYERS.map((layer, index) => (
+                {backgroundSrc ? (
                     <div
-                        key={layer.key}
-                        ref={(el) => {
-                            layerRefs.current[index] = el;
-                        }}
-                        className={`absolute inset-0 scale-[1.06] will-change-transform ${layer.zClass}`}
+                        ref={singleBgRef}
+                        className="absolute inset-0 scale-[1.05] will-change-transform"
                     >
                         <img
-                            src={layer.src}
+                            src={backgroundSrc}
                             alt=""
                             loading="eager"
                             decoding="sync"
@@ -185,7 +210,34 @@ export function SceneLayout({
                             className="block h-full w-full object-cover object-center"
                         />
                     </div>
-                ))}
+                ) : (
+                    INTAVERN_PARALLAX_LAYERS.map((layer, index) => {
+                        const isHighlighted = highlightedLayerKeys.includes(layer.key);
+                        return (
+                            <div
+                                key={layer.key}
+                                ref={(el) => {
+                                    layerRefs.current[index] = el;
+                                }}
+                                className={`absolute inset-0 scale-[1.06] will-change-transform ${layer.zClass}`}
+                            >
+                                <img
+                                    src={layer.src}
+                                    alt=""
+                                    loading="eager"
+                                    decoding="sync"
+                                    draggable={false}
+                                    className="block h-full w-full object-cover object-center transition-[filter] duration-300"
+                                    style={{
+                                        filter: isHighlighted
+                                            ? 'drop-shadow(0 0 12px rgba(255, 226, 140, 0.92)) drop-shadow(0 0 28px rgba(235, 162, 62, 0.52)) brightness(1.13) saturate(1.08)'
+                                            : undefined,
+                                    }}
+                                />
+                            </div>
+                        );
+                    })
+                )}
             </div>
 
             {/* Warm ambient lighting & subtle contrast vignette */}
