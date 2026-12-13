@@ -158,6 +158,11 @@ class TravelerController extends Controller
                     'xpReward' => $quest->xp_reward,
                     'completed' => $log !== null,
                     'completedAt' => $log?->completed_at?->format('H:i'),
+                    'notes' => $log?->notes,
+                    'proofRef' => $log?->proof_ref,
+                    'proofImageUrl' => $log?->proof_image_path
+                        ? '/storage/' . ltrim($log->proof_image_path, '/')
+                        : null,
                 ];
             })
             ->values();
@@ -274,9 +279,71 @@ class TravelerController extends Controller
             ->first();
 
         if ($existing) {
+            if (
+                $existing->proof_image_path
+                && str_starts_with($existing->proof_image_path, 'quest-proofs/')
+            ) {
+                Storage::disk('public')->delete($existing->proof_image_path);
+            }
             $existing->delete();
 
             return back()->with('success', "Status quest \"{$quest->title}\" dikembalikan ke belum selesai.");
+        }
+
+        $rules = match ($quest->code) {
+            'DAILY-CHECKIN' => [
+                'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'notes' => ['required', 'string', 'min:3', 'max:500'],
+                'proof_ref' => ['nullable', 'string', 'max:255'],
+            ],
+            'DAILY-PROGRESS' => [
+                'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'notes' => ['required', 'string', 'min:3', 'max:500'],
+                'proof_ref' => ['nullable', 'string', 'max:255'],
+            ],
+            'DAILY-PROG-COMMIT' => [
+                'proof_ref' => ['required', 'string', 'min:4', 'max:255'],
+                'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'notes' => ['nullable', 'string', 'max:500'],
+            ],
+            'DAILY-DKV-VISUAL' => [
+                'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'notes' => ['required', 'string', 'min:3', 'max:500'],
+                'proof_ref' => ['nullable', 'string', 'max:255'],
+            ],
+            'DAILY-DM-CAMPAIGN' => [
+                'notes' => ['required', 'string', 'min:5', 'max:1000'],
+                'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'proof_ref' => ['nullable', 'string', 'max:255'],
+            ],
+            'DAILY-LOGBOOK' => [
+                'report_title' => ['required', 'string', 'min:3', 'max:160'],
+                'notes' => ['required', 'string', 'min:5', 'max:2000'],
+                'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            ],
+            default => [
+                'notes' => ['nullable', 'string', 'max:1000'],
+                'proof_ref' => ['nullable', 'string', 'max:255'],
+                'proof_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            ],
+        };
+
+        $validated = $request->validate($rules);
+
+        $proofImagePath = $request->hasFile('proof_image')
+            ? $request->file('proof_image')->store('quest-proofs', 'public')
+            : null;
+
+        if ($quest->code === 'DAILY-LOGBOOK') {
+            TravelerReport::query()->create([
+                'user_id' => $user->id,
+                'report_date' => now()->toDateString(),
+                'type' => 'daily',
+                'title' => trim((string) $validated['report_title']),
+                'content' => trim((string) $validated['notes']),
+                'image_path' => $proofImagePath,
+                'status' => 'submitted',
+            ]);
         }
 
         QuestLog::query()->create([
@@ -284,6 +351,9 @@ class TravelerController extends Controller
             'user_id' => $user->id,
             'period_key' => $periodKey,
             'status' => 'completed',
+            'notes' => isset($validated['notes']) ? trim((string) $validated['notes']) : null,
+            'proof_ref' => isset($validated['proof_ref']) ? trim((string) $validated['proof_ref']) : null,
+            'proof_image_path' => $proofImagePath,
             'completed_at' => now(),
         ]);
 
@@ -471,7 +541,41 @@ class TravelerController extends Controller
             'status' => 'submitted',
         ]);
 
-        return back()->with('success', "Laporan \"{$validated['title']}\" berhasil dicatat ke jurnal!");
+        // Auto-complete today's DAILY-LOGBOOK quest when saving a daily journal entry for today
+        $autoCompletedLogbook = false;
+        if (
+            $validated['type'] === 'daily'
+            && \Illuminate\Support\Carbon::parse($validated['report_date'])->isToday()
+        ) {
+            $logbookQuest = Quest::query()
+                ->where('code', 'DAILY-LOGBOOK')
+                ->where('is_active', true)
+                ->first();
+
+            if ($logbookQuest) {
+                $todayKey = Quest::currentPeriodKey('daily');
+                $log = QuestLog::query()->firstOrCreate(
+                    [
+                        'quest_id' => $logbookQuest->id,
+                        'user_id' => $user->id,
+                        'period_key' => $todayKey,
+                    ],
+                    [
+                        'status' => 'completed',
+                        'notes' => $validated['title'] . ' — ' . $validated['content'],
+                        'proof_image_path' => $imagePath,
+                        'completed_at' => now(),
+                    ],
+                );
+                $autoCompletedLogbook = $log->wasRecentlyCreated;
+            }
+        }
+
+        $message = $autoCompletedLogbook
+            ? "Laporan \"{$validated['title']}\" dicatat & Quest Isi Jurnal Harian otomatis selesai! (+15 XP)"
+            : "Laporan \"{$validated['title']}\" berhasil dicatat ke jurnal!";
+
+        return back()->with('success', $message);
     }
 
     public function destroyReport(Request $request, TravelerReport $report): RedirectResponse

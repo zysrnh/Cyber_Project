@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { Award, Check, ScrollText } from 'lucide-react';
+import { Award, Check, ImagePlus, ScrollText, X } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { Fireflies } from '@/Components/Landing/Fireflies';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
@@ -69,6 +69,9 @@ interface QuestItem {
     xpReward: number;
     completed: boolean;
     completedAt: string | null;
+    notes?: string | null;
+    proofRef?: string | null;
+    proofImageUrl?: string | null;
 }
 
 interface TravelerProgression {
@@ -303,7 +306,28 @@ export default function TravelerDashboard({
     const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
     const [questFrequency, setQuestFrequency] = useState<'daily' | 'weekly'>('daily');
     const [togglingQuestId, setTogglingQuestId] = useState<number | null>(null);
+    const [activeQuest, setActiveQuest] = useState<QuestItem | null>(null);
+    const [questProofPreviewUrl, setQuestProofPreviewUrl] = useState<string | null>(null);
+    const questFileInputRef = useRef<HTMLInputElement | null>(null);
     const [surveyStep, setSurveyStep] = useState(0);
+
+    const questForm = useForm<{
+        report_title: string;
+        notes: string;
+        proof_ref: string;
+        proof_image: File | null;
+    }>({
+        report_title: '',
+        notes: '',
+        proof_ref: '',
+        proof_image: null,
+    });
+
+    useEffect(() => {
+        return () => {
+            if (questProofPreviewUrl) URL.revokeObjectURL(questProofPreviewUrl);
+        };
+    }, [questProofPreviewUrl]);
 
     const surveyForm = useForm({
         focus: 'company_profile',
@@ -577,6 +601,57 @@ export default function TravelerDashboard({
         window.setTimeout(() => router.visit('/'), 180);
     };
 
+    const closeQuestModal = () => {
+        setActiveQuest(null);
+        questForm.reset();
+        questForm.clearErrors();
+        if (questProofPreviewUrl) {
+            URL.revokeObjectURL(questProofPreviewUrl);
+            setQuestProofPreviewUrl(null);
+        }
+        if (questFileInputRef.current) questFileInputRef.current.value = '';
+    };
+
+    const handleQuestProofImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0] ?? null;
+        if (questProofPreviewUrl) URL.revokeObjectURL(questProofPreviewUrl);
+        if (file) {
+            questForm.setData('proof_image', file);
+            setQuestProofPreviewUrl(URL.createObjectURL(file));
+        } else {
+            questForm.setData('proof_image', null);
+            setQuestProofPreviewUrl(null);
+        }
+    };
+
+    const handleQuestButtonClick = (quest: QuestItem, event: React.MouseEvent) => {
+        event.stopPropagation();
+        if (quest.frequency === 'weekly' && !quest.completed) {
+            toggleQuestCompletion(quest.id, event);
+            return;
+        }
+        questForm.reset();
+        questForm.clearErrors();
+        if (questProofPreviewUrl) {
+            URL.revokeObjectURL(questProofPreviewUrl);
+            setQuestProofPreviewUrl(null);
+        }
+        if (questFileInputRef.current) questFileInputRef.current.value = '';
+        setActiveQuest(quest);
+    };
+
+    const handleSubmitQuestProof = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!activeQuest || questForm.processing) return;
+        questForm.post(`/traveler/quests/${activeQuest.id}/toggle`, {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => {
+                closeQuestModal();
+            },
+        });
+    };
+
     const toggleQuestCompletion = (questId: number, event: React.MouseEvent) => {
         event.stopPropagation();
         if (togglingQuestId !== null) return;
@@ -586,6 +661,11 @@ export default function TravelerDashboard({
             {},
             {
                 preserveScroll: true,
+                onSuccess: () => {
+                    if (activeQuest?.id === questId) {
+                        closeQuestModal();
+                    }
+                },
                 onFinish: () => setTogglingQuestId(null),
             },
         );
@@ -1283,8 +1363,8 @@ export default function TravelerDashboard({
                                                                                 type="button"
                                                                                 disabled={isBusy}
                                                                                 onClick={(e) =>
-                                                                                    toggleQuestCompletion(
-                                                                                        quest.id,
+                                                                                    handleQuestButtonClick(
+                                                                                        quest,
                                                                                         e,
                                                                                     )
                                                                                 }
@@ -1298,11 +1378,16 @@ export default function TravelerDashboard({
                                                                                         ? '...'
                                                                                         : quest.completed
                                                                                           ? isEn
-                                                                                              ? 'Undo'
-                                                                                              : 'Batalkan'
-                                                                                          : isEn
-                                                                                            ? 'Complete'
-                                                                                            : 'Tandai Selesai'}
+                                                                                              ? 'View Proof'
+                                                                                              : 'Lihat Bukti'
+                                                                                          : quest.frequency ===
+                                                                                              'daily'
+                                                                                            ? isEn
+                                                                                                ? 'Do Quest'
+                                                                                                : 'Kerjakan'
+                                                                                            : isEn
+                                                                                              ? 'Complete'
+                                                                                              : 'Kerjakan'}
                                                                                 </span>
                                                                             </button>
                                                                         </div>
@@ -2514,6 +2599,382 @@ export default function TravelerDashboard({
                             </div>
                         </div>
                     </section>
+                )}
+
+                {activeQuest && (
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={activeQuest.title}
+                        onClick={closeQuestModal}
+                        className="fixed inset-0 z-[75] flex items-center justify-center bg-[#090402]/84 backdrop-blur-xs p-3 sm:p-4 cursor-pointer"
+                    >
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative w-full max-w-[540px] cursor-default"
+                        >
+                            <FantasyScrollPanel
+                                compact
+                                className="w-full"
+                                bodyClassName="!px-[10%] sm:!px-[12%] !pt-[11%] !pb-[8%] !min-h-0"
+                            >
+                                <div className="space-y-3 text-[#241108]">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A351E]">
+                                                {activeQuest.category} · +{activeQuest.xpReward} XP
+                                            </p>
+                                            <h3 className="mt-0.5 font-cinzel text-base sm:text-lg font-bold uppercase tracking-[0.04em] text-[#1E0F08] leading-snug">
+                                                {activeQuest.title}
+                                            </h3>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={closeQuestModal}
+                                            aria-label={isEn ? 'Close' : 'Tutup'}
+                                            className="p-1 text-[#5C3A24] hover:text-[#1E0F08] transition-colors cursor-pointer shrink-0"
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </button>
+                                    </div>
+
+                                    <p className="text-[11.5px] leading-relaxed text-[#4A2E1B]">
+                                        {activeQuest.description}
+                                    </p>
+
+                                    <div className="h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/30 to-transparent" />
+
+                                    {activeQuest.completed ? (
+                                        <div className="space-y-3">
+                                            <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
+                                                {isEn
+                                                    ? `Completed at ${activeQuest.completedAt ?? '-'}`
+                                                    : `Tuntas pada ${activeQuest.completedAt ?? '-'}`}
+                                            </p>
+
+                                            {activeQuest.proofRef && (
+                                                <div>
+                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                                        {activeQuest.code === 'DAILY-PROG-COMMIT'
+                                                            ? isEn
+                                                                ? 'Commit Code / Hash'
+                                                                : 'Kode / Hash Commit'
+                                                            : isEn
+                                                              ? 'Reference'
+                                                              : 'Referensi'}
+                                                    </p>
+                                                    <p className="mt-0.5 font-mono text-xs font-bold text-[#1E0F08] break-all">
+                                                        {activeQuest.proofRef}
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            {activeQuest.notes && (
+                                                <div>
+                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E]">
+                                                        {isEn ? 'Submitted Notes' : 'Catatan Bukti'}
+                                                    </p>
+                                                    <p className="mt-0.5 text-[12px] leading-relaxed text-[#2B170D] whitespace-pre-line">
+                                                        {activeQuest.notes}
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            {activeQuest.proofImageUrl && (
+                                                <div>
+                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E] mb-1.5">
+                                                        {isEn ? 'Proof Attachment' : 'Lampiran Bukti'}
+                                                    </p>
+                                                    <img
+                                                        src={activeQuest.proofImageUrl}
+                                                        alt={activeQuest.title}
+                                                        className="max-h-44 w-full rounded-[3px] border border-[#6E4A2E]/65 object-cover"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            <div className="pt-1 flex items-center justify-between gap-2">
+                                                <button
+                                                    type="button"
+                                                    disabled={togglingQuestId === activeQuest.id}
+                                                    onClick={(e) =>
+                                                        toggleQuestCompletion(activeQuest.id, e)
+                                                    }
+                                                    className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#9E1B1B] hover:underline cursor-pointer disabled:opacity-50"
+                                                >
+                                                    {isEn ? 'Undo Completion' : 'Batalkan Selesai'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={closeQuestModal}
+                                                    className="tavern-frame-btn !min-h-[34px] !px-4 !text-[10px]"
+                                                >
+                                                    <span>{isEn ? 'Close' : 'Tutup'}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <form onSubmit={handleSubmitQuestProof} className="space-y-3">
+                                            {activeQuest.code === 'DAILY-LOGBOOK' && (
+                                                <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C3A24]">
+                                                    <span className="italic">
+                                                        {isEn
+                                                            ? 'Saving a daily entry in the Journal Book also completes this quest automatically.'
+                                                            : 'Mengisi laporan harian di Buku Jurnal juga otomatis menyelesaikan quest ini.'}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            closeQuestModal();
+                                                            setActiveTab('profile');
+                                                        }}
+                                                        className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#7A351E] hover:underline cursor-pointer shrink-0"
+                                                    >
+                                                        {isEn ? 'Open Book →' : 'Buka Buku →'}
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            {activeQuest.code === 'DAILY-LOGBOOK' && (
+                                                <div>
+                                                    <label className="block font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E] mb-1">
+                                                        {isEn
+                                                            ? 'Today Journal Title'
+                                                            : 'Judul Jurnal Hari Ini'}
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        required
+                                                        value={questForm.data.report_title}
+                                                        onChange={(e) =>
+                                                            questForm.setData(
+                                                                'report_title',
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        placeholder={
+                                                            isEn
+                                                                ? 'e.g. Completed user login & profile page'
+                                                                : 'mis. Menyelesaikan halaman profil & validasi'
+                                                        }
+                                                        className="w-full border-0 border-b border-[#6E4A2E]/65 bg-transparent px-0.5 py-1 text-xs font-medium text-[#1E0F08] placeholder:text-[#7A593E]/80 focus:border-[#7A351E] focus:outline-none focus:ring-0"
+                                                    />
+                                                    {questForm.errors.report_title && (
+                                                        <p className="mt-1 text-[11px] font-semibold text-[#9E1B1B]">
+                                                            {questForm.errors.report_title}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {(activeQuest.code === 'DAILY-PROG-COMMIT' ||
+                                                activeQuest.code === 'DAILY-DKV-VISUAL') && (
+                                                <div>
+                                                    <label className="block font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E] mb-1">
+                                                        {activeQuest.code === 'DAILY-PROG-COMMIT'
+                                                            ? isEn
+                                                                ? 'Commit Code / Hash (Required)'
+                                                                : 'Kode / Hash Commit (Wajib)'
+                                                            : isEn
+                                                              ? 'Figma / Canva Link (Optional)'
+                                                              : 'Link Figma / Canva (Opsional)'}
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        required={
+                                                            activeQuest.code === 'DAILY-PROG-COMMIT'
+                                                        }
+                                                        value={questForm.data.proof_ref}
+                                                        onChange={(e) =>
+                                                            questForm.setData(
+                                                                'proof_ref',
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        placeholder={
+                                                            activeQuest.code === 'DAILY-PROG-COMMIT'
+                                                                ? 'mis. b2448ee atau feat/login-validation'
+                                                                : 'https://figma.com/file/...'
+                                                        }
+                                                        className="w-full border-0 border-b border-[#6E4A2E]/65 bg-transparent px-0.5 py-1 font-mono text-xs font-medium text-[#1E0F08] placeholder:font-sans placeholder:text-[#7A593E]/80 focus:border-[#7A351E] focus:outline-none focus:ring-0"
+                                                    />
+                                                    {questForm.errors.proof_ref && (
+                                                        <p className="mt-1 text-[11px] font-semibold text-[#9E1B1B]">
+                                                            {questForm.errors.proof_ref}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <label className="block font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E] mb-1">
+                                                    {activeQuest.code === 'DAILY-CHECKIN'
+                                                        ? isEn
+                                                            ? "Today's Main Target (Required)"
+                                                            : 'Target Kerja Utama Hari Ini (Wajib)'
+                                                        : activeQuest.code === 'DAILY-PROGRESS'
+                                                          ? isEn
+                                                              ? 'Progress Summary (Required)'
+                                                              : 'Catatan Hasil Project (Wajib)'
+                                                          : activeQuest.code === 'DAILY-PROG-COMMIT'
+                                                            ? isEn
+                                                                ? 'Commit Notes (Optional)'
+                                                                : 'Catatan Perubahan (Opsional)'
+                                                            : activeQuest.code === 'DAILY-LOGBOOK'
+                                                              ? isEn
+                                                                  ? 'Activity & Blocker Recap (Required)'
+                                                                  : 'Rekap Aktivitas & Kendala (Wajib)'
+                                                              : isEn
+                                                                ? 'Work Summary (Required)'
+                                                                : 'Ringkasan Pengerjaan (Wajib)'}
+                                                </label>
+                                                <textarea
+                                                    rows={
+                                                        activeQuest.code === 'DAILY-LOGBOOK' ? 3 : 2
+                                                    }
+                                                    required={
+                                                        activeQuest.code !== 'DAILY-PROG-COMMIT'
+                                                    }
+                                                    value={questForm.data.notes}
+                                                    onChange={(e) =>
+                                                        questForm.setData('notes', e.target.value)
+                                                    }
+                                                    placeholder={
+                                                        activeQuest.code === 'DAILY-CHECKIN'
+                                                            ? isEn
+                                                                ? 'e.g. Build CRUD table and test validation'
+                                                                : 'mis. Menyelesaikan modul CRUD & uji validasi'
+                                                            : activeQuest.code === 'DAILY-PROG-COMMIT'
+                                                              ? isEn
+                                                                  ? 'Short note about what changed...'
+                                                                  : 'Catatan singkat perubahan yang di-push...'
+                                                              : isEn
+                                                                ? 'Describe your progress today...'
+                                                                : 'Jelaskan progres atau hasil pengerjaan hari ini...'
+                                                    }
+                                                    className="w-full resize-none border-0 border-b border-[#6E4A2E]/65 bg-transparent px-0.5 py-1 text-xs leading-relaxed text-[#1E0F08] placeholder:text-[#7A593E]/80 focus:border-[#7A351E] focus:outline-none focus:ring-0"
+                                                />
+                                                {questForm.errors.notes && (
+                                                    <p className="mt-1 text-[11px] font-semibold text-[#9E1B1B]">
+                                                        {questForm.errors.notes}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <label className="inline-flex items-center gap-1.5 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#7A351E] hover:text-[#1E0F08] cursor-pointer transition-colors">
+                                                        <ImagePlus className="h-3.5 w-3.5" />
+                                                        <input
+                                                            ref={questFileInputRef}
+                                                            type="file"
+                                                            accept="image/jpeg,image/png,image/webp"
+                                                            onChange={handleQuestProofImageChange}
+                                                            className="hidden"
+                                                        />
+                                                        <span>
+                                                            {questForm.data.proof_image
+                                                                ? isEn
+                                                                    ? 'Change Image'
+                                                                    : 'Ganti Gambar'
+                                                                : activeQuest.code ===
+                                                                    'DAILY-CHECKIN'
+                                                                  ? isEn
+                                                                      ? 'Upload Location Photo (Required)'
+                                                                      : 'Upload Foto Lokasi PKL (Wajib)'
+                                                                  : activeQuest.code ===
+                                                                      'DAILY-PROG-COMMIT'
+                                                                    ? isEn
+                                                                        ? 'Upload Terminal Screenshot (Required)'
+                                                                        : 'Upload SS Terminal / Test (Wajib)'
+                                                                    : activeQuest.code ===
+                                                                        'DAILY-PROGRESS'
+                                                                      ? isEn
+                                                                          ? 'Upload Project Screenshot (Required)'
+                                                                          : 'Upload SS Hasil Project (Wajib)'
+                                                                      : isEn
+                                                                        ? 'Attach Proof Image (Optional)'
+                                                                        : 'Lampirkan Bukti Gambar (Opsional)'}
+                                                        </span>
+                                                    </label>
+                                                    {questProofPreviewUrl && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                if (questProofPreviewUrl) {
+                                                                    URL.revokeObjectURL(
+                                                                        questProofPreviewUrl,
+                                                                    );
+                                                                }
+                                                                setQuestProofPreviewUrl(null);
+                                                                questForm.setData(
+                                                                    'proof_image',
+                                                                    null,
+                                                                );
+                                                                if (questFileInputRef.current) {
+                                                                    questFileInputRef.current.value =
+                                                                        '';
+                                                                }
+                                                            }}
+                                                            className="inline-flex items-center gap-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#9E1B1B] hover:underline cursor-pointer"
+                                                        >
+                                                            <X className="h-3 w-3" />
+                                                            <span>
+                                                                {isEn ? 'Remove' : 'Hapus'}
+                                                            </span>
+                                                        </button>
+                                                    )}
+                                                </div>
+
+                                                {questProofPreviewUrl && (
+                                                    <div className="flex items-center gap-2.5 pt-0.5">
+                                                        <img
+                                                            src={questProofPreviewUrl}
+                                                            alt="Preview"
+                                                            className="h-14 w-20 rounded-[3px] border border-[#6E4A2E]/65 object-cover"
+                                                        />
+                                                        <span className="text-[11px] text-[#5C3A24] truncate max-w-[200px]">
+                                                            {questForm.data.proof_image?.name}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                {questForm.errors.proof_image && (
+                                                    <p className="text-[11px] font-semibold text-[#9E1B1B]">
+                                                        {questForm.errors.proof_image}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="pt-1 flex items-center justify-between gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={closeQuestModal}
+                                                    className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#5C3A24] hover:text-[#1E0F08] cursor-pointer"
+                                                >
+                                                    {isEn ? 'Cancel' : 'Batal'}
+                                                </button>
+                                                <button
+                                                    type="submit"
+                                                    disabled={questForm.processing}
+                                                    className="tavern-frame-btn !min-h-[34px] !px-4 !text-[10px]"
+                                                >
+                                                    <span>
+                                                        {questForm.processing
+                                                            ? isEn
+                                                                ? 'Submitting...'
+                                                                : 'Menyimpan...'
+                                                            : isEn
+                                                              ? `Submit (+${activeQuest.xpReward} XP)`
+                                                              : `Setor & Selesaikan (+${activeQuest.xpReward} XP)`}
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    )}
+                                </div>
+                            </FantasyScrollPanel>
+                        </div>
+                    </div>
                 )}
             </div>
         </>

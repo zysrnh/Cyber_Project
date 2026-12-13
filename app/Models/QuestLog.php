@@ -13,6 +13,8 @@ class QuestLog extends Model
         'period_key',
         'status',
         'notes',
+        'proof_ref',
+        'proof_image_path',
         'completed_at',
     ];
 
