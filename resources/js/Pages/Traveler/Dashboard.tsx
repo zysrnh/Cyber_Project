@@ -13,6 +13,7 @@ import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
 type TravelerTabKey = 'profile' | 'class' | 'quests';
 type RoomView = 'room' | 'desk';
 type TransitionPhase = 'idle' | 'zooming-to-desk' | 'zooming-to-room';
+type TransitionAxis = 'vertical' | 'left' | 'right';
 
 interface TravelerProfile {
     name: string;
@@ -225,6 +226,7 @@ export default function TravelerDashboard({
     const [activeTab, setActiveTab] = useState<TravelerTabKey>('profile');
     const [view, setView] = useState<RoomView>('room');
     const [phase, setPhase] = useState<TransitionPhase>('idle');
+    const [transitionAxis, setTransitionAxis] = useState<TransitionAxis>('vertical');
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
     const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
     const [focusedTabIdx, setFocusedTabIdx] = useState(0);
@@ -375,8 +377,15 @@ export default function TravelerDashboard({
         },
     ];
 
+    const resolveAxisForTab = (tabKey: TravelerTabKey): TransitionAxis => {
+        if (tabKey === 'quests') return 'left';
+        if (tabKey === 'class') return 'right';
+        return 'vertical';
+    };
+
     const enterDesk = (tabKey: TravelerTabKey) => {
         setActiveTab(tabKey);
+        setTransitionAxis(resolveAxisForTab(tabKey));
         setMobileTabsOpen(false);
         const idx = tabs.findIndex((t) => t.key === tabKey);
         if (idx >= 0) setFocusedTabIdx(idx);
@@ -402,6 +411,7 @@ export default function TravelerDashboard({
 
     const returnToRoom = () => {
         setMobileTabsOpen(false);
+        setTransitionAxis(resolveAxisForTab(activeTab));
         if (view === 'room') return;
         if (
             typeof window !== 'undefined' &&
@@ -469,18 +479,46 @@ export default function TravelerDashboard({
     const showRoomLayer = view === 'room' || phase !== 'idle';
     const showDeskLayer = view === 'desk' || phase !== 'idle';
 
+    const roomExitClass =
+        transitionAxis === 'right'
+            ? 'study-slide-left'
+            : transitionAxis === 'left'
+              ? 'study-slide-right'
+              : 'study-zoom-to-desk';
+
+    const roomEnterClass =
+        transitionAxis === 'right'
+            ? 'study-slide-from-left'
+            : transitionAxis === 'left'
+              ? 'study-slide-from-right'
+              : 'study-zoom-from-desk';
+
+    const deskEnterClass =
+        transitionAxis === 'right'
+            ? 'bookshelf-stage-enter'
+            : transitionAxis === 'left'
+              ? 'guild-stage-enter'
+              : 'desk-stage-enter';
+
+    const deskExitClass =
+        transitionAxis === 'right'
+            ? 'bookshelf-stage-exit'
+            : transitionAxis === 'left'
+              ? 'guild-stage-exit'
+              : 'desk-stage-exit';
+
     const roomLayerMotionClass =
         phase === 'zooming-to-desk'
-            ? 'fixed inset-0 z-50 pointer-events-none study-zoom-to-desk'
+            ? `fixed inset-0 z-50 pointer-events-none ${roomExitClass}`
             : phase === 'zooming-to-room'
-              ? 'fixed inset-0 z-50 pointer-events-none study-zoom-from-desk'
+              ? `fixed inset-0 z-50 pointer-events-none ${roomEnterClass}`
               : 'relative h-[100dvh] w-full';
 
     const deskLayerMotionClass =
         phase === 'zooming-to-desk'
-            ? 'fixed inset-0 z-40 overflow-hidden desk-stage-enter'
+            ? `fixed inset-0 z-40 overflow-hidden ${deskEnterClass}`
             : phase === 'zooming-to-room'
-              ? 'fixed inset-0 z-40 overflow-hidden desk-stage-exit'
+              ? `fixed inset-0 z-40 overflow-hidden ${deskExitClass}`
               : 'relative min-h-[100dvh] w-full';
 
     const renderUtilityButtons = () => (
@@ -826,17 +864,17 @@ export default function TravelerDashboard({
                             {isQuestWallStage ? (
                                 <section
                                     aria-label={isEn ? 'Quest Board' : 'Papan Quest'}
-                                    className="mx-auto w-full max-w-5xl desk-paper-enter"
+                                    className="mx-auto w-full max-w-[960px] pt-1 sm:pt-2"
                                 >
-                                    {/* Board Header Title floating cleanly above Corkboard */}
-                                    <div className="mb-3 sm:mb-4 flex flex-wrap items-end justify-between gap-2 px-1">
+                                    {/* Board Header Title centered cleanly above Corkboard */}
+                                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-2">
                                         <div>
-                                            <p className="font-cinzel text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                                            <p className="font-cinzel text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                                                 {isRpg
                                                     ? 'Papan Misi Kamar Pengelana'
                                                     : 'Daftar Tema Proyek PKL'}
                                             </p>
-                                            <h2 className="mt-0.5 font-cinzel text-xl sm:text-2xl font-bold uppercase tracking-[0.08em] text-[#FFF8F1] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]">
+                                            <h2 className="mt-0.5 font-cinzel text-lg sm:text-2xl font-bold uppercase tracking-[0.08em] text-[#FFF8F1] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]">
                                                 {isEn ? 'Available Quests' : 'Quest Tersedia'}
                                             </h2>
                                         </div>
@@ -850,22 +888,21 @@ export default function TravelerDashboard({
                                     </div>
 
                                     {/* Large Framed Corkboard (qwall-board-closeup.webp) with Pinned Quest Papers */}
-                                    <div
-                                        className="relative w-full rounded-[6px] overflow-hidden shadow-[0_24px_56px_rgba(5,2,1,0.88)] border-2 border-[#3C2213]/90"
-                                        style={{
-                                            backgroundImage:
-                                                "url('/landing/traveler-room/qwall-board-closeup.webp')",
-                                            backgroundSize: '100% 100%',
-                                            backgroundRepeat: 'no-repeat',
-                                        }}
-                                    >
+                                    <div className="relative w-full rounded-[6px] overflow-hidden shadow-[0_24px_56px_rgba(5,2,1,0.88)] border-2 border-[#3C2213]/90">
+                                        <img
+                                            src="/landing/traveler-room/qwall-board-closeup.webp"
+                                            alt=""
+                                            aria-hidden="true"
+                                            draggable={false}
+                                            className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill"
+                                        />
                                         {/* Subtle warm darken over corkboard map so pinned papers pop cleanly */}
                                         <div
                                             aria-hidden="true"
-                                            className="pointer-events-none absolute inset-0 bg-[#1B0E07]/25"
+                                            className="pointer-events-none absolute inset-0 bg-[#1B0E07]/22"
                                         />
 
-                                        <div className="relative z-10 px-5 sm:px-9 md:px-12 py-7 sm:py-10">
+                                        <div className="relative z-10 px-6 sm:px-12 md:px-14 py-8 sm:py-11">
                                             {projectThemes.length === 0 ? (
                                                 <div className="mx-auto max-w-md rounded-[4px] bg-[#1B100B]/85 border border-[#C89448]/55 px-5 py-6 text-center">
                                                     <p className="font-cinzel text-sm font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
@@ -875,7 +912,7 @@ export default function TravelerDashboard({
                                                     </p>
                                                 </div>
                                             ) : (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                                                     {projectThemes.map((theme, idx) => {
                                                         const paperSrc =
                                                             QUEST_PAPER_TEXTURES[
@@ -900,11 +937,24 @@ export default function TravelerDashboard({
                                                                 }
                                                                 style={{
                                                                     transform: isSelected
-                                                                        ? 'rotate(0deg) scale(1.02)'
+                                                                        ? 'scale(1.02)'
                                                                         : `rotate(${tilt}deg)`,
                                                                 }}
-                                                                className="group relative cursor-pointer transition-transform duration-300 hover:scale-[1.03] hover:z-20 drop-shadow-[0_10px_18px_rgba(12,5,2,0.72)]"
+                                                                className={`group relative cursor-pointer transition-transform duration-300 hover:scale-[1.03] hover:z-20 ${
+                                                                    isSelected
+                                                                        ? 'ring-2 ring-[#F0BE6E] rounded-[3px]'
+                                                                        : ''
+                                                                }`}
                                                             >
+                                                                {/* Paper texture as dedicated img layer (prevents Chromium drop-shadow/rotate text drop bug) */}
+                                                                <img
+                                                                    src={paperSrc}
+                                                                    alt=""
+                                                                    aria-hidden="true"
+                                                                    draggable={false}
+                                                                    className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill"
+                                                                />
+
                                                                 {/* Iron Nail Pin at top center */}
                                                                 <span
                                                                     aria-hidden="true"
@@ -917,44 +967,32 @@ export default function TravelerDashboard({
                                                                     }}
                                                                 />
 
-                                                                <div
-                                                                    className={`manuscript-ink relative min-h-[195px] px-5 pt-7 pb-6 text-[#241108] flex flex-col justify-between gap-2.5 ${
-                                                                        isSelected
-                                                                            ? 'ring-2 ring-[#F0BE6E]/80 rounded-[3px]'
-                                                                            : ''
-                                                                    }`}
-                                                                    style={{
-                                                                        backgroundImage: `url('${paperSrc}')`,
-                                                                        backgroundSize: '100% 100%',
-                                                                        backgroundRepeat:
-                                                                            'no-repeat',
-                                                                    }}
-                                                                >
+                                                                <div className="relative z-10 min-h-[180px] px-5 pt-7 pb-5 text-[#1F0F07] flex flex-col justify-between gap-2.5">
                                                                     <div>
                                                                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                                                                             <span
-                                                                                className={`rounded-[2px] border px-2 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] ${difficultyStyle(
+                                                                                className={`rounded-[2px] border px-2 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.08em] ${difficultyStyle(
                                                                                     theme.difficulty,
                                                                                 )}`}
                                                                             >
                                                                                 {theme.difficulty} ·
                                                                                 +{theme.weight} XP
                                                                             </span>
-                                                                            <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#6B3E21]">
+                                                                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.06em] text-[#5B3118]">
                                                                                 {theme.category}
                                                                             </span>
                                                                         </div>
 
-                                                                        <h3 className="mt-2 font-cinzel text-[13.5px] font-bold leading-snug text-[#1F0F07]">
+                                                                        <h3 className="mt-2 font-cinzel text-[13px] font-bold leading-snug text-[#1C0D06]">
                                                                             {theme.title}
                                                                         </h3>
 
                                                                         {theme.description && (
                                                                             <p
-                                                                                className={`mt-1.5 font-sans text-[12px] leading-relaxed text-[#3F2414] ${
+                                                                                className={`mt-1.5 font-sans text-[11.5px] font-medium leading-relaxed text-[#341D0F] ${
                                                                                     isSelected
                                                                                         ? ''
-                                                                                        : 'line-clamp-4'
+                                                                                        : 'line-clamp-3'
                                                                                 }`}
                                                                             >
                                                                                 {theme.description}
@@ -962,7 +1000,7 @@ export default function TravelerDashboard({
                                                                         )}
                                                                     </div>
 
-                                                                    <div className="pt-1 border-t border-[#6E4728]/30 flex items-center justify-between text-[10px] font-cinzel font-bold uppercase tracking-[0.12em] text-[#7A3415]">
+                                                                    <div className="pt-1 border-t border-[#6E4728]/35 flex items-center justify-between text-[9.5px] font-cinzel font-bold uppercase tracking-[0.12em] text-[#7A3415]">
                                                                         <span>
                                                                             {isSelected
                                                                                 ? isEn
