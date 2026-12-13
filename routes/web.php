@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\GuildController as AdminGuildController;
 use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Traveler\TravelerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -34,9 +35,24 @@ Route::middleware('auth')->group(function (): void {
             return redirect()->route('admin.dashboard');
         }
 
+        if ($user?->role === UserRole::TRAVELER) {
+            return $user->needsTravelerOnboarding()
+                ? redirect()->route('traveler.onboarding')
+                : redirect()->route('traveler.dashboard');
+        }
+
         return Inertia::render('Dashboard/PendingRole');
     })->name('dashboard');
 });
+
+Route::middleware(['auth', 'role:traveler'])
+    ->prefix('traveler')
+    ->name('traveler.')
+    ->group(function (): void {
+        Route::get('/onboarding', [TravelerController::class, 'onboarding'])->name('onboarding');
+        Route::post('/onboarding', [TravelerController::class, 'storeOnboarding'])->name('onboarding.store');
+        Route::get('/dashboard', [TravelerController::class, 'dashboard'])->name('dashboard');
+    });
 
 Route::middleware(['auth', 'role:super_admin'])
     ->prefix('admin')

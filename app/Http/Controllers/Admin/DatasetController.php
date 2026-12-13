@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\DivisionType;
 use App\Http\Controllers\Controller;
 use App\Models\ProjectTheme;
 use App\Models\RpgClassLine;
@@ -16,6 +17,7 @@ class DatasetController extends Controller
     {
         $validated = $request->validate([
             'line_number' => ['required', 'integer', 'min:1', 'max:99', Rule::unique('rpg_class_lines', 'line_number')],
+            'division' => ['sometimes', 'nullable', Rule::in(array_column(DivisionType::cases(), 'value'))],
             'rank_c_name' => ['required', 'string', 'max:64'],
             'rank_b_name' => ['required', 'string', 'max:64'],
             'rank_a_name' => ['required', 'string', 'max:64'],
@@ -34,6 +36,7 @@ class DatasetController extends Controller
 
         RpgClassLine::query()->create([
             ...$validated,
+            'division' => $validated['division'] ?? DivisionType::PROGRAMMER->value,
             'slug' => $slug,
             'is_active' => $validated['is_active'] ?? true,
         ]);
@@ -45,6 +48,7 @@ class DatasetController extends Controller
     {
         $validated = $request->validate([
             'line_number' => ['required', 'integer', 'min:1', 'max:99', Rule::unique('rpg_class_lines', 'line_number')->ignore($classLine->id)],
+            'division' => ['sometimes', 'nullable', Rule::in(array_column(DivisionType::cases(), 'value'))],
             'rank_c_name' => ['required', 'string', 'max:64'],
             'rank_b_name' => ['required', 'string', 'max:64'],
             'rank_a_name' => ['required', 'string', 'max:64'],
@@ -55,7 +59,10 @@ class DatasetController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        $classLine->update($validated);
+        $classLine->update([
+            ...$validated,
+            'division' => $validated['division'] ?? ($classLine->division?->value ?? DivisionType::PROGRAMMER->value),
+        ]);
 
         return back()->with('success', "Jalur Class #{$classLine->line_number} ({$classLine->rank_c_name}) berhasil diperbarui.");
     }

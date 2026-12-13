@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\DivisionType;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'guild_id', 'pkl_period_id', 'is_active'])]
+#[Fillable(['name', 'email', 'password', 'role', 'division', 'rpg_class_line_id', 'guild_id', 'pkl_period_id', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,6 +36,14 @@ class User extends Authenticatable
         return $this->role === UserRole::SUPER_ADMIN;
     }
 
+    /**
+     * Memeriksa apakah Traveler masih wajib memilih Divisi dan Class.
+     */
+    public function needsTravelerOnboarding(): bool
+    {
+        return $this->role === UserRole::TRAVELER && (! $this->division || ! $this->rpg_class_line_id);
+    }
+
     public function guild(): BelongsTo
     {
         return $this->belongsTo(Guild::class);
@@ -43,6 +52,11 @@ class User extends Authenticatable
     public function period(): BelongsTo
     {
         return $this->belongsTo(PklPeriod::class, 'pkl_period_id');
+    }
+
+    public function classLine(): BelongsTo
+    {
+        return $this->belongsTo(RpgClassLine::class, 'rpg_class_line_id');
     }
 
     /**
@@ -56,6 +70,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'division' => DivisionType::class,
             'is_active' => 'boolean',
         ];
     }

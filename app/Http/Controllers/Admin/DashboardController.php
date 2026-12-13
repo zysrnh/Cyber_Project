@@ -73,6 +73,7 @@ class DashboardController extends Controller
                 'id' => $line->id,
                 'lineNumber' => $line->line_number,
                 'slug' => $line->slug,
+                'division' => $line->division?->value ?? 'programmer',
                 'rankCName' => $line->rank_c_name,
                 'rankBName' => $line->rank_b_name,
                 'rankAName' => $line->rank_a_name,

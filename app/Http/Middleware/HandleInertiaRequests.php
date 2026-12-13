@@ -39,6 +39,8 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role->value,
                     'role_label_rpg' => $user->role->rpgLabel(),
                     'role_label_normal' => $user->role->normalLabel(),
+                    'division' => $user->division?->value,
+                    'rpg_class_line_id' => $user->rpg_class_line_id,
                     'is_active' => $user->is_active,
                 ] : null,
             ],

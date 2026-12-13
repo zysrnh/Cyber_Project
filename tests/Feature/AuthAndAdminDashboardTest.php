@@ -40,7 +40,11 @@ class AuthAndAdminDashboardTest extends TestCase
 
         $loginResponse->assertRedirect(route('dashboard'));
         $this->actingAs($traveler)->get('/admin/dashboard')->assertForbidden();
-        $this->actingAs($traveler)->get('/dashboard')->assertOk();
+        $this->actingAs($traveler)->get('/dashboard')->assertRedirect(route('traveler.onboarding'));
+
+        $leader = User::factory()->role(UserRole::GUILD_LEADER)->create();
+        $this->actingAs($leader)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($leader)->get('/dashboard')->assertOk();
     }
 
     public function test_inactive_user_cannot_login(): void

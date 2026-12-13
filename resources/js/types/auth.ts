@@ -8,6 +8,8 @@ export type UserRoleValue =
 
 export type UiMode = 'rpg' | 'normal';
 
+export type DivisionValue = 'dkv' | 'digital_marketer' | 'programmer';
+
 export interface AuthUser {
     id: number;
     name: string;
@@ -15,6 +17,8 @@ export interface AuthUser {
     role: UserRoleValue;
     role_label_rpg: string;
     role_label_normal: string;
+    division: DivisionValue | null;
+    rpg_class_line_id: number | null;
     is_active: boolean;
 }
 

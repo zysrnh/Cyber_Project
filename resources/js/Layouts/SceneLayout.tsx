@@ -20,6 +20,10 @@ export interface SceneLayoutProps {
     backgroundSrc?: string;
     /** Optional parallax layer keys to illuminate with a diegetic golden outline glow on hover/focus */
     highlightedLayerKeys?: string[];
+    /** Hide Login/Register nav links for authenticated flows like Traveler Onboarding */
+    hideGuestLinks?: boolean;
+    /** Optional sign-out handler shown in top-right nav when authenticated */
+    onLogout?: () => void;
     children: React.ReactNode;
 }
 
@@ -108,6 +112,8 @@ export function SceneLayout({
     fullStage = false,
     backgroundSrc,
     highlightedLayerKeys = [],
+    hideGuestLinks = false,
+    onLogout,
     children,
 }: SceneLayoutProps) {
     const { url } = usePage();
@@ -277,33 +283,35 @@ export function SceneLayout({
                 </Link>
 
                 <div className="flex items-center gap-3 sm:gap-6 md:gap-8 shrink-0">
-                    <nav
-                        aria-label="Navigasi Gerbang CyberTavern"
-                        className="hidden sm:flex items-center gap-5 md:gap-7"
-                    >
-                        {navLinks.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={`relative font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors whitespace-nowrap drop-shadow-[0_1px_4px_rgba(12,6,4,0.8)] ${
-                                    item.active
-                                        ? 'text-[#F6E3B0]'
-                                        : 'text-[#FFF8F1]/80 hover:text-[#F6E3B0]'
-                                }`}
-                            >
-                                {item.label}
-                                {item.active && (
-                                    <img
-                                        src="/landing/ui/nav-active-star.webp"
-                                        alt=""
-                                        aria-hidden="true"
-                                        draggable={false}
-                                        className="pointer-events-none select-none absolute -bottom-3.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 drop-shadow-[0_0_6px_rgba(246,227,176,0.5)]"
-                                    />
-                                )}
-                            </Link>
-                        ))}
-                    </nav>
+                    {!hideGuestLinks && (
+                        <nav
+                            aria-label="Navigasi Gerbang CyberTavern"
+                            className="hidden sm:flex items-center gap-5 md:gap-7"
+                        >
+                            {navLinks.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    className={`relative font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors whitespace-nowrap drop-shadow-[0_1px_4px_rgba(12,6,4,0.8)] ${
+                                        item.active
+                                            ? 'text-[#F6E3B0]'
+                                            : 'text-[#FFF8F1]/80 hover:text-[#F6E3B0]'
+                                    }`}
+                                >
+                                    {item.label}
+                                    {item.active && (
+                                        <img
+                                            src="/landing/ui/nav-active-star.webp"
+                                            alt=""
+                                            aria-hidden="true"
+                                            draggable={false}
+                                            className="pointer-events-none select-none absolute -bottom-3.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 drop-shadow-[0_0_6px_rgba(246,227,176,0.5)]"
+                                        />
+                                    )}
+                                </Link>
+                            ))}
+                        </nav>
+                    )}
 
                     {onChangeLang && (
                         <div
@@ -361,6 +369,26 @@ export function SceneLayout({
                             {modeTooltip}
                         </span>
                     </button>
+
+                    {onLogout && (
+                        <button
+                            type="button"
+                            onClick={onLogout}
+                            aria-label={isEn ? 'Sign Out' : 'Keluar'}
+                            className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                        >
+                            <img
+                                src="/landing/ui/nav-logout.webp"
+                                alt=""
+                                aria-hidden="true"
+                                draggable={false}
+                                className="h-full w-full object-contain pointer-events-none select-none"
+                            />
+                            <span role="tooltip" className="wood-tooltip hidden sm:block">
+                                {isEn ? 'Sign Out' : 'Keluar'}
+                            </span>
+                        </button>
+                    )}
                 </div>
             </header>
 

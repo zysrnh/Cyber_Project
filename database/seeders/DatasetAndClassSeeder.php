@@ -11,27 +11,28 @@ class DatasetAndClassSeeder extends Seeder
     public function run(): void
     {
         $classLines = [
-            [1, 'warrior', 'Warrior', 'Berserker', 'Warlord', 'Conqueror', 'Fullstack Web Core', 'Garda depan pembangun aplikasi web tangguh dari fondasi hingga produksi.', 'Jalur pengembangan web fullstack end-to-end dengan fokus stabilitas sistem.'],
-            [2, 'swordsman', 'Swordsman', 'Myrmidon', 'Blademaster', 'Sovereign', 'Frontend Engineering', 'Pendekar antarmuka presisi yang menajamkan interaksi dan kecepatan UI.', 'Jalur rekayasa frontend modern berbasis komponen dan performa rendering.'],
-            [3, 'squire', 'Squire', 'Knight', 'Paladin', 'Templar', 'Backend & Security', 'Penjaga benteng data, autentikasi, dan arsitektur server yang kokoh.', 'Jalur backend, keamanan akses, manajemen peran, dan integritas database.'],
-            [4, 'guard', 'Guard', 'Sentinel', 'Bulwark', 'Juggernaut', 'DevOps & Infrastructure', 'Perisai ketahanan deployment, CI/CD, dan pemantauan infrastruktur.', 'Jalur infrastruktur server, otomatisasi deployment, dan keandalan layanan.'],
-            [5, 'apprentice', 'Apprentice', 'Magus', 'Arcanist', 'Oracle', 'AI & Intelligent Systems', 'Perapal algoritma cerdas dan integrasi otomasi berbasis data.', 'Jalur kecerdasan buatan, pemrosesan data, dan sistem rekomendasi.'],
-            [6, 'scholar', 'Scholar', 'Wizard', 'Sage', 'Luminary', 'Data Analytics & BI', 'Cendekiawan pengurai data mentah menjadi wawasan strategis.', 'Jalur analitik data, pelaporan dashboard, dan pemodelan informasi.'],
-            [7, 'archer', 'Archer', 'Marksman', 'Deadeye', 'Hawkeye', 'QA & Automated Testing', 'Penembak jitu pemburu bug dan penjaga mutu fitur sebelum rilis.', 'Jalur pengujian perangkat lunak, test otomatis, dan jaminan kualitas.'],
-            [8, 'scout', 'Scout', 'Ranger', 'Pathfinder', 'Warden', 'Mobile App Development', 'Penjelajah lintas perangkat untuk pengalaman aplikasi mobile responsif.', 'Jalur pengembangan aplikasi mobile lintas platform dan sinkronisasi API.'],
-            [9, 'thief', 'Thief', 'Assassin', 'Phantom', 'Reaper', 'Cybersecurity & Audit', 'Penguji celah keamanan yang menutup lubang sebelum musuh menyusup.', 'Jalur audit keamanan aplikasi web, validasi input, dan mitigasi risiko.'],
-            [10, 'rogue', 'Rogue', 'Stalker', 'Nightshade', 'Wraith', 'API & System Integration', 'Penghubung jalur rahasia antar layanan eksternal dan webhook.', 'Jalur integrasi API pihak ketiga, webhook, dan sinkronisasi microservice.'],
-            [11, 'acolyte', 'Acolyte', 'Cleric', 'Hierophant', 'Seraph', 'UI/UX & Accessibility', 'Perawat kenyamanan pengguna melalui alur ergonomis dan aksesibel.', 'Jalur riset pengalaman pengguna, desain sistem, dan aksesibilitas antarmuka.'],
-            [12, 'brawler', 'Brawler', 'Pugilist', 'Champion', 'Titan', 'E-Commerce & Transactional', 'Petarung alur transaksi cepat, keranjang, dan pencatatan inventori.', 'Jalur sistem transaksi niaga, katalog produk, dan manajemen pesanan.'],
-            [13, 'lancer', 'Lancer', 'Dragoon', 'Valkyrie', 'Centurion', 'Real-Time & Collaborative', 'Penombak cepat untuk notifikasi instan dan kolaborasi langsung.', 'Jalur fitur real-time, pelacakan progres langsung, dan notifikasi sistem.'],
-            [14, 'conjurer', 'Conjurer', 'Summoner', 'Astral', 'Paragon', 'Creative Web & Gamification', 'Peramu dunia interaktif, animasi imersif, dan mekanik gamifikasi.', 'Jalur web kreatif interaktif, animasi antarmuka, dan sistem gamifikasi.'],
+            [1, 'warrior', 'programmer', 'Warrior', 'Berserker', 'Warlord', 'Conqueror', 'Fullstack Web Core', 'Garda depan pembangun aplikasi web tangguh dari fondasi hingga produksi.', 'Jalur pengembangan web fullstack end-to-end dengan fokus stabilitas sistem.'],
+            [2, 'swordsman', 'programmer', 'Swordsman', 'Myrmidon', 'Blademaster', 'Sovereign', 'Frontend Engineering', 'Pendekar antarmuka presisi yang menajamkan interaksi dan kecepatan UI.', 'Jalur rekayasa frontend modern berbasis komponen dan performa rendering.'],
+            [3, 'squire', 'programmer', 'Squire', 'Knight', 'Paladin', 'Templar', 'Backend & Security', 'Penjaga benteng data, autentikasi, dan arsitektur server yang kokoh.', 'Jalur backend, keamanan akses, manajemen peran, dan integritas database.'],
+            [4, 'guard', 'programmer', 'Guard', 'Sentinel', 'Bulwark', 'Juggernaut', 'DevOps & Infrastructure', 'Perisai ketahanan deployment, CI/CD, dan pemantauan infrastruktur.', 'Jalur infrastruktur server, otomatisasi deployment, dan keandalan layanan.'],
+            [5, 'apprentice', 'dkv', 'Apprentice', 'Magus', 'Arcanist', 'Oracle', 'AI & Intelligent Systems', 'Perapal ilusi cerdas dan integrasi visual generatif berbasis teknologi.', 'Jalur kecerdasan buatan visual, desain interaktif, dan sistem kreatif.'],
+            [6, 'scholar', 'dkv', 'Scholar', 'Wizard', 'Sage', 'Luminary', 'Brand Story & Visual Analytics', 'Cendekiawan peramu konsep visual, tipografi, dan riset estetika.', 'Jalur riset visual, identitas merek, dan pemodelan informasi grafis.'],
+            [7, 'archer', 'digital_marketer', 'Archer', 'Marksman', 'Deadeye', 'Hawkeye', 'Performance Ads & Targeting', 'Penembak jitu pembidik audiens yang tepat sasaran dan konversi tinggi.', 'Jalur iklan digital terukur, retargeting, dan optimasi funnel.'],
+            [8, 'scout', 'digital_marketer', 'Scout', 'Ranger', 'Pathfinder', 'Warden', 'SEO & Trend Scouting', 'Penjelajah tren pasar, pencarian kata kunci, dan lalu lintas organik.', 'Jalur riset pasar, SEO/SEM, dan pertumbuhan trafik organik.'],
+            [9, 'thief', 'programmer', 'Thief', 'Assassin', 'Phantom', 'Reaper', 'Cybersecurity & Audit', 'Penguji celah keamanan yang menutup lubang sebelum musuh menyusup.', 'Jalur audit keamanan aplikasi web, validasi input, dan mitigasi risiko.'],
+            [10, 'rogue', 'digital_marketer', 'Rogue', 'Stalker', 'Nightshade', 'Wraith', 'Campaign Funnel & CRM', 'Penghubung jalur retensi audiens, automasi pesan, dan CRM.', 'Jalur automasi pemasaran, retensi pelanggan, dan analitik kampanye.'],
+            [11, 'acolyte', 'dkv', 'Acolyte', 'Cleric', 'Hierophant', 'Seraph', 'UI/UX & Accessibility', 'Perawat kenyamanan pengguna melalui alur ergonomis dan estetika antarmuka.', 'Jalur riset pengalaman pengguna, desain sistem, dan aksesibilitas antarmuka.'],
+            [12, 'brawler', 'digital_marketer', 'Brawler', 'Pugilist', 'Champion', 'Titan', 'E-Commerce & Conversion Growth', 'Petarung alur transaksi cepat, copywriting persuasi, dan optimasi penjualan.', 'Jalur sistem niaga digital, copywriting konversi, dan pertumbuhan penjualan.'],
+            [13, 'lancer', 'programmer', 'Lancer', 'Dragoon', 'Valkyrie', 'Centurion', 'Real-Time & Collaborative', 'Penombak cepat untuk notifikasi instan dan kolaborasi langsung.', 'Jalur fitur real-time, pelacakan progres langsung, dan notifikasi sistem.'],
+            [14, 'conjurer', 'dkv', 'Conjurer', 'Summoner', 'Astral', 'Paragon', 'Creative Web & Motion Illustration', 'Peramu dunia interaktif, ilustrasi imersif, dan gerak visual memikat.', 'Jalur desain web kreatif, animasi antarmuka, dan aset visual interaktif.'],
         ];
 
-        foreach ($classLines as [$num, $slug, $c, $b, $a, $s, $focus, $descRpg, $descNormal]) {
+        foreach ($classLines as [$num, $slug, $division, $c, $b, $a, $s, $focus, $descRpg, $descNormal]) {
             RpgClassLine::query()->updateOrCreate(
                 ['line_number' => $num],
                 [
                     'slug' => $slug,
+                    'division' => $division,
                     'rank_c_name' => $c,
                     'rank_b_name' => $b,
                     'rank_a_name' => $a,
