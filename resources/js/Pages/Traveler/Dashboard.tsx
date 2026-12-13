@@ -517,12 +517,6 @@ export default function TravelerDashboard({
         return isRpg ? spot.hintRpgId : spot.hintNormalId;
     };
 
-    const difficultyStyle = (diff: ProjectThemeSummary['difficulty']) => {
-        if (diff === 'expert') return 'border-[#8B2C16] bg-[#8B2C16]/15 text-[#7A200E]';
-        if (diff === 'advance') return 'border-[#A66E1E] bg-[#C88E32]/20 text-[#613E0B]';
-        return 'border-[#2E6B42] bg-[#2E6B42]/15 text-[#194729]';
-    };
-
     const showRoomLayer = view === 'room' || phase !== 'idle';
     const showDeskLayer = view === 'desk' || phase !== 'idle';
 
@@ -994,12 +988,10 @@ export default function TravelerDashboard({
                                                                         : `rotate(${tilt}deg)`,
                                                                 }}
                                                                 className={`group relative cursor-pointer transition-transform duration-300 hover:scale-[1.03] hover:z-20 ${
-                                                                    isSelected
-                                                                        ? 'ring-2 ring-[#F0BE6E] rounded-[3px]'
-                                                                        : ''
+                                                                    isSelected ? 'z-20' : ''
                                                                 }`}
                                                             >
-                                                                {/* Paper texture as dedicated img layer (prevents Chromium drop-shadow/rotate text drop bug) */}
+                                                                {/* Paper texture as dedicated img layer */}
                                                                 <img
                                                                     src={paperSrc}
                                                                     alt=""
@@ -1022,16 +1014,12 @@ export default function TravelerDashboard({
 
                                                                 <div className="relative z-10 min-h-[180px] px-5 pt-7 pb-5 text-[#1F0F07] flex flex-col justify-between gap-2.5">
                                                                     <div>
-                                                                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                                                            <span
-                                                                                className={`rounded-[2px] border px-2 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.08em] ${difficultyStyle(
-                                                                                    theme.difficulty,
-                                                                                )}`}
-                                                                            >
-                                                                                {theme.difficulty} ·
+                                                                        <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[#5B341A]/25">
+                                                                            <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#7A3415]">
+                                                                                {theme.difficulty} ·{' '}
                                                                                 +{theme.weight} XP
                                                                             </span>
-                                                                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.06em] text-[#5B3118]">
+                                                                            <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.08em] text-[#5B341A]/85">
                                                                                 {theme.category}
                                                                             </span>
                                                                         </div>
