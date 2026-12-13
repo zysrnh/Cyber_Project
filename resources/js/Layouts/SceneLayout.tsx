@@ -52,13 +52,13 @@ const INTAVERN_PARALLAX_LAYERS: IntavernLayerConfig[] = [
     {
         key: 'tavern-keeper',
         src: '/landing/login/newtar/07-tavern-keeper.webp',
-        factor: 0.58,
+        factor: 0.64,
         zClass: 'z-[4]',
     },
     {
         key: 'bar-counter',
         src: '/landing/login/newtar/08-bar-counter.webp',
-        factor: 0.66,
+        factor: 0.64,
         zClass: 'z-[5]',
     },
     {
@@ -224,7 +224,7 @@ export function SceneLayout({
                                     className="block h-full w-full object-cover object-center transition-[filter] duration-300"
                                     style={{
                                         filter: isHighlighted
-                                            ? 'drop-shadow(0 0 12px rgba(255, 226, 140, 0.92)) drop-shadow(0 0 28px rgba(235, 162, 62, 0.52)) brightness(1.13) saturate(1.08)'
+                                            ? 'drop-shadow(0 0 10px rgba(255, 226, 132, 0.96)) drop-shadow(0 0 26px rgba(242, 168, 58, 0.68)) brightness(1.16) saturate(1.1)'
                                             : undefined,
                                     }}
                                 />
