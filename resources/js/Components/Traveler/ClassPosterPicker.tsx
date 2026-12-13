@@ -13,6 +13,7 @@ interface ClassPosterPickerProps {
     gachaHighlightId?: number | null;
     gachaHighlightKey?: number;
     onSelect: (item: OnboardingClassLineItem) => void;
+    onActiveClassChange?: (item: OnboardingClassLineItem) => void;
     resolveSummary: (item: OnboardingClassLineItem) => string;
 }
 
@@ -32,6 +33,7 @@ export function ClassPosterPicker({
     gachaHighlightId = null,
     gachaHighlightKey = 0,
     onSelect,
+    onActiveClassChange,
     resolveSummary,
 }: ClassPosterPickerProps) {
     const listRef = useRef<HTMLDivElement | null>(null);
@@ -94,9 +96,21 @@ export function ClassPosterPicker({
         });
 
         pickNearestCenter();
+        rootEl.addEventListener('scroll', pickNearestCenter, { passive: true });
 
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            rootEl.removeEventListener('scroll', pickNearestCenter);
+        };
     }, [classes, expandedId]);
+
+    useEffect(() => {
+        if (!onActiveClassChange || focusedId === null) return;
+        const activeCls = classes.find((c) => c.id === focusedId);
+        if (activeCls) {
+            onActiveClassChange(activeCls);
+        }
+    }, [classes, focusedId, onActiveClassChange]);
 
     // Smoothly scroll opened details area so the whole details content is visible
     useEffect(() => {

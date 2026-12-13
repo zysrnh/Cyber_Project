@@ -17,6 +17,7 @@ import { TavernTableBackground } from '@/Components/Landing/TavernTableBackgroun
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { ClassPosterPicker } from '@/Components/Traveler/ClassPosterPicker';
 import { DIVISION_NPCS, DivisionKey, NpcSpotlightMeta } from '@/data/divisionNpcs';
+import { pickSeniorDialogue } from '@/data/seniorDialogues';
 import { SceneLayout } from '@/Layouts/SceneLayout';
 import {
     ClassCardItem,
@@ -124,6 +125,11 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     const [selectedNpcId, setSelectedNpcId] = useState<NpcSpotlightMeta['id'] | null>(null);
     const [hoveredZone, setHoveredZone] = useState<NpcSpotlightMeta['id'] | 'keeper' | null>(null);
     const [keeperDialogOpen, setKeeperDialogOpen] = useState(true);
+    const [seniorDialogOpen, setSeniorDialogOpen] = useState(true);
+    const [focusedClassSlug, setFocusedClassSlug] = useState<string | null>(null);
+    const [classVisitCounts, setClassVisitCounts] = useState<Record<string, number>>({});
+    const [seniorDialogueTick, setSeniorDialogueTick] = useState(0);
+    const prevFocusedSlugRef = useRef<string | null>(null);
     const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
     const [exiting, setExiting] = useState(false);
 
@@ -255,6 +261,10 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         setGachaRevealingId(null);
         setGachaRevealedMap({});
         setGachaDeck([]);
+        setFocusedClassSlug(null);
+        setClassVisitCounts({});
+        prevFocusedSlugRef.current = null;
+        setSeniorDialogOpen(true);
         setHoveredZone(null);
         setExiting(true);
 
@@ -665,6 +675,22 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             : `Selamat datang, ${travelerName}! Akunmu sudah aktif. Pilih salah satu dari 3 Pembimbing Divisi di ruangan ini (DKV di kiri, Digital Marketer di tengah, atau Programmer di balkon atas) untuk menentukan jalur PKL kamu.`;
     })();
 
+    const handleActiveClassChange = useCallback((cls: OnboardingClassLineItem) => {
+        if (prevFocusedSlugRef.current === cls.slug) return;
+        prevFocusedSlugRef.current = cls.slug;
+        setFocusedClassSlug(cls.slug);
+        setClassVisitCounts((prev) => ({
+            ...prev,
+            [cls.slug]: (prev[cls.slug] ?? 0) + 1,
+        }));
+        setSeniorDialogueTick((t) => t + 1);
+    }, []);
+
+    const activeSeniorSlug = focusedClassSlug ?? selectedClass?.slug ?? divisionClasses[0]?.slug ?? null;
+    const activeSeniorDialogue = activeSeniorSlug
+        ? pickSeniorDialogue(activeSeniorSlug, classVisitCounts[activeSeniorSlug] ?? 1)
+        : null;
+
     const activeGachaDeck =
         gachaDeck.length === divisionCards.length ? gachaDeck : divisionCards;
     const gachaCurrentEntry = activeGachaDeck[gachaIndex] ?? null;
@@ -938,6 +964,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                 gachaHighlightId={gachaHighlightId}
                                                 gachaHighlightKey={gachaHighlightKey}
                                                 onSelect={selectClassManually}
+                                                onActiveClassChange={handleActiveClassChange}
                                                 resolveSummary={resolveLocalizedSummary}
                                             />
                                         ) : (
@@ -1115,6 +1142,88 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                 </FantasyScrollPanel>
                             </div>
                         </div>
+
+                        {/* Reactive Division Senior RPG Banter Dialogue (updates on every scroll forward or back) */}
+                        {isRpg && activeSeniorDialogue && (
+                            <div className="hidden md:block fixed bottom-5 left-6 lg:left-12 z-40 w-[min(450px,calc(100vw-580px))] lg:w-[min(490px,calc(100vw-600px))]">
+                                {seniorDialogOpen ? (
+                                    <div
+                                        role="region"
+                                        aria-live="polite"
+                                        aria-label={activeSeniorDialogue.speaker[lang]}
+                                        className="pointer-events-auto relative rounded-[3px] border-2 border-[#C89448]/85 bg-[#140B07]/95 p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.92)] desk-paper-enter"
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -top-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -top-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+
+                                        <div className="border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 py-3">
+                                            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span
+                                                        className={`inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC] ${
+                                                            activeSeniorDialogue.accent === 'sapphire'
+                                                                ? 'bg-[#1D3B68]'
+                                                                : activeSeniorDialogue.accent === 'violet'
+                                                                  ? 'bg-[#4A2566]'
+                                                                  : activeSeniorDialogue.accent === 'amber'
+                                                                    ? 'bg-[#7A4414]'
+                                                                    : 'bg-[#7A2A14]'
+                                                        }`}
+                                                    >
+                                                        <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
+                                                        <span>{activeSeniorDialogue.speaker[lang]}</span>
+                                                    </span>
+                                                    <span className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/85">
+                                                        {activeSeniorDialogue.role[lang]}
+                                                    </span>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSeniorDialogOpen(false)}
+                                                    aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
+                                                    className="rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/85 hover:text-[#FFF3DC] hover:border-[#D4A15A] cursor-pointer transition-colors"
+                                                >
+                                                    <X className="h-3.5 w-3.5" />
+                                                </button>
+                                            </div>
+
+                                            <p
+                                                key={`${activeSeniorSlug}-${seniorDialogueTick}`}
+                                                className="font-sans text-[13px] leading-relaxed text-[#FAF2E6] scene-fade-in"
+                                            >
+                                                {activeSeniorDialogue.text[lang]}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSeniorDialogOpen(true)}
+                                        className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-3.5 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.7)] hover:border-[#F0BE6E] cursor-pointer"
+                                    >
+                                        <MessageSquareText className="h-3.5 w-3.5" />
+                                        <span>
+                                            {activeSeniorDialogue.speaker[lang]}
+                                        </span>
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
 
