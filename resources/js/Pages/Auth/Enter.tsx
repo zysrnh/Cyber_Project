@@ -624,7 +624,7 @@ export default function Enter() {
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="fixed inset-0 z-40 flex items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[4.5%] pt-[74px] pb-4 overflow-y-auto"
+                        className="fixed inset-0 z-40 flex items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[4%] pt-[80px] pb-4"
                     >
                         {/* Click backdrop on left side to return to Tavern Hall */}
                         <div
@@ -633,14 +633,14 @@ export default function Enter() {
                             className="fixed inset-0 z-0 cursor-pointer"
                         />
 
-                        <div className="relative z-10 w-full max-w-[500px]">
-                            <FantasyScrollPanel delayMs={40}>
-                                <div className="space-y-3">
+                        <div className="relative z-10 w-full max-w-[540px]">
+                            <FantasyScrollPanel delayMs={40} compact>
+                                <div className="space-y-3.5">
                                     <div>
                                         <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
                                             {activeNpc.eyebrow[lang][mode]}
                                         </p>
-                                        <h2 className="mt-0.5 font-cinzel text-xl sm:text-[22px] font-bold uppercase tracking-[0.08em] text-[#241108]">
+                                        <h2 className="mt-1 font-cinzel text-xl sm:text-[23px] font-bold uppercase tracking-[0.08em] text-[#241108]">
                                             {activeNpc.title[lang][mode]}
                                         </h2>
                                     </div>
@@ -649,31 +649,40 @@ export default function Enter() {
                                         {activeNpc.desc[lang][mode]}
                                     </p>
 
-                                    <div className="pt-1 border-t border-[#6B3E21]/30">
-                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415] mb-2">
+                                    <div className="pt-2.5 border-t border-[#6B3E21]/30">
+                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415] mb-2.5">
                                             {isEn
                                                 ? `Class Lines Inside (${activeNpc.badge.en})`
                                                 : `Jalur Class di Dalamnya (${activeNpc.badge.id})`}
                                         </p>
 
-                                        <div className="space-y-2">
-                                            {(activeNpc.classDetails ?? []).map((cls) => (
-                                                <div
-                                                    key={cls.name}
-                                                    className="border-b border-[#6B3E21]/20 pb-1.5 last:border-b-0 last:pb-0"
-                                                >
-                                                    <p className="font-cinzel text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#241108]">
-                                                        {cls.path}
-                                                    </p>
-                                                    <p className="font-sans text-[11.5px] font-medium text-[#4A2A15]">
-                                                        {cls.focus[lang]}
-                                                    </p>
-                                                </div>
-                                            ))}
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
+                                            {(activeNpc.classDetails ?? []).map((cls) => {
+                                                const tiers = cls.path.split(' → ');
+                                                const rankS = tiers[tiers.length - 1] ?? '';
+                                                return (
+                                                    <div
+                                                        key={cls.name}
+                                                        className="rounded-[3px] border border-[#6B3E21]/25 bg-[#7A441C]/[0.06] px-2.5 py-2"
+                                                    >
+                                                        <div className="flex items-baseline justify-between gap-1">
+                                                            <span className="font-cinzel text-[12px] font-bold uppercase tracking-[0.08em] text-[#241108]">
+                                                                {cls.name}
+                                                            </span>
+                                                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.08em] text-[#7A3415]">
+                                                                → {rankS}
+                                                            </span>
+                                                        </div>
+                                                        <p className="mt-0.5 font-sans text-[11px] leading-snug font-medium text-[#4A2A15]">
+                                                            {cls.focus[lang]}
+                                                        </p>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     </div>
 
-                                    <div className="pt-2 flex justify-center">
+                                    <div className="pt-1.5 flex justify-center">
                                         <WoodButton
                                             variant="secondary"
                                             onClick={() => setFocusedZone(null)}
