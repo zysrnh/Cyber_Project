@@ -37,9 +37,9 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
         id: 'npc-dkv',
         layerKeys: ['frieren-table'],
         sceneBgSrc: '/landing/login/dkv-frieren-bg.webp',
-        spotX: '17%',
+        spotX: '16%',
         spotY: '68%',
-        hitboxClass: 'left-[8%] top-[52%] w-[19%] h-[32%]',
+        hitboxClass: 'left-[9.5%] top-[53%] w-[13%] h-[30%]',
         labelPositionClass: '-top-8 left-1/2 -translate-x-1/2',
         portraits: [{ src: '/landing/login/npc/dkv-frieren.webp', alt: 'Senior DKV Illusionist' }],
         eyebrow: {
@@ -103,9 +103,9 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
         layerKeys: ['gen'],
         sceneBgSrc: '/landing/login/bard-bar-bg.webp',
         spotX: '58%',
-        spotY: '64%',
-        hitboxClass: 'left-[48%] top-[44%] w-[16%] h-[44%]',
-        labelPositionClass: '-top-7 left-1/2 -translate-x-1/2',
+        spotY: '68%',
+        hitboxClass: 'left-[52%] top-[50%] w-[12%] h-[42%]',
+        labelPositionClass: '-top-8 left-1/2 -translate-x-1/2',
         portraits: [{ src: '/landing/login/npc/dm-gen.webp', alt: 'Senior Digital Marketer Strategist' }],
         eyebrow: {
             id: { rpg: 'Divisi Digital Marketer · Bard & Strategist', normal: 'Divisi Digital Marketing' },
@@ -408,10 +408,10 @@ export default function Enter() {
                                 isOtherFocused ? 'pointer-events-none z-10' : 'z-30'
                             }`}
                         >
-                            {/* Hover floating RPG caption only — zero permanent dots */}
+                            {/* Clean RPG hover nameplate dead-centered above each NPC */}
                             <span
                                 aria-hidden="true"
-                                className={`pointer-events-none absolute ${npc.labelPositionClass} whitespace-nowrap font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)] transition-all duration-250 ${
+                                className={`pointer-events-none absolute ${npc.labelPositionClass} whitespace-nowrap rounded-[2px] border border-[#D4A15A]/60 bg-[#160D09]/88 px-3 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_6px_18px_rgba(0,0,0,0.88)] transition-all duration-200 ${
                                     isNpcHovered
                                         ? 'opacity-100 translate-y-0'
                                         : 'opacity-0 translate-y-1'
@@ -419,14 +419,14 @@ export default function Enter() {
                             >
                                 {npc.id === 'npc-dkv'
                                     ? isRpg
-                                        ? '✦ DKV · Illusionist ✦'
+                                        ? 'DKV · Illusionist'
                                         : 'Divisi DKV'
                                     : npc.id === 'npc-dm'
                                       ? isRpg
-                                          ? '✦ Digital · Strategist ✦'
+                                          ? 'Digital · Bard'
                                           : 'Digital Marketing'
                                       : isRpg
-                                        ? '✦ Programmer · Artificer ✦'
+                                        ? 'Programmer · Artificer'
                                         : 'Divisi Programmer'}
                             </span>
                         </button>
@@ -454,13 +454,13 @@ export default function Enter() {
                             ? 'Tavern Keeper — Register with Invite Seal'
                             : 'Tavern Keeper — Daftar dengan Segel Undangan'
                     }
-                    className={`fixed left-[74%] top-[34%] w-[15%] h-[33%] cursor-pointer focus:outline-none ${
+                    className={`fixed left-[74.5%] top-[35%] w-[14%] h-[31%] cursor-pointer focus:outline-none ${
                         focusedZone ? 'pointer-events-none z-10' : 'z-30'
                     }`}
                 >
                     <span
                         aria-hidden="true"
-                        className={`pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)] transition-all duration-250 ${
+                        className={`pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] border border-[#D4A15A]/60 bg-[#160D09]/88 px-3 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_6px_18px_rgba(0,0,0,0.88)] transition-all duration-200 ${
                             isRegisterHovered
                                 ? 'opacity-100 translate-y-0'
                                 : 'opacity-0 translate-y-1'
@@ -468,10 +468,10 @@ export default function Enter() {
                     >
                         {isEn
                             ? isRpg
-                                ? '✦ Tavern Keeper · Register ✦'
+                                ? 'Tavern Keeper · Register'
                                 : 'Register Account'
                             : isRpg
-                              ? '✦ Tavern Keeper · Daftar Segel ✦'
+                              ? 'Tavern Keeper · Daftar'
                               : 'Daftar Akun Baru'}
                     </span>
                 </button>
