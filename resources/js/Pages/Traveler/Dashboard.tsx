@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { Award, Compass, ScrollText, Shield } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
+import { Fireflies } from '@/Components/Landing/Fireflies';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
@@ -1004,29 +1005,45 @@ export default function TravelerDashboard({
                                     </div>
                                 ))}
 
-                                {/* Night Stars & Moonlight inside upper window sky */}
-                                {isNight && (
+                                {/* Night Sky Multiply Wash, Stars & Crescent Moon inside arched window */}
+                                <div
+                                    aria-hidden="true"
+                                    className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-700 ${
+                                        isNight ? 'opacity-100' : 'opacity-0'
+                                    }`}
+                                >
                                     <div
-                                        aria-hidden="true"
-                                        className="pointer-events-none absolute inset-x-0 top-0 h-[52%] z-[2]"
-                                    >
-                                        {NIGHT_STARS.slice(0, 18).map((star, idx) => (
+                                        className="absolute inset-0"
+                                        style={{
+                                            background:
+                                                'linear-gradient(to bottom, rgba(10, 14, 34, 0.62) 0%, rgba(14, 18, 42, 0.38) 52%, rgba(8, 10, 24, 0.45) 100%)',
+                                            mixBlendMode: 'multiply',
+                                        }}
+                                    />
+                                    <div className="absolute inset-x-0 top-[10%] h-[44%]">
+                                        {NIGHT_STARS.slice(0, 16).map((star, idx) => (
                                             <span
                                                 key={idx}
-                                                className="hero-star absolute rounded-full bg-[#FFF7DF]"
+                                                className="hero-night-star absolute rounded-full bg-[#FFF8E4]"
                                                 style={{
                                                     left: star.left,
                                                     top: star.top,
                                                     width: `${star.size}px`,
                                                     height: `${star.size}px`,
-                                                    opacity: 0.72,
                                                     animationDuration: star.dur,
                                                     animationDelay: star.delay,
                                                 }}
                                             />
                                         ))}
+                                        <span
+                                            className="absolute left-[46%] top-[16%] h-6 w-6 rounded-full"
+                                            style={{
+                                                boxShadow: 'inset -6px -2px 0 0 #F9EAC3',
+                                                filter: 'drop-shadow(0 0 10px rgba(246,227,176,0.65))',
+                                            }}
+                                        />
                                     </div>
-                                )}
+                                </div>
                             </div>
 
                             {/* LAYER 1: Stone & Wood Room Wall with transparent arched window cutout */}
@@ -1041,7 +1058,9 @@ export default function TravelerDashboard({
                                     loading="eager"
                                     decoding="async"
                                     draggable={false}
-                                    className="block h-full w-full object-cover"
+                                    className={`block h-full w-full object-cover ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
                                 />
                             </div>
 
@@ -1057,7 +1076,9 @@ export default function TravelerDashboard({
                                     loading="eager"
                                     decoding="async"
                                     draggable={false}
-                                    className="block h-full w-full object-cover"
+                                    className={`block h-full w-full object-cover ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
                                 />
                             </div>
 
@@ -1073,7 +1094,9 @@ export default function TravelerDashboard({
                                     loading="eager"
                                     decoding="async"
                                     draggable={false}
-                                    className="block h-full w-full object-cover"
+                                    className={`block h-full w-full object-cover ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
                                 />
                             </div>
 
@@ -1089,7 +1112,9 @@ export default function TravelerDashboard({
                                     loading="eager"
                                     decoding="async"
                                     draggable={false}
-                                    className="block h-full w-full object-cover"
+                                    className={`block h-full w-full object-cover ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
                                 />
                             </div>
 
@@ -1105,32 +1130,46 @@ export default function TravelerDashboard({
                                     loading="eager"
                                     decoding="async"
                                     draggable={false}
-                                    className="block h-full w-full object-cover"
+                                    className={`block h-full w-full object-cover ${
+                                        isNight ? 'study-room-night' : 'study-room-day'
+                                    }`}
                                 />
                             </div>
 
-                            {/* Warm Flickering Candle & Lantern Glows */}
+                            {/* Warm Flickering Candle & Lantern Glows (matching Super Admin Study Room) */}
                             <div
                                 aria-hidden="true"
                                 className="pointer-events-none absolute inset-0 z-[24]"
                             >
                                 {ROOM_CANDLE_FLAMES.map((flame, idx) => (
-                                    <span
+                                    <div
                                         key={idx}
-                                        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen animate-pulse"
+                                        className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
                                         style={{
                                             left: `${flame.x}%`,
                                             top: `${flame.y}%`,
                                             width: flame.size,
-                                            aspectRatio: '1 / 1',
-                                            opacity: isNight ? flame.alpha * 1.18 : flame.alpha,
-                                            animationDuration: flame.dur,
-                                            animationDelay: flame.delay,
-                                            background:
-                                                'radial-gradient(circle, rgba(255, 220, 130, 0.85) 0%, rgba(255, 162, 58, 0.36) 36%, transparent 72%)',
                                         }}
-                                    />
+                                    >
+                                        <div
+                                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                            style={{
+                                                opacity: isNight
+                                                    ? Math.min(0.95, flame.alpha + 0.3)
+                                                    : flame.alpha,
+                                                animationDuration: flame.dur,
+                                                animationDelay: flame.delay,
+                                                background:
+                                                    'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.38) 36%, rgba(212, 148, 72, 0.12) 60%, transparent 76%)',
+                                            }}
+                                        />
+                                    </div>
                                 ))}
+                            </div>
+
+                            {/* Floating Ambient Golden Fireflies / Dust Motes */}
+                            <div className="pointer-events-none absolute inset-0 z-[25]">
+                                <Fireflies />
                             </div>
 
                             {/* Interactive Diegetic Object Hotspots */}
