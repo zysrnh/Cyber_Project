@@ -2154,10 +2154,15 @@ body::-webkit-scrollbar-thumb:hover {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
   padding: 2px 2px 6px;
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.class-scroll-list--expanded {
+  scroll-snap-type: y proximity;
 }
 
 .class-scroll-list::-webkit-scrollbar {
@@ -2176,6 +2181,7 @@ body::-webkit-scrollbar-thumb:hover {
   flex-shrink: 0;
   padding: 6px 4px 10px;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   container-type: inline-size;
   cursor: pointer;
   transform: scale(var(--entry-scale));

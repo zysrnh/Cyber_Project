@@ -164,7 +164,10 @@ export function ClassPosterPicker({
     };
 
     return (
-        <div ref={listRef} className="class-scroll-list">
+        <div
+            ref={listRef}
+            className={`class-scroll-list ${expandedId !== null ? 'class-scroll-list--expanded' : ''}`}
+        >
             {classes.map((cls, index) => {
                 const isSelected = selectedClassId === cls.id;
                 const isExpanded = expandedId === cls.id;

@@ -690,7 +690,14 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         setSeniorDialogueTick((t) => t + 1);
     }, []);
 
-    const activeSeniorSlug = focusedClassSlug ?? selectedClass?.slug ?? divisionClasses[0]?.slug ?? null;
+    const activeSeniorClass =
+        (focusedClassSlug
+            ? divisionClasses.find((c) => c.slug === focusedClassSlug)
+            : null) ??
+        selectedClass ??
+        divisionClasses[0] ??
+        null;
+    const activeSeniorSlug = activeSeniorClass?.slug ?? null;
     const activeSeniorDialogue = activeSeniorSlug
         ? pickSeniorDialogue(activeSeniorSlug, classVisitCounts[activeSeniorSlug] ?? 1)
         : null;
@@ -829,7 +836,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
                                 />
 
-                                <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 sm:px-6 sm:pl-[192px] md:pl-[208px] py-3.5 sm:py-4 min-h-[126px] flex flex-col justify-between">
+                                <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 sm:px-6 sm:pl-[212px] md:pl-[228px] py-3.5 sm:py-4 min-h-[126px] flex flex-col justify-between">
                                     {/* Borderless transparent Tavern Keeper bust always anchored flush bottom-left & rising above top frame */}
                                     <img
                                         src="/landing/login/npc/tavern-keeper.webp"
@@ -1174,7 +1181,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
                                         />
 
-                                        <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 pl-[144px] lg:pl-[164px] py-3 min-h-[118px] flex flex-col justify-between">
+                                        <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 pl-[154px] lg:pl-[176px] py-3.5 min-h-[124px] flex flex-col justify-between gap-2.5">
                                             {/* Borderless transparent Senior portrait anchored bottom-left & rising above frame */}
                                             <img
                                                 key={activeSeniorDialogue.portraitSrc}
@@ -1184,7 +1191,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                 className="pointer-events-none select-none absolute left-2.5 bottom-0 h-[168px] lg:h-[188px] w-auto object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.92)] z-20 scene-fade-in"
                                             />
 
-                                            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
+                                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#6E4427]/65">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span
                                                         className={`inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC] ${
@@ -1200,7 +1207,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                         <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
                                                         <span>{activeSeniorDialogue.speaker[lang]}</span>
                                                     </span>
-                                                    <span className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/85">
+                                                    <span className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/90">
                                                         {activeSeniorDialogue.role[lang]}
                                                     </span>
                                                 </div>
@@ -1217,10 +1224,20 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
                                             <p
                                                 key={`${activeSeniorSlug}-${seniorDialogueTick}`}
-                                                className="font-sans text-[13px] leading-relaxed text-[#FAF2E6] scene-fade-in"
+                                                className="font-sans text-[13.5px] lg:text-[14.5px] font-medium leading-relaxed text-[#FFF9EE] scene-fade-in"
                                             >
                                                 {activeSeniorDialogue.text[lang]}
                                             </p>
+
+                                            {activeSeniorClass && (
+                                                <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                                                    <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
+                                                    <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#F0BE6E]/90">
+                                                        {activeSeniorClass.rankCName} ·{' '}
+                                                        {activeSeniorClass.domainFocus}
+                                                    </span>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 ) : (
