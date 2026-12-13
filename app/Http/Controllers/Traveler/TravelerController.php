@@ -206,7 +206,7 @@ class TravelerController extends Controller
                     'type' => $report->type,
                     'title' => $report->title,
                     'content' => $report->content,
-                    'imageUrl' => $report->image_path ? Storage::disk('public')->url($report->image_path) : null,
+                    'imageUrl' => $report->image_path ? '/storage/' . ltrim($report->image_path, '/') : null,
                     'status' => $report->status,
                 ])
                 ->values(),
