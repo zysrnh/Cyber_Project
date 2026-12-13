@@ -76,6 +76,7 @@ interface TravelerDashboardProps {
     classLine: TravelerClassLine | null;
     projectThemes: ProjectThemeSummary[];
     mainQuestId?: number | null;
+    mainQuestTitle?: string | null;
     reports?: TravelerReportItem[];
     quests?: QuestItem[];
     questPeriods?: {
@@ -247,6 +248,7 @@ export default function TravelerDashboard({
     classLine,
     projectThemes,
     mainQuestId = null,
+    mainQuestTitle = null,
     reports = [],
     quests = [],
     questPeriods,
@@ -284,11 +286,12 @@ export default function TravelerDashboard({
     const surveyForm = useForm({
         focus: 'company_profile',
         skillGoal: 'ui_clarity',
-        workStyle: 'structured',
+        projectName: '',
     });
 
     const handleSubmitSurvey = (event: React.FormEvent) => {
         event.preventDefault();
+        if (surveyForm.data.projectName.trim().length < 3) return;
         surveyForm.post('/traveler/main-quest-survey', {
             preserveScroll: true,
         });
@@ -1310,14 +1313,11 @@ export default function TravelerDashboard({
                                 >
                                     {mainQuestId === null ? (
                                         <div className="mx-auto w-full max-w-[520px]">
-                                            {/* Eyebrow placed top-left below CYBERTAVERN (matching /enter & /onboarding) */}
-                                            <div className="mb-2 md:mb-0 md:fixed md:top-[76px] md:left-8 lg:left-12 z-40 pointer-events-none">
-                                                <p className="font-cinzel text-[11px] sm:text-[12.5px] font-bold uppercase tracking-[0.2em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
-                                                    {isRpg
-                                                        ? 'Gulungan Penentuan Takdir'
-                                                        : 'Survey Proyek Utama'}{' '}
-                                                    · {surveyStep + 1}/
-                                                    {MAIN_QUEST_SURVEY_DATASET.length}
+                                            {/* Eyebrow placed top-left below CYBERTAVERN (matching /enter & /onboarding, never overlapping scroll) */}
+                                            <div className="mb-2 md:mb-0 md:fixed md:top-[74px] md:left-12 z-40 pointer-events-none">
+                                                <p className="font-cinzel text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.2em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
+                                                    {isEn ? 'Main Quest Survey' : 'Survey Main Quest'} ·{' '}
+                                                    {surveyStep + 1}/{MAIN_QUEST_SURVEY_DATASET.length}
                                                 </p>
                                             </div>
 
@@ -1330,12 +1330,13 @@ export default function TravelerDashboard({
                                                     const activeQuestion =
                                                         MAIN_QUEST_SURVEY_DATASET[surveyStep] ??
                                                         MAIN_QUEST_SURVEY_DATASET[0];
-                                                    const selectedVal =
-                                                        surveyForm.data[activeQuestion.id];
                                                     const isFirstStep = surveyStep === 0;
                                                     const isLastStep =
                                                         surveyStep ===
                                                         MAIN_QUEST_SURVEY_DATASET.length - 1;
+                                                    const isProjectNameInvalid =
+                                                        activeQuestion.type === 'text' &&
+                                                        surveyForm.data.projectName.trim().length < 3;
 
                                                     return (
                                                         <form
@@ -1350,8 +1351,8 @@ export default function TravelerDashboard({
                                                                 </h2>
                                                                 <p className="mt-0.5 text-[11.5px] leading-snug text-[#4A2E1B]">
                                                                     {isEn
-                                                                        ? 'Answer 3 quick steps to receive 1 fitting Main Quest.'
-                                                                        : 'Jawab 3 langkah singkat untuk menerima 1 Main Quest yang pas.'}
+                                                                        ? 'Answer 3 quick steps to receive 1 fitting Basic Main Quest.'
+                                                                        : 'Jawab 3 langkah singkat untuk menerima 1 Main Quest Basic.'}
                                                                 </p>
                                                             </div>
 
@@ -1367,12 +1368,60 @@ export default function TravelerDashboard({
                                                                         ? activeQuestion.questionEn
                                                                         : activeQuestion.questionId}
                                                                 </p>
-                                                                <div className="divide-y divide-[#6E4A2E]/25">
-                                                                    {activeQuestion.options.map(
-                                                                        (opt) => {
+
+                                                                {activeQuestion.type === 'text' ? (
+                                                                    <div className="pt-2 pb-4 space-y-2.5">
+                                                                        <input
+                                                                            id="survey-project-name"
+                                                                            type="text"
+                                                                            required
+                                                                            minLength={3}
+                                                                            maxLength={160}
+                                                                            autoFocus
+                                                                            value={
+                                                                                surveyForm.data
+                                                                                    .projectName
+                                                                            }
+                                                                            onChange={(e) =>
+                                                                                surveyForm.setData(
+                                                                                    'projectName',
+                                                                                    e.target.value,
+                                                                                )
+                                                                            }
+                                                                            placeholder={
+                                                                                isEn
+                                                                                    ? activeQuestion.placeholderEn
+                                                                                    : activeQuestion.placeholderId
+                                                                            }
+                                                                            className="w-full bg-transparent border-b-2 border-[#6E4A2E]/70 px-1 py-2 font-cinzel text-[14px] font-bold text-[#1C0D06] placeholder:font-sans placeholder:text-[12.5px] placeholder:font-normal placeholder:text-[#6E4A2E]/65 focus:outline-none focus:border-[#7A2A14]"
+                                                                        />
+                                                                        <p className="text-[11px] leading-relaxed text-[#5C3A24]">
+                                                                            {isEn
+                                                                                ? activeQuestion.helperEn
+                                                                                : activeQuestion.helperId}
+                                                                        </p>
+                                                                        {surveyForm.errors
+                                                                            .projectName && (
+                                                                            <p className="text-[11px] font-semibold text-[#9E1B1B]">
+                                                                                {
+                                                                                    surveyForm
+                                                                                        .errors
+                                                                                        .projectName
+                                                                                }
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="divide-y divide-[#6E4A2E]/25">
+                                                                        {(
+                                                                            activeQuestion.options ??
+                                                                            []
+                                                                        ).map((opt) => {
                                                                             const active =
-                                                                                selectedVal ===
-                                                                                opt.value;
+                                                                                surveyForm.data[
+                                                                                    activeQuestion
+                                                                                        .id
+                                                                                ] === opt.value;
                                                                             return (
                                                                                 <button
                                                                                     key={opt.value}
@@ -1418,9 +1467,9 @@ export default function TravelerDashboard({
                                                                                     )}
                                                                                 </button>
                                                                             );
-                                                                        },
-                                                                    )}
-                                                                </div>
+                                                                        })}
+                                                                    </div>
+                                                                )}
                                                             </div>
 
                                                             <div className="pt-1 flex items-center justify-between gap-2">
@@ -1463,9 +1512,10 @@ export default function TravelerDashboard({
                                                                     <button
                                                                         type="submit"
                                                                         disabled={
-                                                                            surveyForm.processing
+                                                                            surveyForm.processing ||
+                                                                            isProjectNameInvalid
                                                                         }
-                                                                        className="tavern-frame-btn !min-h-[36px] !px-4 !text-[10.5px]"
+                                                                        className="tavern-frame-btn !min-h-[36px] !px-4 !text-[10.5px] disabled:opacity-50"
                                                                     >
                                                                         {surveyForm.processing
                                                                             ? isEn
@@ -1488,6 +1538,7 @@ export default function TravelerDashboard({
                                             classLine={classLine}
                                             projectThemes={projectThemes}
                                             mainQuestId={mainQuestId}
+                                            mainQuestTitle={mainQuestTitle}
                                             reports={reports}
                                             completedQuestsCount={
                                                 quests.filter((q) => q.completed).length

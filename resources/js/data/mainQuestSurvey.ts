@@ -7,11 +7,16 @@ export interface SurveyOption {
 }
 
 export interface SurveyQuestion {
-    id: 'focus' | 'skillGoal' | 'workStyle';
+    id: 'focus' | 'skillGoal' | 'projectName';
     stepNumber: number;
+    type: 'choice' | 'text';
     questionId: string;
     questionEn: string;
-    options: SurveyOption[];
+    placeholderId?: string;
+    placeholderEn?: string;
+    helperId?: string;
+    helperEn?: string;
+    options?: SurveyOption[];
 }
 
 /**
@@ -22,6 +27,7 @@ export const MAIN_QUEST_SURVEY_DATASET: SurveyQuestion[] = [
     {
         id: 'focus',
         stepNumber: 1,
+        type: 'choice',
         questionId: 'Tema proyek Basic apa yang paling ingin kamu kerjakan dulu?',
         questionEn: 'Which Basic project theme would you like to build first?',
         options: [
@@ -58,6 +64,7 @@ export const MAIN_QUEST_SURVEY_DATASET: SurveyQuestion[] = [
     {
         id: 'skillGoal',
         stepNumber: 2,
+        type: 'choice',
         questionId: 'Bagian teknis atau keterampilan fondasi apa yang ingin kamu fokuskan di tahap Basic ini?',
         questionEn: 'Which foundational skill do you want to focus on during this Basic stage?',
         options: [
@@ -85,25 +92,14 @@ export const MAIN_QUEST_SURVEY_DATASET: SurveyQuestion[] = [
         ],
     },
     {
-        id: 'workStyle',
+        id: 'projectName',
         stepNumber: 3,
-        questionId: 'Gaya pengerjaan mana yang paling membantumu berkembang?',
-        questionEn: 'Which working style helps you grow best at the start?',
-        options: [
-            {
-                value: 'structured',
-                labelId: 'Terstruktur & Bertahap',
-                labelEn: 'Structured & Step-by-Step',
-                hintId: 'Mengikuti checklist harian dan milestone dasar secara runtut.',
-                hintEn: 'Following clear daily checklists and foundational milestones.',
-            },
-            {
-                value: 'collaborative',
-                labelId: 'Aktif Diskusi & Feedback Mentor',
-                labelEn: 'Collaborative & Feedback-Driven',
-                hintId: 'Rutin verifikasi progres dengan Quest Master dan Trainer.',
-                hintEn: 'Frequent progress check-ins with Quest Master and Trainers.',
-            },
-        ],
+        type: 'text',
+        questionId: 'Apa nama project yang ingin kamu buat?',
+        questionEn: 'What is the name of the project you want to build?',
+        placeholderId: 'mis. Website Company Profile Kopi Nusantara',
+        placeholderEn: 'e.g. Nusantara Coffee Company Profile',
+        helperId: 'Beri nama singkat yang jelas untuk proyek Basic-mu. Nama ini akan disegel di Buku Petualang.',
+        helperEn: 'Give a clear short title for your Basic project. This will be sealed inside your Journal Book.',
     },
 ];

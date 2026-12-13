@@ -191,6 +191,7 @@ class TravelerController extends Controller
             ] : null,
             'projectThemes' => $projectThemes,
             'mainQuestId' => $user->project_theme_id,
+            'mainQuestTitle' => $user->main_quest_title,
             'reports' => TravelerReport::query()
                 ->where('user_id', $user->id)
                 ->orderByDesc('report_date')
@@ -290,7 +291,7 @@ class TravelerController extends Controller
         $validated = $request->validate([
             'focus' => ['required', Rule::in(['company_profile', 'landing_page', 'operations', 'education'])],
             'skillGoal' => ['required', Rule::in(['ui_clarity', 'crud_flow', 'reporting'])],
-            'workStyle' => ['required', Rule::in(['structured', 'collaborative'])],
+            'projectName' => ['required', 'string', 'min:3', 'max:160'],
         ]);
 
         // All Travelers ALWAYS start their first Main Quest at 'basic' difficulty
@@ -336,18 +337,17 @@ class TravelerController extends Controller
                 $score += 15;
             }
 
-            if ($validated['workStyle'] === 'collaborative' && $theme->category === 'Pendidikan') {
-                $score += 5;
-            }
-
             return $score;
         })->first();
 
+        $projectName = trim($validated['projectName']);
+
         $user->update([
             'project_theme_id' => $assignedTheme->id,
+            'main_quest_title' => $projectName,
         ]);
 
-        return back()->with('success', "Survey selesai! Main Quest kamu adalah \"{$assignedTheme->title}\".");
+        return back()->with('success', "Survey selesai! Project \"{$projectName}\" ({$assignedTheme->title}) resmi disegel.");
     }
 
     public function storeReport(Request $request): RedirectResponse

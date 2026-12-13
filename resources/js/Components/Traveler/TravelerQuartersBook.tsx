@@ -57,6 +57,7 @@ export interface TravelerQuartersBookProps {
     classLine: QuartersClassLine | null;
     projectThemes: QuartersProjectTheme[];
     mainQuestId: number | null;
+    mainQuestTitle?: string | null;
     reports: TravelerReportItem[];
     completedQuestsCount: number;
     totalQuestsCount: number;
@@ -72,6 +73,7 @@ export function TravelerQuartersBook({
     classLine,
     projectThemes,
     mainQuestId,
+    mainQuestTitle = null,
     reports,
     completedQuestsCount,
     totalQuestsCount,
@@ -202,8 +204,14 @@ export function TravelerQuartersBook({
                         </div>
 
                         <h3 className="font-cinzel text-base font-bold text-[#1C0D06] leading-snug">
-                            {activeMainQuest.title}
+                            {mainQuestTitle || activeMainQuest.title}
                         </h3>
+
+                        {mainQuestTitle && (
+                            <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E4A2E]">
+                                {isEn ? 'Theme' : 'Tema'}: {activeMainQuest.title}
+                            </p>
+                        )}
 
                         {activeMainQuest.description && (
                             <p className="text-[12.5px] leading-relaxed text-[#3B2112]">
