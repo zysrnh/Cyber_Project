@@ -535,55 +535,14 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                 />
 
                                 <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 sm:px-5 py-3.5 sm:py-4">
-                                    <div className="flex items-end sm:items-center gap-4 sm:gap-5">
-                                        {/* Tavern Keeper Portrait Card perched smoothly on left */}
-                                        <div className="hidden sm:flex shrink-0 flex-col -mt-12">
-                                            <div className="relative w-[112px] aspect-[3/4] rounded-[4px] border-2 border-[#D4A15A] bg-[#24140D] shadow-[0_14px_30px_rgba(0,0,0,0.92)] overflow-hidden">
-                                                {/* Subtle arcane compass crest behind character */}
-                                                <svg
-                                                    viewBox="0 0 120 120"
-                                                    aria-hidden="true"
-                                                    className="pointer-events-none absolute inset-x-0 top-2 w-full text-[#D8B165]/20"
-                                                >
-                                                    <circle
-                                                        cx="60"
-                                                        cy="60"
-                                                        r="42"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1.2"
-                                                        strokeDasharray="4 4"
-                                                    />
-                                                    <circle
-                                                        cx="60"
-                                                        cy="60"
-                                                        r="30"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1"
-                                                    />
-                                                </svg>
-
-                                                <img
-                                                    src="/landing/login/npc/tavern-keeper.webp"
-                                                    alt="Tavern Keeper Portrait"
-                                                    draggable={false}
-                                                    className="relative z-10 h-full w-full object-contain object-bottom pt-1.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]"
-                                                />
-
-                                                {/* Inner hairline filigree */}
-                                                <div
-                                                    aria-hidden="true"
-                                                    className="pointer-events-none absolute inset-1 border border-[#F0BE6E]/30 rounded-[2px] z-20"
-                                                />
-
-                                                <div className="absolute inset-x-0 bottom-0 z-20 border-t border-[#D4A15A]/75 bg-[#140B07]/95 py-0.5 text-center">
-                                                    <span className="font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0]">
-                                                        {isRpg ? 'Keeper' : 'Koordinator'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                    <div className="flex items-end gap-3 sm:gap-5">
+                                        {/* Borderless transparent Tavern Keeper bust perched flush at bottom-left */}
+                                        <img
+                                            src="/landing/login/npc/tavern-keeper.webp"
+                                            alt="Tavern Keeper"
+                                            draggable={false}
+                                            className="hidden sm:block pointer-events-none select-none shrink-0 w-[140px] md:w-[158px] h-auto -mt-20 -mb-3.5 md:-mb-4 -ml-2 object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.92)]"
+                                        />
 
                                         {/* Dialogue Header, Body & Action Cue */}
                                         <div className="flex-1 min-w-0">
