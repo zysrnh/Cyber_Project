@@ -405,18 +405,24 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             setSelectedClassId(cls.id);
             setGachaRollsUsed(saved.rollsUsed);
             setGachaIndex(idx);
-            setGachaRevealedMap({ [saved.cardSlug]: true });
+            setGachaRevealedMap({ [saved.cardSlug]: true, [cls.slug]: true });
             setGachaOpen(true);
             setGachaPhase('revealed');
             form.setData({ division: cls.division, rpg_class_line_id: cls.id });
-
-            window.requestAnimationFrame(() => {
-                layoutGachaSlots(idx, divCards.length);
-            });
         } catch {
             window.sessionStorage.removeItem(gachaStorageKey);
         }
-    }, [classLines, gachaStorageKey, layoutGachaSlots]);
+    }, [classLines, gachaStorageKey]);
+
+    // Keep resting/revealed tarot slots centered & responsive whenever gacha stage is open (e.g. restore / HMR / resize)
+    useEffect(() => {
+        if (!gachaOpen || divisionCards.length === 0) return;
+        if (gachaPhase === 'rolling' && gachaTweenRef.current?.isActive()) return;
+        const syncLayout = () => layoutGachaSlots(gachaIndex, divisionCards.length);
+        syncLayout();
+        window.addEventListener('resize', syncLayout);
+        return () => window.removeEventListener('resize', syncLayout);
+    }, [gachaOpen, gachaPhase, gachaIndex, divisionCards.length, layoutGachaSlots]);
 
     useEffect(() => {
         if (!selectedNpcId && !gachaOpen && !gachaConfirmOpen) return;
