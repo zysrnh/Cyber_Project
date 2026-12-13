@@ -1310,6 +1310,17 @@ export default function TravelerDashboard({
                                 >
                                     {mainQuestId === null ? (
                                         <div className="mx-auto w-full max-w-[520px]">
+                                            {/* Eyebrow placed top-left below CYBERTAVERN (matching /enter & /onboarding) */}
+                                            <div className="mb-2 md:mb-0 md:fixed md:top-[76px] md:left-8 lg:left-12 z-40 pointer-events-none">
+                                                <p className="font-cinzel text-[11px] sm:text-[12.5px] font-bold uppercase tracking-[0.2em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
+                                                    {isRpg
+                                                        ? 'Gulungan Penentuan Takdir'
+                                                        : 'Survey Proyek Utama'}{' '}
+                                                    · {surveyStep + 1}/
+                                                    {MAIN_QUEST_SURVEY_DATASET.length}
+                                                </p>
+                                            </div>
+
                                             <FantasyScrollPanel
                                                 compact
                                                 className="w-full"
@@ -1332,14 +1343,7 @@ export default function TravelerDashboard({
                                                             className="space-y-3"
                                                         >
                                                             <div className="text-center">
-                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
-                                                                    {isRpg
-                                                                        ? 'Gulungan Penentuan Takdir'
-                                                                        : 'Survey Proyek Utama'}{' '}
-                                                                    · {surveyStep + 1}/
-                                                                    {MAIN_QUEST_SURVEY_DATASET.length}
-                                                                </p>
-                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                                <h2 className="font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
                                                                     {isEn
                                                                         ? 'Main Quest Calibration'
                                                                         : 'Survey Main Quest'}
@@ -1351,6 +1355,8 @@ export default function TravelerDashboard({
                                                                 </p>
                                                             </div>
 
+                                                            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#6E4A2E]/45 to-transparent" />
+
                                                             <div
                                                                 key={activeQuestion.id}
                                                                 className="space-y-2 traveler-tab-enter"
@@ -1361,7 +1367,7 @@ export default function TravelerDashboard({
                                                                         ? activeQuestion.questionEn
                                                                         : activeQuestion.questionId}
                                                                 </p>
-                                                                <div className="space-y-1.5">
+                                                                <div className="divide-y divide-[#6E4A2E]/25">
                                                                     {activeQuestion.options.map(
                                                                         (opt) => {
                                                                             const active =
@@ -1380,14 +1386,20 @@ export default function TravelerDashboard({
                                                                                     aria-pressed={
                                                                                         active
                                                                                     }
-                                                                                    className={`w-full text-left rounded-[4px] border px-3 py-2 transition-colors cursor-pointer ${
+                                                                                    className={`w-full text-left py-2.5 px-2 transition-colors cursor-pointer bg-transparent ${
                                                                                         active
-                                                                                            ? 'border-[#7A2A14] bg-[#7A2A14]/12 text-[#1C0D06]'
-                                                                                            : 'border-[#6E4728]/35 bg-[#FFFDF8]/55 text-[#3B2112] hover:border-[#7A2A14]/65'
+                                                                                            ? 'border-l-2 border-l-[#7A2A14] pl-3 text-[#1C0D06]'
+                                                                                            : 'border-l-2 border-l-transparent text-[#3B2112] hover:text-[#1C0D06]'
                                                                                     }`}
                                                                                 >
                                                                                     <div className="flex items-center justify-between gap-2">
-                                                                                        <span className="font-cinzel text-[11px] font-bold">
+                                                                                        <span
+                                                                                            className={`font-cinzel text-[11px] font-bold ${
+                                                                                                active
+                                                                                                    ? 'text-[#7A2A14]'
+                                                                                                    : ''
+                                                                                            }`}
+                                                                                        >
                                                                                             {isEn
                                                                                                 ? opt.labelEn
                                                                                                 : opt.labelId}
