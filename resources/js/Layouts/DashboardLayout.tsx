@@ -402,6 +402,23 @@ export function DashboardLayout({
     const navItems = user?.role === 'super_admin' ? SUPER_ADMIN_TABS : SUPER_ADMIN_TABS.slice(0, 1);
 
     useEffect(() => {
+        if (view !== 'study') {
+            setHoveredStudyTab(null);
+            setCycledHudTab(null);
+        }
+    }, [view]);
+
+    useEffect(() => {
+        const handleWindowMouseOut = () => setHoveredStudyTab(null);
+        document.addEventListener('mouseleave', handleWindowMouseOut);
+        window.addEventListener('blur', handleWindowMouseOut);
+        return () => {
+            document.removeEventListener('mouseleave', handleWindowMouseOut);
+            window.removeEventListener('blur', handleWindowMouseOut);
+        };
+    }, []);
+
+    useEffect(() => {
         setFocusedStudyTab(activeKey);
     }, [activeKey]);
 
@@ -410,6 +427,7 @@ export function DashboardLayout({
         const currentIdx = idx >= 0 ? idx : 0;
         const nextIdx = (currentIdx + delta + navItems.length) % navItems.length;
         const nextKey = navItems[nextIdx].key;
+        setHoveredStudyTab(null);
         setFocusedStudyTab(nextKey);
         setCycledHudTab(nextKey);
         if (cycleTimerRef.current !== null) {
@@ -418,7 +436,7 @@ export function DashboardLayout({
         cycleTimerRef.current = window.setTimeout(() => {
             setCycledHudTab(null);
             cycleTimerRef.current = null;
-        }, 2600);
+        }, 2400);
     };
 
     const focusedNavItem =
@@ -486,6 +504,8 @@ export function DashboardLayout({
     const enterDesk = (key: AdminTabKey) => {
         onSelectTab?.(key);
         setMobileTabsOpen(false);
+        setHoveredStudyTab(null);
+        setCycledHudTab(null);
 
         if (view === 'desk' && phase === 'idle') {
             return;
@@ -512,6 +532,8 @@ export function DashboardLayout({
 
     const returnToStudy = () => {
         setMobileTabsOpen(false);
+        setHoveredStudyTab(null);
+        setCycledHudTab(null);
 
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             clearPendingTimer();
@@ -727,7 +749,8 @@ export function DashboardLayout({
                     onMouseLeave={() =>
                         setHoveredStudyTab((prev) => (prev === item.key ? null : prev))
                     }
-                    onFocus={() => {
+                    onFocus={(e) => {
+                        if (!e.currentTarget.matches(':focus-visible')) return;
                         setCycledHudTab(null);
                         setHoveredStudyTab(item.key);
                         setFocusedStudyTab(item.key);
@@ -878,6 +901,9 @@ export function DashboardLayout({
         : null;
     const hoveredHudSpot = activeHudTab
         ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === activeHudTab) ?? null
+        : null;
+    const spotlightSpot = hoveredStudyTab
+        ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === hoveredStudyTab) ?? null
         : null;
 
     return (
@@ -1442,16 +1468,16 @@ export function DashboardLayout({
                             {renderStudyHotspots('deskProps')}
                         </div>
 
-                        {/* Hall-style Dynamic Spotlight Overlay highlighting hovered/cycled Study object */}
+                        {/* Hall-style Dynamic Spotlight Overlay — ONLY dims room while actively hovering an object */}
                         <div
                             aria-hidden="true"
                             className={`pointer-events-none absolute inset-0 z-[27] transition-opacity duration-300 ${
-                                hoveredHudSpot ? 'opacity-100' : 'opacity-0'
+                                spotlightSpot ? 'opacity-100' : 'opacity-0'
                             }`}
                             style={
-                                hoveredHudSpot
+                                spotlightSpot
                                     ? {
-                                          background: `radial-gradient(ellipse 17% 28% at ${hoveredHudSpot.left} ${hoveredHudSpot.top}, rgba(255, 224, 148, 0.14) 0%, rgba(16, 9, 5, 0.30) 44%, rgba(8, 4, 3, 0.64) 86%)`,
+                                          background: `radial-gradient(ellipse 21% 32% at ${spotlightSpot.left} ${spotlightSpot.top}, rgba(255, 224, 148, 0.14) 0%, rgba(16, 9, 5, 0.22) 48%, rgba(8, 4, 3, 0.46) 88%)`,
                                       }
                                     : undefined
                             }
