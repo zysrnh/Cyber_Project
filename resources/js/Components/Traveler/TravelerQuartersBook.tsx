@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
+    ArrowLeft,
     BookOpen,
     Compass,
     Feather,
@@ -164,6 +165,11 @@ export function TravelerQuartersBook({
         setDeletingReportId(reportId);
         router.delete(`/traveler/reports/${reportId}`, {
             preserveScroll: true,
+            onSuccess: () => {
+                if (selectedReport?.id === reportId) {
+                    setSelectedReport(null);
+                }
+            },
             onFinish: () => setDeletingReportId(null),
         });
     };
@@ -773,22 +779,136 @@ export function TravelerQuartersBook({
 
     const isThemes = section === 'main-quest';
     const isReports = section === 'reports';
+    const activeReport =
+        isReports && selectedReport
+            ? (reports.find((r) => r.id === selectedReport.id) ?? null)
+            : null;
+    const activeReportIndex = activeReport
+        ? reports.findIndex((r) => r.id === activeReport.id)
+        : -1;
+
+    const reportDetailLeftPage = activeReport ? (
+        <div className="flex h-full flex-col justify-between py-1">
+            <div>
+                <div className="flex items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setSelectedReport(null)}
+                        className="inline-flex items-center gap-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A351E] hover:text-[#1E0F08] transition-colors cursor-pointer"
+                    >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>{isEn ? 'Back to Journal' : 'Kembali ke Jurnal'}</span>
+                    </button>
+                    <button
+                        type="button"
+                        disabled={deletingReportId === activeReport.id}
+                        onClick={() => handleDeleteReport(activeReport.id)}
+                        aria-label={isEn ? 'Delete report' : 'Hapus laporan'}
+                        className="text-[#7A351E]/75 hover:text-[#9E1B1B] transition-colors cursor-pointer disabled:opacity-40"
+                    >
+                        <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                </div>
+
+                <div className="my-2.5 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/60 via-[#6E4A2E]/30 to-transparent" />
+
+                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
+                    {reportTypeLabel(activeReport.type)} · {activeReport.reportDateLabel}
+                </p>
+                <h2 className="mt-1 font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.04em] text-[#1E0F08] leading-snug">
+                    {activeReport.title}
+                </h2>
+
+                <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/45 via-[#6E4A2E]/20 to-transparent" />
+
+                <div>
+                    <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#6E4A2E] mb-2">
+                        {isEn ? 'Attached Proof' : 'Lampiran Bukti'}
+                    </p>
+                    {activeReport.imageUrl ? (
+                        <button
+                            type="button"
+                            onClick={() => setLightboxImageUrl(activeReport.imageUrl ?? null)}
+                            className="group block w-full text-left cursor-pointer"
+                        >
+                            <img
+                                src={activeReport.imageUrl}
+                                alt={activeReport.title}
+                                className="max-h-44 w-full rounded-[3px] border border-[#6E4A2E]/70 object-cover transition-transform group-hover:scale-[1.01]"
+                            />
+                            <span className="mt-1.5 inline-block font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] text-[#7A3415] group-hover:underline">
+                                {isEn ? 'Click image to enlarge' : 'Klik gambar untuk perbesar'}
+                            </span>
+                        </button>
+                    ) : (
+                        <p className="text-[11.5px] italic text-[#5C3A24]">
+                            {isEn
+                                ? 'No proof image attached to this entry.'
+                                : 'Tidak ada lampiran gambar pada catatan ini.'}
+                        </p>
+                    )}
+                </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#6E4A2E]/35 flex items-center justify-between text-[10.5px] text-[#5C3A24]">
+                <span className="font-cinzel font-bold uppercase tracking-[0.12em] text-[#7A351E]">
+                    {isEn
+                        ? `Entry #${activeReportIndex + 1} of ${reports.length}`
+                        : `Catatan #${activeReportIndex + 1} dari ${reports.length}`}
+                </span>
+                <span className="font-cinzel text-[9.5px] uppercase tracking-[0.12em]">
+                    {activeReport.status}
+                </span>
+            </div>
+        </div>
+    ) : null;
+
+    const reportDetailRightPage = activeReport ? (
+        <div className="flex h-full flex-col py-1 min-h-0">
+            <div className="flex items-baseline justify-between gap-2 pr-3 shrink-0">
+                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A351E]">
+                    {isEn ? 'Full Progress Entry' : 'Isi Lengkap Laporan'}
+                </p>
+                <span className="font-cinzel text-[9.5px] font-semibold text-[#5C3A24] shrink-0">
+                    {activeReportIndex + 1} / {reports.length}
+                </span>
+            </div>
+
+            <div className="my-2.5 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/60 via-[#6E4A2E]/30 to-transparent shrink-0" />
+
+            <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+                <div className="text-[12.5px] leading-[1.7] text-[#2B170D] whitespace-pre-line">
+                    {activeReport.content}
+                </div>
+            </div>
+        </div>
+    ) : null;
 
     const leftPage = isThemes
         ? mainQuestLeftPage
         : isReports
-          ? reportsLeftPage
+          ? (reportDetailLeftPage ?? reportsLeftPage)
           : profileLeftPage;
     const rightPage = isThemes
         ? mainQuestRightPage
         : isReports
-          ? reportsRightPage
+          ? (reportDetailRightPage ?? reportsRightPage)
           : profileRightPage;
 
-    const canPrev = section !== 'main-quest';
-    const canNext = section !== 'profile';
+    const canPrev = activeReport ? true : section !== 'main-quest';
+    const canNext = activeReport
+        ? activeReportIndex < reports.length - 1
+        : section !== 'profile';
 
     const onPrevPage = () => {
+        if (activeReport) {
+            if (activeReportIndex > 0) {
+                setSelectedReport(reports[activeReportIndex - 1]);
+            } else {
+                setSelectedReport(null);
+            }
+            return;
+        }
         if (section === 'profile') {
             setSection('reports');
             setReportPage(totalReportPages - 1);
@@ -802,6 +922,12 @@ export function TravelerQuartersBook({
     };
 
     const onNextPage = () => {
+        if (activeReport) {
+            if (activeReportIndex < reports.length - 1) {
+                setSelectedReport(reports[activeReportIndex + 1]);
+            }
+            return;
+        }
         if (section === 'main-quest') {
             setSection('reports');
             setReportPage(0);
@@ -819,7 +945,9 @@ export function TravelerQuartersBook({
             ? 'Assigned Main Quest'
             : 'Main Quest Terpilih'
         : isReports
-          ? `${isEn ? 'Journal Entries' : 'Halaman Jurnal'} · ${safeReportPage + 1} / ${totalReportPages}`
+          ? activeReport
+              ? `${isEn ? 'Report Detail' : 'Detail Laporan'} · ${activeReportIndex + 1} / ${reports.length}`
+              : `${isEn ? 'Journal Entries' : 'Halaman Jurnal'} · ${safeReportPage + 1} / ${totalReportPages}`
           : isEn
             ? 'Traveler Charter'
             : 'Piagam Pengelana';
@@ -836,65 +964,18 @@ export function TravelerQuartersBook({
                 onNextPage={onNextPage}
                 bookmarks={bookmarks}
                 activeBookmarkId={section}
-                onSelectBookmark={(id) => setSection(id as BookSectionId)}
-                spreadKey={`${section}-${isReports ? safeReportPage : 0}`}
+                onSelectBookmark={(id) => {
+                    setSelectedReport(null);
+                    setSection(id as BookSectionId);
+                }}
+                spreadKey={`${section}-${
+                    isReports
+                        ? activeReport
+                            ? `detail-${activeReport.id}`
+                            : safeReportPage
+                        : 0
+                }`}
             />
-
-            {selectedReport && (
-                <div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={selectedReport.title}
-                    onClick={() => setSelectedReport(null)}
-                    className="fixed inset-0 z-[75] flex items-center justify-center bg-[#090402]/82 backdrop-blur-xs p-4 cursor-pointer"
-                >
-                    <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-[4px] border-2 border-[#6E4A2E] bg-[#EFE1BE] px-6 py-5 text-[#1E0F08] shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_0_28px_rgba(110,70,25,0.28)] cursor-default"
-                    >
-                        <button
-                            type="button"
-                            onClick={() => setSelectedReport(null)}
-                            aria-label={isEn ? 'Close detail' : 'Tutup detail'}
-                            className="tavern-frame-icon sticky top-0 float-right ml-3"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
-
-                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
-                            {reportTypeLabel(selectedReport.type)} · {selectedReport.reportDateLabel}
-                        </p>
-                        <h3 className="mt-1 font-cinzel text-base sm:text-lg font-bold leading-snug text-[#1E0F08]">
-                            {selectedReport.title}
-                        </h3>
-
-                        <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
-
-                        <div className="text-[13px] leading-relaxed text-[#2B170D] whitespace-pre-line">
-                            {selectedReport.content}
-                        </div>
-
-                        {selectedReport.imageUrl && (
-                            <div className="mt-4 pt-3 border-t border-[#6E4A2E]/35">
-                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E] mb-2">
-                                    {isEn ? 'Attached Proof' : 'Lampiran Bukti'}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => setLightboxImageUrl(selectedReport.imageUrl ?? null)}
-                                    className="group cursor-pointer text-left"
-                                >
-                                    <img
-                                        src={selectedReport.imageUrl}
-                                        alt={selectedReport.title}
-                                        className="max-h-56 w-auto rounded-[3px] border border-[#6E4A2E]/70 object-contain transition-transform group-hover:scale-[1.02]"
-                                    />
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
 
             {lightboxImageUrl && (
                 <div
