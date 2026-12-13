@@ -534,59 +534,57 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
                                 />
 
-                                <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 sm:px-5 py-3.5 sm:py-4">
-                                    <div className="flex items-end gap-3 sm:gap-5">
-                                        {/* Borderless transparent Tavern Keeper bust perched flush at bottom-left */}
-                                        <img
-                                            src="/landing/login/npc/tavern-keeper.webp"
-                                            alt="Tavern Keeper"
-                                            draggable={false}
-                                            className="hidden sm:block pointer-events-none select-none shrink-0 w-[140px] md:w-[158px] h-auto -mt-20 -mb-3.5 md:-mb-4 -ml-2 object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.92)]"
-                                        />
+                                <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 sm:px-6 sm:pl-[192px] md:pl-[208px] py-3.5 sm:py-4 min-h-[126px] flex flex-col justify-between">
+                                    {/* Borderless transparent Tavern Keeper bust always anchored flush bottom-left & rising above top frame */}
+                                    <img
+                                        src="/landing/login/npc/tavern-keeper.webp"
+                                        alt="Tavern Keeper"
+                                        draggable={false}
+                                        className="hidden sm:block pointer-events-none select-none absolute left-3 bottom-0 h-[196px] md:h-[214px] w-auto object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.92)] z-20"
+                                    />
 
-                                        {/* Dialogue Header, Body & Action Cue */}
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
-                                                <div className="flex flex-wrap items-center gap-2.5">
-                                                    <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 bg-[#7A2A14] px-3 py-0.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC]">
-                                                        <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
-                                                        <span>
-                                                            {isRpg
-                                                                ? 'Tavern Keeper'
-                                                                : 'Koordinator CyberTavern'}
-                                                        </span>
+                                    {/* Dialogue Header, Body & Action Cue */}
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
+                                            <div className="flex flex-wrap items-center gap-2.5">
+                                                <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 bg-[#7A2A14] px-3 py-0.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC]">
+                                                    <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
+                                                    <span>
+                                                        {isRpg
+                                                            ? 'Tavern Keeper'
+                                                            : 'Koordinator CyberTavern'}
                                                     </span>
-                                                    <span className="font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/85">
-                                                        {hoveredNpc
-                                                            ? hoveredNpc.eyebrow[lang][mode]
-                                                            : isEn
-                                                              ? 'Main Bar · Traveler Guide'
-                                                              : 'Meja Bar · Pemandu Pengelana'}
-                                                    </span>
-                                                </div>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setKeeperDialogOpen(false)}
-                                                    aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
-                                                    className="rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/85 hover:text-[#FFF3DC] hover:border-[#D4A15A] cursor-pointer transition-colors"
-                                                >
-                                                    <X className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-
-                                            <p className="font-sans text-[13px] sm:text-[14px] leading-relaxed text-[#FAF2E6]">
-                                                {keeperDialogueText}
-                                            </p>
-
-                                            <div className="mt-2.5 flex items-center justify-end gap-1.5">
-                                                <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
-                                                <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#D9A85A]/90">
-                                                    {isEn
-                                                        ? 'Click a Division Senior to proceed'
-                                                        : 'Klik salah satu Senior Divisi untuk lanjut'}
+                                                </span>
+                                                <span className="font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/85">
+                                                    {hoveredNpc
+                                                        ? hoveredNpc.eyebrow[lang][mode]
+                                                        : isEn
+                                                          ? 'Main Bar · Traveler Guide'
+                                                          : 'Meja Bar · Pemandu Pengelana'}
                                                 </span>
                                             </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => setKeeperDialogOpen(false)}
+                                                aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
+                                                className="rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/85 hover:text-[#FFF3DC] hover:border-[#D4A15A] cursor-pointer transition-colors"
+                                            >
+                                                <X className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+
+                                        <p className="font-sans text-[13px] sm:text-[14px] leading-relaxed text-[#FAF2E6]">
+                                            {keeperDialogueText}
+                                        </p>
+
+                                        <div className="mt-2.5 flex items-center justify-end gap-1.5">
+                                            <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
+                                            <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#D9A85A]/90">
+                                                {isEn
+                                                    ? 'Click a Division Senior to proceed'
+                                                    : 'Klik salah satu Senior Divisi untuk lanjut'}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
