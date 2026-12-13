@@ -10,6 +10,7 @@ interface ClassPosterPickerProps {
     mode: LandingMode;
     lang: LandingLang;
     disabled?: boolean;
+    readOnly?: boolean;
     gachaHighlightId?: number | null;
     gachaHighlightKey?: number;
     onSelect: (item: OnboardingClassLineItem) => void;
@@ -30,6 +31,7 @@ export function ClassPosterPicker({
     mode,
     lang,
     disabled = false,
+    readOnly = false,
     gachaHighlightId = null,
     gachaHighlightKey = 0,
     onSelect,
@@ -169,7 +171,7 @@ export function ClassPosterPicker({
             className={`class-scroll-list ${expandedId !== null ? 'class-scroll-list--expanded' : ''}`}
         >
             {classes.map((cls, index) => {
-                const isSelected = selectedClassId === cls.id;
+                const isSelected = !readOnly && selectedClassId === cls.id;
                 const isExpanded = expandedId === cls.id;
                 const isFocused = focusedId === cls.id;
                 const isPulsing = activePulseId === cls.id;
@@ -187,14 +189,14 @@ export function ClassPosterPicker({
                             ref={(el) => {
                                 entryRefs.current[cls.id] = el;
                             }}
-                            tabIndex={0}
+                            tabIndex={readOnly ? -1 : 0}
                             aria-label={cls.rankCName}
                             aria-current={isSelected ? 'true' : undefined}
                             onClick={() => {
-                                if (!disabled) onSelect(cls);
+                                if (!disabled && !readOnly) onSelect(cls);
                             }}
                             onKeyDown={(e) => {
-                                if (e.target !== e.currentTarget) return;
+                                if (readOnly || e.target !== e.currentTarget) return;
                                 if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
                                     if (!disabled) onSelect(cls);
@@ -205,7 +207,7 @@ export function ClassPosterPicker({
                                     ? { animationDelay: `${index * 60}ms` }
                                     : undefined
                             }
-                            className={`class-entry ${isFocused ? 'class-entry--focused' : ''} ${
+                            className={`class-entry ${readOnly ? '!cursor-default' : ''} ${isFocused ? 'class-entry--focused' : ''} ${
                                 isSelected ? 'class-entry--selected' : ''
                             } ${shouldAnimateEntrance ? 'class-entry--entering' : ''} ${
                                 isPulsing ? 'class-entry--gacha-hit' : ''

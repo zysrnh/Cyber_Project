@@ -1,11 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, MessageSquareText, Sparkles, X } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import { ClassPosterPicker } from '@/Components/Traveler/ClassPosterPicker';
 import { DIVISION_NPCS } from '@/data/divisionNpcs';
+import { pickSeniorDialogue } from '@/data/seniorDialogues';
 import { SceneLayout } from '@/Layouts/SceneLayout';
-import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
+import {
+    LandingLang,
+    LandingMode,
+    landingContent,
+    pickText,
+} from '@/Pages/Landing/landingContent';
+import type { OnboardingClassLineItem } from '@/Pages/Traveler/Onboarding';
 
 type FocusedZone = 'keeper' | 'npc-dkv' | 'npc-dm' | 'npc-prog' | null;
 
@@ -18,6 +26,11 @@ export default function Enter() {
     const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
     const [hoveredZone, setHoveredZone] = useState<FocusedZone>(null);
     const [exiting, setExiting] = useState(false);
+    const [seniorDialogOpen, setSeniorDialogOpen] = useState(true);
+    const [focusedClassSlug, setFocusedClassSlug] = useState<string | null>(null);
+    const [classVisitCounts, setClassVisitCounts] = useState<Record<string, number>>({});
+    const [seniorDialogueTick, setSeniorDialogueTick] = useState(0);
+    const prevFocusedSlugRef = useRef<string | null>(null);
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -32,6 +45,10 @@ export default function Enter() {
             '/landing/login/bard-bar-bg.webp',
             '/landing/login/prog-balcony-bg.webp',
             '/landing/login/dkv-frieren-bg.webp',
+            '/landing/login/npc/prog-kirito.webp',
+            '/landing/login/npc/prog-eugeo.webp',
+            '/landing/login/npc/dkv-frieren.webp',
+            '/landing/login/npc/dm-gen.webp',
         ];
         preloadUrls.forEach((src) => {
             const img = new Image();
@@ -42,6 +59,10 @@ export default function Enter() {
     const transitionToZone = (nextZone: FocusedZone) => {
         if (nextZone === focusedZone) return;
         setHoveredZone(null);
+        setFocusedClassSlug(null);
+        setClassVisitCounts({});
+        prevFocusedSlugRef.current = null;
+        setSeniorDialogOpen(true);
         setExiting(true);
         window.setTimeout(() => {
             setFocusedZone(nextZone);
@@ -76,6 +97,54 @@ export default function Enter() {
     const activeHighlight = focusedZone ?? hoveredZone;
     const activeNpc = DIVISION_NPCS.find((n) => n.id === focusedZone) ?? null;
     const activeNpcSceneBg = activeNpc?.sceneBgSrc;
+
+    const previewClasses = useMemo<OnboardingClassLineItem[]>(() => {
+        if (!activeNpc) return [];
+        return activeNpc.classDetails.map((cls, idx) => {
+            const slug = cls.name.toLowerCase();
+            const tiers = cls.path.split(' → ');
+            const matchedLanding = landingContent.classes.items.find((item) => item.id === slug);
+            return {
+                id: idx + 1,
+                lineNumber: matchedLanding?.lineId ?? idx + 1,
+                slug,
+                division: activeNpc.division,
+                rankCName: tiers[0] ?? cls.name,
+                rankBName: tiers[1] ?? '',
+                rankAName: tiers[2] ?? '',
+                rankSName: tiers[3] ?? '',
+                domainFocus: cls.focus[lang],
+                descriptionRpg: matchedLanding
+                    ? pickText(matchedLanding.summary, 'rpg', lang)
+                    : activeNpc.desc[lang].rpg,
+                descriptionNormal: matchedLanding
+                    ? pickText(matchedLanding.summary, 'normal', lang)
+                    : activeNpc.desc[lang].normal,
+            };
+        });
+    }, [activeNpc, lang]);
+
+    const handleActiveClassChange = useCallback((cls: OnboardingClassLineItem) => {
+        if (prevFocusedSlugRef.current === cls.slug) return;
+        prevFocusedSlugRef.current = cls.slug;
+        setFocusedClassSlug(cls.slug);
+        setClassVisitCounts((prev) => ({
+            ...prev,
+            [cls.slug]: (prev[cls.slug] ?? 0) + 1,
+        }));
+        setSeniorDialogueTick((t) => t + 1);
+    }, []);
+
+    const activeSeniorClass =
+        (focusedClassSlug
+            ? previewClasses.find((c) => c.slug === focusedClassSlug)
+            : null) ??
+        previewClasses[0] ??
+        null;
+    const activeSeniorSlug = activeSeniorClass?.slug ?? null;
+    const activeSeniorDialogue = activeSeniorSlug
+        ? pickSeniorDialogue(activeSeniorSlug, classVisitCounts[activeSeniorSlug] ?? 1)
+        : null;
 
     // Illuminate the actual separated PNG silhouette(s) when cursor hovers or focuses!
     const highlightedLayerKeys: string[] = (() => {
@@ -288,86 +357,180 @@ export default function Enter() {
                 />
 
                 {/* =================================================================
-                    DEDICATED CLOSE-UP NPC SCENE + UNROLLING PARCHMENT SCROLL (e.g. Bard / Gen)
+                    DEDICATED CLOSE-UP NPC SCENE + UNROLLING PARCHMENT SCROLL (Unified with Onboarding)
                    ================================================================= */}
                 {activeNpc && activeNpc.sceneBgSrc && (
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        className="fixed inset-0 z-40 flex items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[4%] pt-[80px] pb-4"
-                    >
+                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[72px] pb-3 overflow-y-auto no-scrollbar">
                         {/* Click backdrop on left side to return to Tavern Hall */}
                         <div
                             onClick={() => transitionToZone(null)}
                             aria-hidden="true"
-                            className="fixed inset-0 z-0 cursor-pointer"
+                            className="pointer-events-auto fixed inset-0 z-0 cursor-pointer"
                         />
 
-                        <div className="relative z-10 w-full max-w-[540px]">
-                            <FantasyScrollPanel delayMs={40} compact>
-                                <div className="space-y-3.5">
-                                    <div>
-                                        <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
-                                            {activeNpc.eyebrow[lang][mode]}
-                                        </p>
-                                        <h2 className="mt-1 font-cinzel text-xl sm:text-[23px] font-bold uppercase tracking-[0.08em] text-[#241108]">
-                                            {activeNpc.title[lang][mode]}
-                                        </h2>
-                                    </div>
+                        <div className="relative z-50 flex flex-col items-start gap-1.5 shrink-0 md:fixed md:top-[74px] md:left-6 lg:left-12">
+                            <p className="font-cinzel text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.18em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
+                                {activeNpc.eyebrow[lang][mode]}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => transitionToZone(null)}
+                                className="pointer-events-auto tavern-frame-btn"
+                            >
+                                <ArrowLeft className="h-3.5 w-3.5" />
+                                <span>{isEn ? 'Back to Hall' : 'Kembali ke Aula'}</span>
+                            </button>
+                        </div>
 
-                                    <p className="font-sans text-[12.5px] leading-relaxed font-medium text-[#2A160B]">
-                                        {activeNpc.desc[lang][mode]}
-                                    </p>
+                        <div className="relative z-10 my-auto flex w-full justify-center md:justify-end md:pr-[2%] lg:pr-[3.5%] py-1">
+                            <div
+                                role="dialog"
+                                aria-modal="true"
+                                aria-label={activeNpc.title[lang][mode]}
+                                className="pointer-events-auto w-full max-w-[500px] lg:max-w-[525px] desk-paper-enter"
+                            >
+                                <FantasyScrollPanel
+                                    delayMs={40}
+                                    compact
+                                    className="w-full shadow-2xl"
+                                    bodyClassName="!px-[11%] sm:!px-[13%] !pt-[11.5%] !pb-[6.5%] !min-h-0"
+                                >
+                                    <div className="space-y-2.5">
+                                        <div>
+                                            <h2 className="font-cinzel text-[15px] sm:text-[18px] font-bold uppercase tracking-[0.05em] text-[#241108] leading-tight">
+                                                {activeNpc.title[lang][mode]}
+                                            </h2>
+                                            <p className="mt-1 font-sans text-[11.5px] leading-snug text-[#3F2414]">
+                                                {activeNpc.desc[lang][mode]}
+                                            </p>
+                                        </div>
 
-                                    <div className="pt-2.5 border-t border-[#6B3E21]/30">
-                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415] mb-2.5">
-                                            {isEn
-                                                ? `Class Lines Inside (${activeNpc.badge.en})`
-                                                : `Jalur Class di Dalamnya (${activeNpc.badge.id})`}
-                                        </p>
+                                        <ClassPosterPicker
+                                            classes={previewClasses}
+                                            selectedClassId={null}
+                                            divisionBadge={activeNpc.badge[lang]}
+                                            mode={mode}
+                                            lang={lang}
+                                            readOnly
+                                            onSelect={() => {}}
+                                            onActiveClassChange={handleActiveClassChange}
+                                            resolveSummary={(cls) =>
+                                                mode === 'rpg'
+                                                    ? cls.descriptionRpg
+                                                    : cls.descriptionNormal
+                                            }
+                                        />
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
-                                            {(activeNpc.classDetails ?? []).map((cls) => {
-                                                const tiers = cls.path.split(' → ');
-                                                const rankS = tiers[tiers.length - 1] ?? '';
-                                                return (
-                                                    <div
-                                                        key={cls.name}
-                                                        className="rounded-[3px] border border-[#6B3E21]/25 bg-[#7A441C]/[0.06] px-2.5 py-2"
-                                                    >
-                                                        <div className="flex items-baseline justify-between gap-1">
-                                                            <span className="font-cinzel text-[12px] font-bold uppercase tracking-[0.08em] text-[#241108]">
-                                                                {cls.name}
-                                                            </span>
-                                                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.08em] text-[#7A3415]">
-                                                                → {rankS}
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-0.5 font-sans text-[11px] leading-snug font-medium text-[#4A2A15]">
-                                                            {cls.focus[lang]}
-                                                        </p>
-                                                    </div>
-                                                );
-                                            })}
+                                        <div className="pt-0.5 flex justify-center">
+                                            <WoodButton
+                                                variant="compact"
+                                                onClick={() => transitionToZone(null)}
+                                                className="max-w-full !px-5 !text-[11px] sm:!text-[12px] !tracking-[0.13em]"
+                                            >
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                                    <span>
+                                                        {isEn ? 'Back to Hall' : 'Kembali ke Aula'}
+                                                    </span>
+                                                </span>
+                                            </WoodButton>
                                         </div>
                                     </div>
-
-                                    <div className="pt-1.5 flex justify-center">
-                                        <WoodButton
-                                            variant="secondary"
-                                            onClick={() => transitionToZone(null)}
-                                        >
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <ArrowLeft className="h-3.5 w-3.5" />
-                                                <span>
-                                                    {isEn ? 'Back to Hall' : 'Kembali ke Aula'}
-                                                </span>
-                                            </span>
-                                        </WoodButton>
-                                    </div>
-                                </div>
-                            </FantasyScrollPanel>
+                                </FantasyScrollPanel>
+                            </div>
                         </div>
+
+                        {/* Reactive Division Senior RPG Banter Dialogue */}
+                        {activeSeniorDialogue && (
+                            <div className="hidden md:block fixed bottom-5 left-6 lg:left-12 z-40 w-[min(560px,calc(100vw-570px))] lg:w-[min(600px,calc(100vw-590px))]">
+                                {seniorDialogOpen ? (
+                                    <div
+                                        role="region"
+                                        aria-live="polite"
+                                        aria-label={activeSeniorDialogue.speaker[lang]}
+                                        className="pointer-events-auto relative rounded-[3px] border-2 border-[#C89448]/85 bg-[#140B07]/95 p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.92)] desk-paper-enter"
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -top-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -top-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                        />
+
+                                        <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 pl-[154px] lg:pl-[176px] py-3.5 min-h-[124px] flex flex-col justify-between gap-2.5">
+                                            <img
+                                                key={activeSeniorDialogue.portraitSrc}
+                                                src={activeSeniorDialogue.portraitSrc}
+                                                alt={activeSeniorDialogue.speaker[lang]}
+                                                draggable={false}
+                                                className="pointer-events-none select-none absolute left-2.5 bottom-0 h-[168px] lg:h-[188px] w-auto object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.92)] z-20 scene-fade-in"
+                                            />
+
+                                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#6E4427]/65">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFF3DC]">
+                                                        <MessageSquareText className="h-3.5 w-3.5 text-[#F0BE6E]" />
+                                                        <span>
+                                                            {activeSeniorDialogue.speaker[lang]}
+                                                        </span>
+                                                    </span>
+                                                    <span className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/90">
+                                                        {activeSeniorDialogue.role[lang]}
+                                                    </span>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSeniorDialogOpen(false)}
+                                                    aria-label={
+                                                        isEn ? 'Hide dialogue' : 'Tutup dialog'
+                                                    }
+                                                    className="tavern-frame-icon"
+                                                >
+                                                    <X className="h-3.5 w-3.5" />
+                                                </button>
+                                            </div>
+
+                                            <p
+                                                key={`${activeSeniorSlug}-${seniorDialogueTick}`}
+                                                className="font-sans text-[13.5px] lg:text-[14.5px] font-medium leading-relaxed text-[#FFF9EE] scene-fade-in"
+                                            >
+                                                {activeSeniorDialogue.text[lang]}
+                                            </p>
+
+                                            {activeSeniorClass && (
+                                                <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                                                    <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
+                                                    <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#F0BE6E]/90">
+                                                        {activeSeniorClass.rankCName} ·{' '}
+                                                        {activeSeniorClass.domainFocus}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSeniorDialogOpen(true)}
+                                        className="pointer-events-auto tavern-frame-btn"
+                                    >
+                                        <MessageSquareText className="h-3.5 w-3.5" />
+                                        <span>{activeSeniorDialogue.speaker[lang]}</span>
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
 
