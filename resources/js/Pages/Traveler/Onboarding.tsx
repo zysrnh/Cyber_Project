@@ -1,11 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Dices, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowLeft, Dices, MessageSquareText, ShieldAlert, Sparkles, X } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
+import { FlipCard } from '@/Components/Landing/FlipCard';
+import { TavernTableBackground } from '@/Components/Landing/TavernTableBackground';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { DIVISION_NPCS, DivisionKey, NpcSpotlightMeta } from '@/data/divisionNpcs';
 import { SceneLayout } from '@/Layouts/SceneLayout';
-import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
+import {
+    ClassCardItem,
+    LandingLang,
+    LandingMode,
+    landingContent,
+    pickText,
+} from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
 
 export interface OnboardingClassLineItem {
@@ -28,6 +36,44 @@ interface OnboardingProps {
     periodName: string | null;
 }
 
+type GachaPhase = 'idle' | 'rolling' | 'revealing' | 'revealed';
+
+const KEEPER_DIVISION_COMMENTS: Record<
+    NpcSpotlightMeta['id'],
+    { id: { rpg: string; normal: string }; en: { rpg: string; normal: string } }
+> = {
+    'npc-dkv': {
+        id: {
+            rpg: 'Itu Illusionist di meja pojok kiri! Cocok kalau kamu ingin menempa jalur visual, ilustrasi, tipografi, atau desain UI/UX.',
+            normal: 'Itu pembimbing Divisi DKV — cocok kalau minatmu di desain grafis, UI/UX, branding, atau media kreatif.',
+        },
+        en: {
+            rpg: 'That Illusionist at the corner table guides DKV — ideal if you craft illustrations, brand identity, or UI/UX.',
+            normal: 'That is the Visual Design (DKV) lead — great if you focus on graphic design, UI/UX, or motion.',
+        },
+    },
+    'npc-dm': {
+        id: {
+            rpg: 'Di bangku bar itu sang Bard! Kalau kamu jago meramu kata, membaca tren audiens, SEO, atau strategi iklan, temui dia.',
+            normal: 'Itu pembimbing Digital Marketer — cocok buat kamu yang suka copywriting, sosial media, iklan digital, dan analitik pasar.',
+        },
+        en: {
+            rpg: 'Sitting at the counter is the Bard — talk to them if copywriting, SEO, campaigns, and audience strategy are your forte.',
+            normal: 'That is the Digital Marketing lead — suited for copywriting, social media growth, paid ads, and analytics.',
+        },
+    },
+    'npc-prog': {
+        id: {
+            rpg: 'Di balkon atas ada dua Artificer! Tempatnya para perakit kode — dari frontend, backend, mobile, DevOps, sampai keamanan siber.',
+            normal: 'Di lantai atas itu pembimbing Programmer — mencakup jalur fullstack web, frontend, backend, DevOps, keamanan siber, hingga real-time app.',
+        },
+        en: {
+            rpg: 'Up on the balcony are our two Artificers — guiding web, frontend, backend, DevOps, cybersecurity, and real-time engineers.',
+            normal: 'Up on the balcony are the Engineering leads — covering fullstack, frontend, backend, DevOps, security, and real-time apps.',
+        },
+    },
+};
+
 export default function Onboarding({ classLines, guildName, periodName }: OnboardingProps) {
     const { auth } = usePage<SharedPageProps>().props;
     const [mode, setMode] = useState<LandingMode>('rpg');
@@ -37,17 +83,28 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     });
 
     const [selectedNpcId, setSelectedNpcId] = useState<NpcSpotlightMeta['id'] | null>(null);
-    const [hoveredNpcId, setHoveredNpcId] = useState<NpcSpotlightMeta['id'] | null>(null);
+    const [hoveredZone, setHoveredZone] = useState<NpcSpotlightMeta['id'] | 'keeper' | null>(null);
+    const [keeperDialogOpen, setKeeperDialogOpen] = useState(true);
     const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
-    const [rolling, setRolling] = useState(false);
-    const [rollPickedRandomly, setRollPickedRandomly] = useState(false);
     const [exiting, setExiting] = useState(false);
-    const rollTimerRef = useRef<number | null>(null);
+
+    // Gacha modal state (reuses Landing Page FlipCard + TavernTableBackground)
+    const [gachaOpen, setGachaOpen] = useState(false);
+    const [gachaPhase, setGachaPhase] = useState<GachaPhase>('idle');
+    const [gachaIndex, setGachaIndex] = useState(0);
+    const [gachaRevealingId, setGachaRevealingId] = useState<string | null>(null);
+    const [gachaRevealedMap, setGachaRevealedMap] = useState<Record<string, boolean>>({});
+    const gachaTimersRef = useRef<number[]>([]);
 
     const form = useForm<{ division: string; rpg_class_line_id: number | '' }>({
         division: '',
         rpg_class_line_id: '',
     });
+
+    const clearGachaTimers = useCallback(() => {
+        gachaTimersRef.current.forEach((id) => window.clearTimeout(id));
+        gachaTimersRef.current = [];
+    }, []);
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -59,6 +116,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             '/landing/login/bard-bar-bg.webp',
             '/landing/login/prog-balcony-bg.webp',
             '/landing/login/dkv-frieren-bg.webp',
+            '/landing/tavern/table-clean.webp',
             ...classLines.map((c) => `/landing/cards/${c.slug}.webp`),
         ];
         preloadUrls.forEach((src) => {
@@ -67,13 +125,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         });
     }, [classLines]);
 
-    useEffect(() => {
-        return () => {
-            if (rollTimerRef.current !== null) {
-                window.clearInterval(rollTimerRef.current);
-            }
-        };
-    }, []);
+    useEffect(() => clearGachaTimers, [clearGachaTimers]);
 
     const activeNpc = DIVISION_NPCS.find((npc) => npc.id === selectedNpcId) ?? null;
 
@@ -82,19 +134,69 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         return classLines.filter((c) => c.division === activeNpc.division);
     }, [activeNpc, classLines]);
 
+    // Map each DB class line to full Landing Page ClassCardItem (for FlipCard & localized copy)
+    const landingCardBySlug = useMemo(() => {
+        const map = new Map<string, ClassCardItem>();
+        landingContent.classes.items.forEach((item) => {
+            map.set(item.id, item);
+        });
+        return map;
+    }, []);
+
+    const divisionCards = useMemo(() => {
+        return divisionClasses.map((cls) => {
+            const matched = landingCardBySlug.get(cls.slug);
+            if (matched) {
+                return { cls, card: matched };
+            }
+            const fallbackCard: ClassCardItem = {
+                id: cls.slug,
+                lineId: cls.lineNumber,
+                rank: 'C',
+                name: {
+                    rpg: cls.rankCName.toUpperCase(),
+                    normal: cls.rankCName.toUpperCase(),
+                    rpgEn: cls.rankCName.toUpperCase(),
+                    normalEn: cls.rankCName.toUpperCase(),
+                },
+                tier: {
+                    rpg: `${cls.rankCName} → ${cls.rankSName}`,
+                    normal: cls.domainFocus,
+                    rpgEn: `${cls.rankCName} → ${cls.rankSName}`,
+                    normalEn: cls.domainFocus,
+                },
+                summary: {
+                    rpg: cls.descriptionRpg,
+                    normal: cls.descriptionNormal,
+                    rpgEn: cls.descriptionRpg,
+                    normalEn: cls.descriptionNormal,
+                },
+                imageFront: `/landing/cards/${cls.slug}.webp`,
+            };
+            return { cls, card: fallbackCard };
+        });
+    }, [divisionClasses, landingCardBySlug]);
+
     const selectedClass = useMemo(() => {
         return divisionClasses.find((c) => c.id === selectedClassId) ?? divisionClasses[0] ?? null;
     }, [divisionClasses, selectedClassId]);
 
+    const resolveLocalizedSummary = (cls: OnboardingClassLineItem): string => {
+        const matched = landingCardBySlug.get(cls.slug);
+        if (lang === 'en' && matched) {
+            return pickText(matched.summary, mode, 'en');
+        }
+        return mode === 'rpg' ? cls.descriptionRpg : cls.descriptionNormal;
+    };
+
     const transitionToNpc = (nextId: NpcSpotlightMeta['id'] | null) => {
         if (nextId === selectedNpcId) return;
-        if (rollTimerRef.current !== null) {
-            window.clearInterval(rollTimerRef.current);
-            rollTimerRef.current = null;
-        }
-        setRolling(false);
-        setRollPickedRandomly(false);
-        setHoveredNpcId(null);
+        clearGachaTimers();
+        setGachaOpen(false);
+        setGachaPhase('idle');
+        setGachaRevealingId(null);
+        setGachaRevealedMap({});
+        setHoveredZone(null);
         setExiting(true);
 
         window.setTimeout(() => {
@@ -117,20 +219,79 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         }, 210);
     };
 
+    const startGachaDraw = useCallback(() => {
+        if (divisionCards.length === 0 || gachaPhase === 'rolling' || gachaPhase === 'revealing') {
+            return;
+        }
+        clearGachaTimers();
+        setGachaRevealedMap({});
+        setGachaRevealingId(null);
+        setGachaOpen(true);
+        setGachaPhase('rolling');
+
+        const count = divisionCards.length;
+        const startIdx = Math.floor(Math.random() * count);
+        const targetIdx = Math.floor(Math.random() * count);
+        const minSpins = count >= 6 ? 12 : 10;
+        const remainder = (targetIdx - startIdx + count) % count;
+        const totalSteps = minSpins + remainder;
+
+        setGachaIndex(startIdx);
+
+        // Smooth slot-reel deceleration before locking on chosen card & auto-breaking seal
+        let elapsed = 260;
+        for (let step = 1; step <= totalSteps; step++) {
+            const progress = step / totalSteps;
+            const interval = Math.round(95 + Math.pow(progress, 2.2) * 290);
+            elapsed += interval;
+            const nextSlot = (startIdx + step) % count;
+            const timerId = window.setTimeout(() => {
+                setGachaIndex(nextSlot);
+            }, elapsed);
+            gachaTimersRef.current.push(timerId);
+        }
+
+        const pickedEntry = divisionCards[targetIdx];
+        const revealTimer = window.setTimeout(() => {
+            setGachaPhase('revealing');
+            setSelectedClassId(pickedEntry.cls.id);
+            form.setData({
+                division: pickedEntry.cls.division,
+                rpg_class_line_id: pickedEntry.cls.id,
+            });
+            setGachaRevealingId(pickedEntry.card.id);
+        }, elapsed + 420);
+        gachaTimersRef.current.push(revealTimer);
+    }, [clearGachaTimers, divisionCards, form, gachaPhase]);
+
+    const handleGachaRevealComplete = useCallback((cardId: string) => {
+        setGachaRevealedMap((prev) => ({ ...prev, [cardId]: true }));
+        setGachaRevealingId(null);
+        setGachaPhase('revealed');
+    }, []);
+
+    const closeGachaStage = useCallback(() => {
+        if (gachaPhase === 'rolling' || gachaPhase === 'revealing') return;
+        clearGachaTimers();
+        setGachaOpen(false);
+        setGachaPhase('idle');
+    }, [clearGachaTimers, gachaPhase]);
+
     useEffect(() => {
-        if (!selectedNpcId) return;
+        if (!selectedNpcId && !gachaOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && !rolling) {
+            if (e.key !== 'Escape') return;
+            if (gachaOpen) {
+                closeGachaStage();
+            } else if (selectedNpcId) {
                 transitionToNpc(null);
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [selectedNpcId, rolling]);
+    }, [selectedNpcId, gachaOpen, closeGachaStage]);
 
     const selectClassManually = (item: OnboardingClassLineItem) => {
-        if (rolling) return;
-        setRollPickedRandomly(false);
         setSelectedClassId(item.id);
         form.setData({
             division: item.division,
@@ -138,51 +299,10 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         });
     };
 
-    const handleRollFate = () => {
-        if (rolling || divisionClasses.length === 0) return;
-        if (divisionClasses.length === 1) {
-            selectClassManually(divisionClasses[0]);
-            setRollPickedRandomly(true);
-            return;
-        }
-
-        setRolling(true);
-        setRollPickedRandomly(false);
-        let step = 0;
-        const totalSteps = 10;
-        let lastIndex = divisionClasses.findIndex((c) => c.id === selectedClass?.id);
-        const targetIndex = Math.floor(Math.random() * divisionClasses.length);
-
-        rollTimerRef.current = window.setInterval(() => {
-            step += 1;
-            let pickIndex: number;
-            if (step >= totalSteps) {
-                pickIndex = targetIndex;
-                if (rollTimerRef.current !== null) {
-                    window.clearInterval(rollTimerRef.current);
-                    rollTimerRef.current = null;
-                }
-                const picked = divisionClasses[pickIndex];
-                setSelectedClassId(picked.id);
-                form.setData({
-                    division: picked.division,
-                    rpg_class_line_id: picked.id,
-                });
-                setRolling(false);
-                setRollPickedRandomly(true);
-                return;
-            }
-
-            pickIndex = (lastIndex + 1) % divisionClasses.length;
-            lastIndex = pickIndex;
-            const current = divisionClasses[pickIndex];
-            setSelectedClassId(current.id);
-        }, 95);
-    };
-
-    const handleConfirm = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!activeNpc || !selectedClass || rolling) return;
+    const submitSelectedClass = (e?: React.FormEvent) => {
+        e?.preventDefault();
+        if (!activeNpc || !selectedClass) return;
+        if (gachaOpen && gachaPhase !== 'revealed') return;
 
         form.transform(() => ({
             division: activeNpc.division,
@@ -202,8 +322,19 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     const isEn = lang === 'en';
     const isRpg = mode === 'rpg';
     const activeSceneBg = activeNpc?.sceneBgSrc;
-    const hoveredNpc = DIVISION_NPCS.find((n) => n.id === hoveredNpcId) ?? null;
-    const highlightedLayerKeys = !activeSceneBg && hoveredNpc ? hoveredNpc.layerKeys : [];
+    const hoveredNpc =
+        hoveredZone && hoveredZone !== 'keeper'
+            ? DIVISION_NPCS.find((n) => n.id === hoveredZone) ?? null
+            : null;
+
+    // Illuminate hovered NPC, OR illuminate Tavern Keeper while his greeting dialogue is speaking
+    const highlightedLayerKeys: string[] = (() => {
+        if (activeSceneBg) return [];
+        if (hoveredZone === 'keeper') return ['tavern-keeper'];
+        if (hoveredNpc) return hoveredNpc.layerKeys;
+        if (keeperDialogOpen) return ['tavern-keeper'];
+        return [];
+    })();
 
     const spotlightStyle = hoveredNpc
         ? {
@@ -211,7 +342,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                   hoveredNpc.id === 'npc-prog' ? '30%' : '26%'
               } ${
                   hoveredNpc.id === 'npc-prog' ? '34%' : '42%'
-              } at ${hoveredNpc.spotX} ${hoveredNpc.spotY}, rgba(255, 214, 138, 0.09) 0%, rgba(16, 9, 5, 0.25) 48%, rgba(8, 4, 3, 0.56) 86%)`,
+              } at ${hoveredNpc.spotX} ${hoveredNpc.spotY}, rgba(255, 214, 138, 0.09) 0%, rgba(16, 9, 5, 0.24) 48%, rgba(8, 4, 3, 0.54) 86%)`,
           }
         : undefined;
 
@@ -231,7 +362,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                           ? 'Programmer · Artificer'
                           : 'Divisi Programmer',
               hint: isEn
-                  ? `Click to choose ${hoveredNpc.badge.en}`
+                  ? `Click to choose (${hoveredNpc.badge.en})`
                   : `Klik untuk memilih (${hoveredNpc.badge.id})`,
           }
         : {
@@ -244,9 +375,34 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                     ? 'Pilih Divisi Petualang'
                     : 'Pilih Divisi PKL',
               hint: isEn
-                  ? 'Click one of the 3 Division Seniors in the hall (Left, Center, or Balcony)'
-                  : 'Klik salah satu dari 3 Senior Divisi di aula (Kiri, Tengah, atau Balkon Atas)',
+                  ? 'Select one of the 3 Division Seniors in the hall'
+                  : 'Pilih salah satu dari 3 Senior Divisi di aula',
           };
+
+    const keeperDialogueText = (() => {
+        if (hoveredNpc) {
+            return KEEPER_DIVISION_COMMENTS[hoveredNpc.id][lang][mode];
+        }
+        const travelerName = auth.user?.name ?? 'Traveler';
+        if (isEn) {
+            return isRpg
+                ? `Welcome, Traveler ${travelerName}! Your invitation seal is recorded in my ledger. Before entering your room, speak with one of the three Division Seniors — Illusionist (DKV) at the left table, Bard (Digital) by the bar, or the Artificers (Programmer) up on the balcony.`
+                : `Welcome, ${travelerName}! Your registration is complete. Select one of the three Division Leads in this hall (Visual Design left, Digital Marketing center, or Engineering balcony) to pick or roll your PKL specialty.`;
+        }
+        return isRpg
+            ? `Selamat datang, Pengelana ${travelerName}! Segel undanganmu sudah kucatatkan di kitab Tavern. Sebelum masuk kamarmu, hampiri salah satu dari 3 Senior Divisi — Illusionist (DKV) di meja kiri, Bard (Digital) di depan bar, atau para Artificer (Programmer) di balkon atas!`
+            : `Selamat datang, ${travelerName}! Akunmu sudah aktif. Pilih salah satu dari 3 Pembimbing Divisi di ruangan ini (DKV di kiri, Digital Marketer di tengah, atau Programmer di balkon atas) untuk menentukan jalur PKL kamu.`;
+    })();
+
+    const gachaCurrentEntry = divisionCards[gachaIndex] ?? null;
+
+    const getCircularOffset = (index: number) => {
+        const len = divisionCards.length;
+        let offset = index - gachaIndex;
+        if (offset > len / 2) offset -= len;
+        if (offset < -len / 2) offset += len;
+        return offset;
+    };
 
     return (
         <>
@@ -299,19 +455,19 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                     </div>
                 )}
 
-                {/* Interactive Hitboxes for the 3 Division Seniors ONLY */}
+                {/* Interactive Hitboxes for the 3 Division Seniors */}
                 {!activeNpc &&
                     DIVISION_NPCS.map((npc) => (
                         <button
                             key={npc.id}
                             type="button"
-                            onMouseEnter={() => setHoveredNpcId(npc.id)}
+                            onMouseEnter={() => setHoveredZone(npc.id)}
                             onMouseLeave={() =>
-                                setHoveredNpcId((prev) => (prev === npc.id ? null : prev))
+                                setHoveredZone((prev) => (prev === npc.id ? null : prev))
                             }
-                            onFocus={() => setHoveredNpcId(npc.id)}
+                            onFocus={() => setHoveredZone(npc.id)}
                             onBlur={() =>
-                                setHoveredNpcId((prev) => (prev === npc.id ? null : prev))
+                                setHoveredZone((prev) => (prev === npc.id ? null : prev))
                             }
                             onClick={() => transitionToNpc(npc.id)}
                             aria-label={npc.eyebrow[lang][mode]}
@@ -319,34 +475,91 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                         />
                     ))}
 
-                {/* Mobile quick division buttons (only on narrow screens) */}
+                {/* Tavern Keeper Interactive Hitbox — click to re-open Tavern Master Dialogue */}
                 {!activeNpc && (
-                    <div className="md:hidden fixed bottom-5 inset-x-4 z-40 flex flex-wrap items-center justify-center gap-2">
-                        {DIVISION_NPCS.map((npc) => (
-                            <WoodButton
-                                key={npc.id}
-                                variant="compact"
-                                onClick={() => transitionToNpc(npc.id)}
+                    <button
+                        type="button"
+                        onMouseEnter={() => setHoveredZone('keeper')}
+                        onMouseLeave={() =>
+                            setHoveredZone((prev) => (prev === 'keeper' ? null : prev))
+                        }
+                        onClick={() => setKeeperDialogOpen((prev) => !prev)}
+                        aria-label="Tavern Keeper Dialogue"
+                        className="fixed left-[73%] top-[33%] w-[18%] h-[36%] z-30 cursor-pointer focus:outline-none"
+                    />
+                )}
+
+                {/* Tavern Keeper RPG Dialogue Box at bottom of Hall */}
+                {!activeNpc && !gachaOpen && (
+                    <div className="pointer-events-none fixed bottom-3 sm:bottom-5 inset-x-3 sm:inset-x-6 z-40 flex flex-col items-center gap-2">
+                        {/* Mobile quick division picker strip */}
+                        <div className="md:hidden pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+                            {DIVISION_NPCS.map((npc) => (
+                                <WoodButton
+                                    key={npc.id}
+                                    variant="compact"
+                                    onClick={() => transitionToNpc(npc.id)}
+                                >
+                                    {npc.division === 'dkv'
+                                        ? 'DKV'
+                                        : npc.division === 'digital_marketer'
+                                          ? 'Digital'
+                                          : 'Programmer'}
+                                </WoodButton>
+                            ))}
+                        </div>
+
+                        {keeperDialogOpen ? (
+                            <div
+                                role="region"
+                                aria-label="Tavern Keeper Guide"
+                                className="pointer-events-auto w-full max-w-3xl rounded-[4px] border border-[#C89448]/75 bg-[#160D08]/92 backdrop-blur-[2px] px-4 sm:px-6 py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.92)] desk-paper-enter"
                             >
-                                {npc.division === 'dkv'
-                                    ? 'DKV'
-                                    : npc.division === 'digital_marketer'
-                                      ? 'Digital'
-                                      : 'Programmer'}
-                            </WoodButton>
-                        ))}
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/70 bg-[#6E2511] px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC]">
+                                        <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
+                                        <span>
+                                            {isRpg ? 'Tavern Keeper' : 'Koordinator CyberTavern'}
+                                        </span>
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setKeeperDialogOpen(false)}
+                                        aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
+                                        className="rounded-[2px] p-1 text-[#D9C7B0]/70 hover:text-[#FFF3DC] hover:bg-[#3A2114] cursor-pointer transition-colors"
+                                    >
+                                        <X className="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+
+                                <p className="font-sans text-xs sm:text-[13.5px] leading-relaxed text-[#F5EFE6]">
+                                    {keeperDialogueText}
+                                </p>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => setKeeperDialogOpen(true)}
+                                className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-3.5 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.7)] hover:border-[#F0BE6E] cursor-pointer"
+                            >
+                                <MessageSquareText className="h-3.5 w-3.5" />
+                                <span>
+                                    {isEn ? 'Talk to Tavern Keeper' : 'Panggil Tavern Keeper'}
+                                </span>
+                            </button>
+                        )}
                     </div>
                 )}
 
-                {/* Close-Up Division Class Picker (Manual Select OR Random Fate Roll) */}
-                {activeNpc && (
+                {/* Close-Up Division Class Picker (Clean Grid + Gacha Summon Trigger) */}
+                {activeNpc && !gachaOpen && (
                     <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[80px] pb-4 overflow-y-auto">
                         <div className="flex items-center justify-between">
                             <button
                                 type="button"
-                                disabled={rolling}
                                 onClick={() => transitionToNpc(null)}
-                                className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-4 py-2 font-cinzel text-[11px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.68)] hover:border-[#F0BE6E] hover:bg-[#26160D] disabled:opacity-50 cursor-pointer transition-colors"
+                                className="pointer-events-auto inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-4 py-2 font-cinzel text-[11px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.68)] hover:border-[#F0BE6E] hover:bg-[#26160D] cursor-pointer transition-colors"
                             >
                                 <ArrowLeft className="h-3.5 w-3.5" />
                                 <span>{isEn ? 'Change Division' : 'Ganti Divisi'}</span>
@@ -358,11 +571,11 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                 role="dialog"
                                 aria-modal="true"
                                 aria-label={activeNpc.eyebrow[lang][mode]}
-                                className="pointer-events-auto w-full max-w-[600px] desk-paper-enter"
+                                className="pointer-events-auto w-full max-w-[640px] desk-paper-enter"
                             >
                                 <FantasyScrollPanel compact className="w-full shadow-2xl">
-                                    <form onSubmit={handleConfirm} className="space-y-3">
-                                        <div className="flex items-start justify-between gap-2">
+                                    <form onSubmit={submitSelectedClass} className="space-y-3">
+                                        <div className="flex flex-wrap items-start justify-between gap-2.5">
                                             <div>
                                                 <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
                                                     {activeNpc.eyebrow[lang][mode]}
@@ -375,36 +588,28 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             </div>
                                             <button
                                                 type="button"
-                                                disabled={rolling || divisionClasses.length === 0}
-                                                onClick={handleRollFate}
-                                                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#7A3415] bg-[#6E2511] px-3 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#FFF3DC] hover:bg-[#873119] disabled:opacity-60 cursor-pointer shrink-0 transition-colors"
+                                                disabled={divisionCards.length === 0}
+                                                onClick={startGachaDraw}
+                                                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#7A3415] bg-[#6E2511] px-3.5 py-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#FFF3DC] shadow-[0_4px_12px_rgba(60,20,8,0.3)] hover:bg-[#8A3018] disabled:opacity-60 cursor-pointer shrink-0 transition-colors"
                                             >
-                                                <Dices
-                                                    className={`h-3.5 w-3.5 ${rolling ? 'animate-spin' : ''}`}
-                                                />
+                                                <Dices className="h-3.5 w-3.5" />
                                                 <span>
-                                                    {rolling
-                                                        ? isEn
-                                                            ? 'Rolling...'
-                                                            : 'Mengacak...'
-                                                        : isEn
-                                                          ? 'Random Pick'
-                                                          : 'Pilih Acak'}
+                                                    {isEn ? 'Random Roll (Gacha)' : 'Gacha / Pilih Acak'}
                                                 </span>
                                             </button>
                                         </div>
 
-                                        <p className="font-sans text-[12px] text-[#3F2414]">
+                                        <p className="font-sans text-[12px] leading-snug text-[#3F2414]">
                                             {isEn
-                                                ? 'Pick a class card directly below or let Fate roll one for you inside this division.'
-                                                : 'Klik kartu class di bawah untuk memilih sendiri, atau klik Pilih Acak untuk undian takdir dalam divisi ini.'}
+                                                ? 'Pick a class card directly below or trigger Gacha Fate Summon to roll automatically.'
+                                                : 'Klik kartu class di bawah untuk memilih sendiri, atau klik Gacha / Pilih Acak untuk undian takdir otomatis.'}
                                         </p>
 
-                                        {/* Class Cards Grid */}
+                                        {/* Balanced non-overlapping card grid */}
                                         <div
                                             className={`grid gap-2.5 ${
                                                 divisionClasses.length > 4
-                                                    ? 'grid-cols-3 sm:grid-cols-6'
+                                                    ? 'grid-cols-2 sm:grid-cols-3'
                                                     : 'grid-cols-2 sm:grid-cols-4'
                                             }`}
                                         >
@@ -414,15 +619,14 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                     <button
                                                         key={cls.id}
                                                         type="button"
-                                                        disabled={rolling}
                                                         onClick={() => selectClassManually(cls)}
-                                                        className={`group flex flex-col items-center rounded-[4px] border p-1.5 text-center transition-all cursor-pointer ${
+                                                        className={`group flex flex-col items-center rounded-[4px] border p-2 text-center transition-all cursor-pointer min-w-0 ${
                                                             isPicked
-                                                                ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-2 ring-[#C6862C]/80 scale-[1.03]'
-                                                                : 'border-[#6E4728]/45 bg-[#FFFDF7]/60 hover:border-[#8B2C16]/80 hover:bg-[#FFF8EB]'
+                                                                ? 'border-[#8B2C16] bg-[#8B2C16]/14 ring-2 ring-[#C6862C]/85'
+                                                                : 'border-[#6E4728]/45 bg-[#FFFDF7]/65 hover:border-[#8B2C16]/80 hover:bg-[#FFF8EB]'
                                                         }`}
                                                     >
-                                                        <div className="w-full aspect-[3/4] overflow-hidden rounded-[2px] border border-[#5A361D]/40 bg-[#1B100B]">
+                                                        <div className="w-full max-w-[82px] aspect-[3/4] overflow-hidden rounded-[2px] border border-[#5A361D]/40 bg-[#1B100B]">
                                                             <img
                                                                 src={`/landing/cards/${cls.slug}.webp`}
                                                                 alt={cls.rankCName}
@@ -430,7 +634,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                                 draggable={false}
                                                             />
                                                         </div>
-                                                        <span className="mt-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.08em] text-[#241108]">
+                                                        <span className="mt-1.5 w-full truncate font-cinzel text-[10px] font-bold uppercase tracking-[0.06em] text-[#241108]">
                                                             {cls.rankCName}
                                                         </span>
                                                     </button>
@@ -440,25 +644,15 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
                                         {/* Selected Class Inspector */}
                                         {selectedClass && (
-                                            <div className="rounded-[3px] border border-[#6E4728]/45 bg-[#FFF9ED]/82 px-3 py-2.5">
-                                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                                    <span className="font-cinzel text-[12px] font-bold uppercase tracking-[0.1em] text-[#7A2A14]">
-                                                        {selectedClass.rankCName} → {selectedClass.rankBName} → {selectedClass.rankAName} → {selectedClass.rankSName}
-                                                    </span>
-                                                    {rollPickedRandomly && (
-                                                        <span className="inline-flex items-center gap-1 rounded-[2px] border border-[#B07A28]/60 bg-[#F2D399]/60 px-2 py-0.5 font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#4A2510]">
-                                                            <Sparkles className="h-2.5 w-2.5" />
-                                                            {isEn ? 'Fate Roll' : 'Hasil Acak'}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <p className="mt-0.5 font-sans text-[11.5px] font-bold text-[#2D180C]">
+                                            <div className="rounded-[3px] border border-[#6E4728]/45 bg-[#FFF9ED]/85 px-3.5 py-2.5">
+                                                <p className="font-cinzel text-[11px] font-bold uppercase tracking-[0.08em] text-[#7A2A14]">
+                                                    {selectedClass.rankCName} → {selectedClass.rankBName} → {selectedClass.rankAName} → {selectedClass.rankSName}
+                                                </p>
+                                                <p className="mt-0.5 font-sans text-[12px] font-bold text-[#2D180C]">
                                                     {selectedClass.domainFocus}
                                                 </p>
                                                 <p className="mt-0.5 font-sans text-[11.5px] leading-snug text-[#3F2414]">
-                                                    {isRpg
-                                                        ? selectedClass.descriptionRpg
-                                                        : selectedClass.descriptionNormal}
+                                                    {resolveLocalizedSummary(selectedClass)}
                                                 </p>
                                             </div>
                                         )}
@@ -476,13 +670,11 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             </p>
                                         )}
 
-                                        <div className="pt-1 flex justify-end">
+                                        <div className="pt-1 flex justify-center sm:justify-end">
                                             <WoodButton
                                                 variant="secondary"
                                                 type="submit"
-                                                disabled={
-                                                    form.processing || rolling || !selectedClass
-                                                }
+                                                disabled={form.processing || !selectedClass}
                                             >
                                                 {form.processing
                                                     ? isEn
@@ -495,6 +687,219 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                         </div>
                                     </form>
                                 </FantasyScrollPanel>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Fullscreen Landing-Style Tarot Gacha Auto-Roll Stage */}
+                {activeNpc && gachaOpen && (
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={isEn ? 'Fate Card Gacha' : 'Undian Kartu Class'}
+                        className="landing-theme fixed inset-0 z-40 overflow-y-auto bg-[#160e0b] flex flex-col justify-center pt-[84px] pb-10 px-4 md:px-12 scene-fade-in"
+                    >
+                        <TavernTableBackground />
+
+                        {/* Back to manual division scroll (disabled during active roll spin) */}
+                        <div className="fixed top-[80px] left-4 sm:left-6 md:left-12 z-50">
+                            <button
+                                type="button"
+                                disabled={gachaPhase === 'rolling' || gachaPhase === 'revealing'}
+                                onClick={closeGachaStage}
+                                className="inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/60 bg-[#1B100A]/88 px-4 py-2 font-cinzel text-[11px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.68)] hover:border-[#F0BE6E] disabled:opacity-40 cursor-pointer transition-colors"
+                            >
+                                <ArrowLeft className="h-3.5 w-3.5" />
+                                <span>{isEn ? 'Back to Scroll' : 'Kembali ke Gulungan'}</span>
+                            </button>
+                        </div>
+
+                        <div className="relative z-10 w-full max-w-6xl mx-auto">
+                            <header className="text-center mb-6 space-y-1.5">
+                                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#F0BE6E]">
+                                    {activeNpc.eyebrow[lang][mode]}
+                                </p>
+                                <h2
+                                    className="font-cinzel font-semibold uppercase text-white tracking-[0.08em] leading-[1.08]"
+                                    style={{ fontSize: 'clamp(24px, 3.6vw, 42px)' }}
+                                >
+                                    {gachaPhase === 'rolling'
+                                        ? isEn
+                                            ? 'FATE CARDS SPINNING...'
+                                            : 'MENGUNDI TAKDIR CLASS...'
+                                        : gachaPhase === 'revealing'
+                                          ? isEn
+                                              ? 'BREAKING THE CLASS SEAL...'
+                                              : 'MEMBUKA SEGEL TAKDIR...'
+                                          : isEn
+                                            ? 'YOUR DESTINED CLASS IS SUMMONED!'
+                                            : 'TAKDIR CLASSMU TELAH TERBUKA!'}
+                                </h2>
+                            </header>
+
+                            {/* 3D Tarot Carousel Stage identical to Landing Page */}
+                            <div className="relative flex items-center justify-center py-3 sm:py-5">
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -inset-x-[10%] -inset-y-[16%]"
+                                    style={{
+                                        background:
+                                            'radial-gradient(ellipse 56% 52% at 50% 54%, rgba(12, 6, 3, 0.62) 0%, rgba(12, 6, 3, 0.28) 54%, transparent 80%)',
+                                    }}
+                                />
+
+                                <svg
+                                    viewBox="0 0 960 420"
+                                    aria-hidden="true"
+                                    className="classes-altar-svg pointer-events-none absolute left-1/2 top-1/2 w-[96%] max-w-[940px] -translate-x-1/2 -translate-y-1/2 text-[#D8B165]"
+                                >
+                                    <defs>
+                                        <radialGradient id="gachaAltarMask" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stopColor="white" stopOpacity="0.95" />
+                                            <stop offset="65%" stopColor="white" stopOpacity="0.55" />
+                                            <stop offset="100%" stopColor="white" stopOpacity="0" />
+                                        </radialGradient>
+                                        <mask id="gachaAltarFadeMask">
+                                            <rect width="960" height="420" fill="url(#gachaAltarMask)" />
+                                        </mask>
+                                    </defs>
+                                    <g mask="url(#gachaAltarFadeMask)">
+                                        <line
+                                            x1="40"
+                                            y1="210"
+                                            x2="920"
+                                            y2="210"
+                                            stroke="currentColor"
+                                            strokeOpacity="0.22"
+                                            strokeWidth="1"
+                                        />
+                                        <circle
+                                            cx="480"
+                                            cy="210"
+                                            r="186"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeOpacity="0.18"
+                                            strokeWidth="1.2"
+                                            strokeDasharray="6 8"
+                                        />
+                                        <circle
+                                            cx="480"
+                                            cy="210"
+                                            r="154"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeOpacity="0.26"
+                                            strokeWidth="1.2"
+                                        />
+                                        <polygon
+                                            points="480,32 658,210 480,388 302,210"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeOpacity="0.14"
+                                            strokeWidth="1"
+                                        />
+                                    </g>
+                                </svg>
+
+                                <div
+                                    className="landing-card-stage relative z-10 w-full h-[380px] sm:h-[365px] md:h-[420px] overflow-visible"
+                                    style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
+                                >
+                                    {divisionCards.map(({ card }, index) => {
+                                        const offset = getCircularOffset(index);
+                                        const isCenter = offset === 0;
+                                        const isAdjacent = Math.abs(offset) <= 1;
+                                        const isCardRevealed = Boolean(gachaRevealedMap[card.id]);
+
+                                        const slotTransform = isCenter
+                                            ? 'translate3d(-50%, -50%, 90px) scale(1) rotateY(0deg)'
+                                            : offset < 0
+                                              ? 'translate3d(calc(-50% - var(--card-spread)), -50%, 0px) scale(0.84) rotateY(15deg)'
+                                              : 'translate3d(calc(-50% + var(--card-spread)), -50%, 0px) scale(0.84) rotateY(-15deg)';
+
+                                        return (
+                                            <div
+                                                key={card.id}
+                                                className={`absolute left-1/2 top-1/2 transition-[transform,opacity,filter] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                                                    isCenter
+                                                        ? 'z-30 opacity-100 brightness-100'
+                                                        : isAdjacent
+                                                          ? 'z-20 opacity-85 brightness-75'
+                                                          : 'z-10 opacity-0 pointer-events-none'
+                                                }`}
+                                                style={{
+                                                    transform: slotTransform,
+                                                    transformStyle: 'preserve-3d',
+                                                }}
+                                            >
+                                                <FlipCard
+                                                    card={card}
+                                                    mode={mode}
+                                                    lang={lang}
+                                                    isCenter={isCenter}
+                                                    revealed={isCardRevealed}
+                                                    flipped={isCenter ? isCardRevealed : false}
+                                                    isRevealing={gachaRevealingId === card.id}
+                                                    onRevealComplete={handleGachaRevealComplete}
+                                                    onClick={() => {}}
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Bottom Reveal Info + Confirm CTA */}
+                            <div
+                                aria-live="polite"
+                                className="mt-4 min-h-[110px] flex flex-col items-center justify-center text-center px-2 space-y-3"
+                            >
+                                {gachaPhase === 'revealed' && gachaCurrentEntry ? (
+                                    <div className="max-w-xl space-y-3 scene-fade-in">
+                                        <div className="space-y-1">
+                                            <p className="inline-flex items-center gap-1.5 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E]">
+                                                <Sparkles className="h-3.5 w-3.5" />
+                                                <span>
+                                                    {gachaCurrentEntry.cls.rankCName} →{' '}
+                                                    {gachaCurrentEntry.cls.rankBName} →{' '}
+                                                    {gachaCurrentEntry.cls.rankAName} →{' '}
+                                                    {gachaCurrentEntry.cls.rankSName}
+                                                </span>
+                                            </p>
+                                            <p className="text-sm font-bold text-[#FFF8F1]">
+                                                {gachaCurrentEntry.cls.domainFocus}
+                                            </p>
+                                            <p className="text-xs sm:text-sm text-[#EEDFCB] leading-relaxed">
+                                                {resolveLocalizedSummary(gachaCurrentEntry.cls)}
+                                            </p>
+                                        </div>
+
+                                        <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
+                                            <WoodButton
+                                                variant="primary"
+                                                pulse
+                                                disabled={form.processing}
+                                                onClick={() => submitSelectedClass()}
+                                            >
+                                                {form.processing
+                                                    ? isEn
+                                                        ? 'LOCKING...'
+                                                        : 'MENGUNCI...'
+                                                    : isEn
+                                                      ? 'LOCK CLASS & ENTER ROOM'
+                                                      : 'KUNCI CLASS & MASUK KAMAR'}
+                                            </WoodButton>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="font-cinzel text-xs uppercase tracking-[0.2em] text-[#F6E3B0]/85 animate-pulse">
+                                        {isEn
+                                            ? 'Drawing from the Division Tarot Deck...'
+                                            : 'Mengocok Kartu Tarot Divisi...'}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     </div>
