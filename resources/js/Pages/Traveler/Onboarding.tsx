@@ -948,7 +948,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             divisionBadge={activeNpc.badge[lang]}
                                             mode={mode}
                                             lang={lang}
-                                            disabled={gachaRollsUsed > 0}
+                                            disabled={false}
                                             gachaHighlightId={gachaHighlightId}
                                             gachaHighlightKey={gachaHighlightKey}
                                             onSelect={selectClassManually}
@@ -1276,8 +1276,8 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             ? `Rolls Remaining: ${remainingRolls} / ${MAX_GACHA_ROLLS}`
                                             : `Sisa Roll: ${remainingRolls} / ${MAX_GACHA_ROLLS}`
                                         : isEn
-                                          ? 'Final Fate — Locked'
-                                          : 'Takdir Final — Terkunci'}
+                                          ? `Roll Quota Empty (0 / ${MAX_GACHA_ROLLS})`
+                                          : `Jatah Roll Habis (0 / ${MAX_GACHA_ROLLS})`}
                                 </span>
                             </span>
                         </div>
@@ -1434,6 +1434,18 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                         </div>
 
                                         <div className="pt-0.5 flex flex-wrap items-center justify-center gap-3">
+                                            <WoodButton
+                                                variant="secondary"
+                                                disabled={form.processing}
+                                                onClick={() => {
+                                                    clearGachaTimers();
+                                                    setGachaOpen(false);
+                                                    setGachaPhase('idle');
+                                                }}
+                                            >
+                                                {isEn ? 'CHOOSE MANUALLY' : 'PILIH MANUAL'}
+                                            </WoodButton>
+
                                             {remainingRolls > 0 && (
                                                 <WoodButton
                                                     variant="secondary"
