@@ -445,24 +445,24 @@ export default function Enter() {
                     />
                 )}
 
-                {/* Stationary Top-Left RPG Hover HUD right below CYBERTAVERN logo (never blocks artwork) */}
+                {/* Unboxed, bold RPG Hover Title right below CYBERTAVERN logo */}
                 <div
                     aria-live="polite"
-                    className={`pointer-events-none fixed top-[66px] left-4 sm:left-6 md:left-12 z-40 transition-all duration-200 ${
+                    className={`pointer-events-none fixed top-[74px] left-4 sm:left-6 md:left-12 z-40 transition-all duration-200 ${
                         hoveredHudInfo
                             ? 'opacity-100 translate-y-0'
                             : 'opacity-0 -translate-y-1'
                     }`}
                 >
                     {hoveredHudInfo && (
-                        <div className="border-l-2 border-[#D4A15A] bg-[#160D09]/82 px-3.5 py-2 shadow-[0_8px_22px_rgba(0,0,0,0.65)]">
-                            <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#D9A85A]">
+                        <div>
+                            <p className="font-cinzel text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
                                 {hoveredHudInfo.eyebrow}
                             </p>
-                            <p className="mt-0.5 font-cinzel text-[14px] sm:text-[15px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
+                            <p className="mt-0.5 font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.1em] text-[#FFF8F1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.98)]">
                                 {hoveredHudInfo.title}
                             </p>
-                            <p className="mt-0.5 font-sans text-[11px] text-[#E8DDD1]/80">
+                            <p className="mt-1 font-sans text-xs sm:text-[13px] font-medium text-[#F5EFE6]/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
                                 {hoveredHudInfo.hint}
                             </p>
                         </div>
