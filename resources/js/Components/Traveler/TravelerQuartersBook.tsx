@@ -100,6 +100,7 @@ export function TravelerQuartersBook({
     const [deletingReportId, setDeletingReportId] = useState<number | null>(null);
     const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
     const [lightboxImageUrl, setLightboxImageUrl] = useState<string | null>(null);
+    const [selectedReport, setSelectedReport] = useState<TravelerReportItem | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const reportForm = useForm<{
@@ -609,28 +610,43 @@ export function TravelerQuartersBook({
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </button>
                                 </div>
-                                <h3 className="mt-0.5 font-cinzel text-[12.5px] font-bold text-[#1E0F08] leading-snug">
-                                    {report.title}
-                                </h3>
-                                <p className="mt-1 text-[11.5px] leading-relaxed text-[#3F2414] line-clamp-2">
-                                    {report.content}
-                                </p>
-                                {report.imageUrl && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedReport(report)}
+                                    className="mt-0.5 block w-full text-left group cursor-pointer"
+                                >
+                                    <h3 className="font-cinzel text-[12.5px] font-bold text-[#1E0F08] leading-snug group-hover:text-[#7A351E] transition-colors">
+                                        {report.title}
+                                    </h3>
+                                    <p className="mt-1 text-[11.5px] leading-relaxed text-[#3F2414] line-clamp-2">
+                                        {report.content}
+                                    </p>
+                                </button>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-3">
                                     <button
                                         type="button"
-                                        onClick={() => setLightboxImageUrl(report.imageUrl ?? null)}
-                                        className="mt-1.5 inline-flex items-center gap-2 group cursor-pointer text-left"
+                                        onClick={() => setSelectedReport(report)}
+                                        className="font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] text-[#7A351E] hover:underline cursor-pointer"
                                     >
-                                        <img
-                                            src={report.imageUrl}
-                                            alt={report.title}
-                                            className="h-11 w-16 rounded-[3px] border border-[#6E4A2E]/65 object-cover transition-transform group-hover:scale-105"
-                                        />
-                                        <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#7A3415] group-hover:underline">
-                                            {isEn ? 'View Proof' : 'Lihat Bukti'}
-                                        </span>
+                                        {isEn ? 'Read Detail' : 'Baca Detail'}
                                     </button>
-                                )}
+                                    {report.imageUrl && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setLightboxImageUrl(report.imageUrl ?? null)}
+                                            className="inline-flex items-center gap-2 group cursor-pointer text-left"
+                                        >
+                                            <img
+                                                src={report.imageUrl}
+                                                alt={report.title}
+                                                className="h-9 w-14 rounded-[3px] border border-[#6E4A2E]/65 object-cover transition-transform group-hover:scale-105"
+                                            />
+                                            <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#7A3415] group-hover:underline">
+                                                {isEn ? 'View Proof' : 'Lihat Bukti'}
+                                            </span>
+                                        </button>
+                                    )}
+                                </div>
                             </article>
                         ))}
                     </div>
@@ -823,6 +839,62 @@ export function TravelerQuartersBook({
                 onSelectBookmark={(id) => setSection(id as BookSectionId)}
                 spreadKey={`${section}-${isReports ? safeReportPage : 0}`}
             />
+
+            {selectedReport && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={selectedReport.title}
+                    onClick={() => setSelectedReport(null)}
+                    className="fixed inset-0 z-[75] flex items-center justify-center bg-[#090402]/82 backdrop-blur-xs p-4 cursor-pointer"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-[4px] border-2 border-[#6E4A2E] bg-[#EFE1BE] px-6 py-5 text-[#1E0F08] shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_0_28px_rgba(110,70,25,0.28)] cursor-default"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setSelectedReport(null)}
+                            aria-label={isEn ? 'Close detail' : 'Tutup detail'}
+                            className="tavern-frame-icon sticky top-0 float-right ml-3"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+
+                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
+                            {reportTypeLabel(selectedReport.type)} · {selectedReport.reportDateLabel}
+                        </p>
+                        <h3 className="mt-1 font-cinzel text-base sm:text-lg font-bold leading-snug text-[#1E0F08]">
+                            {selectedReport.title}
+                        </h3>
+
+                        <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
+
+                        <div className="text-[13px] leading-relaxed text-[#2B170D] whitespace-pre-line">
+                            {selectedReport.content}
+                        </div>
+
+                        {selectedReport.imageUrl && (
+                            <div className="mt-4 pt-3 border-t border-[#6E4A2E]/35">
+                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E] mb-2">
+                                    {isEn ? 'Attached Proof' : 'Lampiran Bukti'}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setLightboxImageUrl(selectedReport.imageUrl ?? null)}
+                                    className="group cursor-pointer text-left"
+                                >
+                                    <img
+                                        src={selectedReport.imageUrl}
+                                        alt={selectedReport.title}
+                                        className="max-h-56 w-auto rounded-[3px] border border-[#6E4A2E]/70 object-contain transition-transform group-hover:scale-[1.02]"
+                                    />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
             {lightboxImageUrl && (
                 <div
