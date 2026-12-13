@@ -974,15 +974,15 @@ export default function TravelerDashboard({
                     >
                         {/* 16:9 Stage with 1.055x overscan so parallax never exposes edges */}
                         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full scale-[1.055] overflow-hidden select-none">
-                            {/* LAYER 0: 7-Layer Outdoor Sunset / Night Vista framed tightly inside arched window */}
+                            {/* LAYER 0: 7-Layer Outdoor Sunset / Night Vista framed to show upper valley + distant S-curve road */}
                             <div
                                 aria-hidden="true"
                                 className="pointer-events-none absolute overflow-hidden"
                                 style={{
-                                    left: '34.5%',
-                                    top: '13.5%',
-                                    width: '31%',
-                                    height: '47.5%',
+                                    left: '30%',
+                                    top: '9%',
+                                    width: '40%',
+                                    height: '61%',
                                 }}
                             >
                                 {OUTDOOR_VISTA_LAYERS.map((layer, idx) => (
@@ -991,7 +991,7 @@ export default function TravelerDashboard({
                                         ref={(el) => {
                                             vistaRefs.current[idx] = el;
                                         }}
-                                        className="absolute -inset-[8%] will-change-transform"
+                                        className="absolute -inset-[6%] will-change-transform"
                                     >
                                         <img
                                             src={layer.src}
@@ -999,7 +999,7 @@ export default function TravelerDashboard({
                                             loading="eager"
                                             decoding="async"
                                             draggable={false}
-                                            className={`block h-full w-full object-cover object-[28%_82%] scale-[1.12] ${layer.filterClass ?? ''}`}
+                                            className={`block h-full w-full object-cover object-center ${layer.filterClass ?? ''}`}
                                         />
                                     </div>
                                 ))}
