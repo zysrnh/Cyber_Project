@@ -1839,6 +1839,20 @@
   font-weight: 500;
 }
 
+.manuscript-ink input:-webkit-autofill,
+.manuscript-ink input:-webkit-autofill:hover,
+.manuscript-ink input:-webkit-autofill:focus,
+.manuscript-ink input:-webkit-autofill:active,
+.manuscript-ink textarea:-webkit-autofill,
+.manuscript-ink select:-webkit-autofill {
+  -webkit-text-fill-color: #180B04 !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transition: background-color 999999s ease-in-out 0s, color 999999s ease-in-out 0s;
+  caret-color: #180B04;
+}
+
 .manuscript-ink .italic {
   color: #3B2212;
   font-weight: 500;
