@@ -1,6 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { BookOpen, Compass, Feather, ScrollText, Shield, Sparkles, Trash2 } from 'lucide-react';
+import {
+    BookOpen,
+    Compass,
+    Feather,
+    ImagePlus,
+    ScrollText,
+    Shield,
+    Sparkles,
+    Trash2,
+    X,
+} from 'lucide-react';
 import {
     FantasyGrimoireBook,
     GrimoireBookmarkTab,
@@ -47,6 +57,7 @@ export interface TravelerReportItem {
     type: 'daily' | 'weekly' | 'milestone';
     title: string;
     content: string;
+    imageUrl?: string | null;
     status: 'submitted' | 'reviewed';
 }
 
@@ -87,13 +98,29 @@ export function TravelerQuartersBook({
     const [section, setSection] = useState<BookSectionId>('main-quest');
     const [reportPage, setReportPage] = useState(0);
     const [deletingReportId, setDeletingReportId] = useState<number | null>(null);
+    const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+    const [lightboxImageUrl, setLightboxImageUrl] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    const reportForm = useForm({
+    const reportForm = useForm<{
+        report_date: string;
+        type: 'daily' | 'weekly' | 'milestone';
+        title: string;
+        content: string;
+        image: File | null;
+    }>({
         report_date: new Date().toISOString().slice(0, 10),
-        type: 'daily' as 'daily' | 'weekly' | 'milestone',
+        type: 'daily',
         title: '',
         content: '',
+        image: null,
     });
+
+    useEffect(() => {
+        return () => {
+            if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+        };
+    }, [imagePreviewUrl]);
 
     const activeMainQuest = projectThemes.find((t) => t.id === mainQuestId) ?? null;
 
@@ -104,12 +131,28 @@ export function TravelerQuartersBook({
         safeReportPage * REPORTS_PER_PAGE + REPORTS_PER_PAGE,
     );
 
+    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0] ?? null;
+        if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+        reportForm.setData('image', file);
+        setImagePreviewUrl(file ? URL.createObjectURL(file) : null);
+    };
+
+    const clearSelectedImage = () => {
+        if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+        setImagePreviewUrl(null);
+        reportForm.setData('image', null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
     const handleSubmitReport = (event: React.FormEvent) => {
         event.preventDefault();
         reportForm.post('/traveler/reports', {
+            forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
-                reportForm.reset('title', 'content');
+                reportForm.reset('title', 'content', 'image');
+                clearSelectedImage();
                 setReportPage(0);
             },
         });
@@ -422,7 +465,7 @@ export function TravelerQuartersBook({
                         <textarea
                             id="report-content"
                             required
-                            rows={4}
+                            rows={3}
                             maxLength={2000}
                             placeholder={
                                 isEn
@@ -440,7 +483,64 @@ export function TravelerQuartersBook({
                         )}
                     </div>
 
-                    <div className="pt-1 flex justify-end">
+                    {/* Optional Proof Image Upload */}
+                    <div className="space-y-1.5">
+                        <input
+                            ref={fileInputRef}
+                            id="report-image"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleImageChange}
+                            className="sr-only"
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <label
+                                htmlFor="report-image"
+                                className="inline-flex items-center gap-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A3415] hover:text-[#3A1207] cursor-pointer transition-colors"
+                            >
+                                <ImagePlus className="h-3.5 w-3.5" />
+                                <span>
+                                    {imagePreviewUrl
+                                        ? isEn
+                                            ? 'Change Proof Image'
+                                            : 'Ganti Gambar Bukti'
+                                        : isEn
+                                          ? 'Attach Proof Image (Optional)'
+                                          : 'Lampirkan Gambar Bukti (Opsional)'}
+                                </span>
+                            </label>
+                            {imagePreviewUrl && (
+                                <button
+                                    type="button"
+                                    onClick={clearSelectedImage}
+                                    className="inline-flex items-center gap-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#9E1B1B] hover:underline cursor-pointer"
+                                >
+                                    <X className="h-3 w-3" />
+                                    <span>{isEn ? 'Remove' : 'Hapus'}</span>
+                                </button>
+                            )}
+                        </div>
+
+                        {imagePreviewUrl && (
+                            <div className="flex items-center gap-2.5 pt-0.5">
+                                <img
+                                    src={imagePreviewUrl}
+                                    alt="Preview"
+                                    className="h-12 w-16 rounded-[3px] border border-[#6E4A2E]/60 object-cover"
+                                />
+                                <span className="text-[11px] text-[#5C3A24] truncate max-w-[180px]">
+                                    {reportForm.data.image?.name}
+                                </span>
+                            </div>
+                        )}
+                        {reportForm.errors.image && (
+                            <p className="text-[11px] font-semibold text-[#9E1B1B]">
+                                {reportForm.errors.image}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="pt-0.5 flex justify-end">
                         <button
                             type="submit"
                             disabled={reportForm.processing}
@@ -466,11 +566,11 @@ export function TravelerQuartersBook({
     const reportsRightPage = (
         <div className="flex h-full flex-col justify-between py-1">
             <div>
-                <div className="flex items-baseline justify-between gap-2">
+                <div className="flex items-baseline justify-between gap-2 pr-3">
                     <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A351E]">
                         {isEn ? 'Recorded Journal History' : 'Riwayat Laporan Tercatat'}
                     </p>
-                    <span className="font-cinzel text-[9.5px] font-semibold text-[#5C3A24]">
+                    <span className="font-cinzel text-[9.5px] font-semibold text-[#5C3A24] shrink-0">
                         {reports.length} {isEn ? 'Total' : 'Laporan'}
                     </span>
                 </div>
@@ -512,9 +612,25 @@ export function TravelerQuartersBook({
                                 <h3 className="mt-0.5 font-cinzel text-[12.5px] font-bold text-[#1E0F08] leading-snug">
                                     {report.title}
                                 </h3>
-                                <p className="mt-1 text-[11.5px] leading-relaxed text-[#3F2414] line-clamp-3">
+                                <p className="mt-1 text-[11.5px] leading-relaxed text-[#3F2414] line-clamp-2">
                                     {report.content}
                                 </p>
+                                {report.imageUrl && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setLightboxImageUrl(report.imageUrl ?? null)}
+                                        className="mt-1.5 inline-flex items-center gap-2 group cursor-pointer text-left"
+                                    >
+                                        <img
+                                            src={report.imageUrl}
+                                            alt={report.title}
+                                            className="h-11 w-16 rounded-[3px] border border-[#6E4A2E]/65 object-cover transition-transform group-hover:scale-105"
+                                        />
+                                        <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#7A3415] group-hover:underline">
+                                            {isEn ? 'View Proof' : 'Lihat Bukti'}
+                                        </span>
+                                    </button>
+                                )}
                             </article>
                         ))}
                     </div>
@@ -653,16 +769,34 @@ export function TravelerQuartersBook({
           ? reportsRightPage
           : profileRightPage;
 
-    const canPrev = isReports ? safeReportPage > 0 : false;
-    const canNext = isReports ? safeReportPage < totalReportPages - 1 : false;
+    const canPrev = section !== 'main-quest';
+    const canNext = section !== 'profile';
 
-    const onPrevPage = isReports
-        ? () => setReportPage((p) => Math.max(0, p - 1))
-        : undefined;
+    const onPrevPage = () => {
+        if (section === 'profile') {
+            setSection('reports');
+            setReportPage(totalReportPages - 1);
+        } else if (section === 'reports') {
+            if (safeReportPage > 0) {
+                setReportPage((p) => Math.max(0, p - 1));
+            } else {
+                setSection('main-quest');
+            }
+        }
+    };
 
-    const onNextPage = isReports
-        ? () => setReportPage((p) => Math.min(totalReportPages - 1, p + 1))
-        : undefined;
+    const onNextPage = () => {
+        if (section === 'main-quest') {
+            setSection('reports');
+            setReportPage(0);
+        } else if (section === 'reports') {
+            if (safeReportPage < totalReportPages - 1) {
+                setReportPage((p) => Math.min(totalReportPages - 1, p + 1));
+            } else {
+                setSection('profile');
+            }
+        }
+    };
 
     const pageLabel = isThemes
         ? isEn
@@ -675,18 +809,49 @@ export function TravelerQuartersBook({
             : 'Piagam Pengelana';
 
     return (
-        <FantasyGrimoireBook
-            leftPage={leftPage}
-            rightPage={rightPage}
-            pageLabel={pageLabel}
-            canPrev={canPrev}
-            canNext={canNext}
-            onPrevPage={onPrevPage}
-            onNextPage={onNextPage}
-            bookmarks={bookmarks}
-            activeBookmarkId={section}
-            onSelectBookmark={(id) => setSection(id as BookSectionId)}
-            spreadKey={`${section}-${isReports ? safeReportPage : 0}`}
-        />
+        <>
+            <FantasyGrimoireBook
+                leftPage={leftPage}
+                rightPage={rightPage}
+                pageLabel={pageLabel}
+                canPrev={canPrev}
+                canNext={canNext}
+                onPrevPage={onPrevPage}
+                onNextPage={onNextPage}
+                bookmarks={bookmarks}
+                activeBookmarkId={section}
+                onSelectBookmark={(id) => setSection(id as BookSectionId)}
+                spreadKey={`${section}-${isReports ? safeReportPage : 0}`}
+            />
+
+            {lightboxImageUrl && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={isEn ? 'Report Proof Image' : 'Gambar Bukti Laporan'}
+                    onClick={() => setLightboxImageUrl(null)}
+                    className="fixed inset-0 z-[80] flex items-center justify-center bg-[#090402]/88 backdrop-blur-xs p-4 cursor-pointer"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative max-w-3xl max-h-[85vh] cursor-default"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setLightboxImageUrl(null)}
+                            aria-label={isEn ? 'Close preview' : 'Tutup preview'}
+                            className="tavern-frame-icon absolute -top-4 -right-4 z-10"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                        <img
+                            src={lightboxImageUrl}
+                            alt=""
+                            className="max-h-[82vh] w-auto rounded-[4px] border-2 border-[#C89448]/80 shadow-2xl object-contain"
+                        />
+                    </div>
+                </div>
+            )}
+        </>
     );
 }

@@ -12,6 +12,7 @@ use App\Models\TravelerReport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -205,6 +206,7 @@ class TravelerController extends Controller
                     'type' => $report->type,
                     'title' => $report->title,
                     'content' => $report->content,
+                    'imageUrl' => $report->image_path ? Storage::disk('public')->url($report->image_path) : null,
                     'status' => $report->status,
                 ])
                 ->values(),
@@ -360,7 +362,12 @@ class TravelerController extends Controller
             'type' => ['required', Rule::in(['daily', 'weekly', 'milestone'])],
             'title' => ['required', 'string', 'min:3', 'max:160'],
             'content' => ['required', 'string', 'min:5', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
+
+        $imagePath = $request->hasFile('image')
+            ? $request->file('image')->store('traveler-reports', 'public')
+            : null;
 
         TravelerReport::query()->create([
             'user_id' => $user->id,
@@ -368,6 +375,7 @@ class TravelerController extends Controller
             'type' => $validated['type'],
             'title' => $validated['title'],
             'content' => $validated['content'],
+            'image_path' => $imagePath,
             'status' => 'submitted',
         ]);
 
@@ -381,6 +389,10 @@ class TravelerController extends Controller
 
         if ($report->user_id !== $user->id) {
             abort(403);
+        }
+
+        if ($report->image_path) {
+            Storage::disk('public')->delete($report->image_path);
         }
 
         $title = $report->title;

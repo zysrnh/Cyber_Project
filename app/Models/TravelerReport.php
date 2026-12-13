@@ -13,6 +13,7 @@ class TravelerReport extends Model
         'type',
         'title',
         'content',
+        'image_path',
         'status',
     ];
 
