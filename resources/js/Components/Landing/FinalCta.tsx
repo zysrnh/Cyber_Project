@@ -208,18 +208,24 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                         )}
                     </div>
 
-                    {/* Subtle floating door hint on hover (MULAI button removed) */}
+                    {/* Unboxed floating door hint on hover (MULAI button removed) */}
                     {!open && (
                         <div
                             aria-hidden="true"
-                            className={`pointer-events-none absolute left-1/2 top-[88%] -translate-x-1/2 z-40 transition-all duration-300 ${
+                            className={`pointer-events-none absolute left-1/2 top-[87%] -translate-x-1/2 z-40 transition-all duration-300 ${
                                 hovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'
                             }`}
                         >
-                            <span className="inline-flex items-center gap-2 rounded-[3px] border border-[#D4A15A]/55 bg-[#180E09]/88 px-3.5 py-1 font-cinzel text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#F6E3B0] shadow-[0_4px_14px_rgba(0,0,0,0.75)]">
-                                <span className="h-1.5 w-1.5 rotate-45 bg-[#D4A15A]" />
+                            <span
+                                className="inline-flex items-center gap-3 whitespace-nowrap font-cinzel text-sm sm:text-base md:text-lg font-bold uppercase tracking-[0.2em] text-[#FFF8F1]"
+                                style={{
+                                    textShadow:
+                                        '0 3px 14px rgba(0,0,0,0.98), 0 1px 4px rgba(0,0,0,0.95)',
+                                }}
+                            >
+                                <span className="h-2 w-2 rotate-45 bg-[#F0BE6E] shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
                                 {doorHint}
-                                <span className="h-1.5 w-1.5 rotate-45 bg-[#D4A15A]" />
+                                <span className="h-2 w-2 rotate-45 bg-[#F0BE6E] shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
                             </span>
                         </div>
                     )}
