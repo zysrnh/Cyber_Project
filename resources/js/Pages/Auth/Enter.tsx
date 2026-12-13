@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
@@ -445,7 +445,7 @@ export default function Enter() {
                     );
                 })}
 
-                {/* Direct Hitbox over Tavern Keeper → unified Masuk / Daftar gateway */}
+                {/* Direct Hitbox over Tavern Keeper → straight into Tavern Keeper Bar (/login with Masuk | Daftar tabs) */}
                 <button
                     type="button"
                     onMouseEnter={() => {
@@ -460,7 +460,7 @@ export default function Enter() {
                     onBlur={() =>
                         setHoveredZone((prev) => (prev === 'keeper' ? null : prev))
                     }
-                    onClick={() => setFocusedZone('keeper')}
+                    onClick={() => proceedTo('/login')}
                     aria-label={
                         isEn
                             ? 'Tavern Keeper — Login or Register'
@@ -475,7 +475,7 @@ export default function Enter() {
                         className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] border border-[#D4A15A]/65 bg-[#160D09]/90 px-3 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_6px_18px_rgba(0,0,0,0.88)] transition-all duration-200 ${
                             isKeeperHovered
                                 ? 'opacity-100 translate-y-0'
-                                : 'opacity-90 translate-y-0'
+                                : 'opacity-0 translate-y-1'
                         }`}
                     >
                         {isEn
@@ -487,102 +487,6 @@ export default function Enter() {
                               : 'Masuk / Daftar'}
                     </span>
                 </button>
-
-                {/* =================================================================
-                    SPOTLIGHT EXPLANATION CALLOUT — UNIFIED TAVERN KEEPER (MASUK & DAFTAR)
-                   ================================================================= */}
-                {focusedZone === 'keeper' && (
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        className="fixed z-40 top-1/2 -translate-y-1/2 max-w-[420px] px-5 sm:px-0 desk-paper-enter left-1/2 -translate-x-1/2 md:translate-x-0 md:left-[10%] text-center md:text-left"
-                    >
-                        <p className="font-cinzel text-[11px] font-bold uppercase tracking-[0.22em] text-[#D9A85A] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                            {isEn
-                                ? isRpg
-                                    ? 'Tavern Keeper · Bar Counter'
-                                    : 'CyberTavern Access'
-                                : isRpg
-                                  ? 'Tavern Keeper · Meja Bar Utama'
-                                  : 'Akses Akun CyberTavern'}
-                        </p>
-
-                        <h2 className="mt-2 font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.1em] text-[#FFF8F1] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-                            {isEn
-                                ? isRpg
-                                    ? 'Welcome, Traveler'
-                                    : 'Sign In or Register'
-                                : isRpg
-                                  ? 'Selamat Datang, Pengelana'
-                                  : 'Masuk atau Daftar'}
-                        </h2>
-
-                        <div className="my-3.5 flex items-center justify-center md:justify-start gap-3">
-                            <span className="h-[1px] w-16 bg-[#D4A15A]/70" />
-                            <span className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0]" />
-                            <span className="h-[1px] w-10 bg-[#D4A15A]/35" />
-                        </div>
-
-                        <p className="font-sans text-sm leading-relaxed text-[#F5EFE6]/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                            {isEn
-                                ? isRpg
-                                    ? 'Already have a verified guild account? Enter directly. Carrying an Invite Seal Code (CTV-XXXX-XXXX)? Register your new adventurer card right here at the bar.'
-                                    : 'Sign in with your existing account, or register a new account using an Invite Token Code from your supervisor.'
-                                : isRpg
-                                  ? 'Sudah punya akun penghuni? Langsung masuk ke Tavern. Membawa Kode Segel Undangan (CTV-XXXX-XXXX)? Daftarkan kartu petualang pertamamu di meja bar ini.'
-                                  : 'Masuk menggunakan akun yang sudah terdaftar, atau daftar akun baru dengan Kode Token Undangan dari pembina.'}
-                        </p>
-
-                        <div className="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                            <WoodButton
-                                variant="secondary"
-                                onClick={() => proceedTo('/login')}
-                            >
-                                <span className="inline-flex items-center gap-1.5">
-                                    <span>
-                                        {isEn
-                                            ? isRpg
-                                                ? 'Enter Tavern'
-                                                : 'Login'
-                                            : isRpg
-                                              ? 'Masuk Tavern'
-                                              : 'Masuk'}
-                                    </span>
-                                    <ArrowRight className="h-3.5 w-3.5" />
-                                </span>
-                            </WoodButton>
-
-                            <WoodButton
-                                variant="secondary"
-                                onClick={() => proceedTo('/register')}
-                            >
-                                <span className="inline-flex items-center gap-1.5">
-                                    <span>
-                                        {isEn
-                                            ? isRpg
-                                                ? 'Register Seal'
-                                                : 'Register'
-                                            : isRpg
-                                              ? 'Daftar Segel'
-                                              : 'Daftar'}
-                                    </span>
-                                    <ArrowRight className="h-3.5 w-3.5" />
-                                </span>
-                            </WoodButton>
-                        </div>
-
-                        <div className="mt-3 flex justify-center md:justify-start">
-                            <button
-                                type="button"
-                                onClick={() => setFocusedZone(null)}
-                                className="inline-flex items-center gap-1 px-2 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#E8DDD1]/80 hover:text-[#F6E3B0] transition-colors cursor-pointer"
-                            >
-                                <X className="h-3.5 w-3.5" />
-                                <span>{isEn ? 'Back to Hall' : 'Kembali ke Aula'}</span>
-                            </button>
-                        </div>
-                    </div>
-                )}
 
                 {/* =================================================================
                     DEDICATED CLOSE-UP NPC SCENE + UNROLLING PARCHMENT SCROLL (e.g. Bard / Gen)

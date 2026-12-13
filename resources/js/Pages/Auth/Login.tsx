@@ -95,8 +95,21 @@ export default function Login() {
                             className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill drop-shadow-[0_24px_48px_rgba(8,4,2,0.82)]"
                         />
 
-                        <div className="manuscript-ink relative z-10 px-9 sm:px-12 py-8 sm:py-9">
-                            <header className="text-center mb-5">
+                        <div className="manuscript-ink relative z-10 px-9 sm:px-12 py-7 sm:py-8">
+                            {/* Masuk | Daftar Tabs on top of the Parchment */}
+                            <div className="mb-4 flex items-center justify-center gap-6 border-b border-[#6B3E21]/30 pb-2">
+                                <span className="font-cinzel text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A2A14] border-b-2 border-[#7A2A14] pb-1 -mb-[9px]">
+                                    {isEn ? 'Login' : 'Masuk'}
+                                </span>
+                                <Link
+                                    href="/register"
+                                    className="font-cinzel text-[11px] font-bold uppercase tracking-[0.18em] text-[#5A341C]/70 hover:text-[#241108] pb-1 transition-colors"
+                                >
+                                    {isEn ? 'Register' : 'Daftar'}
+                                </Link>
+                            </div>
+
+                            <header className="text-center mb-4">
                                 <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#7A3415]">
                                     {isEn
                                         ? isRpg

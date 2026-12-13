@@ -183,9 +183,22 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                         />
 
                         {/* Manuscript Content Layer */}
-                        <div className="manuscript-ink relative z-10 px-8 sm:px-11 py-7 sm:py-8">
+                        <div className="manuscript-ink relative z-10 px-8 sm:px-11 py-6 sm:py-7">
+                            {/* Masuk | Daftar Tabs on top of the Parchment */}
+                            <div className="mb-3.5 flex items-center justify-center gap-6 border-b border-[#6B3E21]/30 pb-2">
+                                <Link
+                                    href="/login"
+                                    className="font-cinzel text-[11px] font-bold uppercase tracking-[0.18em] text-[#5A341C]/70 hover:text-[#241108] pb-1 transition-colors"
+                                >
+                                    {isEn ? 'Login' : 'Masuk'}
+                                </Link>
+                                <span className="font-cinzel text-[11px] font-bold uppercase tracking-[0.18em] text-[#7A2A14] border-b-2 border-[#7A2A14] pb-1 -mb-[9px]">
+                                    {isEn ? 'Register' : 'Daftar'}
+                                </span>
+                            </div>
+
                             {/* Header */}
-                            <header className="text-center mb-4">
+                            <header className="text-center mb-3.5">
                                 <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#7A3415]">
                                     {isEn
                                         ? isRpg
