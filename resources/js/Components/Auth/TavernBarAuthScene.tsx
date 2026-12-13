@@ -7,9 +7,7 @@ import {
     EyeOff,
     KeyRound,
     Loader2,
-    LogIn,
     ShieldAlert,
-    UserPlus,
 } from 'lucide-react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
@@ -438,37 +436,23 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
                                             </p>
                                         )}
 
-                                        <div className="pt-1 flex flex-col items-center gap-2">
+                                        <div className="pt-1 flex flex-col items-center gap-2.5">
                                             <WoodButton
                                                 variant="secondary"
                                                 type="submit"
                                                 disabled={loginForm.processing}
                                             >
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    {loginForm.processing ? (
-                                                        <>
-                                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                                            <span>
-                                                                {pickText(
-                                                                    landingContent.login.processing,
-                                                                    mode,
-                                                                    lang,
-                                                                )}
-                                                            </span>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <LogIn className="h-3.5 w-3.5" />
-                                                            <span>
-                                                                {pickText(
-                                                                    landingContent.login.submit,
-                                                                    mode,
-                                                                    lang,
-                                                                )}
-                                                            </span>
-                                                        </>
-                                                    )}
-                                                </span>
+                                                {loginForm.processing
+                                                    ? pickText(
+                                                          landingContent.login.processing,
+                                                          mode,
+                                                          lang,
+                                                      )
+                                                    : pickText(
+                                                          landingContent.login.submit,
+                                                          mode,
+                                                          lang,
+                                                      )}
                                             </WoodButton>
 
                                             <p className="text-center font-sans text-[12px] font-medium text-[#3F2312]">
@@ -834,37 +818,23 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
                                                     )}
                                                 </div>
 
-                                                <div className="pt-1 flex flex-col items-center gap-2">
+                                                <div className="pt-1 flex flex-col items-center gap-2.5">
                                                     <WoodButton
                                                         variant="secondary"
                                                         type="submit"
                                                         disabled={registerForm.processing}
                                                     >
-                                                        <span className="inline-flex items-center gap-1.5">
-                                                            {registerForm.processing ? (
-                                                                <>
-                                                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                                                    <span>
-                                                                        {isEn
-                                                                            ? 'Registering...'
-                                                                            : 'Mendaftarkan...'}
-                                                                    </span>
-                                                                </>
-                                                            ) : (
-                                                                <>
-                                                                    <UserPlus className="h-3.5 w-3.5" />
-                                                                    <span>
-                                                                        {isEn
-                                                                            ? isRpg
-                                                                                ? 'Confirm Seal'
-                                                                                : 'Register Now'
-                                                                            : isRpg
-                                                                              ? 'Sahkan Segel'
-                                                                              : 'Daftar Sekarang'}
-                                                                    </span>
-                                                                </>
-                                                            )}
-                                                        </span>
+                                                        {registerForm.processing
+                                                            ? isEn
+                                                                ? 'Registering...'
+                                                                : 'Mendaftarkan...'
+                                                            : isEn
+                                                              ? isRpg
+                                                                  ? 'Confirm Seal'
+                                                                  : 'Register Now'
+                                                              : isRpg
+                                                                ? 'Sahkan Segel'
+                                                                : 'Daftar Sekarang'}
                                                     </WoodButton>
 
                                                     <p className="text-center font-sans text-[12px] font-medium text-[#3F2312]">
