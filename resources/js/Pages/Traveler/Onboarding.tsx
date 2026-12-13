@@ -849,8 +849,8 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
                                             <div className="flex flex-wrap items-center gap-2.5">
-                                                <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 bg-[#7A2A14] px-3 py-0.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC]">
-                                                    <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
+                                                <span className="inline-flex items-center gap-1.5 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFF3DC]">
+                                                    <MessageSquareText className="h-3.5 w-3.5 text-[#F0BE6E]" />
                                                     <span>
                                                         {isRpg
                                                             ? 'Tavern Keeper'
@@ -1193,18 +1193,8 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
                                             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#6E4427]/65">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span
-                                                        className={`inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC] ${
-                                                            activeSeniorDialogue.accent === 'sapphire'
-                                                                ? 'bg-[#1D3B68]'
-                                                                : activeSeniorDialogue.accent === 'violet'
-                                                                  ? 'bg-[#4A2566]'
-                                                                  : activeSeniorDialogue.accent === 'amber'
-                                                                    ? 'bg-[#7A4414]'
-                                                                    : 'bg-[#7A2A14]'
-                                                        }`}
-                                                    >
-                                                        <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
+                                                    <span className="inline-flex items-center gap-1.5 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFF3DC]">
+                                                        <MessageSquareText className="h-3.5 w-3.5 text-[#F0BE6E]" />
                                                         <span>{activeSeniorDialogue.speaker[lang]}</span>
                                                     </span>
                                                     <span className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/90">
