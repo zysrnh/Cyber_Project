@@ -161,15 +161,15 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                 backgroundSrc="/landing/login/register-bar-bg.webp"
                 fullStage
             >
-                <div className="min-h-screen w-full flex items-end md:items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[6%] pt-[84px] pb-6">
-                    {/* Aged Worn Parchment Sheet Container */}
+                <div className="min-h-screen w-full flex items-end justify-center lg:justify-end px-4 sm:px-6 lg:pr-[3.5%] pt-[84px] pb-5 lg:pb-7">
+                    {/* Aged Worn Parchment Sheet Container — tucked neatly at lower-right so Tavern Keeper stays prominent */}
                     <section
                         aria-label={
                             isEn
                                 ? 'CyberTavern Registration Form'
                                 : 'Formulir Pendaftaran CyberTavern'
                         }
-                        className={`relative w-full max-w-[740px] ${
+                        className={`relative w-full max-w-[600px] ${
                             shake ? 'scene-card-shake' : 'desk-paper-enter'
                         }`}
                     >
@@ -179,14 +179,14 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                             alt=""
                             aria-hidden="true"
                             draggable={false}
-                            className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill drop-shadow-[0_26px_54px_rgba(8,4,2,0.82)]"
+                            className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill drop-shadow-[0_24px_48px_rgba(8,4,2,0.82)]"
                         />
 
                         {/* Manuscript Content Layer */}
-                        <div className="manuscript-ink relative z-10 px-8 sm:px-14 md:px-16 py-9 sm:py-11">
+                        <div className="manuscript-ink relative z-10 px-8 sm:px-11 py-7 sm:py-8">
                             {/* Header */}
-                            <header className="text-center mb-5">
-                                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A3415]">
+                            <header className="text-center mb-4">
+                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#7A3415]">
                                     {isEn
                                         ? isRpg
                                             ? 'Tavern Keeper Bar · New Adventurer Charter'
@@ -196,7 +196,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                           : 'Pendaftaran Akun CyberTavern'}
                                 </p>
 
-                                <h1 className="mt-1 font-cinzel text-2xl sm:text-[28px] font-bold uppercase tracking-[0.1em] text-[#241108]">
+                                <h1 className="mt-0.5 font-cinzel text-xl sm:text-[24px] font-bold uppercase tracking-[0.1em] text-[#241108]">
                                     {isEn
                                         ? isRpg
                                             ? 'Registration Seal'
@@ -207,30 +207,20 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                 </h1>
 
                                 <div
-                                    className="mt-2.5 flex items-center justify-center gap-3"
+                                    className="mt-2 flex items-center justify-center gap-3"
                                     role="separator"
                                 >
-                                    <span className="h-[1px] w-20 bg-[#6B3E21]/45" />
+                                    <span className="h-[1px] w-16 bg-[#6B3E21]/45" />
                                     <span
-                                        className="h-2 w-2 rotate-45 bg-[#8B2C16]"
+                                        className="h-1.5 w-1.5 rotate-45 bg-[#8B2C16]"
                                         aria-hidden="true"
                                     />
-                                    <span className="h-[1px] w-20 bg-[#6B3E21]/45" />
+                                    <span className="h-[1px] w-16 bg-[#6B3E21]/45" />
                                 </div>
-
-                                <p className="mt-2 font-sans text-[12.5px] font-medium text-[#3F2312]/90 max-w-lg mx-auto">
-                                    {isEn
-                                        ? isRpg
-                                            ? 'Present your Invite Seal Code from your Guild Leader or Game Master to inscribe your name.'
-                                            : 'Use the registration invite code provided by your supervisor to create your account.'
-                                        : isRpg
-                                          ? 'Tunjukkan Kode Segel Undangan dari Guild Leader atau Game Master untuk melantik namamu di Tavern.'
-                                          : 'Gunakan kode token undangan dari pembina untuk membuat akun baru.'}
-                                </p>
                             </header>
 
                             <form onSubmit={handleSubmit}>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3.5">
                                     {/* LEFT COLUMN: Invite Seal, Name, Email */}
                                     <div className="space-y-4">
                                         {/* Invite Token Code Field with Live Check */}
@@ -269,7 +259,7 @@ export default function Register({ prefillCode = '' }: RegisterPageProps) {
                                                             verifyTokenCode(data.invite_code)
                                                         }
                                                         placeholder="CTV-XXXX-XXXX"
-                                                        className={`${inputClass} pl-6 font-cinzel text-[13px] font-bold tracking-[0.12em] uppercase ${
+                                                        className={`${inputClass} pl-7 font-cinzel text-[12.5px] font-bold tracking-[0.1em] uppercase ${
                                                             errors.invite_code || tokenCheckError
                                                                 ? 'border-[#A61E1E]'
                                                                 : tokenPreview
