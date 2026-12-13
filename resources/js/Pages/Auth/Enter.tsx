@@ -336,7 +336,50 @@ export default function Enter() {
           }
         : undefined;
 
-    const isKeeperHovered = !focusedZone && hoveredZone === 'keeper';
+    const hoveredHudInfo: { eyebrow: string; title: string; hint: string } | null = (() => {
+        if (focusedZone || !hoveredZone) return null;
+        if (hoveredZone === 'keeper') {
+            return {
+                eyebrow: isEn
+                    ? isRpg
+                        ? 'Main Bar Counter'
+                        : 'Account Access'
+                    : isRpg
+                      ? 'Meja Bar Utama'
+                      : 'Akses Akun',
+                title: isEn
+                    ? isRpg
+                        ? 'Tavern Keeper · Enter / Register'
+                        : 'Login / Register'
+                    : isRpg
+                      ? 'Tavern Keeper · Masuk / Daftar'
+                      : 'Masuk / Daftar',
+                hint: isEn
+                    ? 'Click to sign in or register with a seal'
+                    : 'Klik untuk masuk atau daftar dengan segel',
+            };
+        }
+        const npc = DIVISION_NPCS.find((n) => n.id === hoveredZone);
+        if (!npc) return null;
+        return {
+            eyebrow: npc.eyebrow[lang][mode],
+            title:
+                npc.id === 'npc-dkv'
+                    ? isRpg
+                        ? 'DKV · Illusionist'
+                        : 'Divisi DKV'
+                    : npc.id === 'npc-dm'
+                      ? isRpg
+                          ? 'Digital · Bard'
+                          : 'Digital Marketing'
+                      : isRpg
+                        ? 'Programmer · Artificer'
+                        : 'Divisi Programmer',
+            hint: isEn
+                ? `Click to inspect ${npc.badge.en}`
+                : `Klik untuk melihat info ${npc.badge.id}`,
+        };
+    })();
 
     return (
         <>
@@ -390,12 +433,35 @@ export default function Enter() {
                     />
                 )}
 
+                {/* Stationary Top-Left RPG Hover HUD right below CYBERTAVERN logo (never blocks artwork) */}
+                <div
+                    aria-live="polite"
+                    className={`pointer-events-none fixed top-[66px] left-4 sm:left-6 md:left-12 z-40 transition-all duration-200 ${
+                        hoveredHudInfo
+                            ? 'opacity-100 translate-y-0'
+                            : 'opacity-0 -translate-y-1'
+                    }`}
+                >
+                    {hoveredHudInfo && (
+                        <div className="border-l-2 border-[#D4A15A] bg-[#160D09]/82 px-3.5 py-2 shadow-[0_8px_22px_rgba(0,0,0,0.65)]">
+                            <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#D9A85A]">
+                                {hoveredHudInfo.eyebrow}
+                            </p>
+                            <p className="mt-0.5 font-cinzel text-[14px] sm:text-[15px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
+                                {hoveredHudInfo.title}
+                            </p>
+                            <p className="mt-0.5 font-sans text-[11px] text-[#E8DDD1]/80">
+                                {hoveredHudInfo.hint}
+                            </p>
+                        </div>
+                    )}
+                </div>
+
                 {/* =================================================================
-                    INVISIBLE DIEGETIC HITBOXES — DIRECT CHARACTER GLOW ON HOVER (NO DOTS!)
+                    INVISIBLE DIEGETIC HITBOXES — CLEAN CHARACTER GLOW ONLY (NO FLOATING BOXES!)
                    ================================================================= */}
                 {DIVISION_NPCS.map((npc) => {
                     const isNpcFocused = focusedZone === npc.id;
-                    const isNpcHovered = !focusedZone && hoveredZone === npc.id;
                     const isOtherFocused = focusedZone !== null && !isNpcFocused;
 
                     return (
@@ -419,29 +485,7 @@ export default function Enter() {
                             className={`fixed ${npc.hitboxClass} cursor-pointer focus:outline-none ${
                                 isOtherFocused ? 'pointer-events-none z-10' : 'z-30'
                             }`}
-                        >
-                            {/* Clean RPG hover nameplate dead-centered above each NPC */}
-                            <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute ${npc.labelPositionClass} whitespace-nowrap rounded-[2px] border border-[#D4A15A]/60 bg-[#160D09]/88 px-3 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_6px_18px_rgba(0,0,0,0.88)] transition-all duration-200 ${
-                                    isNpcHovered
-                                        ? 'opacity-100 translate-y-0'
-                                        : 'opacity-0 translate-y-1'
-                                }`}
-                            >
-                                {npc.id === 'npc-dkv'
-                                    ? isRpg
-                                        ? 'DKV · Illusionist'
-                                        : 'Divisi DKV'
-                                    : npc.id === 'npc-dm'
-                                      ? isRpg
-                                          ? 'Digital · Bard'
-                                          : 'Digital Marketing'
-                                      : isRpg
-                                        ? 'Programmer · Artificer'
-                                        : 'Divisi Programmer'}
-                            </span>
-                        </button>
+                        />
                     );
                 })}
 
@@ -469,24 +513,7 @@ export default function Enter() {
                     className={`fixed left-[74.5%] top-[35%] w-[14%] h-[31%] cursor-pointer focus:outline-none ${
                         focusedZone ? 'pointer-events-none z-10' : 'z-30'
                     }`}
-                >
-                    <span
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] border border-[#D4A15A]/65 bg-[#160D09]/90 px-3 py-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_6px_18px_rgba(0,0,0,0.88)] transition-all duration-200 ${
-                            isKeeperHovered
-                                ? 'opacity-100 translate-y-0'
-                                : 'opacity-0 translate-y-1'
-                        }`}
-                    >
-                        {isEn
-                            ? isRpg
-                                ? 'Tavern Keeper · Enter / Register'
-                                : 'Login / Register'
-                            : isRpg
-                              ? 'Tavern Keeper · Masuk / Daftar'
-                              : 'Masuk / Daftar'}
-                    </span>
-                </button>
+                />
 
                 {/* =================================================================
                     DEDICATED CLOSE-UP NPC SCENE + UNROLLING PARCHMENT SCROLL (e.g. Bard / Gen)
