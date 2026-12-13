@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { ArrowLeft, Dices, MessageSquareText, ShieldAlert, Sparkles, X } from 'lucide-react';
+import {
+    ArrowLeft,
+    ChevronLeft,
+    ChevronRight,
+    Dices,
+    MessageSquareText,
+    ShieldAlert,
+    Sparkles,
+    X,
+} from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { FlipCard } from '@/Components/Landing/FlipCard';
 import { TavernTableBackground } from '@/Components/Landing/TavernTableBackground';
@@ -109,6 +118,8 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     const gachaTimersRef = useRef<number[]>([]);
     const gachaTweenRef = useRef<gsap.core.Tween | null>(null);
     const gachaAltarTweenRef = useRef<gsap.core.Tween | null>(null);
+    const cardScrollBodyRef = useRef<HTMLDivElement | null>(null);
+    const cardScrollTweenRef = useRef<gsap.core.Tween | null>(null);
     const cardSlotRefs = useRef<Array<HTMLDivElement | null>>([]);
     const gachaAltarRef = useRef<SVGSVGElement | null>(null);
     const gachaStorageKey = `ctv_gacha_lock_${auth.user?.id ?? 'guest'}`;
@@ -424,28 +435,96 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         return () => window.removeEventListener('resize', syncLayout);
     }, [gachaOpen, gachaPhase, gachaIndex, divisionCards.length, layoutGachaSlots]);
 
+    const activeClassIndex = useMemo(() => {
+        if (!selectedClass || divisionClasses.length === 0) return 0;
+        const idx = divisionClasses.findIndex((c) => c.id === selectedClass.id);
+        return idx >= 0 ? idx : 0;
+    }, [divisionClasses, selectedClass]);
+
+    const selectClassManually = useCallback(
+        (item: OnboardingClassLineItem) => {
+            if (gachaRollsUsed > 0) return;
+            setSelectedClassId(item.id);
+            form.setData({
+                division: item.division,
+                rpg_class_line_id: item.id,
+            });
+        },
+        [form, gachaRollsUsed],
+    );
+
+    const animateClassScrollToIndex = useCallback(
+        (targetIdx: number, direction: 1 | -1) => {
+            if (gachaRollsUsed > 0 || divisionClasses.length <= 1) return;
+            const safeIdx = ((targetIdx % divisionClasses.length) + divisionClasses.length) % divisionClasses.length;
+            const nextCls = divisionClasses[safeIdx];
+            if (!nextCls || nextCls.id === selectedClass?.id) return;
+
+            const el = cardScrollBodyRef.current;
+            if (!el) {
+                selectClassManually(nextCls);
+                return;
+            }
+
+            cardScrollTweenRef.current?.kill();
+            cardScrollTweenRef.current = gsap.to(el, {
+                x: -direction * 28,
+                opacity: 0,
+                duration: 0.14,
+                ease: 'power2.in',
+                onComplete: () => {
+                    selectClassManually(nextCls);
+                    window.requestAnimationFrame(() => {
+                        if (!cardScrollBodyRef.current) return;
+                        cardScrollTweenRef.current = gsap.fromTo(
+                            cardScrollBodyRef.current,
+                            { x: direction * 28, opacity: 0 },
+                            { x: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
+                        );
+                    });
+                },
+            });
+        },
+        [divisionClasses, gachaRollsUsed, selectClassManually, selectedClass?.id],
+    );
+
+    useEffect(() => {
+        return () => {
+            cardScrollTweenRef.current?.kill();
+        };
+    }, []);
+
     useEffect(() => {
         if (!selectedNpcId && !gachaOpen && !gachaConfirmOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape') return;
-            if (gachaConfirmOpen) {
-                setGachaConfirmOpen(false);
-            } else if (!gachaOpen && selectedNpcId && gachaRollsUsed === 0) {
-                transitionToNpc(null);
+            if (e.key === 'Escape') {
+                if (gachaConfirmOpen) {
+                    setGachaConfirmOpen(false);
+                } else if (!gachaOpen && selectedNpcId && gachaRollsUsed === 0) {
+                    transitionToNpc(null);
+                }
+                return;
+            }
+            if (!gachaOpen && !gachaConfirmOpen && selectedNpcId && gachaRollsUsed === 0) {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    animateClassScrollToIndex(activeClassIndex + 1, 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    animateClassScrollToIndex(activeClassIndex - 1, -1);
+                }
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [selectedNpcId, gachaOpen, gachaConfirmOpen, gachaRollsUsed]);
-
-    const selectClassManually = (item: OnboardingClassLineItem) => {
-        if (gachaRollsUsed > 0) return;
-        setSelectedClassId(item.id);
-        form.setData({
-            division: item.division,
-            rpg_class_line_id: item.id,
-        });
-    };
+    }, [
+        activeClassIndex,
+        animateClassScrollToIndex,
+        gachaConfirmOpen,
+        gachaOpen,
+        gachaRollsUsed,
+        selectedNpcId,
+    ]);
 
     const submitSelectedClass = (e?: React.FormEvent) => {
         e?.preventDefault();
@@ -807,61 +886,142 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
                                         <p className="font-sans text-[11px] leading-snug text-[#3F2414]">
                                             {isEn
-                                                ? 'Scroll down to inspect & pick a class, or tap the dice icon for Fate Gacha.'
-                                                : 'Scroll ke bawah untuk baca & pilih class, atau klik ikon dadu untuk undian takdir.'}
+                                                ? 'Scroll through each class one by one, or tap the dice icon for Fate Gacha.'
+                                                : 'Geser untuk lihat class satu per satu, atau klik ikon dadu untuk undian takdir.'}
                                         </p>
 
-                                        {/* Scrollable per-class codex list directly on translucent aged parchment */}
-                                        <div className="manuscript-scroll max-h-[min(39vh,285px)] sm:max-h-[min(42vh,315px)] overflow-y-auto pr-1.5 space-y-2 border-y border-[#6E4728]/35 py-2">
-                                            {divisionClasses.map((cls) => {
-                                                const isPicked = selectedClass?.id === cls.id;
-                                                return (
-                                                    <button
-                                                        key={cls.id}
-                                                        type="button"
-                                                        onClick={() => selectClassManually(cls)}
-                                                        className={`group w-full flex items-start gap-2.5 sm:gap-3 rounded-[3px] border p-2 text-left transition-all cursor-pointer select-none focus:outline-none ${
-                                                            isPicked
-                                                                ? 'border-[#8B2C16] bg-[#8B2C16]/12 shadow-[inset_0_0_0_1px_rgba(184,115,36,0.45)]'
-                                                                : 'border-[#6E4728]/25 bg-transparent hover:border-[#6E4728]/65 hover:bg-[#5A2D12]/8'
-                                                        }`}
+                                        {/* Animated 1-by-1 parchment class showcase (no scrollbar, no white boxes) */}
+                                        {selectedClass && (
+                                            <div className="border-y border-[#6E4728]/35 py-3 space-y-3">
+                                                <div className="overflow-hidden">
+                                                    <div
+                                                        ref={cardScrollBodyRef}
+                                                        className="flex items-center gap-3.5 sm:gap-4 min-h-[154px] sm:min-h-[168px] will-change-transform"
                                                     >
-                                                        <div className="w-[48px] sm:w-[54px] aspect-[3/4] shrink-0 overflow-hidden rounded-[2px] border border-[#5A361D]/70 bg-[#1B100B] shadow-[0_3px_8px_rgba(32,14,5,0.28)]">
+                                                        <div className="w-[88px] sm:w-[100px] aspect-[3/4] shrink-0 overflow-hidden rounded-[3px] border border-[#5A361D]/75 bg-[#1B100B] shadow-[0_6px_16px_rgba(32,14,5,0.34)]">
                                                             <img
-                                                                src={`/landing/cards/${cls.slug}.webp`}
-                                                                alt={cls.rankCName}
+                                                                src={`/landing/cards/${selectedClass.slug}.webp`}
+                                                                alt={selectedClass.rankCName}
                                                                 className="h-full w-full object-cover"
                                                                 draggable={false}
                                                             />
                                                         </div>
+
                                                         <div className="min-w-0 flex-1">
-                                                            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                                                                <span className="font-cinzel text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                                    {cls.rankCName}
-                                                                </span>
-                                                                {isPicked && (
-                                                                    <span className="inline-flex items-center gap-1 font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#8B2C16]">
-                                                                        <span className="h-1.5 w-1.5 rotate-45 bg-[#8B2C16]" />
-                                                                        <span>
-                                                                            {isEn ? 'Selected' : 'Dipilih'}
-                                                                        </span>
-                                                                    </span>
+                                                            <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
+                                                                {isEn
+                                                                    ? `Class ${String(activeClassIndex + 1).padStart(2, '0')} of ${String(divisionClasses.length).padStart(2, '0')}`
+                                                                    : `Jalur ${String(activeClassIndex + 1).padStart(2, '0')} dari ${String(divisionClasses.length).padStart(2, '0')}`}
+                                                            </p>
+                                                            <h3 className="mt-0.5 font-cinzel text-lg sm:text-[20px] font-bold uppercase tracking-[0.06em] text-[#241108] leading-tight">
+                                                                {selectedClass.rankCName}
+                                                            </h3>
+                                                            <p className="mt-1 font-cinzel text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.05em] text-[#6E2511] leading-snug">
+                                                                {selectedClass.rankCName} →{' '}
+                                                                {selectedClass.rankBName} →{' '}
+                                                                {selectedClass.rankAName} →{' '}
+                                                                {selectedClass.rankSName}
+                                                            </p>
+                                                            <p className="mt-1.5 font-sans text-[12px] font-bold text-[#2D180C]">
+                                                                {selectedClass.domainFocus}
+                                                            </p>
+                                                            <p className="mt-1 font-sans text-[11px] sm:text-[11.5px] leading-[1.48] text-[#3B2112]">
+                                                                {resolveLocalizedSummary(
+                                                                    selectedClass,
                                                                 )}
-                                                            </div>
-                                                            <p className="mt-0.5 font-cinzel text-[9px] sm:text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#6E2511] leading-snug">
-                                                                {cls.rankCName} → {cls.rankBName} → {cls.rankAName} → {cls.rankSName}
-                                                            </p>
-                                                            <p className="mt-0.5 font-sans text-[11px] font-bold text-[#2D180C]">
-                                                                {cls.domainFocus}
-                                                            </p>
-                                                            <p className="mt-0.5 font-sans text-[10.5px] sm:text-[11px] leading-[1.42] text-[#3B2112]">
-                                                                {resolveLocalizedSummary(cls)}
                                                             </p>
                                                         </div>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {divisionClasses.length > 1 && (
+                                                    <div className="flex items-center justify-between gap-2 pt-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                animateClassScrollToIndex(
+                                                                    activeClassIndex - 1,
+                                                                    -1,
+                                                                )
+                                                            }
+                                                            disabled={gachaRollsUsed > 0}
+                                                            aria-label={
+                                                                isEn
+                                                                    ? 'Previous class'
+                                                                    : 'Class sebelumnya'
+                                                            }
+                                                            className="inline-flex items-center gap-1 rounded-[2px] border border-[#6E4728]/45 px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#3F2414] hover:border-[#8B2C16] hover:text-[#8B2C16] hover:bg-[#8B2C16]/8 disabled:opacity-40 cursor-pointer transition-colors"
+                                                        >
+                                                            <ChevronLeft className="h-3.5 w-3.5" />
+                                                            <span>{isEn ? 'Prev' : 'Sebelumnya'}</span>
+                                                        </button>
+
+                                                        <div
+                                                            className="flex items-center gap-2"
+                                                            role="tablist"
+                                                            aria-label={
+                                                                isEn
+                                                                    ? 'Class list steps'
+                                                                    : 'Daftar jalur class'
+                                                            }
+                                                        >
+                                                            {divisionClasses.map((cls, idx) => {
+                                                                const isActive =
+                                                                    idx === activeClassIndex;
+                                                                const dir: 1 | -1 =
+                                                                    idx >= activeClassIndex
+                                                                        ? 1
+                                                                        : -1;
+                                                                return (
+                                                                    <button
+                                                                        key={cls.id}
+                                                                        type="button"
+                                                                        role="tab"
+                                                                        aria-selected={isActive}
+                                                                        aria-label={cls.rankCName}
+                                                                        title={cls.rankCName}
+                                                                        disabled={
+                                                                            gachaRollsUsed > 0
+                                                                        }
+                                                                        onClick={() =>
+                                                                            animateClassScrollToIndex(
+                                                                                idx,
+                                                                                dir,
+                                                                            )
+                                                                        }
+                                                                        className={`h-2 w-2 rotate-45 cursor-pointer transition-all focus:outline-none ${
+                                                                            isActive
+                                                                                ? 'scale-125 bg-[#8B2C16] shadow-[0_0_6px_rgba(139,44,22,0.45)]'
+                                                                                : 'border border-[#6E4728]/65 bg-transparent hover:bg-[#6E4728]/35'
+                                                                        }`}
+                                                                    />
+                                                                );
+                                                            })}
+                                                        </div>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                animateClassScrollToIndex(
+                                                                    activeClassIndex + 1,
+                                                                    1,
+                                                                )
+                                                            }
+                                                            disabled={gachaRollsUsed > 0}
+                                                            aria-label={
+                                                                isEn
+                                                                    ? 'Next class'
+                                                                    : 'Class berikutnya'
+                                                            }
+                                                            className="inline-flex items-center gap-1 rounded-[2px] border border-[#6E4728]/45 px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#3F2414] hover:border-[#8B2C16] hover:text-[#8B2C16] hover:bg-[#8B2C16]/8 disabled:opacity-40 cursor-pointer transition-colors"
+                                                        >
+                                                            <span>{isEn ? 'Next' : 'Berikutnya'}</span>
+                                                            <ChevronRight className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
 
                                         {(form.errors.division || form.errors.rpg_class_line_id) && (
                                             <p
