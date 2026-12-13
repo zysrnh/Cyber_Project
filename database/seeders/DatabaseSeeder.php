@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SuperAdminSeeder::class,
             QuestSeeder::class,
+            TravelerDemoReportSeeder::class,
         ]);
     }
 }
