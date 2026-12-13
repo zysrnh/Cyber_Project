@@ -2155,22 +2155,13 @@ body::-webkit-scrollbar-thumb:hover {
   overflow-x: hidden;
   overscroll-behavior: contain;
   scroll-snap-type: y proximity;
-  padding: 2px 6px 6px 2px;
-  scrollbar-width: thin;
-  scrollbar-color: #6B4A2A transparent;
+  padding: 2px 2px 6px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .class-scroll-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.class-scroll-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.class-scroll-list::-webkit-scrollbar-thumb {
-  background: #6B4A2A;
-  border-radius: 9999px;
+  display: none;
 }
 
 .class-entry {
@@ -2235,23 +2226,6 @@ body::-webkit-scrollbar-thumb:hover {
   flex-shrink: 0;
 }
 
-.class-entry__rule {
-  width: 70%;
-  height: 7px;
-  margin-inline: auto;
-  background: linear-gradient(
-    to bottom,
-    var(--rule-color) 0 2px,
-    transparent 2px 6px,
-    var(--rule-color) 6px 7px
-  );
-  transition: background 200ms ease;
-}
-
-.class-entry--selected .class-entry__rule--bottom {
-  --rule-color: #9C3328;
-}
-
 .class-entry__name {
   font-family: 'Cinzel', Georgia, serif;
   font-weight: 800;
@@ -2262,7 +2236,7 @@ body::-webkit-scrollbar-thumb:hover {
   text-align: center;
   color: #3A2414;
   white-space: nowrap;
-  padding-block: 4px;
+  padding-block: 2px;
 }
 
 .class-entry__character {

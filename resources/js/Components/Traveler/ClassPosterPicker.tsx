@@ -195,9 +195,7 @@ export function ClassPosterPicker({
                             }`}
                         >
                             <div className="class-entry__header">
-                                <div aria-hidden="true" className="class-entry__rule class-entry__rule--top" />
                                 <h3 className="class-entry__name">{cls.rankCName}</h3>
-                                <div aria-hidden="true" className="class-entry__rule class-entry__rule--bottom" />
                             </div>
 
                             <div className="class-entry__character">

@@ -51,6 +51,25 @@ type GachaPhase = 'idle' | 'rolling' | 'revealing' | 'revealed';
 
 const MAX_GACHA_ROLLS = 2;
 
+function secureRandomInt(maxExclusive: number): number {
+    if (maxExclusive <= 1) return 0;
+    if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return buf[0] % maxExclusive;
+    }
+    return Math.floor(Math.random() * maxExclusive);
+}
+
+function shuffleArray<T>(items: readonly T[]): T[] {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
 interface PersistedGachaState {
     npcId: NpcSpotlightMeta['id'];
     rollsUsed: number;
@@ -116,6 +135,9 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     const [gachaIndex, setGachaIndex] = useState(0);
     const [gachaRevealingId, setGachaRevealingId] = useState<string | null>(null);
     const [gachaRevealedMap, setGachaRevealedMap] = useState<Record<string, boolean>>({});
+    const [gachaDeck, setGachaDeck] = useState<
+        Array<{ cls: OnboardingClassLineItem; card: ClassCardItem }>
+    >([]);
     const [gachaHighlightId, setGachaHighlightId] = useState<number | null>(null);
     const [gachaHighlightKey, setGachaHighlightKey] = useState(0);
     const gachaTimersRef = useRef<number[]>([]);
@@ -232,6 +254,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         setGachaPhase('idle');
         setGachaRevealingId(null);
         setGachaRevealedMap({});
+        setGachaDeck([]);
         setHoveredZone(null);
         setExiting(true);
 
@@ -310,16 +333,24 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         setGachaPhase('rolling');
 
         const count = divisionCards.length;
-        const startIdx = nextRollsUsed > 1 ? gachaIndex : Math.floor(Math.random() * count);
-        let targetIdx = Math.floor(Math.random() * count);
+        const activeDeck = gachaDeck.length === count ? gachaDeck : divisionCards;
+        const prevPickedClassId =
+            nextRollsUsed > 1 ? activeDeck[gachaIndex]?.cls.id ?? selectedClassId : null;
+
+        // Fresh Fisher-Yates shuffle on every gacha draw so card order & pick are always randomized
+        const shuffledDeck = shuffleArray(divisionCards);
+        setGachaDeck(shuffledDeck);
+
+        const startIdx = secureRandomInt(count);
+        let targetIdx = secureRandomInt(count);
         // On second roll, guarantee a different card from roll #1 if division has >1 card
-        if (nextRollsUsed > 1 && count > 1 && targetIdx === startIdx) {
-            targetIdx = (startIdx + 1 + Math.floor(Math.random() * (count - 1))) % count;
+        if (nextRollsUsed > 1 && count > 1 && shuffledDeck[targetIdx].cls.id === prevPickedClassId) {
+            targetIdx = (targetIdx + 1 + secureRandomInt(count - 1)) % count;
         }
         const minSpins = count >= 5 ? 12 : 10;
         const remainder = (targetIdx - startIdx + count) % count;
         const targetFloat = startIdx + minSpins + remainder;
-        const pickedEntry = divisionCards[targetIdx];
+        const pickedEntry = shuffledDeck[targetIdx];
 
         if (typeof window !== 'undefined' && activeNpc) {
             const payload: PersistedGachaState = {
@@ -386,11 +417,13 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         clearGachaTimers,
         divisionCards,
         form,
+        gachaDeck,
         gachaIndex,
         gachaPhase,
         gachaRollsUsed,
         gachaStorageKey,
         layoutGachaSlots,
+        selectedClassId,
     ]);
 
     const handleGachaRevealComplete = useCallback((cardId: string) => {
@@ -632,7 +665,9 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             : `Selamat datang, ${travelerName}! Akunmu sudah aktif. Pilih salah satu dari 3 Pembimbing Divisi di ruangan ini (DKV di kiri, Digital Marketer di tengah, atau Programmer di balkon atas) untuk menentukan jalur PKL kamu.`;
     })();
 
-    const gachaCurrentEntry = divisionCards[gachaIndex] ?? null;
+    const activeGachaDeck =
+        gachaDeck.length === divisionCards.length ? gachaDeck : divisionCards;
+    const gachaCurrentEntry = activeGachaDeck[gachaIndex] ?? null;
     const remainingRolls = Math.max(0, MAX_GACHA_ROLLS - gachaRollsUsed);
 
     return (
@@ -837,7 +872,10 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                 {/* Close-Up Division Class Picker (Scrollable Parchment Dossier + Icon Gacha Trigger) */}
                 {activeNpc && !gachaOpen && (
                     <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[72px] pb-3 overflow-y-auto no-scrollbar">
-                        <div className="flex items-center justify-between shrink-0 md:fixed md:top-[78px] md:left-8 md:z-50">
+                        <div className="flex flex-col items-start gap-1.5 shrink-0 md:fixed md:top-[74px] md:left-6 lg:left-12 md:z-50">
+                            <p className="font-cinzel text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                {activeNpc.eyebrow[lang][mode]}
+                            </p>
                             <button
                                 type="button"
                                 onClick={() => transitionToNpc(null)}
@@ -865,17 +903,12 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     }
                                 >
                                     <form onSubmit={submitSelectedClass} className="space-y-2.5">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A3415] leading-snug">
-                                                    {activeNpc.eyebrow[lang][mode]}
-                                                </p>
-                                                <h2 className="mt-0.5 font-cinzel text-[15px] sm:text-[17px] font-bold uppercase tracking-[0.05em] text-[#241108] leading-tight">
-                                                    {isEn
-                                                        ? 'Choose Your Class Path'
-                                                        : 'Pilih Jalur Class Kamu'}
-                                                </h2>
-                                            </div>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <h2 className="min-w-0 flex-1 font-cinzel text-[15px] sm:text-[17px] font-bold uppercase tracking-[0.05em] text-[#241108] leading-tight">
+                                                {isEn
+                                                    ? 'Choose Your Class Path'
+                                                    : 'Pilih Jalur Class Kamu'}
+                                            </h2>
                                             <button
                                                 type="button"
                                                 disabled={divisionCards.length === 0 || gachaRollsUsed > 0}
@@ -1255,7 +1288,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     className="landing-card-stage relative z-10 w-full h-[335px] sm:h-[360px] md:h-[385px] overflow-visible"
                                     style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
                                 >
-                                    {divisionCards.map(({ card }, index) => {
+                                    {activeGachaDeck.map(({ card }, index) => {
                                         const isCardRevealed = Boolean(gachaRevealedMap[card.id]);
                                         const isRestingCenter =
                                             gachaPhase !== 'rolling' && index === gachaIndex;
