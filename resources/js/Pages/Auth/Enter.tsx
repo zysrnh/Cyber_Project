@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { ArrowRight, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
+import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 
 type FocusedZone = 'login' | 'register' | 'npc-dkv' | 'npc-dm' | 'npc-prog' | null;
 
+interface DivisionClassItem {
+    name: string;
+    path: string;
+    focus: { id: string; en: string };
+}
+
 interface NpcSpotlightMeta {
     id: 'npc-dkv' | 'npc-dm' | 'npc-prog';
     layerKeys: string[];
+    sceneBgSrc?: string;
     spotX: string;
     spotY: string;
     hitboxClass: string;
@@ -20,6 +28,7 @@ interface NpcSpotlightMeta {
     badge: { id: string; en: string };
     desc: { id: { rpg: string; normal: string }; en: { rpg: string; normal: string } };
     classes: string[];
+    classDetails?: DivisionClassItem[];
     dialogSide: 'left' | 'right';
 }
 
@@ -57,32 +66,67 @@ const DIVISION_NPCS: NpcSpotlightMeta[] = [
     {
         id: 'npc-dm',
         layerKeys: ['gen'],
+        sceneBgSrc: '/landing/login/bard-bar-bg.webp',
         spotX: '58%',
         spotY: '64%',
         hitboxClass: 'left-[48%] top-[44%] w-[16%] h-[44%]',
         labelPositionClass: '-top-7 left-1/2 -translate-x-1/2',
         portraits: [{ src: '/landing/login/npc/dm-gen.webp', alt: 'Senior Digital Marketer Strategist' }],
         eyebrow: {
-            id: { rpg: 'Senior Digital Marketer · Strategist', normal: 'Divisi Digital Marketing' },
-            en: { rpg: 'Digital Marketing Senior · Strategist', normal: 'Digital Marketing Division' },
+            id: { rpg: 'Divisi Digital Marketer · Bard & Strategist', normal: 'Divisi Digital Marketing' },
+            en: { rpg: 'Digital Marketer Division · Bard & Strategist', normal: 'Digital Marketing Division' },
         },
         title: {
-            id: { rpg: 'Bard & Ahli Taktik Pasar', normal: 'Strategi & Pertumbuhan Digital' },
-            en: { rpg: 'Bard & Market Tactician', normal: 'Digital Growth & Strategy' },
+            id: { rpg: 'Apa Itu Bard?', normal: 'Tentang Digital Marketer' },
+            en: { rpg: 'What Is a Bard?', normal: 'About Digital Marketing' },
         },
         badge: { id: '4 Jalur Class', en: '4 Class Lines' },
         desc: {
             id: {
-                rpg: 'Menarik perhatian massa lewat Persuasion Chant, membaca algoritma dengan Eagle Eye, dan mengarahkan audiens menuju konversi.',
-                normal: 'Fokus pada copywriting, analitik tren, kampanye media sosial, iklan berbayar, SEO, dan strategi konversi penjualan.',
+                rpg: 'Bard adalah juru cerita sekaligus ahli taktik pasar di dalam party. Dengan Persuasion Chant (copywriting), Eagle Eye (analitik & algoritma), dan Lure Target (ads & SEO), Bard menarik massa menuju benteng produk.',
+                normal: 'Digital Marketer berperan membangun daya tarik audiens lewat copywriting, analitik tren, media sosial, iklan berbayar, SEO, dan strategi konversi penjualan.',
             },
             en: {
-                rpg: 'Captures audience attention with Persuasion Chant, reads algorithms via Eagle Eye, and guides traffic into conversion funnels.',
-                normal: 'Focuses on copywriting, market analytics, social campaigns, performance ads, SEO, and sales conversion.',
+                rpg: 'Bards are the storytellers and market tacticians of the party—combining Persuasion Chant (copywriting), Eagle Eye (analytics & SEO), and Lure Target (ads & funnels) to bring audiences into the fortress.',
+                normal: 'Digital Marketers drive audience growth through copywriting, trend analytics, social media, paid ads, SEO, and sales conversion funnels.',
             },
         },
         classes: ['Scout', 'Archer', 'Rogue', 'Brawler'],
-        dialogSide: 'left',
+        classDetails: [
+            {
+                name: 'Scout',
+                path: 'Scout → Ranger → Pathfinder → Warden',
+                focus: {
+                    id: 'Social Media, Storytelling & Content Growth',
+                    en: 'Social Media, Storytelling & Content Growth',
+                },
+            },
+            {
+                name: 'Archer',
+                path: 'Archer → Marksman → Deadeye → Hawkeye',
+                focus: {
+                    id: 'Performance Ads, Targeting & Conversion Funnel',
+                    en: 'Performance Ads, Targeting & Conversion Funnel',
+                },
+            },
+            {
+                name: 'Rogue',
+                path: 'Rogue → Stalker → Nightshade → Wraith',
+                focus: {
+                    id: 'Growth Hacking, SEO & Strategi Kampanye Viral',
+                    en: 'Growth Hacking, SEO & Viral Campaign Strategy',
+                },
+            },
+            {
+                name: 'Brawler',
+                path: 'Brawler → Pugilist → Champion → Titan',
+                focus: {
+                    id: 'E-Commerce, Copywriting Closing & Penjualan',
+                    en: 'E-Commerce, Sales Copywriting & Conversion',
+                },
+            },
+        ],
+        dialogSide: 'right',
     },
     {
         id: 'npc-prog',
@@ -158,6 +202,7 @@ export default function Enter() {
     const isEn = lang === 'en';
     const activeHighlight = focusedZone ?? hoveredZone;
     const activeNpc = DIVISION_NPCS.find((n) => n.id === focusedZone) ?? null;
+    const activeNpcSceneBg = activeNpc?.sceneBgSrc;
 
     // Illuminate the actual separated PNG silhouette(s) when cursor hovers or focuses!
     const highlightedLayerKeys: string[] = (() => {
@@ -215,7 +260,8 @@ export default function Enter() {
                 onChangeLang={setLang}
                 onToggleMode={toggleMode}
                 exiting={exiting}
-                highlightedLayerKeys={highlightedLayerKeys}
+                backgroundSrc={activeNpcSceneBg}
+                highlightedLayerKeys={activeNpcSceneBg ? [] : highlightedLayerKeys}
                 fullStage
             >
                 <h1 className="sr-only">
@@ -228,21 +274,23 @@ export default function Enter() {
                           : 'Pilih Masuk atau Daftar'}
                 </h1>
 
-                {/* Dynamic Spotlight Overlay: soft preview on hover, dramatic focus on click */}
-                <div
-                    onClick={() => {
-                        if (focusedZone) setFocusedZone(null);
-                    }}
-                    aria-hidden={!focusedZone}
-                    className={`fixed inset-0 z-20 transition-all duration-400 ${
-                        focusedZone
-                            ? 'opacity-100 pointer-events-auto cursor-pointer'
-                            : hoveredZone
-                              ? 'opacity-100 pointer-events-none'
-                              : 'opacity-0 pointer-events-none'
-                    }`}
-                    style={spotlightStyle}
-                />
+                {/* Dynamic Spotlight Overlay: hidden when dedicated close-up NPC scene is active */}
+                {!activeNpcSceneBg && (
+                    <div
+                        onClick={() => {
+                            if (focusedZone) setFocusedZone(null);
+                        }}
+                        aria-hidden={!focusedZone}
+                        className={`fixed inset-0 z-20 transition-all duration-400 ${
+                            focusedZone
+                                ? 'opacity-100 pointer-events-auto cursor-pointer'
+                                : hoveredZone
+                                  ? 'opacity-100 pointer-events-none'
+                                  : 'opacity-0 pointer-events-none'
+                        }`}
+                        style={spotlightStyle}
+                    />
+                )}
 
                 {/* =================================================================
                     INVISIBLE DIEGETIC HITBOXES — DIRECT CHARACTER GLOW ON HOVER (NO DOTS!)
@@ -351,15 +399,17 @@ export default function Enter() {
                     }}
                     onMouseLeave={() => setHoveredZone((prev) => (prev === 'login' ? null : prev))}
                     className={`fixed left-[19%] sm:left-[18.5%] top-[85%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                        focusedZone === 'login'
-                            ? 'z-30 scale-105'
-                            : focusedZone !== null
-                              ? 'z-10 opacity-25 pointer-events-none scale-95'
-                              : isLoginHovered
-                                ? 'z-30 -translate-y-[56%] scale-[1.06]'
-                                : isRegisterHovered
-                                  ? 'z-30 opacity-55 scale-[0.97]'
-                                  : 'z-30'
+                        activeNpcSceneBg
+                            ? 'opacity-0 pointer-events-none z-10'
+                            : focusedZone === 'login'
+                              ? 'z-30 scale-105'
+                              : focusedZone !== null
+                                ? 'z-10 opacity-25 pointer-events-none scale-95'
+                                : isLoginHovered
+                                  ? 'z-30 -translate-y-[56%] scale-[1.06]'
+                                  : isRegisterHovered
+                                    ? 'z-30 opacity-55 scale-[0.97]'
+                                    : 'z-30'
                     }`}
                 >
                     <div className="relative flex items-center justify-center">
@@ -426,13 +476,15 @@ export default function Enter() {
                         setHoveredZone((prev) => (prev === 'register' ? null : prev))
                     }
                     className={`fixed left-[81%] sm:left-[81.5%] top-[85%] -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ${
-                        focusedZone !== null
-                            ? 'z-10 opacity-25 pointer-events-none scale-95'
-                            : isRegisterHovered
-                              ? 'z-30 -translate-y-[56%] scale-[1.06]'
-                              : isLoginHovered
-                                ? 'z-30 opacity-55 scale-[0.97]'
-                                : 'z-30'
+                        activeNpcSceneBg
+                            ? 'opacity-0 pointer-events-none z-10'
+                            : focusedZone !== null
+                              ? 'z-10 opacity-25 pointer-events-none scale-95'
+                              : isRegisterHovered
+                                ? 'z-30 -translate-y-[56%] scale-[1.06]'
+                                : isLoginHovered
+                                  ? 'z-30 opacity-55 scale-[0.97]'
+                                  : 'z-30'
                     }`}
                 >
                     <div className="relative flex items-center justify-center">
@@ -566,9 +618,84 @@ export default function Enter() {
                 )}
 
                 {/* =================================================================
-                    SPOTLIGHT DIALOG — DIVISION SENIOR NPC (with transparent faceless portrait)
+                    DEDICATED CLOSE-UP NPC SCENE + UNROLLING PARCHMENT SCROLL (e.g. Bard / Gen)
                    ================================================================= */}
-                {activeNpc && (
+                {activeNpc && activeNpc.sceneBgSrc && (
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        className="fixed inset-0 z-40 flex items-center justify-center lg:justify-end px-4 sm:px-8 lg:pr-[4.5%] pt-[74px] pb-4 overflow-y-auto"
+                    >
+                        {/* Click backdrop on left side to return to Tavern Hall */}
+                        <div
+                            onClick={() => setFocusedZone(null)}
+                            aria-hidden="true"
+                            className="fixed inset-0 z-0 cursor-pointer"
+                        />
+
+                        <div className="relative z-10 w-full max-w-[500px]">
+                            <FantasyScrollPanel delayMs={40}>
+                                <div className="space-y-3">
+                                    <div>
+                                        <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
+                                            {activeNpc.eyebrow[lang][mode]}
+                                        </p>
+                                        <h2 className="mt-0.5 font-cinzel text-xl sm:text-[22px] font-bold uppercase tracking-[0.08em] text-[#241108]">
+                                            {activeNpc.title[lang][mode]}
+                                        </h2>
+                                    </div>
+
+                                    <p className="font-sans text-[12.5px] leading-relaxed font-medium text-[#2A160B]">
+                                        {activeNpc.desc[lang][mode]}
+                                    </p>
+
+                                    <div className="pt-1 border-t border-[#6B3E21]/30">
+                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A3415] mb-2">
+                                            {isEn
+                                                ? `Class Lines Inside (${activeNpc.badge.en})`
+                                                : `Jalur Class di Dalamnya (${activeNpc.badge.id})`}
+                                        </p>
+
+                                        <div className="space-y-2">
+                                            {(activeNpc.classDetails ?? []).map((cls) => (
+                                                <div
+                                                    key={cls.name}
+                                                    className="border-b border-[#6B3E21]/20 pb-1.5 last:border-b-0 last:pb-0"
+                                                >
+                                                    <p className="font-cinzel text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#241108]">
+                                                        {cls.path}
+                                                    </p>
+                                                    <p className="font-sans text-[11.5px] font-medium text-[#4A2A15]">
+                                                        {cls.focus[lang]}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2 flex justify-center">
+                                        <WoodButton
+                                            variant="secondary"
+                                            onClick={() => setFocusedZone(null)}
+                                        >
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <ArrowLeft className="h-3.5 w-3.5" />
+                                                <span>
+                                                    {isEn ? 'Back to Hall' : 'Kembali ke Aula'}
+                                                </span>
+                                            </span>
+                                        </WoodButton>
+                                    </div>
+                                </div>
+                            </FantasyScrollPanel>
+                        </div>
+                    </div>
+                )}
+
+                {/* =================================================================
+                    SPOTLIGHT DIALOG — DIVISION SENIOR NPC (when no dedicated close-up scene yet)
+                   ================================================================= */}
+                {activeNpc && !activeNpc.sceneBgSrc && (
                     <div
                         role="dialog"
                         aria-modal="true"
@@ -608,7 +735,7 @@ export default function Enter() {
                                 </div>
                             </div>
 
-                            {/* Division Lore & Actions */}
+                            {/* Division Lore & Actions (Info-Only) */}
                             <div className="flex-1 text-center sm:text-left">
                                 <div className="inline-flex items-center gap-1.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#D9A85A] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                                     <Sparkles className="h-3 w-3" />
@@ -645,30 +772,15 @@ export default function Enter() {
                                 <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-3">
                                     <WoodButton
                                         variant="secondary"
-                                        onClick={() => proceedTo('/register')}
+                                        onClick={() => setFocusedZone(null)}
                                     >
                                         <span className="inline-flex items-center gap-1.5">
+                                            <ArrowLeft className="h-3.5 w-3.5" />
                                             <span>
-                                                {isEn
-                                                    ? isRpg
-                                                        ? 'Join This Division'
-                                                        : 'Register'
-                                                    : isRpg
-                                                      ? 'Daftar Jalur Ini'
-                                                      : 'Daftar Akun'}
+                                                {isEn ? 'Back to Hall' : 'Kembali ke Aula'}
                                             </span>
-                                            <ArrowRight className="h-3.5 w-3.5" />
                                         </span>
                                     </WoodButton>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setFocusedZone(null)}
-                                        className="inline-flex items-center gap-1 px-2.5 py-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#E8DDD1]/80 hover:text-[#F6E3B0] transition-colors cursor-pointer"
-                                    >
-                                        <X className="h-3.5 w-3.5" />
-                                        <span>{isEn ? 'Back' : 'Kembali'}</span>
-                                    </button>
                                 </div>
                             </div>
                         </div>
