@@ -133,8 +133,9 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     const [selectedClassId, setSelectedClassId] = useState<number | null>(null);
     const [exiting, setExiting] = useState(false);
 
-    // Gacha modal state (reuses Landing Page FlipCard + TavernTableBackground)
+    // Gacha & manual lock confirmation state
     const [gachaConfirmOpen, setGachaConfirmOpen] = useState(false);
+    const [lockConfirmOpen, setLockConfirmOpen] = useState(false);
     const [gachaOpen, setGachaOpen] = useState(false);
     const [gachaPhase, setGachaPhase] = useState<GachaPhase>('idle');
     const [gachaRollsUsed, setGachaRollsUsed] = useState(0);
@@ -261,6 +262,8 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         if (nextId === selectedNpcId) return;
         clearGachaTimers();
         setGachaOpen(false);
+        setLockConfirmOpen(false);
+        setGachaConfirmOpen(false);
         setGachaPhase('idle');
         setGachaRevealingId(null);
         setGachaRevealedMap({});
@@ -547,17 +550,26 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     }, []);
 
     useEffect(() => {
-        if (!selectedNpcId && !gachaOpen && !gachaConfirmOpen) return;
+        if (!selectedNpcId && !gachaOpen && !gachaConfirmOpen && !lockConfirmOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                if (gachaConfirmOpen) {
+                if (lockConfirmOpen) {
+                    setLockConfirmOpen(false);
+                } else if (gachaConfirmOpen) {
                     setGachaConfirmOpen(false);
                 } else if (!gachaOpen && selectedNpcId && gachaRollsUsed === 0) {
                     transitionToNpc(null);
                 }
                 return;
             }
-            if (!gachaOpen && !gachaConfirmOpen && selectedNpcId && gachaRollsUsed === 0 && mode === 'normal') {
+            if (
+                !gachaOpen &&
+                !gachaConfirmOpen &&
+                !lockConfirmOpen &&
+                selectedNpcId &&
+                gachaRollsUsed === 0 &&
+                mode === 'normal'
+            ) {
                 if (e.key === 'ArrowRight') {
                     e.preventDefault();
                     animateClassScrollToIndex(activeClassIndex + 1, 1);
@@ -575,6 +587,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         gachaConfirmOpen,
         gachaOpen,
         gachaRollsUsed,
+        lockConfirmOpen,
         mode,
         selectedNpcId,
     ]);
@@ -939,7 +952,14 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             : '!px-[14.5%] sm:!px-[15%] !pt-[13.5%] !pb-[7.5%] !min-h-0'
                                     }
                                 >
-                                    <form onSubmit={submitSelectedClass} className="space-y-2.5">
+                                    <form
+                                        onSubmit={(e) => {
+                                            e.preventDefault();
+                                            if (!activeNpc || !selectedClass || form.processing) return;
+                                            setLockConfirmOpen(true);
+                                        }}
+                                        className="space-y-2.5"
+                                    >
                                         <div className="flex items-center justify-between gap-2">
                                             <h2 className="min-w-0 flex-1 font-cinzel text-[15px] sm:text-[17px] font-bold uppercase tracking-[0.05em] text-[#241108] leading-tight">
                                                 {isEn
@@ -1282,16 +1302,83 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                     : 'Kamu hanya punya maksimal 2x kesempatan roll di divisi ini. Begitu kartu mulai berputar, kamu tidak bisa kembali memilih manual atau mengganti divisi.'}
                             </p>
 
-                            <div className="pt-2 flex flex-wrap items-center justify-center gap-5">
+                            <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
                                 <button
                                     type="button"
                                     onClick={() => setGachaConfirmOpen(false)}
-                                    className="font-cinzel text-xs font-bold uppercase tracking-[0.18em] text-[#D9C7B0]/85 hover:text-[#FFF8F1] underline-offset-4 hover:underline cursor-pointer transition-colors"
+                                    className="tavern-frame-btn !min-h-[44px] !px-6 !text-[12px]"
                                 >
                                     {isEn ? 'Cancel' : 'Batal'}
                                 </button>
                                 <WoodButton variant="secondary" onClick={startGachaDraw}>
                                     {isEn ? 'Confirm & Roll (2x)' : 'Lanjut Gacha (2x)'}
+                                </WoodButton>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Fullscreen Dark Backdrop + Unboxed Confirmation before locking manual class selection */}
+                {activeNpc && selectedClass && lockConfirmOpen && !gachaOpen && (
+                    <div
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-label={isEn ? 'Confirm Class Selection' : 'Konfirmasi Pilihan Class'}
+                        onClick={() => !form.processing && setLockConfirmOpen(false)}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0604]/88 backdrop-blur-[2px] px-6 scene-fade-in cursor-pointer"
+                    >
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="max-w-lg text-center space-y-4 cursor-default"
+                        >
+                            <p className="font-cinzel text-[11px] sm:text-xs font-bold uppercase tracking-[0.24em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                {isEn ? 'Class Seal Confirmation' : 'Konfirmasi Segel Class'}
+                            </p>
+
+                            <h3 className="font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.08em] text-[#FFF8F1] drop-shadow-[0_4px_20px_rgba(0,0,0,0.98)]">
+                                {isEn
+                                    ? `Lock ${selectedClass.rankCName}?`
+                                    : `Kunci Jalur ${selectedClass.rankCName}?`}
+                            </h3>
+
+                            <div className="flex items-center justify-center gap-3" role="separator">
+                                <span className="h-[1px] w-14 bg-[#D4A15A]/65" />
+                                <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
+                                <span className="h-[1px] w-14 bg-[#D4A15A]/65" />
+                            </div>
+
+                            <p className="font-cinzel text-xs sm:text-[13px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0]">
+                                {selectedClass.rankCName} → {selectedClass.rankBName} →{' '}
+                                {selectedClass.rankAName} → {selectedClass.rankSName}
+                            </p>
+
+                            <p className="font-sans text-sm sm:text-[15px] leading-relaxed text-[#F5EFE6]/92 drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)]">
+                                {isEn
+                                    ? `Once sealed, your division and ${selectedClass.rankCName} path (${selectedClass.domainFocus}) cannot be changed. Ready to enter your room?`
+                                    : `Setelah disegel, divisi dan jalur ${selectedClass.rankCName} (${selectedClass.domainFocus}) tidak dapat diubah lagi. Yakin ingin masuk kamarmu sekarang?`}
+                            </p>
+
+                            <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+                                <button
+                                    type="button"
+                                    disabled={form.processing}
+                                    onClick={() => setLockConfirmOpen(false)}
+                                    className="tavern-frame-btn !min-h-[44px] !px-6 !text-[12px]"
+                                >
+                                    {isEn ? 'Cancel' : 'Batal'}
+                                </button>
+                                <WoodButton
+                                    variant="secondary"
+                                    disabled={form.processing}
+                                    onClick={() => submitSelectedClass()}
+                                >
+                                    {form.processing
+                                        ? isEn
+                                            ? 'Locking...'
+                                            : 'Mengunci...'
+                                        : isEn
+                                          ? 'Confirm & Enter Room'
+                                          : 'Ya, Kunci & Masuk Kamar'}
                                 </WoodButton>
                             </div>
                         </div>
