@@ -164,7 +164,7 @@ export default function Enter() {
     // Illuminate the actual separated PNG silhouette(s) when cursor hovers or focuses!
     const highlightedLayerKeys: string[] = (() => {
         if (!activeHighlight) return [];
-        if (activeHighlight === 'register') return ['tavern-keeper', 'bar-counter'];
+        if (activeHighlight === 'register') return ['tavern-keeper'];
         if (activeHighlight === 'login') return ['barrels-backtable'];
         const npc = DIVISION_NPCS.find((n) => n.id === activeHighlight);
         return npc ? npc.layerKeys : [];
@@ -323,7 +323,7 @@ export default function Enter() {
                             ? 'Tavern Keeper — Register with Invite Seal'
                             : 'Tavern Keeper — Daftar dengan Segel Undangan'
                     }
-                    className={`fixed left-[73%] top-[34%] w-[24%] h-[42%] cursor-pointer focus:outline-none ${
+                    className={`fixed left-[74%] top-[34%] w-[15%] h-[33%] cursor-pointer focus:outline-none ${
                         focusedZone ? 'pointer-events-none z-10' : 'z-30'
                     }`}
                 >
