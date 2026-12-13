@@ -198,15 +198,19 @@ export function SceneLayout({
     const modeTooltip = pickText(landingContent.nav.modeToggle, mode, lang);
 
     return (
-        <div
-            className={`landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b] transition-opacity duration-[250ms] ${
-                exiting ? 'opacity-0' : 'scene-fade-in'
-            }`}
-        >
+        <div className="landing-theme relative min-h-screen w-full overflow-hidden font-sans flex flex-col bg-[#160e0b]">
+            {/* Warm dark transition veil — prevents white body flashbang on page exit */}
+            <div
+                aria-hidden="true"
+                className={`pointer-events-none fixed inset-0 z-[60] bg-[#160e0b] transition-opacity duration-[220ms] ${
+                    exiting ? 'opacity-100' : 'opacity-0'
+                }`}
+            />
+
             {/* Tavern Interior Parallax Stage OR Dedicated Scene Background */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden"
+                className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden scene-fade-in"
             >
                 {backgroundSrc ? (
                     <div

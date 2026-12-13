@@ -264,6 +264,21 @@ export default function Enter() {
         window.localStorage.setItem('lang', lang);
     }, [lang]);
 
+    // Preload close-up NPC & Register scene images so switching scenes has zero flash or pop-in
+    useEffect(() => {
+        const preloadUrls = [
+            '/landing/login/register-bar-bg.webp',
+            '/landing/login/register-parchment.webp',
+            '/landing/login/bard-bar-bg.webp',
+            '/landing/login/prog-balcony-bg.webp',
+            '/landing/login/dkv-frieren-bg.webp',
+        ];
+        preloadUrls.forEach((src) => {
+            const img = new Image();
+            img.src = src;
+        });
+    }, []);
+
     useEffect(() => {
         if (!focusedZone) return;
         const onKeyDown = (e: KeyboardEvent) => {
