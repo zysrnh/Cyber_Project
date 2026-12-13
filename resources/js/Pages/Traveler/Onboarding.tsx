@@ -873,7 +873,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                 {activeNpc && !gachaOpen && (
                     <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[72px] pb-3 overflow-y-auto no-scrollbar">
                         <div className="flex flex-col items-start gap-1.5 shrink-0 md:fixed md:top-[74px] md:left-6 lg:left-12 md:z-50">
-                            <p className="font-cinzel text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                            <p className="font-cinzel text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.18em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
                                 {activeNpc.eyebrow[lang][mode]}
                             </p>
                             <button
