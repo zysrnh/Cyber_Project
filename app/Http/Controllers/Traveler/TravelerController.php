@@ -318,31 +318,36 @@ class TravelerController extends Controller
             return back()->with('error', 'Belum ada tema Main Quest aktif di sistem.');
         }
 
-        // Count how many travelers already use each theme so we spread assignments evenly
+        // Count how many travelers in the SAME guild/school already use each theme
         $assignedCounts = User::query()
             ->whereNotNull('project_theme_id')
+            ->when(
+                $user->guild_id !== null,
+                fn ($query) => $query->where('guild_id', $user->guild_id),
+                fn ($query) => $query->whereNull('guild_id'),
+            )
             ->selectRaw('project_theme_id, COUNT(*) as total')
             ->groupBy('project_theme_id')
             ->pluck('total', 'project_theme_id');
 
         $keywordBuckets = [
             'focus' => [
-                'company_profile' => ['company profile', 'portofolio', 'studio', 'agensi', 'kafe', 'branding'],
-                'landing_page' => ['landing page', 'umkm', 'event', 'wisata', 'kampanye', 'donasi', 'promo'],
-                'operations' => ['inventaris', 'kasir', 'reservasi', 'jadwal', 'servis', 'helpdesk', 'stok'],
-                'education' => ['absensi', 'jurnal', 'perpustakaan', 'warga', 'komunitas', 'sosial', 'buku'],
+                'company_profile' => ['company profile', 'portofolio', 'studio', 'agensi', 'kafe', 'branding', 'ekstrakurikuler'],
+                'landing_page' => ['landing page', 'umkm', 'event', 'wisata', 'kampanye', 'donasi', 'promo', 'apotek'],
+                'operations' => ['inventaris', 'kasir', 'reservasi', 'jadwal', 'servis', 'helpdesk', 'stok', 'laundry', 'sewa'],
+                'education' => ['absensi', 'jurnal', 'perpustakaan', 'warga', 'komunitas', 'sosial', 'buku', 'ekstrakurikuler'],
             ],
             'audience' => [
-                'public_clients' => ['company profile', 'wisata', 'kafe', 'kos', 'portofolio', 'kampanye'],
-                'sme_merchants' => ['umkm', 'kasir', 'reservasi', 'kafe', 'produk', 'penjualan'],
-                'students_community' => ['absensi', 'perpustakaan', 'event', 'donasi', 'komunitas', 'buku'],
-                'internal_team' => ['inventaris', 'helpdesk', 'warga', 'servis', 'kasir', 'rekap'],
+                'public_clients' => ['company profile', 'wisata', 'kafe', 'kos', 'portofolio', 'kampanye', 'laundry', 'apotek'],
+                'sme_merchants' => ['umkm', 'kasir', 'reservasi', 'kafe', 'produk', 'penjualan', 'laundry', 'sewa'],
+                'students_community' => ['absensi', 'perpustakaan', 'event', 'donasi', 'komunitas', 'buku', 'ekstrakurikuler'],
+                'internal_team' => ['inventaris', 'helpdesk', 'warga', 'servis', 'kasir', 'rekap', 'sewa'],
             ],
             'featureStyle' => [
-                'showcase_gallery' => ['galeri', 'portofolio', 'studio', 'kafe', 'wisata', 'testimoni'],
-                'booking_order' => ['reservasi', 'pendaftaran', 'event', 'order', 'whatsapp', 'meja', 'donasi'],
-                'catalog_search' => ['katalog', 'buku', 'kos', 'umkm', 'wisata', 'pencarian'],
-                'tracking_recap' => ['stok', 'kasir', 'rekap', 'tiket', 'servis', 'absensi', 'tindak lanjut'],
+                'showcase_gallery' => ['galeri', 'portofolio', 'studio', 'kafe', 'wisata', 'testimoni', 'ekstrakurikuler'],
+                'booking_order' => ['reservasi', 'pendaftaran', 'event', 'order', 'whatsapp', 'meja', 'donasi', 'sewa', 'laundry'],
+                'catalog_search' => ['katalog', 'buku', 'kos', 'umkm', 'wisata', 'pencarian', 'apotek', 'sewa'],
+                'tracking_recap' => ['stok', 'kasir', 'rekap', 'tiket', 'servis', 'absensi', 'tindak lanjut', 'laundry'],
             ],
             'skillGoal' => [
                 'ui_clarity' => ['profil', 'galeri', 'landing', 'wisata', 'kafe', 'studio'],
