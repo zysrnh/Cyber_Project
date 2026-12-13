@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Traveler;
 use App\Enums\DivisionType;
 use App\Http\Controllers\Controller;
 use App\Models\ProjectTheme;
+use App\Models\Quest;
+use App\Models\QuestLog;
 use App\Models\RpgClassLine;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -119,6 +121,44 @@ class TravelerController extends Controller
             ->get(['id', 'title', 'category', 'difficulty', 'weight', 'description'])
             ->values();
 
+        $dailyPeriodKey = Quest::currentPeriodKey('daily');
+        $weeklyPeriodKey = Quest::currentPeriodKey('weekly');
+
+        $completedMap = QuestLog::query()
+            ->where('user_id', $user->id)
+            ->whereIn('period_key', [$dailyPeriodKey, $weeklyPeriodKey])
+            ->get()
+            ->keyBy(fn (QuestLog $log): string => "{$log->quest_id}:{$log->period_key}");
+
+        $quests = Quest::query()
+            ->where('is_active', true)
+            ->where(function ($query) use ($division): void {
+                $query->whereNull('division')
+                    ->orWhere('division', $division->value);
+            })
+            ->orderBy('frequency')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(function (Quest $quest) use ($completedMap, $dailyPeriodKey, $weeklyPeriodKey): array {
+                $periodKey = $quest->frequency === 'weekly' ? $weeklyPeriodKey : $dailyPeriodKey;
+                $log = $completedMap->get("{$quest->id}:{$periodKey}");
+
+                return [
+                    'id' => $quest->id,
+                    'code' => $quest->code,
+                    'frequency' => $quest->frequency,
+                    'division' => $quest->division,
+                    'title' => $quest->title,
+                    'category' => $quest->category,
+                    'description' => $quest->description,
+                    'xpReward' => $quest->xp_reward,
+                    'completed' => $log !== null,
+                    'completedAt' => $log?->completed_at?->format('H:i'),
+                ];
+            })
+            ->values();
+
         return Inertia::render('Traveler/Dashboard', [
             'profile' => [
                 'name' => $user->name,
@@ -148,6 +188,49 @@ class TravelerController extends Controller
                 'descriptionNormal' => $classLine->description_normal ?? '',
             ] : null,
             'projectThemes' => $projectThemes,
+            'quests' => $quests,
+            'questPeriods' => [
+                'dailyLabel' => now()->translatedFormat('d M Y'),
+                'weeklyLabel' => 'Minggu ' . now()->format('W · o'),
+            ],
         ]);
+    }
+
+    public function toggleQuest(Request $request, Quest $quest): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $quest->is_active) {
+            return back()->with('error', 'Quest ini sedang tidak aktif.');
+        }
+
+        if ($quest->division !== null && $quest->division !== $user->division?->value) {
+            return back()->with('error', 'Quest ini bukan untuk divisimu.');
+        }
+
+        $periodKey = Quest::currentPeriodKey($quest->frequency);
+
+        $existing = QuestLog::query()
+            ->where('quest_id', $quest->id)
+            ->where('user_id', $user->id)
+            ->where('period_key', $periodKey)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+
+            return back()->with('success', "Status quest \"{$quest->title}\" dikembalikan ke belum selesai.");
+        }
+
+        QuestLog::query()->create([
+            'quest_id' => $quest->id,
+            'user_id' => $user->id,
+            'period_key' => $periodKey,
+            'status' => 'completed',
+            'completed_at' => now(),
+        ]);
+
+        return back()->with('success', "Quest \"{$quest->title}\" selesai! (+{$quest->xp_reward} XP)");
     }
 }

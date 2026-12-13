@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
-import { Award, Compass, ScrollText, Shield } from 'lucide-react';
+import { Award, Check, Compass, ScrollText, Shield } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { Fireflies } from '@/Components/Landing/Fireflies';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
@@ -53,10 +53,28 @@ interface ProjectThemeSummary {
     description: string | null;
 }
 
+interface QuestItem {
+    id: number;
+    code: string;
+    frequency: 'daily' | 'weekly';
+    division: string | null;
+    title: string;
+    category: string;
+    description: string;
+    xpReward: number;
+    completed: boolean;
+    completedAt: string | null;
+}
+
 interface TravelerDashboardProps {
     profile: TravelerProfile;
     classLine: TravelerClassLine | null;
     projectThemes: ProjectThemeSummary[];
+    quests?: QuestItem[];
+    questPeriods?: {
+        dailyLabel: string;
+        weeklyLabel: string;
+    };
 }
 
 interface ParallaxLayerConfig {
@@ -220,7 +238,8 @@ const QUEST_PAPER_TILTS = [-1.6, 1.2, -0.9, 1.5, -1.3, 1.0] as const;
 export default function TravelerDashboard({
     profile,
     classLine,
-    projectThemes,
+    quests = [],
+    questPeriods,
 }: TravelerDashboardProps) {
     const { flash } = usePage<SharedPageProps>().props;
     const [activeTab, setActiveTab] = useState<TravelerTabKey>('profile');
@@ -248,6 +267,8 @@ export default function TravelerDashboard({
         return window.localStorage.getItem('traveler_window_open') !== 'closed';
     });
     const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
+    const [questFrequency, setQuestFrequency] = useState<'daily' | 'weekly'>('daily');
+    const [togglingQuestId, setTogglingQuestId] = useState<number | null>(null);
 
     const vistaRefs = useRef<Array<HTMLDivElement | null>>([]);
     const wallRef = useRef<HTMLDivElement | null>(null);
@@ -493,6 +514,28 @@ export default function TravelerDashboard({
         setExiting(true);
         window.setTimeout(() => router.visit('/'), 180);
     };
+
+    const toggleQuestCompletion = (questId: number, event: React.MouseEvent) => {
+        event.stopPropagation();
+        if (togglingQuestId !== null) return;
+        setTogglingQuestId(questId);
+        router.post(
+            `/traveler/quests/${questId}/toggle`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setTogglingQuestId(null),
+            },
+        );
+    };
+
+    const dailyQuests = quests.filter((q) => q.frequency === 'daily');
+    const weeklyQuests = quests.filter((q) => q.frequency === 'weekly');
+    const visibleQuests = questFrequency === 'daily' ? dailyQuests : weeklyQuests;
+    const completedVisibleCount = visibleQuests.filter((q) => q.completed).length;
+    const earnedVisibleXp = visibleQuests
+        .filter((q) => q.completed)
+        .reduce((sum, q) => sum + q.xpReward, 0);
 
     const divisionTitle = isEn ? profile.divisionLabelEn : profile.divisionLabelId;
     const focusedTab = tabs[focusedTabIdx] ?? tabs[0];
@@ -912,25 +955,69 @@ export default function TravelerDashboard({
                                     aria-label={isEn ? 'Quest Board' : 'Papan Quest'}
                                     className="mx-auto w-full max-w-[960px] pt-1 sm:pt-2"
                                 >
-                                    {/* Board Header Title centered cleanly above Corkboard */}
-                                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-2">
+                                    {/* Board Header Title + Daily / Weekly Filter Tabs above Corkboard */}
+                                    <div className="mb-3 flex flex-wrap items-end justify-between gap-3 px-2">
                                         <div>
                                             <p className="font-cinzel text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-                                                {isRpg
-                                                    ? 'Papan Misi Kamar Pengelana'
-                                                    : 'Daftar Tema Proyek PKL'}
+                                                {questFrequency === 'daily'
+                                                    ? `${isEn ? 'Daily Reset' : 'Misi Harian'} · ${questPeriods?.dailyLabel ?? ''}`
+                                                    : `${isEn ? 'Weekly Reset' : 'Misi Mingguan'} · ${questPeriods?.weeklyLabel ?? ''}`}
                                             </p>
                                             <h2 className="mt-0.5 font-cinzel text-lg sm:text-2xl font-bold uppercase tracking-[0.08em] text-[#FFF8F1] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]">
-                                                {isEn ? 'Available Quests' : 'Quest Tersedia'}
+                                                {questFrequency === 'daily'
+                                                    ? isEn
+                                                        ? 'Daily Quests'
+                                                        : 'Quest Harian'
+                                                    : isEn
+                                                      ? 'Weekly Quests'
+                                                      : 'Quest Mingguan'}
                                             </h2>
                                         </div>
-                                        <span className="tavern-frame-badge">
-                                            <ScrollText className="h-3.5 w-3.5 text-[#F0BE6E]" />
-                                            <span>
-                                                {projectThemes.length}{' '}
-                                                {isEn ? 'Quests' : 'Quest'}
+
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setQuestFrequency('daily');
+                                                    setSelectedQuestId(null);
+                                                }}
+                                                aria-pressed={questFrequency === 'daily'}
+                                                className={`tavern-frame-btn !min-h-[34px] !px-3.5 !text-[10px] ${
+                                                    questFrequency === 'daily'
+                                                        ? '!text-[#FFE8B0] brightness-115'
+                                                        : 'opacity-80'
+                                                }`}
+                                            >
+                                                <span>
+                                                    {isEn ? 'Daily' : 'Harian'} ({dailyQuests.filter((q) => q.completed).length}/{dailyQuests.length})
+                                                </span>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setQuestFrequency('weekly');
+                                                    setSelectedQuestId(null);
+                                                }}
+                                                aria-pressed={questFrequency === 'weekly'}
+                                                className={`tavern-frame-btn !min-h-[34px] !px-3.5 !text-[10px] ${
+                                                    questFrequency === 'weekly'
+                                                        ? '!text-[#FFE8B0] brightness-115'
+                                                        : 'opacity-80'
+                                                }`}
+                                            >
+                                                <span>
+                                                    {isEn ? 'Weekly' : 'Mingguan'} ({weeklyQuests.filter((q) => q.completed).length}/{weeklyQuests.length})
+                                                </span>
+                                            </button>
+
+                                            <span className="tavern-frame-badge">
+                                                <ScrollText className="h-3.5 w-3.5 text-[#F0BE6E]" />
+                                                <span>
+                                                    {completedVisibleCount}/{visibleQuests.length} · +{earnedVisibleXp} XP
+                                                </span>
                                             </span>
-                                        </span>
+                                        </div>
                                     </div>
 
                                     {/* 2-Layer Parallax Corkboard: Clean Cork + Pinned Quest Papers (mid) & Wooden Frame + Iron Corners (front) */}
@@ -950,115 +1037,167 @@ export default function TravelerDashboard({
                                             />
 
                                             <div className="relative z-10 px-8 sm:px-14 md:px-16 py-9 sm:py-12">
-                                            {projectThemes.length === 0 ? (
-                                                <div className="mx-auto max-w-md rounded-[4px] bg-[#1B100B]/85 border border-[#C89448]/55 px-5 py-6 text-center">
-                                                    <p className="font-cinzel text-sm font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
-                                                        {isEn
-                                                            ? 'No Quests Posted Yet'
-                                                            : 'Belum Ada Quest Terpasang'}
-                                                    </p>
-                                                </div>
-                                            ) : (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                                                    {projectThemes.map((theme, idx) => {
-                                                        const paperSrc =
-                                                            QUEST_PAPER_TEXTURES[
-                                                                idx % QUEST_PAPER_TEXTURES.length
-                                                            ];
-                                                        const tilt =
-                                                            QUEST_PAPER_TILTS[
-                                                                idx % QUEST_PAPER_TILTS.length
-                                                            ];
-                                                        const isSelected =
-                                                            selectedQuestId === theme.id;
+                                                {visibleQuests.length === 0 ? (
+                                                    <div className="mx-auto max-w-md rounded-[4px] bg-[#1B100B]/85 border border-[#C89448]/55 px-5 py-6 text-center">
+                                                        <p className="font-cinzel text-sm font-bold uppercase tracking-[0.12em] text-[#F6E3B0]">
+                                                            {isEn
+                                                                ? 'No Quests Posted Yet'
+                                                                : 'Belum Ada Quest Terpasang'}
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                                                        {visibleQuests.map((quest, idx) => {
+                                                            const paperSrc =
+                                                                QUEST_PAPER_TEXTURES[
+                                                                    idx % QUEST_PAPER_TEXTURES.length
+                                                                ];
+                                                            const tilt =
+                                                                QUEST_PAPER_TILTS[
+                                                                    idx % QUEST_PAPER_TILTS.length
+                                                                ];
+                                                            const isSelected =
+                                                                selectedQuestId === quest.id;
+                                                            const isBusy =
+                                                                togglingQuestId === quest.id;
 
-                                                        return (
-                                                            <article
-                                                                key={theme.id}
-                                                                onClick={() =>
-                                                                    setSelectedQuestId((prev) =>
-                                                                        prev === theme.id
-                                                                            ? null
-                                                                            : theme.id,
-                                                                    )
-                                                                }
-                                                                style={{
-                                                                    transform: isSelected
-                                                                        ? 'scale(1.02)'
-                                                                        : `rotate(${tilt}deg)`,
-                                                                }}
-                                                                className={`group relative cursor-pointer transition-transform duration-300 hover:scale-[1.03] hover:z-20 ${
-                                                                    isSelected ? 'z-20' : ''
-                                                                }`}
-                                                            >
-                                                                {/* Paper texture as dedicated img layer */}
-                                                                <img
-                                                                    src={paperSrc}
-                                                                    alt=""
-                                                                    aria-hidden="true"
-                                                                    draggable={false}
-                                                                    className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill"
-                                                                />
-
-                                                                {/* Iron Nail Pin at top center */}
-                                                                <span
-                                                                    aria-hidden="true"
-                                                                    className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-20 h-3 w-3 rounded-full border border-[#1B1008]"
+                                                            return (
+                                                                <article
+                                                                    key={quest.id}
+                                                                    onClick={() =>
+                                                                        setSelectedQuestId((prev) =>
+                                                                            prev === quest.id
+                                                                                ? null
+                                                                                : quest.id,
+                                                                        )
+                                                                    }
                                                                     style={{
-                                                                        background:
-                                                                            'radial-gradient(circle at 35% 35%, #D9B070, #4A321F 65%, #1D1109)',
-                                                                        boxShadow:
-                                                                            '0 2px 4px rgba(0,0,0,0.7)',
+                                                                        transform: isSelected
+                                                                            ? 'scale(1.02)'
+                                                                            : `rotate(${tilt}deg)`,
                                                                     }}
-                                                                />
+                                                                    className={`group relative cursor-pointer transition-transform duration-300 hover:scale-[1.02] hover:z-20 ${
+                                                                        isSelected ? 'z-20' : ''
+                                                                    }`}
+                                                                >
+                                                                    {/* Paper texture as dedicated img layer */}
+                                                                    <img
+                                                                        src={paperSrc}
+                                                                        alt=""
+                                                                        aria-hidden="true"
+                                                                        draggable={false}
+                                                                        className="pointer-events-none select-none absolute inset-0 h-full w-full object-fill"
+                                                                    />
 
-                                                                <div className="relative z-10 min-h-[180px] px-5 pt-7 pb-5 text-[#1F0F07] flex flex-col justify-between gap-2.5">
-                                                                    <div>
-                                                                        <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[#5B341A]/25">
-                                                                            <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#7A3415]">
-                                                                                {theme.difficulty} ·{' '}
-                                                                                +{theme.weight} XP
-                                                                            </span>
-                                                                            <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.08em] text-[#5B341A]/85">
-                                                                                {theme.category}
-                                                                            </span>
-                                                                        </div>
+                                                                    {/* Iron Nail Pin at top center */}
+                                                                    <span
+                                                                        aria-hidden="true"
+                                                                        className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-20 h-3 w-3 rounded-full border border-[#1B1008]"
+                                                                        style={{
+                                                                            background:
+                                                                                'radial-gradient(circle at 35% 35%, #D9B070, #4A321F 65%, #1D1109)',
+                                                                            boxShadow:
+                                                                                '0 2px 4px rgba(0,0,0,0.7)',
+                                                                        }}
+                                                                    />
 
-                                                                        <h3 className="mt-2 font-cinzel text-[13px] font-bold leading-snug text-[#1C0D06]">
-                                                                            {theme.title}
-                                                                        </h3>
+                                                                    {/* Subtle Ink Stamp when Quest is Completed */}
+                                                                    {quest.completed && (
+                                                                        <span
+                                                                            aria-hidden="true"
+                                                                            className="pointer-events-none select-none absolute right-5 top-9 z-20 -rotate-[9deg] border-2 border-double border-[#8B2C16]/85 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B2C16] opacity-85 mix-blend-multiply"
+                                                                        >
+                                                                            {isEn
+                                                                                ? 'COMPLETED'
+                                                                                : 'SELESAI'}
+                                                                        </span>
+                                                                    )}
 
-                                                                        {theme.description && (
+                                                                    <div className="relative z-10 min-h-[178px] px-6 pt-7 pb-5 text-[#1F0F07] flex flex-col justify-between gap-3">
+                                                                        <div>
+                                                                            <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[#5B341A]/25">
+                                                                                <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                                    {quest.frequency === 'daily'
+                                                                                        ? isEn
+                                                                                            ? 'Daily'
+                                                                                            : 'Harian'
+                                                                                        : isEn
+                                                                                          ? 'Weekly'
+                                                                                          : 'Mingguan'}{' '}
+                                                                                    · +{quest.xpReward} XP
+                                                                                </span>
+                                                                                <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.08em] text-[#5B341A]/85">
+                                                                                    {quest.category}
+                                                                                </span>
+                                                                            </div>
+
+                                                                            <h3
+                                                                                className={`mt-2 font-cinzel text-[13.5px] font-bold leading-snug ${
+                                                                                    quest.completed
+                                                                                        ? 'text-[#4A2E1B] line-through decoration-[#7A3415]/60'
+                                                                                        : 'text-[#1C0D06]'
+                                                                                }`}
+                                                                            >
+                                                                                {quest.title}
+                                                                            </h3>
+
                                                                             <p
-                                                                                className={`mt-1.5 font-sans text-[11.5px] font-medium leading-relaxed text-[#341D0F] ${
+                                                                                className={`mt-1.5 font-sans text-[12px] font-medium leading-relaxed text-[#341D0F] ${
                                                                                     isSelected
                                                                                         ? ''
                                                                                         : 'line-clamp-3'
                                                                                 }`}
                                                                             >
-                                                                                {theme.description}
+                                                                                {quest.description}
                                                                             </p>
-                                                                        )}
-                                                                    </div>
+                                                                        </div>
 
-                                                                    <div className="pt-1 border-t border-[#6E4728]/35 flex items-center justify-between text-[9.5px] font-cinzel font-bold uppercase tracking-[0.12em] text-[#7A3415]">
-                                                                        <span>
-                                                                            {isSelected
-                                                                                ? isEn
-                                                                                    ? 'Selected'
-                                                                                    : 'Dipilih'
-                                                                                : isEn
-                                                                                  ? 'Inspect Quest'
-                                                                                  : 'Lihat Detail'}
-                                                                        </span>
-                                                                        <span>◆</span>
+                                                                        <div className="pt-1.5 border-t border-[#6E4728]/30 flex items-center justify-between gap-2">
+                                                                            <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.1em] text-[#5B341A]/80">
+                                                                                {quest.completed && quest.completedAt
+                                                                                    ? `${isEn ? 'Done at' : 'Tuntas'} ${quest.completedAt}`
+                                                                                    : quest.division
+                                                                                      ? isEn
+                                                                                          ? 'Division Quest'
+                                                                                          : 'Quest Divisi'
+                                                                                      : isEn
+                                                                                        ? 'All Divisions'
+                                                                                        : 'Semua Divisi'}
+                                                                            </span>
+
+                                                                            <button
+                                                                                type="button"
+                                                                                disabled={isBusy}
+                                                                                onClick={(e) =>
+                                                                                    toggleQuestCompletion(
+                                                                                        quest.id,
+                                                                                        e,
+                                                                                    )
+                                                                                }
+                                                                                className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A2A14] hover:text-[#3A1207] disabled:opacity-50 cursor-pointer transition-colors"
+                                                                            >
+                                                                                {quest.completed && (
+                                                                                    <Check className="h-3 w-3" />
+                                                                                )}
+                                                                                <span>
+                                                                                    {isBusy
+                                                                                        ? '...'
+                                                                                        : quest.completed
+                                                                                          ? isEn
+                                                                                              ? 'Undo'
+                                                                                              : 'Batalkan'
+                                                                                          : isEn
+                                                                                            ? 'Complete'
+                                                                                            : 'Tandai Selesai'}
+                                                                                </span>
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            </article>
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
+                                                                </article>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
 

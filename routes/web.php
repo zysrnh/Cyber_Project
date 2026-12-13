@@ -52,6 +52,7 @@ Route::middleware(['auth', 'role:traveler'])
         Route::get('/onboarding', [TravelerController::class, 'onboarding'])->name('onboarding');
         Route::post('/onboarding', [TravelerController::class, 'storeOnboarding'])->name('onboarding.store');
         Route::get('/dashboard', [TravelerController::class, 'dashboard'])->name('dashboard');
+        Route::post('/quests/{quest}/toggle', [TravelerController::class, 'toggleQuest'])->name('quests.toggle');
     });
 
 Route::middleware(['auth', 'role:super_admin'])
