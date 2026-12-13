@@ -255,9 +255,9 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             const absD = Math.abs(d);
             const centerness = Math.max(0, 1 - absD);
             const x = d * spread;
-            const y = -12 * centerness;
-            const z = centerness * 90;
-            const scale = 0.83 + 0.17 * centerness;
+            const y = 0;
+            const z = centerness * 70;
+            const scale = 0.75 + 0.13 * centerness;
             const rotateY = Math.max(-22, Math.min(22, -d * 15));
             const opacity = Math.max(0, Math.min(1, 1.48 - absD * 0.88));
             const brightness = 0.72 + 0.28 * centerness;
@@ -743,10 +743,10 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                     </div>
                 )}
 
-                {/* Close-Up Division Class Picker (Clean Grid + Gacha Summon Trigger) */}
+                {/* Close-Up Division Class Picker (Scrollable Parchment Dossier + Icon Gacha Trigger) */}
                 {activeNpc && !gachaOpen && (
-                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[76px] pb-3 overflow-y-auto no-scrollbar">
-                        <div className="flex items-center justify-between shrink-0">
+                    <div className="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-[72px] pb-3 overflow-y-auto no-scrollbar">
+                        <div className="flex items-center justify-between shrink-0 md:fixed md:top-[78px] md:left-8 md:z-50">
                             <button
                                 type="button"
                                 onClick={() => transitionToNpc(null)}
@@ -757,21 +757,25 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             </button>
                         </div>
 
-                        <div className="my-auto flex w-full justify-center md:justify-end md:pr-[2.5%] py-1">
+                        <div className="my-auto flex w-full justify-center md:justify-end md:pr-[2%] lg:pr-[3.5%] py-1">
                             <div
                                 role="dialog"
                                 aria-modal="true"
                                 aria-label={activeNpc.eyebrow[lang][mode]}
-                                className="pointer-events-auto w-full max-w-[550px] desk-paper-enter"
+                                className="pointer-events-auto w-full max-w-[500px] lg:max-w-[525px] desk-paper-enter"
                             >
-                                <FantasyScrollPanel compact className="w-full max-w-[550px] shadow-2xl">
-                                    <form onSubmit={submitSelectedClass} className="space-y-2">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <div className="min-w-0">
-                                                <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-[#7A3415] truncate">
+                                <FantasyScrollPanel
+                                    compact
+                                    className="w-full shadow-2xl"
+                                    bodyClassName="!px-[14.5%] sm:!px-[15%] !pt-[13.5%] !pb-[7.5%] !min-h-0"
+                                >
+                                    <form onSubmit={submitSelectedClass} className="space-y-2.5">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A3415] leading-snug">
                                                     {activeNpc.eyebrow[lang][mode]}
                                                 </p>
-                                                <h2 className="font-cinzel text-base sm:text-[18px] font-bold uppercase tracking-[0.05em] text-[#241108] leading-tight">
+                                                <h2 className="mt-0.5 font-cinzel text-[15px] sm:text-[17px] font-bold uppercase tracking-[0.05em] text-[#241108] leading-tight">
                                                     {isEn
                                                         ? 'Choose Your Class Path'
                                                         : 'Pilih Jalur Class Kamu'}
@@ -781,29 +785,28 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                 type="button"
                                                 disabled={divisionCards.length === 0 || gachaRollsUsed > 0}
                                                 onClick={() => setGachaConfirmOpen(true)}
-                                                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#7A3415] bg-[#6E2511] px-3 py-1.5 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#FFF3DC] shadow-[0_4px_12px_rgba(60,20,8,0.3)] hover:bg-[#8A3018] disabled:opacity-60 cursor-pointer shrink-0 whitespace-nowrap select-none transition-colors"
+                                                title={
+                                                    isEn
+                                                        ? 'Random Fate Roll (2x Tarot Gacha)'
+                                                        : 'Gacha Acak Takdir (2x Kesempatan)'
+                                                }
+                                                aria-label={
+                                                    isEn ? 'Random Fate Roll' : 'Gacha Acak Takdir'
+                                                }
+                                                className="shrink-0 p-1.5 -mr-1 text-[#6E2511] hover:text-[#9E2B11] hover:scale-110 active:scale-95 disabled:opacity-40 cursor-pointer transition-all focus:outline-none"
                                             >
-                                                <Dices className="h-3.5 w-3.5" />
-                                                <span>
-                                                    {isEn ? 'Random Roll' : 'Gacha Acak'}
-                                                </span>
+                                                <Dices className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={2.1} />
                                             </button>
                                         </div>
 
                                         <p className="font-sans text-[11px] leading-snug text-[#3F2414]">
                                             {isEn
-                                                ? 'Pick a class card below or click Random Roll for Tarot Gacha.'
-                                                : 'Klik kartu di bawah untuk memilih, atau klik Gacha Acak untuk undian takdir.'}
+                                                ? 'Scroll down to inspect & pick a class, or tap the dice icon for Fate Gacha.'
+                                                : 'Scroll ke bawah untuk baca & pilih class, atau klik ikon dadu untuk undian takdir.'}
                                         </p>
 
-                                        {/* Compact non-overlapping card grid fitted inside 100vh without scrollbar */}
-                                        <div
-                                            className={`grid gap-2 ${
-                                                divisionClasses.length > 4
-                                                    ? 'grid-cols-3'
-                                                    : 'grid-cols-2 sm:grid-cols-4'
-                                            }`}
-                                        >
+                                        {/* Scrollable per-class codex list directly on translucent aged parchment */}
+                                        <div className="manuscript-scroll max-h-[min(39vh,285px)] sm:max-h-[min(42vh,315px)] overflow-y-auto pr-1.5 space-y-2 border-y border-[#6E4728]/35 py-2">
                                             {divisionClasses.map((cls) => {
                                                 const isPicked = selectedClass?.id === cls.id;
                                                 return (
@@ -811,13 +814,13 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                         key={cls.id}
                                                         type="button"
                                                         onClick={() => selectClassManually(cls)}
-                                                        className={`group flex flex-col items-center rounded-[4px] border p-1.5 text-center transition-all cursor-pointer min-w-0 select-none focus:outline-none ${
+                                                        className={`group w-full flex items-start gap-2.5 sm:gap-3 rounded-[3px] border p-2 text-left transition-all cursor-pointer select-none focus:outline-none ${
                                                             isPicked
-                                                                ? 'border-[#8B2C16] bg-[#8B2C16]/14 ring-2 ring-[#C6862C]/85'
-                                                                : 'border-[#6E4728]/45 bg-[#FFFDF7]/65 hover:border-[#8B2C16]/80 hover:bg-[#FFF8EB]'
+                                                                ? 'border-[#8B2C16] bg-[#8B2C16]/12 shadow-[inset_0_0_0_1px_rgba(184,115,36,0.45)]'
+                                                                : 'border-[#6E4728]/25 bg-transparent hover:border-[#6E4728]/65 hover:bg-[#5A2D12]/8'
                                                         }`}
                                                     >
-                                                        <div className="w-full max-w-[56px] aspect-[3/4] overflow-hidden rounded-[2px] border border-[#5A361D]/40 bg-[#1B100B]">
+                                                        <div className="w-[48px] sm:w-[54px] aspect-[3/4] shrink-0 overflow-hidden rounded-[2px] border border-[#5A361D]/70 bg-[#1B100B] shadow-[0_3px_8px_rgba(32,14,5,0.28)]">
                                                             <img
                                                                 src={`/landing/cards/${cls.slug}.webp`}
                                                                 alt={cls.rankCName}
@@ -825,33 +828,39 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                                                 draggable={false}
                                                             />
                                                         </div>
-                                                        <span className="mt-1 w-full truncate font-cinzel text-[9.5px] font-bold uppercase tracking-[0.05em] text-[#241108]">
-                                                            {cls.rankCName}
-                                                        </span>
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                                                                <span className="font-cinzel text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                                    {cls.rankCName}
+                                                                </span>
+                                                                {isPicked && (
+                                                                    <span className="inline-flex items-center gap-1 font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#8B2C16]">
+                                                                        <span className="h-1.5 w-1.5 rotate-45 bg-[#8B2C16]" />
+                                                                        <span>
+                                                                            {isEn ? 'Selected' : 'Dipilih'}
+                                                                        </span>
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <p className="mt-0.5 font-cinzel text-[9px] sm:text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#6E2511] leading-snug">
+                                                                {cls.rankCName} → {cls.rankBName} → {cls.rankAName} → {cls.rankSName}
+                                                            </p>
+                                                            <p className="mt-0.5 font-sans text-[11px] font-bold text-[#2D180C]">
+                                                                {cls.domainFocus}
+                                                            </p>
+                                                            <p className="mt-0.5 font-sans text-[10.5px] sm:text-[11px] leading-[1.42] text-[#3B2112]">
+                                                                {resolveLocalizedSummary(cls)}
+                                                            </p>
+                                                        </div>
                                                     </button>
                                                 );
                                             })}
                                         </div>
 
-                                        {/* Selected Class Inspector */}
-                                        {selectedClass && (
-                                            <div className="rounded-[3px] border border-[#6E4728]/45 bg-[#FFF9ED]/85 px-3 py-2">
-                                                <p className="font-cinzel text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#7A2A14]">
-                                                    {selectedClass.rankCName} → {selectedClass.rankBName} → {selectedClass.rankAName} → {selectedClass.rankSName}
-                                                </p>
-                                                <p className="mt-0.5 font-sans text-[11.5px] font-bold text-[#2D180C]">
-                                                    {selectedClass.domainFocus}
-                                                </p>
-                                                <p className="mt-0.5 font-sans text-[11px] leading-snug text-[#3F2414]">
-                                                    {resolveLocalizedSummary(selectedClass)}
-                                                </p>
-                                            </div>
-                                        )}
-
                                         {(form.errors.division || form.errors.rpg_class_line_id) && (
                                             <p
                                                 role="alert"
-                                                className="flex items-center gap-1.5 font-sans text-[12px] font-semibold text-[#9E1B1B]"
+                                                className="flex items-center gap-1.5 font-sans text-[11.5px] font-semibold text-[#9E1B1B]"
                                             >
                                                 <ShieldAlert className="h-4 w-4 shrink-0" />
                                                 <span>
@@ -861,11 +870,12 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             </p>
                                         )}
 
-                                        <div className="pt-1 flex justify-center sm:justify-end">
+                                        <div className="pt-0.5 flex justify-center">
                                             <WoodButton
-                                                variant="secondary"
+                                                variant="compact"
                                                 type="submit"
                                                 disabled={form.processing || !selectedClass}
+                                                className="max-w-full !px-5 !text-[11px] sm:!text-[12px] !tracking-[0.13em]"
                                             >
                                                 {form.processing
                                                     ? isEn
@@ -960,14 +970,14 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             </span>
                         </div>
 
-                        <div className="relative z-10 w-full max-w-6xl mx-auto">
-                            <header className="text-center mb-4 space-y-1">
+                        <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col gap-3 sm:gap-4 pt-3 sm:pt-1">
+                            <header className="relative z-20 text-center space-y-1 shrink-0">
                                 <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#F0BE6E]">
                                     {activeNpc.eyebrow[lang][mode]}
                                 </p>
                                 <h2
                                     className="font-cinzel font-semibold uppercase text-white tracking-[0.08em] leading-[1.08]"
-                                    style={{ fontSize: 'clamp(22px, 3.2vw, 38px)' }}
+                                    style={{ fontSize: 'clamp(20px, 2.8vw, 34px)' }}
                                 >
                                     {gachaPhase === 'rolling'
                                         ? isEn
@@ -984,7 +994,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             </header>
 
                             {/* 3D Tarot Carousel Stage identical to Landing Page */}
-                            <div className="relative flex items-center justify-center py-2 sm:py-4">
+                            <div className="relative flex items-center justify-center">
                                 <div
                                     aria-hidden="true"
                                     className="pointer-events-none absolute -inset-x-[10%] -inset-y-[16%]"
@@ -1050,7 +1060,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                 </svg>
 
                                 <div
-                                    className="landing-card-stage relative z-10 w-full h-[355px] sm:h-[360px] md:h-[405px] overflow-visible"
+                                    className="landing-card-stage relative z-10 w-full h-[335px] sm:h-[360px] md:h-[385px] overflow-visible"
                                     style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
                                 >
                                     {divisionCards.map(({ card }, index) => {
@@ -1089,7 +1099,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             {/* Bottom Reveal Info + Rolling Class Ticker + Confirm CTA */}
                             <div
                                 aria-live="polite"
-                                className="mt-3 min-h-[104px] flex flex-col items-center justify-center text-center px-2 space-y-2.5"
+                                className="relative z-20 min-h-[100px] flex flex-col items-center justify-center text-center px-2 space-y-2"
                             >
                                 {gachaPhase === 'revealed' && gachaCurrentEntry ? (
                                     <div className="max-w-xl space-y-2.5 scene-fade-in">

@@ -4,6 +4,7 @@ interface FantasyScrollPanelProps {
     children: React.ReactNode;
     delayMs?: number;
     className?: string;
+    bodyClassName?: string;
     compact?: boolean;
 }
 
@@ -16,6 +17,7 @@ export function FantasyScrollPanel({
     children,
     delayMs = 0,
     className = '',
+    bodyClassName = '',
     compact = false,
 }: FantasyScrollPanelProps) {
     return (
@@ -46,7 +48,7 @@ export function FantasyScrollPanel({
                         compact
                             ? 'min-h-[300px] px-[12.5%] pt-[15%] pb-[8%]'
                             : 'min-h-[460px] px-[14.5%] pt-[22%] pb-[12%]'
-                    }`}
+                    } ${bodyClassName}`}
                     style={{
                         backgroundImage: "url('/landing/dashboard/guild-scroll-body.webp')",
                         backgroundSize: '100% 100%',
