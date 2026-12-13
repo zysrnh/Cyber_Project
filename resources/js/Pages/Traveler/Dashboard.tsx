@@ -279,6 +279,7 @@ export default function TravelerDashboard({
     const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
     const [questFrequency, setQuestFrequency] = useState<'daily' | 'weekly'>('daily');
     const [togglingQuestId, setTogglingQuestId] = useState<number | null>(null);
+    const [surveyStep, setSurveyStep] = useState(0);
 
     const surveyForm = useForm({
         readiness: 'basic',
@@ -1308,55 +1309,77 @@ export default function TravelerDashboard({
                                     className="traveler-tab-enter"
                                 >
                                     {mainQuestId === null ? (
-                                        <div className="mx-auto w-full max-w-[540px]">
+                                        <div className="mx-auto w-full max-w-[520px]">
                                             <FantasyScrollPanel
                                                 compact
                                                 className="w-full"
-                                                bodyClassName="!px-[10%] sm:!px-[12%] !pt-[12%] !pb-[8%]"
+                                                bodyClassName="!px-[10%] sm:!px-[12%] !pt-[11%] !pb-[7%] !min-h-0"
                                             >
-                                                <form onSubmit={handleSubmitSurvey} className="space-y-4">
-                                                    <div className="text-center">
-                                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
-                                                            {isRpg
-                                                                ? 'Gulungan Penentuan Takdir'
-                                                                : 'Survey Penentuan Proyek Utama'}
-                                                        </p>
-                                                        <h2 className="mt-1 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                            {isEn
-                                                                ? 'Main Quest Calibration'
-                                                                : 'Survey Main Quest'}
-                                                        </h2>
-                                                        <p className="mt-1 text-xs leading-relaxed text-[#4A2E1B]">
-                                                            {isEn
-                                                                ? 'Answer these short questions so CyberTavern can assign 1 fitting Main Quest before opening your journal book.'
-                                                                : 'Jawab pertanyaan singkat ini agar CyberTavern menentukan 1 Main Quest yang paling pas sebelum membuka buku jurnalmu.'}
-                                                        </p>
-                                                    </div>
+                                                {(() => {
+                                                    const activeQuestion =
+                                                        MAIN_QUEST_SURVEY_DATASET[surveyStep] ??
+                                                        MAIN_QUEST_SURVEY_DATASET[0];
+                                                    const selectedVal =
+                                                        surveyForm.data[activeQuestion.id];
+                                                    const isFirstStep = surveyStep === 0;
+                                                    const isLastStep =
+                                                        surveyStep ===
+                                                        MAIN_QUEST_SURVEY_DATASET.length - 1;
 
-                                                    <div className="space-y-3.5">
-                                                        {MAIN_QUEST_SURVEY_DATASET.map((q) => {
-                                                            const selectedVal = surveyForm.data[q.id];
-                                                            return (
-                                                                <fieldset key={q.id} className="space-y-1.5">
-                                                                    <legend className="font-cinzel text-[11px] font-bold text-[#241108] leading-snug">
-                                                                        {q.stepNumber}.{' '}
-                                                                        {isEn ? q.questionEn : q.questionId}
-                                                                    </legend>
-                                                                    <div className="space-y-1.5">
-                                                                        {q.options.map((opt) => {
+                                                    return (
+                                                        <form
+                                                            onSubmit={handleSubmitSurvey}
+                                                            className="space-y-3"
+                                                        >
+                                                            <div className="text-center">
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#7A3415]">
+                                                                    {isRpg
+                                                                        ? 'Gulungan Penentuan Takdir'
+                                                                        : 'Survey Proyek Utama'}{' '}
+                                                                    · {surveyStep + 1}/
+                                                                    {MAIN_QUEST_SURVEY_DATASET.length}
+                                                                </p>
+                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                                    {isEn
+                                                                        ? 'Main Quest Calibration'
+                                                                        : 'Survey Main Quest'}
+                                                                </h2>
+                                                                <p className="mt-0.5 text-[11.5px] leading-snug text-[#4A2E1B]">
+                                                                    {isEn
+                                                                        ? 'Answer 3 quick steps to receive 1 fitting Main Quest.'
+                                                                        : 'Jawab 3 langkah singkat untuk menerima 1 Main Quest yang pas.'}
+                                                                </p>
+                                                            </div>
+
+                                                            <div
+                                                                key={activeQuestion.id}
+                                                                className="space-y-2 traveler-tab-enter"
+                                                            >
+                                                                <p className="font-cinzel text-[11.5px] font-bold text-[#241108] leading-snug">
+                                                                    {activeQuestion.stepNumber}.{' '}
+                                                                    {isEn
+                                                                        ? activeQuestion.questionEn
+                                                                        : activeQuestion.questionId}
+                                                                </p>
+                                                                <div className="space-y-1.5">
+                                                                    {activeQuestion.options.map(
+                                                                        (opt) => {
                                                                             const active =
-                                                                                selectedVal === opt.value;
+                                                                                selectedVal ===
+                                                                                opt.value;
                                                                             return (
                                                                                 <button
                                                                                     key={opt.value}
                                                                                     type="button"
                                                                                     onClick={() =>
                                                                                         surveyForm.setData(
-                                                                                            q.id,
+                                                                                            activeQuestion.id,
                                                                                             opt.value,
                                                                                         )
                                                                                     }
-                                                                                    aria-pressed={active}
+                                                                                    aria-pressed={
+                                                                                        active
+                                                                                    }
                                                                                     className={`w-full text-left rounded-[4px] border px-3 py-2 transition-colors cursor-pointer ${
                                                                                         active
                                                                                             ? 'border-[#7A2A14] bg-[#7A2A14]/12 text-[#1C0D06]'
@@ -1373,8 +1396,9 @@ export default function TravelerDashboard({
                                                                                             <Check className="h-3.5 w-3.5 text-[#7A2A14] shrink-0" />
                                                                                         )}
                                                                                     </div>
-                                                                                    {(opt.hintId || opt.hintEn) && (
-                                                                                        <p className="mt-0.5 text-[11px] text-[#5C3A24]">
+                                                                                    {(opt.hintId ||
+                                                                                        opt.hintEn) && (
+                                                                                        <p className="mt-0.5 text-[10.5px] leading-snug text-[#5C3A24]">
                                                                                             {isEn
                                                                                                 ? opt.hintEn
                                                                                                 : opt.hintId}
@@ -1382,29 +1406,68 @@ export default function TravelerDashboard({
                                                                                     )}
                                                                                 </button>
                                                                             );
-                                                                        })}
-                                                                    </div>
-                                                                </fieldset>
-                                                            );
-                                                        })}
-                                                    </div>
+                                                                        },
+                                                                    )}
+                                                                </div>
+                                                            </div>
 
-                                                    <div className="pt-1 flex justify-center">
-                                                        <WoodButton
-                                                            variant="compact"
-                                                            type="submit"
-                                                            disabled={surveyForm.processing}
-                                                        >
-                                                            {surveyForm.processing
-                                                                ? isEn
-                                                                    ? 'Assigning...'
-                                                                    : 'Menentukan...'
-                                                                : isEn
-                                                                  ? 'Seal Survey & Open Book'
-                                                                  : 'Segel Survey & Buka Buku'}
-                                                        </WoodButton>
-                                                    </div>
-                                                </form>
+                                                            <div className="pt-1 flex items-center justify-between gap-2">
+                                                                {!isFirstStep ? (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setSurveyStep((s) =>
+                                                                                Math.max(0, s - 1),
+                                                                            )
+                                                                        }
+                                                                        className="tavern-frame-btn !min-h-[34px] !px-3.5 !text-[10px]"
+                                                                    >
+                                                                        ←{' '}
+                                                                        {isEn ? 'Back' : 'Kembali'}
+                                                                    </button>
+                                                                ) : (
+                                                                    <span />
+                                                                )}
+
+                                                                {!isLastStep ? (
+                                                                    <WoodButton
+                                                                        variant="compact"
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setSurveyStep((s) =>
+                                                                                Math.min(
+                                                                                    MAIN_QUEST_SURVEY_DATASET.length -
+                                                                                        1,
+                                                                                    s + 1,
+                                                                                ),
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {isEn
+                                                                            ? 'Next →'
+                                                                            : 'Lanjut →'}
+                                                                    </WoodButton>
+                                                                ) : (
+                                                                    <WoodButton
+                                                                        variant="compact"
+                                                                        type="submit"
+                                                                        disabled={
+                                                                            surveyForm.processing
+                                                                        }
+                                                                    >
+                                                                        {surveyForm.processing
+                                                                            ? isEn
+                                                                                ? 'Assigning...'
+                                                                                : 'Menentukan...'
+                                                                            : isEn
+                                                                              ? 'Seal Survey & Open Book'
+                                                                              : 'Segel Survey & Buka Buku'}
+                                                                    </WoodButton>
+                                                                )}
+                                                            </div>
+                                                        </form>
+                                                    );
+                                                })()}
                                             </FantasyScrollPanel>
                                         </div>
                                     ) : (
