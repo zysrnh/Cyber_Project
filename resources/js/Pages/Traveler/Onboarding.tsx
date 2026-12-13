@@ -116,6 +116,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             '/landing/login/bard-bar-bg.webp',
             '/landing/login/prog-balcony-bg.webp',
             '/landing/login/dkv-frieren-bg.webp',
+            '/landing/login/npc/tavern-keeper.webp',
             '/landing/tavern/table-clean.webp',
             ...classLines.map((c) => `/landing/cards/${c.slug}.webp`),
         ];
@@ -513,29 +514,123 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                             <div
                                 role="region"
                                 aria-label="Tavern Keeper Guide"
-                                className="pointer-events-auto w-full max-w-3xl rounded-[4px] border border-[#C89448]/75 bg-[#160D08]/92 backdrop-blur-[2px] px-4 sm:px-6 py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.92)] desk-paper-enter"
+                                className="pointer-events-auto relative w-full max-w-3xl rounded-[3px] border-2 border-[#C89448]/85 bg-[#140B07]/96 p-1.5 shadow-[0_24px_56px_rgba(0,0,0,0.95)] desk-paper-enter"
                             >
-                                <div className="flex items-center justify-between gap-2 mb-1.5">
-                                    <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/70 bg-[#6E2511] px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC]">
-                                        <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
-                                        <span>
-                                            {isRpg ? 'Tavern Keeper' : 'Koordinator CyberTavern'}
-                                        </span>
-                                    </span>
+                                {/* Brass Corner Diamond Rivets */}
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -top-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -top-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
+                                />
 
-                                    <button
-                                        type="button"
-                                        onClick={() => setKeeperDialogOpen(false)}
-                                        aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
-                                        className="rounded-[2px] p-1 text-[#D9C7B0]/70 hover:text-[#FFF3DC] hover:bg-[#3A2114] cursor-pointer transition-colors"
-                                    >
-                                        <X className="h-3.5 w-3.5" />
-                                    </button>
+                                <div className="relative border border-[#6E4427]/85 bg-[#1B100A]/98 px-4 sm:px-5 py-3.5 sm:py-4">
+                                    <div className="flex items-end sm:items-center gap-4 sm:gap-5">
+                                        {/* Tavern Keeper Portrait Card perched smoothly on left */}
+                                        <div className="hidden sm:flex shrink-0 flex-col -mt-12">
+                                            <div className="relative w-[112px] aspect-[3/4] rounded-[4px] border-2 border-[#D4A15A] bg-[#24140D] shadow-[0_14px_30px_rgba(0,0,0,0.92)] overflow-hidden">
+                                                {/* Subtle arcane compass crest behind character */}
+                                                <svg
+                                                    viewBox="0 0 120 120"
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute inset-x-0 top-2 w-full text-[#D8B165]/20"
+                                                >
+                                                    <circle
+                                                        cx="60"
+                                                        cy="60"
+                                                        r="42"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1.2"
+                                                        strokeDasharray="4 4"
+                                                    />
+                                                    <circle
+                                                        cx="60"
+                                                        cy="60"
+                                                        r="30"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1"
+                                                    />
+                                                </svg>
+
+                                                <img
+                                                    src="/landing/login/npc/tavern-keeper.webp"
+                                                    alt="Tavern Keeper Portrait"
+                                                    draggable={false}
+                                                    className="relative z-10 h-full w-full object-contain object-bottom pt-1.5 drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]"
+                                                />
+
+                                                {/* Inner hairline filigree */}
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute inset-1 border border-[#F0BE6E]/30 rounded-[2px] z-20"
+                                                />
+
+                                                <div className="absolute inset-x-0 bottom-0 z-20 border-t border-[#D4A15A]/75 bg-[#140B07]/95 py-0.5 text-center">
+                                                    <span className="font-cinzel text-[8.5px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0]">
+                                                        {isRpg ? 'Keeper' : 'Koordinator'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Dialogue Header, Body & Action Cue */}
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#6E4427]/65">
+                                                <div className="flex flex-wrap items-center gap-2.5">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/80 bg-[#7A2A14] px-3 py-0.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#FFF3DC]">
+                                                        <MessageSquareText className="h-3 w-3 text-[#F6E3B0]" />
+                                                        <span>
+                                                            {isRpg
+                                                                ? 'Tavern Keeper'
+                                                                : 'Koordinator CyberTavern'}
+                                                        </span>
+                                                    </span>
+                                                    <span className="font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F0BE6E]/85">
+                                                        {hoveredNpc
+                                                            ? hoveredNpc.eyebrow[lang][mode]
+                                                            : isEn
+                                                              ? 'Main Bar · Traveler Guide'
+                                                              : 'Meja Bar · Pemandu Pengelana'}
+                                                    </span>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setKeeperDialogOpen(false)}
+                                                    aria-label={isEn ? 'Hide dialogue' : 'Tutup dialog'}
+                                                    className="rounded-[2px] border border-[#6E4427]/60 bg-[#26160D] p-1 text-[#D9C7B0]/85 hover:text-[#FFF3DC] hover:border-[#D4A15A] cursor-pointer transition-colors"
+                                                >
+                                                    <X className="h-3.5 w-3.5" />
+                                                </button>
+                                            </div>
+
+                                            <p className="font-sans text-[13px] sm:text-[14px] leading-relaxed text-[#FAF2E6]">
+                                                {keeperDialogueText}
+                                            </p>
+
+                                            <div className="mt-2.5 flex items-center justify-end gap-1.5">
+                                                <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
+                                                <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#D9A85A]/90">
+                                                    {isEn
+                                                        ? 'Click a Division Senior to proceed'
+                                                        : 'Klik salah satu Senior Divisi untuk lanjut'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-
-                                <p className="font-sans text-xs sm:text-[13.5px] leading-relaxed text-[#F5EFE6]">
-                                    {keeperDialogueText}
-                                </p>
                             </div>
                         ) : (
                             <button
