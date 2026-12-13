@@ -3,8 +3,6 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import {
     ArrowLeft,
-    ChevronLeft,
-    ChevronRight,
     Dices,
     MessageSquareText,
     ShieldAlert,
@@ -150,8 +148,6 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     const gachaTimersRef = useRef<number[]>([]);
     const gachaTweenRef = useRef<gsap.core.Tween | null>(null);
     const gachaAltarTweenRef = useRef<gsap.core.Tween | null>(null);
-    const cardScrollBodyRef = useRef<HTMLDivElement | null>(null);
-    const cardScrollTweenRef = useRef<gsap.core.Tween | null>(null);
     const cardSlotRefs = useRef<Array<HTMLDivElement | null>>([]);
     const gachaAltarRef = useRef<SVGSVGElement | null>(null);
     const gachaStorageKey = `ctv_gacha_lock_${auth.user?.id ?? 'guest'}`;
@@ -490,12 +486,6 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         return () => window.removeEventListener('resize', syncLayout);
     }, [gachaOpen, gachaPhase, gachaIndex, divisionCards.length, layoutGachaSlots]);
 
-    const activeClassIndex = useMemo(() => {
-        if (!selectedClass || divisionClasses.length === 0) return 0;
-        const idx = divisionClasses.findIndex((c) => c.id === selectedClass.id);
-        return idx >= 0 ? idx : 0;
-    }, [divisionClasses, selectedClass]);
-
     const selectClassManually = useCallback(
         (item: OnboardingClassLineItem) => {
             if (gachaRollsUsed > 0) return;
@@ -508,89 +498,21 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
         [form, gachaRollsUsed],
     );
 
-    const animateClassScrollToIndex = useCallback(
-        (targetIdx: number, direction: 1 | -1) => {
-            if (gachaRollsUsed > 0 || divisionClasses.length <= 1) return;
-            const safeIdx = ((targetIdx % divisionClasses.length) + divisionClasses.length) % divisionClasses.length;
-            const nextCls = divisionClasses[safeIdx];
-            if (!nextCls || nextCls.id === selectedClass?.id) return;
-
-            const el = cardScrollBodyRef.current;
-            if (!el) {
-                selectClassManually(nextCls);
-                return;
-            }
-
-            cardScrollTweenRef.current?.kill();
-            cardScrollTweenRef.current = gsap.to(el, {
-                x: -direction * 28,
-                opacity: 0,
-                duration: 0.14,
-                ease: 'power2.in',
-                onComplete: () => {
-                    selectClassManually(nextCls);
-                    window.requestAnimationFrame(() => {
-                        if (!cardScrollBodyRef.current) return;
-                        cardScrollTweenRef.current = gsap.fromTo(
-                            cardScrollBodyRef.current,
-                            { x: direction * 28, opacity: 0 },
-                            { x: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
-                        );
-                    });
-                },
-            });
-        },
-        [divisionClasses, gachaRollsUsed, selectClassManually, selectedClass?.id],
-    );
-
-    useEffect(() => {
-        return () => {
-            cardScrollTweenRef.current?.kill();
-        };
-    }, []);
-
     useEffect(() => {
         if (!selectedNpcId && !gachaOpen && !gachaConfirmOpen && !lockConfirmOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                if (lockConfirmOpen) {
-                    setLockConfirmOpen(false);
-                } else if (gachaConfirmOpen) {
-                    setGachaConfirmOpen(false);
-                } else if (!gachaOpen && selectedNpcId && gachaRollsUsed === 0) {
-                    transitionToNpc(null);
-                }
-                return;
-            }
-            if (
-                !gachaOpen &&
-                !gachaConfirmOpen &&
-                !lockConfirmOpen &&
-                selectedNpcId &&
-                gachaRollsUsed === 0 &&
-                mode === 'normal'
-            ) {
-                if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    animateClassScrollToIndex(activeClassIndex + 1, 1);
-                } else if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    animateClassScrollToIndex(activeClassIndex - 1, -1);
-                }
+            if (e.key !== 'Escape') return;
+            if (lockConfirmOpen) {
+                setLockConfirmOpen(false);
+            } else if (gachaConfirmOpen) {
+                setGachaConfirmOpen(false);
+            } else if (!gachaOpen && selectedNpcId && gachaRollsUsed === 0) {
+                transitionToNpc(null);
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [
-        activeClassIndex,
-        animateClassScrollToIndex,
-        gachaConfirmOpen,
-        gachaOpen,
-        gachaRollsUsed,
-        lockConfirmOpen,
-        mode,
-        selectedNpcId,
-    ]);
+    }, [gachaConfirmOpen, gachaOpen, gachaRollsUsed, lockConfirmOpen, selectedNpcId]);
 
     const submitSelectedClass = (e?: React.FormEvent) => {
         e?.preventDefault();
@@ -946,11 +868,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                 <FantasyScrollPanel
                                     compact
                                     className="w-full shadow-2xl"
-                                    bodyClassName={
-                                        isRpg
-                                            ? '!px-[11%] sm:!px-[13%] !pt-[11.5%] !pb-[6.5%] !min-h-0'
-                                            : '!px-[14.5%] sm:!px-[15%] !pt-[13.5%] !pb-[7.5%] !min-h-0'
-                                    }
+                                    bodyClassName="!px-[11%] sm:!px-[13%] !pt-[11.5%] !pb-[6.5%] !min-h-0"
                                 >
                                     <form
                                         onSubmit={(e) => {
@@ -984,161 +902,19 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                                             </button>
                                         </div>
 
-                                        {isRpg ? (
-                                            <ClassPosterPicker
-                                                classes={divisionClasses}
-                                                selectedClassId={selectedClass?.id ?? null}
-                                                divisionBadge={activeNpc.badge[lang]}
-                                                mode={mode}
-                                                lang={lang}
-                                                disabled={gachaRollsUsed > 0}
-                                                gachaHighlightId={gachaHighlightId}
-                                                gachaHighlightKey={gachaHighlightKey}
-                                                onSelect={selectClassManually}
-                                                onActiveClassChange={handleActiveClassChange}
-                                                resolveSummary={resolveLocalizedSummary}
-                                            />
-                                        ) : (
-                                            <>
-                                                <p className="font-sans text-[11px] leading-snug text-[#3F2414]">
-                                                    {isEn
-                                                        ? 'Scroll through each class one by one, or tap the dice icon for Fate Gacha.'
-                                                        : 'Geser untuk lihat class satu per satu, atau klik ikon dadu untuk undian takdir.'}
-                                                </p>
-
-                                                {selectedClass && (
-                                                    <div className="border-y border-[#6E4728]/35 py-3 space-y-3">
-                                                        <div className="overflow-hidden">
-                                                            <div
-                                                                ref={cardScrollBodyRef}
-                                                                className="flex items-center gap-3.5 sm:gap-4 min-h-[154px] sm:min-h-[168px] will-change-transform"
-                                                            >
-                                                                <div className="w-[88px] sm:w-[100px] aspect-[3/4] shrink-0 overflow-hidden rounded-[3px] border border-[#5A361D]/75 bg-[#1B100B] shadow-[0_6px_16px_rgba(32,14,5,0.34)]">
-                                                                    <img
-                                                                        src={`/landing/cards/${selectedClass.slug}.webp`}
-                                                                        alt={selectedClass.rankCName}
-                                                                        className="h-full w-full object-cover"
-                                                                        draggable={false}
-                                                                    />
-                                                                </div>
-
-                                                                <div className="min-w-0 flex-1">
-                                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
-                                                                        {isEn
-                                                                            ? `Class ${String(activeClassIndex + 1).padStart(2, '0')} of ${String(divisionClasses.length).padStart(2, '0')}`
-                                                                            : `Jalur ${String(activeClassIndex + 1).padStart(2, '0')} dari ${String(divisionClasses.length).padStart(2, '0')}`}
-                                                                    </p>
-                                                                    <h3 className="mt-0.5 font-cinzel text-lg sm:text-[20px] font-bold uppercase tracking-[0.06em] text-[#241108] leading-tight">
-                                                                        {selectedClass.rankCName}
-                                                                    </h3>
-                                                                    <p className="mt-1 font-cinzel text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.05em] text-[#6E2511] leading-snug">
-                                                                        {selectedClass.rankCName} →{' '}
-                                                                        {selectedClass.rankBName} →{' '}
-                                                                        {selectedClass.rankAName} →{' '}
-                                                                        {selectedClass.rankSName}
-                                                                    </p>
-                                                                    <p className="mt-1.5 font-sans text-[12px] font-bold text-[#2D180C]">
-                                                                        {selectedClass.domainFocus}
-                                                                    </p>
-                                                                    <p className="mt-1 font-sans text-[11px] sm:text-[11.5px] leading-[1.48] text-[#3B2112]">
-                                                                        {resolveLocalizedSummary(
-                                                                            selectedClass,
-                                                                        )}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        {divisionClasses.length > 1 && (
-                                                            <div className="flex items-center justify-between gap-2 pt-1">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        animateClassScrollToIndex(
-                                                                            activeClassIndex - 1,
-                                                                            -1,
-                                                                        )
-                                                                    }
-                                                                    disabled={gachaRollsUsed > 0}
-                                                                    aria-label={
-                                                                        isEn
-                                                                            ? 'Previous class'
-                                                                            : 'Class sebelumnya'
-                                                                    }
-                                                                    className="inline-flex items-center gap-1 rounded-[2px] border border-[#6E4728]/45 px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#3F2414] hover:border-[#8B2C16] hover:text-[#8B2C16] hover:bg-[#8B2C16]/8 disabled:opacity-40 cursor-pointer transition-colors"
-                                                                >
-                                                                    <ChevronLeft className="h-3.5 w-3.5" />
-                                                                    <span>{isEn ? 'Prev' : 'Sebelumnya'}</span>
-                                                                </button>
-
-                                                                <div
-                                                                    className="flex items-center gap-2"
-                                                                    role="tablist"
-                                                                    aria-label={
-                                                                        isEn
-                                                                            ? 'Class list steps'
-                                                                            : 'Daftar jalur class'
-                                                                    }
-                                                                >
-                                                                    {divisionClasses.map((cls, idx) => {
-                                                                        const isActive =
-                                                                            idx === activeClassIndex;
-                                                                        const dir: 1 | -1 =
-                                                                            idx >= activeClassIndex
-                                                                                ? 1
-                                                                                : -1;
-                                                                        return (
-                                                                            <button
-                                                                                key={cls.id}
-                                                                                type="button"
-                                                                                role="tab"
-                                                                                aria-selected={isActive}
-                                                                                aria-label={cls.rankCName}
-                                                                                title={cls.rankCName}
-                                                                                disabled={
-                                                                                    gachaRollsUsed > 0
-                                                                                }
-                                                                                onClick={() =>
-                                                                                    animateClassScrollToIndex(
-                                                                                        idx,
-                                                                                        dir,
-                                                                                    )
-                                                                                }
-                                                                                className={`h-2 w-2 rotate-45 cursor-pointer transition-all focus:outline-none ${
-                                                                                    isActive
-                                                                                        ? 'scale-125 bg-[#8B2C16] shadow-[0_0_6px_rgba(139,44,22,0.45)]'
-                                                                                        : 'border border-[#6E4728]/65 bg-transparent hover:bg-[#6E4728]/35'
-                                                                                }`}
-                                                                            />
-                                                                        );
-                                                                    })}
-                                                                </div>
-
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        animateClassScrollToIndex(
-                                                                            activeClassIndex + 1,
-                                                                            1,
-                                                                        )
-                                                                    }
-                                                                    disabled={gachaRollsUsed > 0}
-                                                                    aria-label={
-                                                                        isEn
-                                                                            ? 'Next class'
-                                                                            : 'Class berikutnya'
-                                                                    }
-                                                                    className="inline-flex items-center gap-1 rounded-[2px] border border-[#6E4728]/45 px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#3F2414] hover:border-[#8B2C16] hover:text-[#8B2C16] hover:bg-[#8B2C16]/8 disabled:opacity-40 cursor-pointer transition-colors"
-                                                                >
-                                                                    <span>{isEn ? 'Next' : 'Berikutnya'}</span>
-                                                                    <ChevronRight className="h-3.5 w-3.5" />
-                                                                </button>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </>
-                                        )}
+                                        <ClassPosterPicker
+                                            classes={divisionClasses}
+                                            selectedClassId={selectedClass?.id ?? null}
+                                            divisionBadge={activeNpc.badge[lang]}
+                                            mode={mode}
+                                            lang={lang}
+                                            disabled={gachaRollsUsed > 0}
+                                            gachaHighlightId={gachaHighlightId}
+                                            gachaHighlightKey={gachaHighlightKey}
+                                            onSelect={selectClassManually}
+                                            onActiveClassChange={handleActiveClassChange}
+                                            resolveSummary={resolveLocalizedSummary}
+                                        />
 
                                         {(form.errors.division || form.errors.rpg_class_line_id) && (
                                             <p
@@ -1175,7 +951,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                         </div>
 
                         {/* Reactive Division Senior RPG Banter Dialogue (updates on every scroll forward or back) */}
-                        {isRpg && activeSeniorDialogue && (
+                        {activeSeniorDialogue && (
                             <div className="hidden md:block fixed bottom-5 left-6 lg:left-12 z-40 w-[min(560px,calc(100vw-570px))] lg:w-[min(600px,calc(100vw-590px))]">
                                 {seniorDialogOpen ? (
                                     <div
