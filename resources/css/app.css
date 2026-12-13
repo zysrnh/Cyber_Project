@@ -2658,8 +2658,11 @@ body::-webkit-scrollbar-thumb:hover {
 
   .class-entry--entering,
   .class-entry--gacha-hit .class-entry__name,
-  .class-entry--gacha-hit .class-entry__stamp {
-    animation: none;
+  .class-entry--gacha-hit .class-entry__stamp,
+  .quest-paper-pin-in,
+  .quest-stamp-slam,
+  .traveler-tab-enter {
+    animation: none !important;
   }
 
   .class-entry__details-grid,
@@ -2668,4 +2671,61 @@ body::-webkit-scrollbar-thumb:hover {
   .class-entry__chevron {
     transition: none;
   }
+}
+
+/* ==========================================================================
+   Traveler Quest Board Paper Pin-In, Stamp Slam & Tab Transitions
+   ========================================================================== */
+@keyframes questPaperPinIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(1.06) rotate(calc(var(--quest-tilt, 0deg) * 1.9));
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(0.995) rotate(calc(var(--quest-tilt, 0deg) * 0.85));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--quest-tilt, 0deg));
+  }
+}
+
+@keyframes questStampSlam {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.75);
+  }
+  75% {
+    opacity: 0.92;
+    transform: rotate(-8deg) scale(0.95);
+  }
+  100% {
+    opacity: 0.85;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+@keyframes travelerTabEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.quest-paper-pin-in {
+  transform-origin: 50% 10px;
+  animation: questPaperPinIn 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quest-stamp-slam {
+  animation: questStampSlam 280ms cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+}
+
+.traveler-tab-enter {
+  animation: travelerTabEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

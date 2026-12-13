@@ -750,91 +750,99 @@ export default function TravelerDashboard({
                    ==================================================================== */}
                 {showDeskLayer && (
                     <div className={`${deskLayerMotionClass} flex flex-col`}>
-                        {/* Dynamic Backdrop: Left Wall Quest Board Room when on Quests tab, Cozy Desk otherwise */}
+                        {/* Dynamic Backdrop: Smooth crossfade between Wooden Desk and Left Wall Quest Board Room */}
                         <div
                             aria-hidden="true"
                             className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden bg-[#160e0b]"
                         >
-                            {isQuestWallStage ? (
-                                <>
-                                    <div
-                                        ref={qwallBackdropRef}
-                                        className="absolute -inset-[2.5%] will-change-transform"
-                                    >
-                                        <img
-                                            src="/landing/traveler-room/qwall-bg.webp"
-                                            alt=""
-                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                                isNight ? 'study-room-night' : 'study-room-day'
-                                            }`}
-                                        />
-                                        <img
-                                            src="/landing/traveler-room/qwall-door.webp"
-                                            alt=""
-                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                                isNight ? 'study-room-night' : 'study-room-day'
-                                            }`}
-                                        />
-                                        <img
-                                            src="/landing/traveler-room/qwall-gear.webp"
-                                            alt=""
-                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                                isNight ? 'study-room-night' : 'study-room-day'
-                                            }`}
-                                        />
-                                        <img
-                                            src="/landing/traveler-room/qwall-candle-desk.webp"
-                                            alt=""
-                                            className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
-                                                isNight ? 'study-room-night' : 'study-room-day'
-                                            }`}
-                                        />
-                                        {/* Flickering wall candle glow on right side of Quest Wall */}
-                                        <div
-                                            className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
-                                            style={{ left: '79.4%', top: '44.5%', width: '18%' }}
-                                        >
-                                            <div
-                                                className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
-                                                style={{
-                                                    opacity: isNight ? 0.88 : 0.56,
-                                                    background:
-                                                        'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.36) 38%, transparent 74%)',
-                                                    animationDuration: '3s',
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div
-                                        className="absolute inset-0"
-                                        style={{
-                                            background: isNight
-                                                ? 'radial-gradient(ellipse 72% 72% at 50% 48%, rgba(255, 198, 118, 0.06) 0%, rgba(12, 7, 5, 0.58) 72%, rgba(8, 4, 3, 0.85) 100%)'
-                                                : 'radial-gradient(ellipse 75% 75% at 50% 48%, rgba(255, 210, 134, 0.08) 0%, rgba(18, 10, 6, 0.32) 72%, rgba(10, 5, 3, 0.68) 100%)',
-                                        }}
-                                    />
-                                </>
-                            ) : (
-                                <>
+                            {/* Desk Backdrop Layer */}
+                            <div
+                                className={`absolute inset-0 transition-opacity duration-500 ${
+                                    isQuestWallStage ? 'opacity-0' : 'opacity-100'
+                                }`}
+                            >
+                                <img
+                                    src="/landing/tavern/table-clean.webp"
+                                    alt=""
+                                    className={`block h-full w-full object-cover object-center transition-all duration-700 ${
+                                        isNight
+                                            ? 'brightness-[0.68] contrast-[1.06]'
+                                            : 'brightness-90'
+                                    }`}
+                                />
+                                <div
+                                    className="absolute inset-0"
+                                    style={{
+                                        background: isNight
+                                            ? 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 198, 118, 0.10) 0%, rgba(18, 10, 8, 0.65) 70%, rgba(10, 5, 4, 0.90) 100%)'
+                                            : 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 210, 134, 0.14) 0%, rgba(22, 13, 9, 0.45) 70%, rgba(12, 7, 5, 0.84) 100%)',
+                                    }}
+                                />
+                            </div>
+
+                            {/* Left Wall Quest Board Backdrop Layer */}
+                            <div
+                                className={`absolute inset-0 transition-opacity duration-500 ${
+                                    isQuestWallStage ? 'opacity-100' : 'opacity-0'
+                                }`}
+                            >
+                                <div
+                                    ref={qwallBackdropRef}
+                                    className="absolute -inset-[2.5%] will-change-transform"
+                                >
                                     <img
-                                        src="/landing/tavern/table-clean.webp"
+                                        src="/landing/traveler-room/qwall-bg.webp"
                                         alt=""
-                                        className={`block h-full w-full object-cover object-center transition-all duration-700 ${
-                                            isNight
-                                                ? 'brightness-[0.68] contrast-[1.06]'
-                                                : 'brightness-90'
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
                                         }`}
                                     />
-                                    <div
-                                        className="absolute inset-0"
-                                        style={{
-                                            background: isNight
-                                                ? 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 198, 118, 0.10) 0%, rgba(18, 10, 8, 0.65) 70%, rgba(10, 5, 4, 0.90) 100%)'
-                                                : 'radial-gradient(ellipse 80% 70% at 50% 42%, rgba(255, 210, 134, 0.14) 0%, rgba(22, 13, 9, 0.45) 70%, rgba(12, 7, 5, 0.84) 100%)',
-                                        }}
+                                    <img
+                                        src="/landing/traveler-room/qwall-door.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
                                     />
-                                </>
-                            )}
+                                    <img
+                                        src="/landing/traveler-room/qwall-gear.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
+                                    />
+                                    <img
+                                        src="/landing/traveler-room/qwall-candle-desk.webp"
+                                        alt=""
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-all duration-700 ${
+                                            isNight ? 'study-room-night' : 'study-room-day'
+                                        }`}
+                                    />
+                                    {/* Flickering wall candle glow on right side of Quest Wall */}
+                                    <div
+                                        className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+                                        style={{ left: '79.4%', top: '44.5%', width: '18%' }}
+                                    >
+                                        <div
+                                            className="tavern-lantern-glow h-full w-full rounded-full mix-blend-screen transition-opacity duration-700"
+                                            style={{
+                                                opacity: isNight ? 0.88 : 0.56,
+                                                background:
+                                                    'radial-gradient(circle, rgba(255, 224, 150, 0.78) 0%, rgba(226, 138, 62, 0.36) 38%, transparent 74%)',
+                                                animationDuration: '3s',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                                <div
+                                    className="absolute inset-0"
+                                    style={{
+                                        background: isNight
+                                            ? 'radial-gradient(ellipse 72% 72% at 50% 48%, rgba(255, 198, 118, 0.06) 0%, rgba(12, 7, 5, 0.58) 72%, rgba(8, 4, 3, 0.85) 100%)'
+                                            : 'radial-gradient(ellipse 75% 75% at 50% 48%, rgba(255, 210, 134, 0.08) 0%, rgba(18, 10, 6, 0.32) 72%, rgba(10, 5, 3, 0.68) 100%)',
+                                    }}
+                                />
+                            </div>
                         </div>
 
                         {/* Sticky Wooden Desk Navigation Header matching Super Admin Desk View */}
@@ -952,12 +960,13 @@ export default function TravelerDashboard({
                         <main className="relative z-10 mx-auto w-full max-w-6xl px-3 sm:px-8 py-5 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 flex-1">
                             {isQuestWallStage ? (
                                 <section
+                                    key="stage-quests"
                                     aria-label={isEn ? 'Quest Board' : 'Papan Quest'}
-                                    className="mx-auto w-full max-w-[960px] pt-1 sm:pt-2"
+                                    className="mx-auto w-full max-w-[960px] pt-1 sm:pt-2 traveler-tab-enter"
                                 >
                                     {/* Board Header Title + Daily / Weekly Filter Tabs above Corkboard */}
                                     <div className="mb-3 flex flex-wrap items-end justify-between gap-3 px-2">
-                                        <div>
+                                        <div key={`qh-${questFrequency}`} className="scene-fade-in">
                                             <p className="font-cinzel text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                                                 {questFrequency === 'daily'
                                                     ? `${isEn ? 'Daily Reset' : 'Misi Harian'} · ${questPeriods?.dailyLabel ?? ''}`
@@ -1046,7 +1055,10 @@ export default function TravelerDashboard({
                                                         </p>
                                                     </div>
                                                 ) : (
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                                                    <div
+                                                        key={`qgrid-${questFrequency}`}
+                                                        className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6"
+                                                    >
                                                         {visibleQuests.map((quest, idx) => {
                                                             const paperSrc =
                                                                 QUEST_PAPER_TEXTURES[
@@ -1063,7 +1075,7 @@ export default function TravelerDashboard({
 
                                                             return (
                                                                 <article
-                                                                    key={quest.id}
+                                                                    key={`${questFrequency}-${quest.id}`}
                                                                     onClick={() =>
                                                                         setSelectedQuestId((prev) =>
                                                                             prev === quest.id
@@ -1071,12 +1083,18 @@ export default function TravelerDashboard({
                                                                                 : quest.id,
                                                                         )
                                                                     }
-                                                                    style={{
-                                                                        transform: isSelected
-                                                                            ? 'scale(1.02)'
-                                                                            : `rotate(${tilt}deg)`,
-                                                                    }}
-                                                                    className={`group relative cursor-pointer transition-transform duration-300 hover:scale-[1.02] hover:z-20 ${
+                                                                    style={
+                                                                        {
+                                                                            '--quest-tilt': isSelected
+                                                                                ? '0deg'
+                                                                                : `${tilt}deg`,
+                                                                            animationDelay: `${idx * 60}ms`,
+                                                                            transform: isSelected
+                                                                                ? 'scale(1.02)'
+                                                                                : `rotate(${tilt}deg)`,
+                                                                        } as React.CSSProperties
+                                                                    }
+                                                                    className={`quest-paper-pin-in group relative cursor-pointer transition-transform duration-300 hover:scale-[1.02] hover:z-20 ${
                                                                         isSelected ? 'z-20' : ''
                                                                     }`}
                                                                 >
@@ -1105,7 +1123,7 @@ export default function TravelerDashboard({
                                                                     {quest.completed && (
                                                                         <span
                                                                             aria-hidden="true"
-                                                                            className="pointer-events-none select-none absolute right-5 top-9 z-20 -rotate-[9deg] border-2 border-double border-[#8B2C16]/85 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B2C16] opacity-85 mix-blend-multiply"
+                                                                            className="quest-stamp-slam pointer-events-none select-none absolute right-5 top-9 z-20 -rotate-[9deg] border-2 border-double border-[#8B2C16]/85 px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B2C16] opacity-85 mix-blend-multiply"
                                                                         >
                                                                             {isEn
                                                                                 ? 'COMPLETED'
@@ -1219,7 +1237,10 @@ export default function TravelerDashboard({
                                     </div>
                                 </section>
                             ) : (
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            <div
+                                key={`stage-${activeTab}`}
+                                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start traveler-tab-enter"
+                            >
                                 {/* Left Column: Class Card Display */}
                                 <div className="lg:col-span-4 flex flex-col items-center">
                                     <div className="w-full max-w-[290px] rounded-[6px] border-2 border-[#C89448]/75 bg-[#1B110B]/92 p-3 shadow-[0_22px_44px_rgba(6,3,1,0.82)]">
