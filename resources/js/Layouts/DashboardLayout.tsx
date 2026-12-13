@@ -203,10 +203,10 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
     {
         key: 'accounts',
         layer: 'sideProps',
-        left: '7.5%',
-        top: '44%',
+        left: '7.4%',
+        top: '36%',
         width: '10%',
-        height: '32%',
+        height: '38%',
         objectHintRpg: 'Perisai Dewan Peran',
         objectHintRpgEn: 'Council of Roles Shield',
         objectHintNormal: 'Manajemen Akun',
@@ -215,8 +215,8 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
     {
         key: 'guilds',
         layer: 'sideProps',
-        left: '8.8%',
-        top: '70.5%',
+        left: '8.5%',
+        top: '71%',
         width: '11%',
         height: '14%',
         objectHintRpg: 'Gulungan Piagam Guild',
@@ -227,10 +227,10 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
     {
         key: 'tokens',
         layer: 'deskProps',
-        left: '17.2%',
-        top: '83.5%',
+        left: '17.5%',
+        top: '80.5%',
         width: '13%',
-        height: '18%',
+        height: '19%',
         objectHintRpg: 'Pena Segel Undangan',
         objectHintRpgEn: 'Invitation Seal Quill',
         objectHintNormal: 'Token Pendaftaran',
@@ -239,10 +239,10 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
     {
         key: 'overview',
         layer: 'deskProps',
-        left: '85.2%',
-        top: '86%',
-        width: '13%',
-        height: '16%',
+        left: '84.5%',
+        top: '81%',
+        width: '16%',
+        height: '22%',
         objectHintRpg: 'Kitab Induk Tavern',
         objectHintRpgEn: 'Master Tavern Codex',
         objectHintNormal: 'Ringkasan Sistem',
@@ -251,10 +251,10 @@ const STUDY_OBJECT_HOTSPOTS: StudyHotspotConfig[] = [
     {
         key: 'dataset',
         layer: 'sideProps',
-        left: '91.5%',
-        top: '48%',
+        left: '93%',
+        top: '46%',
         width: '12%',
-        height: '44%',
+        height: '52%',
         objectHintRpg: 'Rak Grimoire Class',
         objectHintRpgEn: 'Class Grimoire Shelf',
         objectHintNormal: 'Dataset & Class',
@@ -283,7 +283,9 @@ export function DashboardLayout({
     const [deskPropsSettled, setDeskPropsSettled] = useState<boolean>(false);
     const [focusedStudyTab, setFocusedStudyTab] = useState<AdminTabKey>(activeKey);
     const [hoveredStudyTab, setHoveredStudyTab] = useState<AdminTabKey | null>(null);
+    const [cycledHudTab, setCycledHudTab] = useState<AdminTabKey | null>(null);
     const [exiting, setExiting] = useState<boolean>(false);
+    const cycleTimerRef = useRef<number | null>(null);
     const [internalLang, setInternalLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
@@ -320,6 +322,7 @@ export function DashboardLayout({
     useEffect(() => {
         return () => {
             if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+            if (cycleTimerRef.current !== null) window.clearTimeout(cycleTimerRef.current);
         };
     }, []);
 
@@ -406,7 +409,16 @@ export function DashboardLayout({
         const idx = navItems.findIndex((item) => item.key === focusedStudyTab);
         const currentIdx = idx >= 0 ? idx : 0;
         const nextIdx = (currentIdx + delta + navItems.length) % navItems.length;
-        setFocusedStudyTab(navItems[nextIdx].key);
+        const nextKey = navItems[nextIdx].key;
+        setFocusedStudyTab(nextKey);
+        setCycledHudTab(nextKey);
+        if (cycleTimerRef.current !== null) {
+            window.clearTimeout(cycleTimerRef.current);
+        }
+        cycleTimerRef.current = window.setTimeout(() => {
+            setCycledHudTab(null);
+            cycleTimerRef.current = null;
+        }, 2600);
     };
 
     const focusedNavItem =
@@ -698,9 +710,9 @@ export function DashboardLayout({
             const item = navItems.find((nav) => nav.key === spot.key);
             if (!item) return null;
             const label = resolveTabLabel(item);
-            const isHighlighted =
-                hoveredStudyTab === spot.key ||
-                (!hoveredStudyTab && focusedStudyTab === spot.key);
+            const activeSpotKey = hoveredStudyTab ?? cycledHudTab;
+            const isActiveSpot = activeSpotKey === spot.key;
+            const isHighlighted = isActiveSpot || (!activeSpotKey && focusedStudyTab === spot.key);
 
             return (
                 <button
@@ -708,6 +720,7 @@ export function DashboardLayout({
                     type="button"
                     aria-label={`${isEn ? 'Open' : 'Buka'} ${label}`}
                     onMouseEnter={() => {
+                        setCycledHudTab(null);
                         setHoveredStudyTab(item.key);
                         setFocusedStudyTab(item.key);
                     }}
@@ -715,6 +728,7 @@ export function DashboardLayout({
                         setHoveredStudyTab((prev) => (prev === item.key ? null : prev))
                     }
                     onFocus={() => {
+                        setCycledHudTab(null);
                         setHoveredStudyTab(item.key);
                         setFocusedStudyTab(item.key);
                     }}
@@ -730,21 +744,47 @@ export function DashboardLayout({
                     }}
                     className="group pointer-events-auto hidden md:flex items-center justify-center absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none"
                 >
-                    {/* Soft golden diegetic aura that highlights hovered/focused object cleanly */}
+                    {/* Soft golden diegetic aura that lights up the interactive object */}
                     <span
                         aria-hidden="true"
-                        className={`pointer-events-none absolute -inset-2 transition-all duration-300 ${
-                            isHighlighted
-                                ? 'opacity-100 scale-105'
-                                : 'opacity-20 group-hover:opacity-100 group-hover:scale-105'
+                        className={`pointer-events-none absolute -inset-3 transition-all duration-300 ${
+                            isActiveSpot
+                                ? 'opacity-100 scale-110'
+                                : isHighlighted
+                                  ? 'opacity-85 scale-105'
+                                  : 'opacity-40 group-hover:opacity-100 group-hover:scale-110'
                         }`}
                         style={{
-                            background: isHighlighted
-                                ? 'radial-gradient(closest-side, rgba(255, 224, 146, 0.56) 0%, rgba(226, 162, 72, 0.24) 55%, transparent 100%)'
-                                : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.28) 0%, rgba(212, 152, 68, 0.08) 55%, transparent 100%)',
+                            background: isActiveSpot
+                                ? 'radial-gradient(closest-side, rgba(255, 228, 148, 0.72) 0%, rgba(235, 168, 72, 0.34) 50%, transparent 100%)'
+                                : 'radial-gradient(closest-side, rgba(246, 212, 134, 0.42) 0%, rgba(212, 152, 68, 0.14) 55%, transparent 100%)',
                             mixBlendMode: 'screen',
                         }}
                     />
+
+                    {/* Crisp pulsing arcane diamond glint (like FinalCta door emblem) — no floating box! */}
+                    <span className="relative flex items-center justify-center">
+                        <span
+                            aria-hidden="true"
+                            className={`study-hotspot-ring absolute h-8 w-8 rounded-full border transition-all duration-300 ${
+                                isActiveSpot
+                                    ? 'border-[#FFF0BA]/95 scale-115'
+                                    : isHighlighted
+                                      ? 'border-[#F6E3B0]/80'
+                                      : 'border-[#D4A15A]/55 group-hover:border-[#FFF0BA]/95'
+                            }`}
+                        />
+                        <span
+                            aria-hidden="true"
+                            className={`study-hotspot-pulse h-2.5 w-2.5 rotate-45 transition-all duration-300 ${
+                                isActiveSpot
+                                    ? 'bg-[#FFF7DC] shadow-[0_0_16px_rgba(255,226,136,1)] scale-125'
+                                    : isHighlighted
+                                      ? 'bg-[#FFF3CC] shadow-[0_0_12px_rgba(255,224,140,0.9)] scale-110'
+                                      : 'bg-[#F6E3B0]/85 shadow-[0_0_8px_rgba(212,161,90,0.8)] group-hover:scale-125 group-hover:bg-[#FFF7DC]'
+                            }`}
+                        />
+                    </span>
                 </button>
             );
         });
@@ -832,11 +872,12 @@ export function DashboardLayout({
           ? 'Open shutters'
           : 'Buka daun jendela';
 
-    const hoveredHudItem = hoveredStudyTab
-        ? navItems.find((nav) => nav.key === hoveredStudyTab) ?? null
+    const activeHudTab = hoveredStudyTab ?? cycledHudTab;
+    const hoveredHudItem = activeHudTab
+        ? navItems.find((nav) => nav.key === activeHudTab) ?? null
         : null;
-    const hoveredHudSpot = hoveredStudyTab
-        ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === hoveredStudyTab) ?? null
+    const hoveredHudSpot = activeHudTab
+        ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === activeHudTab) ?? null
         : null;
 
     return (
@@ -1400,6 +1441,21 @@ export function DashboardLayout({
 
                             {renderStudyHotspots('deskProps')}
                         </div>
+
+                        {/* Hall-style Dynamic Spotlight Overlay highlighting hovered/cycled Study object */}
+                        <div
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 z-[27] transition-opacity duration-300 ${
+                                hoveredHudSpot ? 'opacity-100' : 'opacity-0'
+                            }`}
+                            style={
+                                hoveredHudSpot
+                                    ? {
+                                          background: `radial-gradient(ellipse 17% 28% at ${hoveredHudSpot.left} ${hoveredHudSpot.top}, rgba(255, 224, 148, 0.14) 0%, rgba(16, 9, 5, 0.30) 44%, rgba(8, 4, 3, 0.64) 86%)`,
+                                      }
+                                    : undefined
+                            }
+                        />
                     </div>
 
                     {/* Cozy warm interior dim when window shutters are closed */}
