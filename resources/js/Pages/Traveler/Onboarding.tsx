@@ -883,66 +883,52 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                     </div>
                 )}
 
-                {/* Confirmation Dialog before committing to 2-Roll Fate Gacha */}
+                {/* Fullscreen Dark Backdrop + Unboxed Confirmation before committing to 2-Roll Fate Gacha */}
                 {activeNpc && gachaConfirmOpen && !gachaOpen && (
                     <div
                         role="alertdialog"
                         aria-modal="true"
                         aria-label={isEn ? 'Confirm Gacha Fate Roll' : 'Konfirmasi Undian Gacha'}
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0705]/80 px-4 scene-fade-in"
+                        onClick={() => setGachaConfirmOpen(false)}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0604]/88 backdrop-blur-[2px] px-6 scene-fade-in cursor-pointer"
                     >
-                        <div className="relative w-full max-w-md rounded-[3px] border-2 border-[#C89448]/90 bg-[#150C08] p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.96)]">
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -top-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
-                            />
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -top-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
-                            />
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
-                            />
-                            <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 rotate-45 border border-[#F0BE6E] bg-[#6E2511]"
-                            />
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="max-w-lg text-center space-y-4 cursor-default"
+                        >
+                            <p className="font-cinzel text-[11px] sm:text-xs font-bold uppercase tracking-[0.24em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                {isEn ? 'Fate Pact Confirmation' : 'Perjanjian Takdir Gacha'}
+                            </p>
 
-                            <div className="border border-[#6E4427]/85 bg-[#1B100A] px-5 py-5 text-center space-y-3.5">
-                                <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-[3px] border border-[#D4A15A]/75 bg-[#6E2511] text-[#F6E3B0]">
-                                    <Dices className="h-5 w-5" />
-                                </div>
+                            <h3 className="font-cinzel text-2xl sm:text-3xl font-bold uppercase tracking-[0.08em] text-[#FFF8F1] drop-shadow-[0_4px_20px_rgba(0,0,0,0.98)]">
+                                {isEn
+                                    ? 'Trust Your Class to Fate?'
+                                    : 'Serahkan Jalur ke Undian Gacha?'}
+                            </h3>
 
-                                <div>
-                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E]">
-                                        {isEn ? 'Fate Pact Confirmation' : 'Perjanjian Takdir Gacha'}
-                                    </p>
-                                    <h3 className="mt-1 font-cinzel text-lg font-bold uppercase tracking-[0.06em] text-[#FFF8F1]">
-                                        {isEn
-                                            ? 'Trust Your Class to Fate?'
-                                            : 'Serahkan Jalur ke Undian Gacha?'}
-                                    </h3>
-                                </div>
+                            <div className="flex items-center justify-center gap-3" role="separator">
+                                <span className="h-[1px] w-14 bg-[#D4A15A]/65" />
+                                <span className="h-1.5 w-1.5 rotate-45 bg-[#F0BE6E]" />
+                                <span className="h-[1px] w-14 bg-[#D4A15A]/65" />
+                            </div>
 
-                                <p className="font-sans text-[13px] leading-relaxed text-[#EEDFCB]">
-                                    {isEn
-                                        ? 'You only have 2 Fate Roll attempts inside this division. Once the deck starts spinning, you cannot cancel back to manual selection or change divisions.'
-                                        : 'Kamu hanya punya maksimal 2x kesempatan roll di divisi ini. Begitu kartu mulai berputar, kamu tidak bisa kembali memilih manual atau mengganti divisi.'}
-                                </p>
+                            <p className="font-sans text-sm sm:text-[15px] leading-relaxed text-[#F5EFE6]/92 drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)]">
+                                {isEn
+                                    ? 'You only have 2 Fate Roll attempts inside this division. Once the deck starts spinning, you cannot cancel back to manual selection or change divisions.'
+                                    : 'Kamu hanya punya maksimal 2x kesempatan roll di divisi ini. Begitu kartu mulai berputar, kamu tidak bisa kembali memilih manual atau mengganti divisi.'}
+                            </p>
 
-                                <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => setGachaConfirmOpen(false)}
-                                        className="rounded-[3px] border border-[#6E4427] bg-[#26160D] px-4 py-2 font-cinzel text-[11px] font-bold uppercase tracking-[0.14em] text-[#D9C7B0] hover:border-[#D4A15A] hover:text-[#FFF8F1] cursor-pointer transition-colors"
-                                    >
-                                        {isEn ? 'Cancel' : 'Batal'}
-                                    </button>
-                                    <WoodButton variant="secondary" onClick={startGachaDraw}>
-                                        {isEn ? 'Confirm & Roll (2x)' : 'Lanjut Gacha (2x)'}
-                                    </WoodButton>
-                                </div>
+                            <div className="pt-2 flex flex-wrap items-center justify-center gap-5">
+                                <button
+                                    type="button"
+                                    onClick={() => setGachaConfirmOpen(false)}
+                                    className="font-cinzel text-xs font-bold uppercase tracking-[0.18em] text-[#D9C7B0]/85 hover:text-[#FFF8F1] underline-offset-4 hover:underline cursor-pointer transition-colors"
+                                >
+                                    {isEn ? 'Cancel' : 'Batal'}
+                                </button>
+                                <WoodButton variant="secondary" onClick={startGachaDraw}>
+                                    {isEn ? 'Confirm & Roll (2x)' : 'Lanjut Gacha (2x)'}
+                                </WoodButton>
                             </div>
                         </div>
                     </div>
