@@ -28,34 +28,70 @@ interface IntavernLayerConfig {
 
 const INTAVERN_PARALLAX_LAYERS: IntavernLayerConfig[] = [
     {
-        key: 'base',
-        src: '/landing/login/tavern-interior.webp',
+        key: 'room',
+        src: '/landing/login/newtar/01-room.webp',
         factor: 0.14,
         zClass: 'z-[1]',
     },
     {
-        key: 'structure',
-        src: '/landing/login/intavern-structure.webp',
-        factor: 0.3,
+        key: 'balcony-table',
+        src: '/landing/login/newtar/02-balcony-table.webp',
+        factor: 0.22,
         zClass: 'z-[2]',
     },
     {
-        key: 'mid',
-        src: '/landing/login/intavern-mid.webp',
-        factor: 0.5,
+        key: 'kirito',
+        src: '/landing/login/newtar/03-kirito.webp',
+        factor: 0.24,
         zClass: 'z-[3]',
     },
     {
-        key: 'bar',
-        src: '/landing/login/intavern-bar.webp',
-        factor: 0.78,
+        key: 'balcony-rail',
+        src: '/landing/login/newtar/04-balcony-rail.webp',
+        factor: 0.27,
         zClass: 'z-[4]',
     },
     {
-        key: 'seating',
-        src: '/landing/login/intavern-seating.webp',
-        factor: 1.0,
+        key: 'eugeo',
+        src: '/landing/login/newtar/05-eugeo.webp',
+        factor: 0.28,
         zClass: 'z-[5]',
+    },
+    {
+        key: 'barrels-backtable',
+        src: '/landing/login/newtar/06-barrels-backtable.webp',
+        factor: 0.42,
+        zClass: 'z-[6]',
+    },
+    {
+        key: 'tavern-keeper',
+        src: '/landing/login/newtar/07-tavern-keeper.webp',
+        factor: 0.58,
+        zClass: 'z-[7]',
+    },
+    {
+        key: 'bar-counter',
+        src: '/landing/login/newtar/08-bar-counter.webp',
+        factor: 0.66,
+        zClass: 'z-[8]',
+    },
+    {
+        key: 'gen',
+        src: '/landing/login/newtar/09-gen.webp',
+        factor: 0.78,
+        zClass: 'z-[9]',
+    },
+    {
+        key: 'frieren-table',
+        src: '/landing/login/newtar/10-frieren-table.webp',
+        factor: 0.9,
+        zClass: 'z-[10]',
+    },
+    {
+        key: 'lanterns',
+        src: '/landing/login/newtar/11-lanterns.webp',
+        factor: 1.06,
+        zClass: 'z-[11]',
     },
 ];
 
@@ -145,10 +181,10 @@ export function SceneLayout({
                 exiting ? 'opacity-0' : 'scene-fade-in'
             }`}
         >
-            {/* 5-Layer Tavern Interior Mouse Parallax Stage (1.06x overscan so edges never expose) */}
+            {/* 11-Layer Tavern Interior Mouse Parallax Stage (1.06x overscan so edges never expose) */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none select-none fixed inset-0 overflow-hidden"
+                className="pointer-events-none select-none fixed inset-0 z-0 overflow-hidden"
             >
                 {INTAVERN_PARALLAX_LAYERS.map((layer, index) => (
                     <div
