@@ -23,7 +23,7 @@ export interface AppLayoutProps {
 
 export function AppLayout({
     title,
-    appName = 'Cyber_Project',
+    appName = 'CyberTavern',
     userName,
     roleLabel,
     navItems = [],

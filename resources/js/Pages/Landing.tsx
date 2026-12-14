@@ -222,7 +222,7 @@ export default function Landing() {
 
     return (
         <>
-            <Head title="Cyber_Project" />
+            <Head title="CyberTavern" />
 
             <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>
                 <NightFlashlight active={timeMode === 'night' && portalDone} reducedMotion={reducedMotion} />

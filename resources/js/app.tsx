@@ -5,7 +5,7 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { TavernPageLoader } from './Components/ui/TavernPageLoader';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Cyber_Project';
+const appName = 'CyberTavern';
 
 const appBase =
     document
@@ -27,7 +27,8 @@ if (appBase) {
 }
 
 createInertiaApp({
-    title: (title) => (title ? `${title} — ${appName}` : appName),
+    title: (title) =>
+        title && title !== appName ? `${title} — ${appName}` : appName,
     resolve: async (name) => {
         const mod = await resolvePageComponent(
             `./Pages/${name}.tsx`,
