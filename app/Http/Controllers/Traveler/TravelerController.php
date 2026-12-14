@@ -161,7 +161,7 @@ class TravelerController extends Controller
                     'notes' => $log?->notes,
                     'proofRef' => $log?->proof_ref,
                     'proofImageUrl' => $log?->proof_image_path
-                        ? '/storage/' . ltrim($log->proof_image_path, '/')
+                        ? rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/') . '/storage/' . ltrim($log->proof_image_path, '/')
                         : null,
                 ];
             })
@@ -235,7 +235,9 @@ class TravelerController extends Controller
                     'type' => $report->type,
                     'title' => $report->title,
                     'content' => $report->content,
-                    'imageUrl' => $report->image_path ? '/storage/' . ltrim($report->image_path, '/') : null,
+                    'imageUrl' => $report->image_path
+                        ? rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/') . '/storage/' . ltrim($report->image_path, '/')
+                        : null,
                     'status' => $report->status,
                 ])
                 ->values(),

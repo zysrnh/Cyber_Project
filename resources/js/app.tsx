@@ -1,11 +1,30 @@
 import '../css/app.css';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { TavernPageLoader } from './Components/ui/TavernPageLoader';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Cyber_Project';
+
+const appBase =
+    document
+        .querySelector<HTMLMetaElement>('meta[name="app-base"]')
+        ?.content.replace(/\/+$/, '') || '';
+
+if (appBase) {
+    router.on('before', (event) => {
+        const visitUrl = event.detail.visit.url;
+        if (
+            visitUrl.origin === window.location.origin &&
+            visitUrl.pathname.startsWith('/') &&
+            visitUrl.pathname !== appBase &&
+            !visitUrl.pathname.startsWith(`${appBase}/`)
+        ) {
+            visitUrl.pathname = `${appBase}${visitUrl.pathname === '/' ? '' : visitUrl.pathname}`;
+        }
+    });
+}
 
 createInertiaApp({
     title: (title) => (title ? `${title} — ${appName}` : appName),
