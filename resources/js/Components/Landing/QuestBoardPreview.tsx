@@ -61,6 +61,12 @@ export function QuestBoardPreview({
     const resolveNotice = (paperId: string, index: number): QuestNoticeItem =>
         notices.find((item) => item.id === paperId) ?? notices[index % notices.length];
 
+    const selectedPaperIndex = Math.max(
+        0,
+        QUEST_PAPERS.findIndex((item) => item.id === selectedId)
+    );
+    const selectedNotice = resolveNotice(selectedId, selectedPaperIndex);
+
     return (
         <div
             aria-label={pickText(boardCopy.boardTitle, mode, lang)}
@@ -122,25 +128,58 @@ export function QuestBoardPreview({
                         </div>
                     )}
 
-                    {/* Mobile: simple grid over brick wall */}
-                    <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 md:hidden">
-                        {QUEST_PAPERS.map((paper, idx) => {
-                            const notice = resolveNotice(paper.id, idx);
-                            return (
-                                <QuestPaperButton
-                                    key={paper.id}
-                                    paper={paper}
-                                    notice={notice}
-                                    mode={mode}
-                                    lang={lang}
-                                    index={idx}
-                                    entered={entered}
-                                    selected={paper.id === selectedId}
-                                    positioned={false}
-                                    onSelect={() => setSelectedId(paper.id)}
-                                />
-                            );
-                        })}
+                    {/* Mobile: framed quest board grid + interactive selected quest detail */}
+                    <div className="relative z-10 md:hidden space-y-4">
+                        <header className="text-center space-y-1.5 px-1">
+                            <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[var(--l-amber)]">
+                                {pickText(landingContent.features.eyebrow, mode, lang)}
+                            </p>
+                            <h2
+                                className="font-cinzel font-semibold uppercase text-[#FFF8F1] tracking-[0.06em] leading-tight"
+                                style={{ fontSize: 'clamp(22px, 6vw, 30px)' }}
+                            >
+                                {pickText(landingContent.features.heading, mode, lang)}
+                            </h2>
+                        </header>
+
+                        <div className="rounded-xl border border-[#C59B5F]/35 bg-[#24130C]/75 p-3 sm:p-4 shadow-[0_14px_30px_rgba(8,4,2,0.75)] backdrop-blur-[2px] space-y-3.5">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+                                {QUEST_PAPERS.map((paper, idx) => {
+                                    const notice = resolveNotice(paper.id, idx);
+                                    return (
+                                        <QuestPaperButton
+                                            key={paper.id}
+                                            paper={paper}
+                                            notice={notice}
+                                            mode={mode}
+                                            lang={lang}
+                                            index={idx}
+                                            entered={entered}
+                                            selected={paper.id === selectedId}
+                                            positioned={false}
+                                            onSelect={() => setSelectedId(paper.id)}
+                                        />
+                                    );
+                                })}
+                            </div>
+
+                            {/* Selected quest detail card */}
+                            <div
+                                key={selectedNotice.id}
+                                aria-live="polite"
+                                className="scene-fade-in rounded-lg border border-[#C59B5F]/40 bg-gradient-to-b from-[#331B11]/95 to-[#1F110B]/95 p-3.5 shadow-[inset_0_1px_0_rgba(247,212,117,0.18)]"
+                            >
+                                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.15em] text-[#F0B569] mb-1.5">
+                                    {pickText(selectedNotice.tag, mode, lang)}
+                                </p>
+                                <h3 className="font-cinzel text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFF8F1] mb-1">
+                                    {pickText(selectedNotice.title, mode, lang)}
+                                </h3>
+                                <p className="text-[12.5px] leading-relaxed text-[#F3E3C3]/85">
+                                    {pickText(selectedNotice.summary, mode, lang)}
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
                     {/* Desktop: papers loosely spread across the wide board from QUEST_PAPERS config */}
@@ -241,7 +280,7 @@ function QuestPaperButton({
                           containerType: 'inline-size',
                       }
                     : {
-                          transform: `rotate(${selected ? 0 : paper.rotate}deg)`,
+                          transform: `rotate(${selected ? 0 : Number((paper.rotate * 0.45).toFixed(2))}deg)`,
                           containerType: 'inline-size',
                       }
             }
@@ -295,35 +334,15 @@ function QuestPaperButton({
                         }`}
                     />
 
-                    {SHOW_PAPER_TEXT ? (
+                    {SHOW_PAPER_TEXT || !positioned ? (
                         <div className="absolute inset-x-[12%] inset-y-[14%] flex flex-col justify-between text-[#241814]">
                             <div className="space-y-[2cqw]">
-                                <div className="flex items-start justify-between gap-[2cqw]">
+                                <div className="flex items-start justify-between gap-[2cqw] min-h-[6.875cqw] md:min-h-[6cqw]">
                                     <QuestInkMotif motif={notice.motif} />
-                                    <span className="text-[3.4cqw] font-bold uppercase tracking-[0.12em] text-[#7E2018]">
-                                        {tag}
-                                    </span>
                                 </div>
-                                <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-tight">
+                                <p className="font-cinzel text-[7.8cqw] md:text-[4.8cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-tight line-clamp-2">
                                     {title}
                                 </p>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-[2cqw]">
-                                <span className="text-[3.4cqw] font-semibold uppercase tracking-[0.1em] text-[#241814]/75">
-                                    {selected
-                                        ? pickText(landingContent.features.questBoard.selectedLabel, mode, lang)
-                                        : pickText(landingContent.features.questBoard.detailLabel, mode, lang)}
-                                </span>
-                                {notice.urgent ? (
-                                    <span className="rounded-[2px] bg-[#872408] px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]">
-                                        {stamp}
-                                    </span>
-                                ) : (
-                                    <span className="inline-flex items-center justify-center rounded-full border border-[#7E2018]/75 bg-[#872408]/12 px-[2.4cqw] py-[0.6cqw] text-[3cqw] font-bold uppercase tracking-[0.08em] text-[#7E2018]">
-                                        {stamp}
-                                    </span>
-                                )}
                             </div>
                         </div>
                     ) : (

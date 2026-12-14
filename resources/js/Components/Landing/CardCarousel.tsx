@@ -83,7 +83,7 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
         <section
             id="classes"
             ref={sectionRef}
-            className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-16 md:py-20 px-4 md:px-12"
+            className="relative md:min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-16 sm:py-20 px-4 sm:px-6 md:px-12"
             style={{ backgroundColor: 'var(--l-seam-board-table)' }}
             onTouchStart={(e) => {
                 touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -101,7 +101,7 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
 
             <div className="relative z-10 w-full max-w-6xl mx-auto">
                 <header
-                    className={`text-center mb-8 space-y-2 transition-[transform,opacity] duration-700 delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    className={`text-center mb-6 sm:mb-8 space-y-2 transition-[transform,opacity] duration-700 delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                     }`}
                 >
@@ -109,8 +109,8 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
                         {pickText(landingContent.classes.eyebrow, mode, lang)}
                     </p>
                     <h2
-                        className="font-cinzel font-semibold uppercase text-white tracking-[0.08em] leading-[1.05]"
-                        style={{ fontSize: 'clamp(28px, 4vw, 48px)' }}
+                        className="font-cinzel font-semibold uppercase text-white tracking-[0.06em] sm:tracking-[0.08em] leading-[1.08]"
+                        style={{ fontSize: 'clamp(24px, 5vw, 48px)' }}
                     >
                         {pickText(landingContent.classes.heading, mode, lang)}
                     </h2>
@@ -265,6 +265,11 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
                     </div>
                 </div>
 
+                {/* Mobile swipe & tap hint */}
+                <p className="sm:hidden mt-1 text-center font-cinzel text-[10px] font-medium uppercase tracking-[0.16em] text-[#F0B569]/75">
+                    {lang === 'en' ? '← Swipe card · Tap to inspect →' : '← Geser kartu · Ketuk untuk buka →'}
+                </p>
+
                 {/* Gacha Summon Trigger (before reveal), Locked Notice (higher-tier), or Class Details (after reveal) */}
                 <div
                     aria-live="polite"
@@ -330,9 +335,22 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
                         </span>
                     </div>
 
-                    {/* Indicator tabs with full 44px touch target */}
+                    {/* Mobile compact counter + gold progress bar */}
+                    <div className="sm:hidden flex flex-col items-center gap-1.5 min-w-[110px]">
+                        <span className="font-cinzel text-[11px] font-semibold tracking-[0.18em] text-[#F6E3B0]">
+                            {activeIndex + 1} <span className="text-[#D9A85A]/55">/</span> {cards.length}
+                        </span>
+                        <div className="h-[3px] w-24 overflow-hidden rounded-full bg-[#F0B569]/20">
+                            <div
+                                className="h-full rounded-full bg-[var(--l-gold)] shadow-[0_0_8px_rgba(247,212,117,0.55)] transition-[width] duration-300"
+                                style={{ width: `${((activeIndex + 1) / cards.length) * 100}%` }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Tablet & Desktop indicator tabs with full 44px touch target */}
                     <div
-                        className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1"
+                        className="hidden sm:flex flex-wrap items-center justify-center gap-1"
                         role="tablist"
                         aria-label={pickText(landingContent.classes.tabListLabel, mode, lang)}
                     >
@@ -354,7 +372,7 @@ export function CardCarousel({ mode, lang = 'id' }: CardCarouselProps) {
                                     className="inline-flex min-h-[44px] items-center justify-center px-0.5 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--l-gold)] focus-visible:outline-offset-[2px] rounded-sm"
                                 >
                                     <span
-                                        className="block h-[2px] w-2.5 sm:w-4 md:w-5 transition-[background-color,width,box-shadow] duration-[250ms]"
+                                        className="block h-[2px] w-2 sm:w-4 md:w-5 transition-[background-color,width,box-shadow] duration-[250ms]"
                                         style={{
                                             backgroundColor: isCurrent
                                                 ? 'var(--l-gold)'

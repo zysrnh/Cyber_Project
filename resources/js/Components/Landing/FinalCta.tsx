@@ -91,15 +91,15 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
     return (
         <section
             id="cta"
-            className="relative flex-1 w-full snap-start flex flex-col justify-center"
-            style={{ backgroundColor: SCENE.topFadeColor, paddingTop: SCENE.navbarHeightPx }}
+            className="relative flex-1 w-full snap-start flex flex-col justify-center pt-[64px] sm:pt-[72px]"
+            style={{ backgroundColor: SCENE.topFadeColor }}
         >
             <h2 className="sr-only">{pickText(landingContent.cta.heading, mode, lang)}</h2>
 
-            <div
-                className="relative w-full overflow-hidden [container-type:inline-size]"
-                style={{ aspectRatio: SCENE.aspectRatio }}
-            >
+            <div className="relative w-full overflow-hidden aspect-[4/5] max-h-[460px] sm:max-h-none sm:aspect-[2720/1530]">
+                <div
+                    className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full aspect-[2720/1530] sm:inset-0 sm:left-0 sm:translate-x-0 sm:w-full sm:h-full [container-type:inline-size]"
+                >
                 <div
                     className="absolute inset-0 motion-reduce:transform-none motion-reduce:transition-none"
                     style={{
@@ -202,8 +202,8 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                                 className="pointer-events-none absolute inset-0 flex items-center justify-center"
                             >
                                 <span className="relative flex items-center justify-center">
-                                    <span className="study-hotspot-ring absolute h-10 w-10 rounded-full border border-[#F6E3B0]/70" />
-                                    <span className="study-hotspot-pulse h-2.5 w-2.5 rotate-45 bg-[#FFF3CC] shadow-[0_0_12px_rgba(255,224,140,0.95)]" />
+                                    <span className="study-hotspot-ring absolute h-7 w-7 sm:h-10 sm:w-10 rounded-full border border-[#F6E3B0]/70" />
+                                    <span className="study-hotspot-pulse h-2 w-2 sm:h-2.5 sm:w-2.5 rotate-45 bg-[#FFF3CC] shadow-[0_0_12px_rgba(255,224,140,0.95)]" />
                                 </span>
                             </div>
                         )}
@@ -276,11 +276,12 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                         }}
                     />
                 </div>
+                </div>
             </div>
 
             {/* Mobile-friendly tap CTA beneath the 16:9 tavern facade */}
-            <div className="sm:hidden relative z-30 px-4 py-6 flex flex-col items-center text-center gap-3">
-                <p className="font-cinzel text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F0BE6E]">
+            <div className="sm:hidden relative z-30 px-4 pt-6 pb-10 flex flex-col items-center text-center gap-3.5">
+                <p className="font-cinzel text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0BE6E]">
                     {pickText(landingContent.cta.heading, mode, lang)}
                 </p>
                 <WoodButton variant="compact" onClick={handleEnter}>

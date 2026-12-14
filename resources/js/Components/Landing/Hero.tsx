@@ -1,9 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronDown } from 'lucide-react';
 import { Fireflies } from './Fireflies';
 import { Petals } from './Petals';
-import { LandingLang, LandingMode, landingContent } from '@/Pages/Landing/landingContent';
+import { WoodButton } from './WoodButton';
+import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -229,7 +231,7 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
 // Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
 const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
-export function Hero({ isNight = false, reducedMotion, entranceReady = true }: HeroProps) {
+export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
     const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion);
     const sectionRef = useRef<HTMLElement | null>(null);
@@ -516,7 +518,7 @@ export function Hero({ isNight = false, reducedMotion, entranceReady = true }: H
         <section
             id="hero"
             ref={sectionRef}
-            className="relative min-h-screen w-full overflow-hidden snap-start flex items-center"
+            className="relative min-h-[100svh] w-full overflow-hidden snap-start flex items-center"
             style={{
                 background:
                     'linear-gradient(180deg, var(--l-sky-top) 0%, var(--l-sky-mid) 48%, var(--l-sky-low) 100%)',
@@ -754,7 +756,7 @@ export function Hero({ isNight = false, reducedMotion, entranceReady = true }: H
             />
 
             {/* Hero Title & CTA Block (Centered in upper sky area above mountain peaks) */}
-            <div className="relative z-30 w-full max-w-7xl mx-auto px-6 md:px-12 -mt-16 sm:-mt-20 md:-mt-20 flex justify-center">
+            <div className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 -mt-24 sm:-mt-20 md:-mt-20 flex justify-center">
                 <div
                     ref={textRef}
                     className="relative w-full max-w-2xl text-center flex flex-col items-center will-change-transform"
@@ -767,18 +769,45 @@ export function Hero({ isNight = false, reducedMotion, entranceReady = true }: H
                             }`}
                         >
                         <h1
-                            className="font-cinzel font-bold uppercase text-[#FFF8F1] tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(36,27,28,0.58)]"
+                            className="font-cinzel font-bold uppercase text-[#FFF8F1] tracking-[0.08em] sm:tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(36,27,28,0.58)]"
                             style={{
-                                fontSize: 'clamp(36px, 6vw, 84px)',
+                                fontSize: 'clamp(26px, 6.6vw, 84px)',
                                 textShadow: '0 2px 16px rgba(36, 27, 28, 0.48)',
                             }}
                         >
                             {landingContent.hero.title}
                         </h1>
+                        <p className="md:hidden mt-3 inline-flex items-center gap-2 rounded-full border border-[#F6E3B0]/30 bg-[#1B100C]/55 px-4 py-1.5 backdrop-blur-[3px] font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_4px_14px_rgba(12,6,4,0.45)]">
+                            {pickText(landingContent.hero.subtitle, mode, lang)}
+                        </p>
+                        <div className="md:hidden mt-4">
+                            <WoodButton variant="compact" href="/enter">
+                                {pickText(landingContent.hero.cta, mode, lang)}
+                            </WoodButton>
+                        </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {/* Mobile scroll cue */}
+            <button
+                type="button"
+                onClick={() => {
+                    document.getElementById('features')?.scrollIntoView({
+                        behavior: reducedMotion ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                }}
+                aria-label={lang === 'en' ? 'Scroll to Quest Board' : 'Gulir ke Papan Quest'}
+                className="md:hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-30 inline-flex flex-col items-center gap-1 text-[#F6E3B0]/90 hover:text-[#FFF8F1] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] rounded-full px-3 py-1.5"
+                style={{ textShadow: '0 2px 8px rgba(10, 5, 3, 0.9)' }}
+            >
+                <span className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.2em]">
+                    {lang === 'en' ? 'Explore' : 'Jelajahi'}
+                </span>
+                <ChevronDown className="h-4 w-4 animate-bounce motion-reduce:animate-none" aria-hidden="true" />
+            </button>
         </section>
     );
 }

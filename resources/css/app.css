@@ -328,7 +328,7 @@
 }
 
 .landing-card-stage {
-  --card-spread: 52vw;
+  --card-spread: clamp(160px, 56vw, 220px);
 }
 
 @media (min-width: 640px) {

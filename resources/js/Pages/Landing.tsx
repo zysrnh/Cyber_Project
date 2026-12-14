@@ -78,6 +78,11 @@ export default function Landing() {
             return;
         }
 
+        const desktopMq = window.matchMedia('(min-width: 768px)');
+        if (!desktopMq.matches) {
+            return;
+        }
+
         const lenis = new Lenis({
             duration: 1.15,
             smoothWheel: true,
@@ -96,7 +101,6 @@ export default function Landing() {
             lenis.stop();
         }
 
-        const desktopMq = window.matchMedia('(min-width: 768px)');
         let isSnapping = false;
         let lastSnapAt = 0;
         let snapUnlockTimer = 0;
@@ -243,7 +247,7 @@ export default function Landing() {
                     <Hero mode={mode} lang={lang} isNight={timeMode === 'night'} reducedMotion={reducedMotion} entranceReady={portalDone} />
                     <Features mode={mode} lang={lang} />
                     <CardCarousel mode={mode} lang={lang} />
-                    <div className="min-h-screen flex flex-col">
+                    <div className="md:min-h-screen flex flex-col">
                         <FinalCta mode={mode} lang={lang} />
                         <Footer mode={mode} lang={lang} onNavigate={handleNavigate} />
                     </div>

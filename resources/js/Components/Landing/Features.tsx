@@ -160,7 +160,7 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
         <section
             id="features"
             ref={sectionElRef}
-            className="relative min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center pt-20 pb-8 px-4 md:px-0"
+            className="relative md:min-h-screen w-full overflow-hidden snap-start flex flex-col justify-center py-20 sm:py-24 md:pt-20 md:pb-8 px-4 sm:px-6 md:px-0"
             style={{ backgroundColor: 'var(--l-seam-hero)' }}
         >
             {/* Layer 1: Dark red brick wall background + darkening + vignette + top/bottom seam blends */}

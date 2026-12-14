@@ -707,7 +707,7 @@ export function FlipCard({
             onClick={handleCardClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className={`landing-perspective [container-type:inline-size] group relative aspect-[3/4] w-[72vw] min-w-[160px] max-w-[300px] sm:w-[254px] md:w-[300px] shrink-0 rounded-[6px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
+            className={`landing-perspective [container-type:inline-size] group relative aspect-[3/4] w-[62vw] min-w-[175px] max-w-[244px] sm:w-[254px] sm:max-w-[254px] md:w-[300px] md:max-w-[300px] shrink-0 rounded-[6px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--l-gold)] ${
                 isRevealing
                     ? 'cursor-wait'
                     : isLocked && isCenter
