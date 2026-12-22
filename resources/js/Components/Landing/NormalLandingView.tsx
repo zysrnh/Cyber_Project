@@ -347,105 +347,16 @@ export function NormalLandingView({
                     <section
                         data-slide-scroll="true"
                         style={{ width: `${100 / totalSlides}%` }}
-                        className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center"
+                        className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center justify-center"
                     >
-                        <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pb-14 lg:pb-0">
-                            <div className="lg:col-span-5 order-2 lg:order-1">
-                                <div className="rounded-[2px] border border-[#1C1917] bg-[#1C1917] p-6 sm:p-8 text-[#F6F4EF] space-y-6">
-                                    <div className="flex items-center justify-between border-b border-[#3A3430] pb-3">
-                                        <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E6B85C]">
-                                            {isEn
-                                                ? 'Internship Platform'
-                                                : 'Sistem Manajemen PKL'}
-                                        </span>
-                                        <span className="text-xs font-mono text-[#A8A29E]">
-                                            2026
-                                        </span>
-                                    </div>
+                        <div className="mx-auto w-full max-w-3xl text-center space-y-5 pb-12 lg:pb-0">
+                            <h1 className="font-cinzel text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.08em] text-[#1C1917] leading-[0.98]">
+                                CYBERLABS
+                            </h1>
 
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="border-l-2 border-[#7A351E] pl-3">
-                                            <p className="text-3xl font-bold">3</p>
-                                            <p className="text-xs text-[#D6D0C4]">
-                                                {isEn
-                                                    ? 'Project Tiers (Basic–Expert)'
-                                                    : 'Level Proyek (Basic–Expert)'}
-                                            </p>
-                                        </div>
-                                        <div className="border-l-2 border-[#7A351E] pl-3">
-                                            <p className="text-3xl font-bold">20+</p>
-                                            <p className="text-xs text-[#D6D0C4]">
-                                                {isEn
-                                                    ? 'Unique Basic Themes'
-                                                    : 'Tema Proyek Dasar Unik'}
-                                            </p>
-                                        </div>
-                                        <div className="border-l-2 border-[#7A351E] pl-3">
-                                            <p className="text-3xl font-bold">14</p>
-                                            <p className="text-xs text-[#D6D0C4]">
-                                                {isEn
-                                                    ? 'Competency Tracks'
-                                                    : 'Jalur Kompetensi'}
-                                            </p>
-                                        </div>
-                                        <div className="border-l-2 border-[#7A351E] pl-3">
-                                            <p className="text-3xl font-bold">6</p>
-                                            <p className="text-xs text-[#D6D0C4]">
-                                                {isEn
-                                                    ? 'Integrated Roles'
-                                                    : 'Peran Terintegrasi'}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <p className="text-xs leading-relaxed text-[#A8A29E] pt-1 border-t border-[#3A3430]">
-                                        {isEn
-                                            ? 'Built for Cyberlabs internship programs — replacing scattered WhatsApp reporting with structured tracking.'
-                                            : 'Dirancang untuk program PKL Cyberlabs — menggantikan pelaporan via WhatsApp dengan pemantauan terstruktur.'}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="lg:col-span-7 order-1 lg:order-2 space-y-5">
-                                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#7A351E]">
-                                    {pickText(landingContent.hero.subtitle, mode, lang)}
-                                </p>
-
-                                <h1 className="font-cinzel text-4xl sm:text-6xl lg:text-7xl font-bold tracking-[0.06em] text-[#1C1917] leading-[0.98]">
-                                    CYBERLABS
-                                </h1>
-
-                                <p className="text-base sm:text-lg text-[#57534E] leading-relaxed max-w-xl">
-                                    {pickText(landingContent.features.body, mode, lang)}
-                                </p>
-
-                                <div className="flex flex-wrap items-center gap-3 pt-2">
-                                    <Link
-                                        href={auth?.user ? '/dashboard' : '/enter'}
-                                        className="inline-flex items-center gap-2 rounded-[2px] bg-[#7A351E] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#5E2715] transition-colors"
-                                    >
-                                        <span>
-                                            {auth?.user
-                                                ? isEn
-                                                    ? 'Open Dashboard'
-                                                    : 'Buka Dashboard'
-                                                : pickText(landingContent.hero.cta, mode, lang)}
-                                        </span>
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => stepSlide(1)}
-                                        className="inline-flex items-center gap-2 rounded-[2px] border border-[#1C1917] bg-[#FFFFFF] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1C1917] hover:bg-[#EAE5DA] cursor-pointer transition-colors"
-                                    >
-                                        <span>
-                                            {isEn ? 'Next Slide' : 'Lanjut Alur'}
-                                        </span>
-                                        <ArrowRight className="h-4 w-4" />
-                                    </button>
-                                </div>
-                            </div>
+                            <p className="mx-auto text-sm sm:text-lg text-[#57534E] leading-relaxed max-w-2xl">
+                                {pickText(landingContent.features.body, mode, lang)}
+                            </p>
                         </div>
                     </section>
 
