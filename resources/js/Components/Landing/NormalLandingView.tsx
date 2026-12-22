@@ -4,7 +4,6 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
-    CheckCircle2,
     ChevronLeft,
     ChevronRight,
     LogOut,
@@ -27,7 +26,8 @@ export interface NormalLandingViewProps {
     onNavigate?: (sectionId: string) => void;
 }
 
-const SLIDE_KEYS = ['hero', 'workflow', 'features', 'classes', 'cta'] as const;
+const SLIDE_IDS = ['hero', 'features', 'classes', 'cta'] as const;
+const CARDS_PER_PAGE = 3;
 
 export function NormalLandingView({
     lang,
@@ -36,15 +36,24 @@ export function NormalLandingView({
 }: NormalLandingViewProps) {
     const { auth } = usePage<SharedPageProps>().props;
     const [activeSlide, setActiveSlide] = useState(0);
+    const [classPage, setClassPage] = useState(0);
     const [mobileOpen, setMobileOpen] = useState(false);
     const wheelLockRef = useRef<number>(0);
     const touchStartXRef = useRef<number | null>(null);
 
     const isEn = lang === 'en';
     const mode = 'normal' as const;
-    const totalSlides = SLIDE_KEYS.length;
+    const totalSlides = SLIDE_IDS.length;
 
+    const navLinks = landingContent.nav.links;
     const featureItems = landingContent.features.questBoard.items;
+    const classItems = landingContent.classes.items;
+    const totalClassPages = Math.max(1, Math.ceil(classItems.length / CARDS_PER_PAGE));
+    const safeClassPage = Math.min(classPage, totalClassPages - 1);
+    const visibleClassItems = classItems.slice(
+        safeClassPage * CARDS_PER_PAGE,
+        safeClassPage * CARDS_PER_PAGE + CARDS_PER_PAGE,
+    );
 
     const goToSlide = useCallback(
         (index: number) => {
@@ -132,14 +141,6 @@ export function NormalLandingView({
         };
     }, [stepSlide]);
 
-    const navTabs = [
-        { slide: 0, label: isEn ? 'Overview' : 'Beranda' },
-        { slide: 1, label: isEn ? 'Workflow' : 'Alur' },
-        { slide: 2, label: isEn ? 'Features' : 'Fitur' },
-        { slide: 3, label: isEn ? 'Tracks' : 'Divisi' },
-        { slide: 4, label: isEn ? 'Start' : 'Mulai' },
-    ];
-
     const formattedSlideNum = `*0${activeSlide + 1}`;
     const progressPercent = ((activeSlide + 1) / totalSlides) * 100;
 
@@ -159,7 +160,7 @@ export function NormalLandingView({
                 }
             }}
         >
-            {/* Minimal Editorial Top Navbar */}
+            {/* Minimal Editorial Top Navbar mirroring landingContent.nav */}
             <header className="relative z-30 shrink-0 border-b border-[#DED8CC] bg-[#FFFFFF]">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
                     <button
@@ -168,10 +169,10 @@ export function NormalLandingView({
                         className="flex items-center gap-2.5 text-left cursor-pointer"
                     >
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] bg-[#1C1917] text-[11px] font-bold tracking-wider text-white">
-                            CL
+                            CT
                         </span>
                         <span className="font-cinzel text-base font-bold tracking-[0.08em] text-[#1C1917]">
-                            CYBERLABS
+                            {landingContent.hero.title}
                         </span>
                         <span className="hidden sm:inline-block rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#57534E]">
                             {isEn ? 'Normal Mode' : 'Mode Normal'}
@@ -182,20 +183,20 @@ export function NormalLandingView({
                         aria-label={pickText(landingContent.nav.ariaLabel, mode, lang)}
                         className="hidden md:flex items-center gap-6"
                     >
-                        {navTabs.map((tab) => {
-                            const isActive = activeSlide === tab.slide;
+                        {navLinks.map((item, idx) => {
+                            const isActive = activeSlide === idx;
                             return (
                                 <button
-                                    key={tab.slide}
+                                    key={item.id}
                                     type="button"
-                                    onClick={() => goToSlide(tab.slide)}
+                                    onClick={() => goToSlide(idx)}
                                     className={`relative py-1 text-xs font-semibold uppercase tracking-[0.12em] cursor-pointer transition-colors ${
                                         isActive
                                             ? 'text-[#1C1917]'
                                             : 'text-[#78716C] hover:text-[#1C1917]'
                                     }`}
                                 >
-                                    <span>{tab.label}</span>
+                                    <span>{pickText(item.label, mode, lang)}</span>
                                     {isActive && (
                                         <span className="absolute inset-x-0 -bottom-[2px] h-[2px] bg-[#7A351E]" />
                                     )}
@@ -276,18 +277,18 @@ export function NormalLandingView({
                 {mobileOpen && (
                     <div className="md:hidden border-t border-[#DED8CC] bg-[#FFFFFF] px-4 py-3 space-y-3">
                         <div className="flex flex-wrap gap-2">
-                            {navTabs.map((tab) => (
+                            {navLinks.map((item, idx) => (
                                 <button
-                                    key={tab.slide}
+                                    key={item.id}
                                     type="button"
-                                    onClick={() => goToSlide(tab.slide)}
+                                    onClick={() => goToSlide(idx)}
                                     className={`px-3 py-1.5 text-xs font-semibold uppercase rounded-[2px] border ${
-                                        activeSlide === tab.slide
+                                        activeSlide === idx
                                             ? 'border-[#1C1917] bg-[#1C1917] text-white'
                                             : 'border-[#DED8CC] bg-[#F6F4EF] text-[#1C1917]'
                                     }`}
                                 >
-                                    {tab.label}
+                                    {pickText(item.label, mode, lang)}
                                 </button>
                             ))}
                         </div>
@@ -334,7 +335,7 @@ export function NormalLandingView({
                 )}
             </header>
 
-            {/* Horizontal Slide Deck Viewport */}
+            {/* Horizontal Slide Deck Viewport (4 Slides mirroring RPG Landing sections) */}
             <main className="relative flex-1 min-h-0 overflow-hidden">
                 <div
                     className="flex h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
@@ -343,137 +344,72 @@ export function NormalLandingView({
                         transform: `translate3d(-${(activeSlide * 100) / totalSlides}%, 0, 0)`,
                     }}
                 >
-                    {/* SLIDE 01: CYBERLABS COVER */}
+                    {/* SLIDE 01: HERO (mirrors Hero.tsx) */}
                     <section
                         data-slide-scroll="true"
                         style={{ width: `${100 / totalSlides}%` }}
                         className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center justify-center"
                     >
-                        <div className="mx-auto w-full max-w-3xl text-center space-y-5 pb-12 lg:pb-0">
-                            <h1 className="font-cinzel text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.08em] text-[#1C1917] leading-[0.98]">
-                                CYBERLABS
+                        <div className="mx-auto w-full max-w-3xl text-center space-y-4 pb-12 lg:pb-0">
+                            <h1 className="font-cinzel text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.06em] text-[#1C1917] leading-[1.02]">
+                                {landingContent.hero.title}
                             </h1>
 
-                            <p className="mx-auto text-sm sm:text-lg text-[#57534E] leading-relaxed max-w-2xl">
-                                {pickText(landingContent.features.body, mode, lang)}
+                            <p className="font-sans text-sm sm:text-base font-medium uppercase tracking-[0.2em] text-[#7A351E]">
+                                {pickText(landingContent.hero.subtitle, mode, lang)}
                             </p>
+
+                            <div className="pt-3 flex flex-col items-center gap-2.5">
+                                <Link
+                                    href={auth?.user ? '/dashboard' : '/enter'}
+                                    className="inline-flex items-center gap-2 rounded-[2px] bg-[#7A351E] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white hover:bg-[#5E2715] transition-colors"
+                                >
+                                    <span>
+                                        {auth?.user
+                                            ? 'Dashboard'
+                                            : pickText(landingContent.hero.cta, mode, lang)}
+                                    </span>
+                                    <ArrowRight className="h-4 w-4" />
+                                </Link>
+                                <p className="text-xs text-[#78716C]">
+                                    {pickText(landingContent.hero.caption, mode, lang)}
+                                </p>
+                            </div>
                         </div>
                     </section>
 
-                    {/* SLIDE 02: WORKFLOW */}
+                    {/* SLIDE 02: FEATURES (mirrors Features.tsx) */}
                     <section
                         data-slide-scroll="true"
                         style={{ width: `${100 / totalSlides}%` }}
                         className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center bg-[#FFFFFF]"
                     >
-                        <div className="mx-auto w-full max-w-6xl space-y-8 pb-14 lg:pb-0">
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-                                <div className="lg:col-span-7 space-y-2">
+                        <div className="mx-auto w-full max-w-6xl space-y-6 pb-14 lg:pb-0">
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                                <div className="lg:col-span-7 space-y-1.5">
                                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
                                         {pickText(landingContent.features.eyebrow, mode, lang)}
                                     </p>
-                                    <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.04em] text-[#1C1917] leading-tight">
-                                        {isEn
-                                            ? 'ONE STRUCTURED INTERNSHIP FLOW'
-                                            : 'ALUR PKL TERPUSAT & TERUKUR'}
-                                    </h2>
-                                </div>
-                                <p className="lg:col-span-5 text-sm sm:text-base text-[#57534E] leading-relaxed">
-                                    {isEn
-                                        ? 'Every student moves through four clear stages monitored directly by school advisors and industry mentors.'
-                                        : 'Setiap siswa menjalani empat tahapan yang jelas dan dipantau langsung oleh pembina sekolah serta mentor industri.'}
-                                </p>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                {[
-                                    {
-                                        num: '01',
-                                        title: isEn ? 'Token & Track' : 'Token & Jalur',
-                                        desc: isEn
-                                            ? 'Join via school invite token and select your specialization track.'
-                                            : 'Masuk memakai token undangan sekolah dan pilih jalur keahlian.',
-                                    },
-                                    {
-                                        num: '02',
-                                        title: isEn ? 'Survey Calibration' : 'Kalibrasi Proyek',
-                                        desc: isEn
-                                            ? '6-step survey assigns a unique Basic web project per school.'
-                                            : 'Kuesioner 6 langkah menentukan tema proyek Basic unik per sekolah.',
-                                    },
-                                    {
-                                        num: '03',
-                                        title: isEn ? 'Daily Log & Proof' : 'Jurnal & Bukti',
-                                        desc: isEn
-                                            ? 'Submit daily check-ins, progress screenshots, and commit proof.'
-                                            : 'Setor presensi, tangkapan layar proyek, dan jurnal harian terpusat.',
-                                    },
-                                    {
-                                        num: '04',
-                                        title: isEn ? 'Final Evaluation' : 'Evaluasi Akhir',
-                                        desc: isEn
-                                            ? 'Mentor review milestones up to 100% and final project assessment.'
-                                            : 'Verifikasi milestone oleh mentor hingga sidang evaluasi akhir.',
-                                    },
-                                ].map((step) => (
-                                    <article
-                                        key={step.num}
-                                        className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-5 flex flex-col justify-between gap-6"
-                                    >
-                                        <span className="font-cinzel text-3xl font-bold text-[#7A351E]">
-                                            {step.num}
-                                        </span>
-                                        <div className="space-y-1.5">
-                                            <h3 className="text-base font-bold text-[#1C1917]">
-                                                {step.title}
-                                            </h3>
-                                            <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-                                                {step.desc}
-                                            </p>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* SLIDE 03: FEATURES */}
-                    <section
-                        data-slide-scroll="true"
-                        style={{ width: `${100 / totalSlides}%` }}
-                        className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center"
-                    >
-                        <div className="mx-auto w-full max-w-6xl space-y-6 pb-14 lg:pb-0">
-                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                                <div className="space-y-1.5">
-                                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                                        {pickText(
-                                            landingContent.features.questBoard.boardTitle,
-                                            mode,
-                                            lang,
-                                        )}
-                                    </p>
-                                    <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[0.04em] text-[#1C1917]">
+                                    <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[0.04em] text-[#1C1917] leading-tight">
                                         {pickText(landingContent.features.heading, mode, lang)}
                                     </h2>
                                 </div>
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
-                                    {featureItems.length}{' '}
-                                    {isEn ? 'Core Modules' : 'Modul Utama'}
-                                </span>
+                                <p className="lg:col-span-5 text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                                    {pickText(landingContent.features.body, mode, lang)}
+                                </p>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {featureItems.map((item) => (
                                     <article
                                         key={item.id}
-                                        className="rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] p-5 space-y-2.5"
+                                        className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-5 space-y-2"
                                     >
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
                                                 {pickText(item.tag, mode, lang)}
                                             </span>
-                                            <span className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7A351E]">
+                                            <span className="rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7A351E]">
                                                 {pickText(item.stamp, mode, lang)}
                                             </span>
                                         </div>
@@ -489,99 +425,84 @@ export function NormalLandingView({
                         </div>
                     </section>
 
-                    {/* SLIDE 04: DIVISIONS & PROJECT TIERS */}
+                    {/* SLIDE 03: CLASSES / TIERS (mirrors CardCarousel.tsx) */}
                     <section
                         data-slide-scroll="true"
                         style={{ width: `${100 / totalSlides}%` }}
-                        className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center bg-[#FFFFFF]"
+                        className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center"
                     >
-                        <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-14 lg:pb-0">
-                            <div className="lg:col-span-5 space-y-4">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                                    {pickText(landingContent.classes.eyebrow, mode, lang)}
-                                </p>
-                                <h2 className="font-cinzel text-3xl sm:text-4xl font-bold tracking-[0.04em] text-[#1C1917] leading-tight">
-                                    {pickText(landingContent.classes.heading, mode, lang)}
-                                </h2>
-                                <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
-                                    {isEn
-                                        ? 'Every participant starts at the Basic tier to master fundamentals, then progresses to Advance and Expert levels based on evaluation.'
-                                        : 'Setiap peserta memulai dari tingkat Basic untuk menguasai fondasi, lalu berlanjut ke Advance dan Expert sesuai hasil evaluasi.'}
-                                </p>
+                        <div className="mx-auto w-full max-w-6xl space-y-6 pb-14 lg:pb-0">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                                <div className="space-y-1.5">
+                                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                                        {pickText(landingContent.classes.eyebrow, mode, lang)}
+                                    </p>
+                                    <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[0.04em] text-[#1C1917]">
+                                        {pickText(landingContent.classes.heading, mode, lang)}
+                                    </h2>
+                                </div>
 
-                                <div className="space-y-2 pt-2">
-                                    {[
-                                        {
-                                            tier: '01 · BASIC',
-                                            desc: isEn
-                                                ? 'Core web & CRUD fundamentals (mandatory pass baseline)'
-                                                : 'Fondasi web & CRUD sederhana (batas minimal kelulusan PKL)',
-                                        },
-                                        {
-                                            tier: '02 · ADVANCE',
-                                            desc: isEn
-                                                ? 'Multi-role workflows, transactions & structured modules'
-                                                : 'Alur multi-peran, transaksi & modul terstruktur',
-                                        },
-                                        {
-                                            tier: '03 · EXPERT',
-                                            desc: isEn
-                                                ? 'Full architecture & Golden Ticket recruitment evaluation'
-                                                : 'Arsitektur lanjut & penentuan Golden Ticket Cyberlabs',
-                                        },
-                                    ].map((t) => (
-                                        <div
-                                            key={t.tier}
-                                            className="flex items-start gap-2.5 border-l-2 border-[#7A351E] pl-3 py-1"
-                                        >
-                                            <div>
-                                                <p className="text-xs font-bold uppercase tracking-wider text-[#1C1917]">
-                                                    {t.tier}
-                                                </p>
-                                                <p className="text-xs text-[#57534E]">{t.desc}</p>
-                                            </div>
-                                        </div>
-                                    ))}
+                                <div className="flex items-center gap-2 shrink-0">
+                                    <button
+                                        type="button"
+                                        disabled={safeClassPage === 0}
+                                        onClick={() => setClassPage((p) => Math.max(0, p - 1))}
+                                        className="rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1C1917] hover:border-[#7A351E] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                        {pickText(landingContent.classes.prev, mode, lang)}
+                                    </button>
+                                    <span className="text-xs font-mono text-[#78716C] px-1">
+                                        {safeClassPage + 1}/{totalClassPages}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        disabled={safeClassPage >= totalClassPages - 1}
+                                        onClick={() =>
+                                            setClassPage((p) =>
+                                                Math.min(totalClassPages - 1, p + 1),
+                                            )
+                                        }
+                                        className="rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1C1917] hover:border-[#7A351E] disabled:opacity-35 cursor-pointer transition-colors"
+                                    >
+                                        {pickText(landingContent.classes.next, mode, lang)}
+                                    </button>
                                 </div>
                             </div>
 
-                            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                {[
-                                    {
-                                        div: 'PROGRAMMER',
-                                        tracks: ['Warrior · Fullstack', 'Swordsman · Frontend', 'Squire · Backend', 'Guard · DevOps', 'Thief · Security', 'Lancer · Real-Time'],
-                                    },
-                                    {
-                                        div: 'DKV / DESIGN',
-                                        tracks: ['Apprentice · AI Creative', 'Scholar · Brand Visual', 'Acolyte · UI/UX', 'Conjurer · Motion Web'],
-                                    },
-                                    {
-                                        div: 'DIGITAL MARKETER',
-                                        tracks: ['Archer · Perf. Ads', 'Scout · SEO & Trend', 'Rogue · Funnel & CRM', 'Brawler · E-Commerce'],
-                                    },
-                                ].map((group) => (
-                                    <div
-                                        key={group.div}
-                                        className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-5 space-y-3"
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                {visibleClassItems.map((card) => (
+                                    <article
+                                        key={card.id}
+                                        className="rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] p-5 flex flex-col justify-between gap-4"
                                     >
-                                        <h3 className="font-cinzel text-sm font-bold tracking-[0.1em] text-[#7A351E] border-b border-[#DED8CC] pb-2">
-                                            {group.div}
-                                        </h3>
-                                        <ul className="space-y-2 text-xs text-[#1C1917]">
-                                            {group.tracks.map((track) => (
-                                                <li key={track} className="flex items-center gap-2">
-                                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#7A351E]" />
-                                                    <span>{track}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                                        <div className="flex items-start gap-4">
+                                            <div className="h-24 w-18 shrink-0 overflow-hidden rounded-[2px] border border-[#DED8CC] bg-[#1C1917]">
+                                                <img
+                                                    src={card.imageFront}
+                                                    alt={pickText(card.name, mode, lang)}
+                                                    loading="lazy"
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            </div>
+                                            <div className="min-w-0 space-y-1">
+                                                <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#7A351E]">
+                                                    {pickText(card.tier, mode, lang)}
+                                                </p>
+                                                <h3 className="font-cinzel text-base font-bold text-[#1C1917] leading-snug">
+                                                    {pickText(card.name, mode, lang)}
+                                                </h3>
+                                            </div>
+                                        </div>
+                                        <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                                            {pickText(card.summary, mode, lang)}
+                                        </p>
+                                    </article>
                                 ))}
                             </div>
                         </div>
                     </section>
 
-                    {/* SLIDE 05: FINAL CTA + REWIND (2-column split like reference end slide) */}
+                    {/* SLIDE 04: FINAL CTA + FOOTER (mirrors FinalCta.tsx & Footer.tsx) */}
                     <section
                         data-slide-scroll="true"
                         style={{ width: `${100 / totalSlides}%` }}
@@ -604,9 +525,7 @@ export function NormalLandingView({
                                 >
                                     <span>
                                         {auth?.user
-                                            ? isEn
-                                                ? 'Open Dashboard'
-                                                : 'Buka Dashboard'
+                                            ? 'Dashboard'
                                             : pickText(landingContent.cta.button, mode, lang)}
                                     </span>
                                     <ArrowRight className="h-4 w-4" />
@@ -629,23 +548,17 @@ export function NormalLandingView({
 
                             <div className="space-y-3">
                                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#7A351E]">
-                                    CYBERLABS PKL PORTAL
+                                    {landingContent.hero.title}
                                 </p>
-                                <h3 className="font-cinzel text-2xl font-bold text-[#1C1917]">
-                                    {isEn
-                                        ? 'Ready to Register With Your School Token?'
-                                        : 'Siap Masuk dengan Token Sekolahmu?'}
-                                </h3>
-                                <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-                                    {isEn
-                                        ? 'Use the invite link provided by your school advisor or sign in directly if you already have an account.'
-                                        : 'Gunakan tautan undangan dari pembina sekolah atau langsung masuk jika sudah memiliki akun aktif.'}
+                                <p className="text-sm text-[#44403C] leading-relaxed">
+                                    {pickText(landingContent.hero.subtitle, mode, lang)} —{' '}
+                                    {pickText(landingContent.hero.caption, mode, lang)}
                                 </p>
                             </div>
 
                             <div className="border-t border-[#D2CBB9] pt-4 text-xs text-[#57534E] flex items-center justify-between gap-2">
-                                <span>© 2026 Cyberlabs</span>
-                                <span>{isEn ? 'All rights reserved.' : 'Manajemen PKL Terpadu'}</span>
+                                <span>{landingContent.footer.copyright}</span>
+                                <span>{pickText(landingContent.nav.modeToggle, mode, lang)}</span>
                             </div>
                         </div>
                     </section>
