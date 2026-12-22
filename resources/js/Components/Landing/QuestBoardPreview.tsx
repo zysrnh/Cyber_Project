@@ -8,10 +8,11 @@ import {
     pickText,
 } from '@/Pages/Landing/landingContent';
 
-export const SHOW_PAPER_TEXT = false;
+export const SHOW_PAPER_TEXT = true;
 
 export interface QuestPaperConfig {
     id: string;
+    step: string;
     src: string;
     x: number;
     y: number;
@@ -22,17 +23,17 @@ export interface QuestPaperConfig {
 }
 
 /**
- * Editable quest paper layout on the board (x%, y% of board center, width% of board, rotation deg, z-index, nail x-offset px).
+ * Editable quest paper layout on the board ordered by actual CyberTavern app flow (01 -> 06).
  */
 export const QUEST_PAPERS: QuestPaperConfig[] = [
-    { id: 'daily-quest', src: '/landing/board/paper-1.webp', x: 20, y: 31, width: 17, rotate: -4, zIndex: 2, nailOffsetX: 0 },
-    { id: 'arena', src: '/landing/board/paper-2.webp', x: 41, y: 27, width: 16, rotate: 2.5, zIndex: 3, nailOffsetX: 2 },
-    { id: 'unique-project', src: '/landing/board/paper-3.webp', x: 62, y: 33, width: 18, rotate: -1.5, zIndex: 5, nailOffsetX: -2 },
-    { id: 'rank-c', src: '/landing/board/paper-4.webp', x: 82, y: 29, width: 16, rotate: 4, zIndex: 3, nailOffsetX: 0 },
-    { id: 'guild-eval', src: '/landing/board/paper-5.webp', x: 29, y: 69, width: 18, rotate: 3, zIndex: 3, nailOffsetX: -1 },
-    { id: 'boss-battle', src: '/landing/board/paper-6.webp', x: 54, y: 72, width: 17, rotate: -3, zIndex: 2, nailOffsetX: 2 },
-    // { id: 'slot-7', src: '/landing/board/paper-7.webp', x: 75, y: 69, width: 16, rotate: 2, zIndex: 3, nailOffsetX: 0 },
-    // { id: 'slot-8', src: '/landing/board/paper-8.webp', x: 90, y: 68, width: 15, rotate: -2.5, zIndex: 2, nailOffsetX: 0 },
+    { id: 'class-seal', step: '01', src: '/landing/board/paper-1.webp', x: 20, y: 31, width: 17, rotate: -4, zIndex: 2, nailOffsetX: 0 },
+    { id: 'main-project', step: '02', src: '/landing/board/paper-2.webp', x: 41, y: 27, width: 16, rotate: 2.5, zIndex: 3, nailOffsetX: 2 },
+    { id: 'daily-quest', step: '03', src: '/landing/board/paper-3.webp', x: 62, y: 33, width: 18, rotate: -1.5, zIndex: 5, nailOffsetX: -2 },
+    { id: 'training', step: '04', src: '/landing/board/paper-4.webp', x: 82, y: 29, width: 16, rotate: 4, zIndex: 3, nailOffsetX: 0 },
+    { id: 'mentor-review', step: '05', src: '/landing/board/paper-5.webp', x: 29, y: 69, width: 18, rotate: 3, zIndex: 3, nailOffsetX: -1 },
+    { id: 'boss-battle', step: '06', src: '/landing/board/paper-6.webp', x: 54, y: 72, width: 17, rotate: -3, zIndex: 2, nailOffsetX: 2 },
+    // { id: 'slot-7', step: '07', src: '/landing/board/paper-7.webp', x: 75, y: 69, width: 16, rotate: 2, zIndex: 3, nailOffsetX: 0 },
+    // { id: 'slot-8', step: '08', src: '/landing/board/paper-8.webp', x: 90, y: 68, width: 15, rotate: -2.5, zIndex: 2, nailOffsetX: 0 },
 ];
 
 export interface QuestBoardPreviewProps {
@@ -335,14 +336,32 @@ function QuestPaperButton({
                     />
 
                     {SHOW_PAPER_TEXT || !positioned ? (
-                        <div className="absolute inset-x-[12%] inset-y-[14%] flex flex-col justify-between text-[#241814]">
-                            <div className="space-y-[2cqw]">
-                                <div className="flex items-start justify-between gap-[2cqw] min-h-[6.875cqw] md:min-h-[6cqw]">
+                        <div className="absolute inset-x-[13%] inset-y-[15%] flex flex-col justify-between gap-[1.5cqw] text-[#241814] overflow-hidden">
+                            <div className="flex items-center justify-between gap-[2cqw]">
+                                <div className="flex items-center gap-[1.6cqw] min-w-0">
                                     <QuestInkMotif motif={notice.motif} />
+                                    <span className="font-cinzel text-[4.8cqw] md:text-[3.4cqw] font-extrabold tracking-[0.12em] text-[#7A2A14]">
+                                        {paper.step}
+                                    </span>
                                 </div>
-                                <p className="font-cinzel text-[7.8cqw] md:text-[4.8cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-tight line-clamp-2">
+                                <span className="shrink-0 border border-[#7A2A14]/65 px-[1.8cqw] py-[0.4cqw] font-cinzel text-[3.8cqw] md:text-[2.6cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] -rotate-2">
+                                    {stamp}
+                                </span>
+                            </div>
+
+                            <div className="space-y-[1.2cqw]">
+                                <p className="font-cinzel text-[6.6cqw] md:text-[4.5cqw] font-bold uppercase tracking-[0.04em] text-[#241814] leading-[1.12] line-clamp-2">
                                     {title}
                                 </p>
+                                <p className="font-sans text-[4.4cqw] md:text-[3cqw] font-medium leading-[1.32] text-[#3B2518]/90 line-clamp-3">
+                                    {summary}
+                                </p>
+                            </div>
+
+                            <div className="flex items-center justify-between border-t border-[#5B341A]/25 pt-[1cqw]">
+                                <span className="font-cinzel text-[3.8cqw] md:text-[2.6cqw] font-bold uppercase tracking-[0.1em] text-[#5B341A]">
+                                    {tag}
+                                </span>
                             </div>
                         </div>
                     ) : (
