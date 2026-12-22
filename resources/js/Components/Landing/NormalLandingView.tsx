@@ -100,7 +100,7 @@ export function NormalLandingView({
                             ))}
                         </div>
 
-                        {/* Switch Back to RPG Mode (with confirmation) */}
+                        {/* Switch Back to RPG Mode */}
                         <button
                             type="button"
                             onClick={onRequestModeSwitch}

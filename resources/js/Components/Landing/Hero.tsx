@@ -15,6 +15,7 @@ export interface HeroProps {
     isNight?: boolean;
     reducedMotion: boolean;
     entranceReady?: boolean;
+    skipEntrance?: boolean;
 }
 
 export const NIGHT_STARS = [
@@ -231,9 +232,9 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
 // Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
 const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
-export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true }: HeroProps) {
+export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true, skipEntrance = false }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
-    const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion);
+    const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion || skipEntrance);
     const sectionRef = useRef<HTMLElement | null>(null);
     const worldZoomRef = useRef<HTMLDivElement | null>(null);
     const titleZoomRef = useRef<HTMLDivElement | null>(null);
@@ -279,7 +280,7 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
         const titleEl = titleZoomRef.current;
         if (!worldEl) return;
 
-        if (reducedMotion) {
+        if (reducedMotion || skipEntrance) {
             gsap.set(worldEl, { scale: 1 });
             HERO_LAYERS.forEach((_, index) => {
                 const el = entranceLayerRefs.current[index];
@@ -342,7 +343,7 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
         }, sectionRef);
 
         return () => ctx.revert();
-    }, [entranceReady, reducedMotion]);
+    }, [entranceReady, reducedMotion, skipEntrance]);
 
     useEffect(() => {
         const section = sectionRef.current;
