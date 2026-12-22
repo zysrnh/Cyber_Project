@@ -2729,3 +2729,25 @@ body::-webkit-scrollbar-thumb:hover {
 .traveler-tab-enter {
   animation: travelerTabEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Ink-bleed View Transition for RPG <-> Normal mode switch */
+html.ink-mode-transition::view-transition-old(root),
+html.ink-mode-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.ink-mode-transition::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.ink-mode-transition::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ink-mode-transition::view-transition-old(root),
+  html.ink-mode-transition::view-transition-new(root) {
+    animation: none !important;
+  }
+}

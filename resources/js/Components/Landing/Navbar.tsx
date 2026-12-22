@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
@@ -9,7 +10,7 @@ export interface NavbarProps {
     lang?: LandingLang;
     timeMode?: LandingTime;
     onChangeLang?: (lang: LandingLang) => void;
-    onToggleMode: () => void;
+    onToggleMode: (event?: React.MouseEvent<HTMLButtonElement>) => void;
     onToggleTime?: () => void;
     activeSection: string;
     onNavigate: (sectionId: string) => void;
@@ -326,7 +327,10 @@ export function Navbar({
                     <button
                         type="button"
                         tabIndex={mobileMenuOpen ? 0 : -1}
-                        onClick={onToggleMode}
+                        onClick={(e) => {
+                            setMobileMenuOpen(false);
+                            onToggleMode(e);
+                        }}
                         aria-pressed={mode === 'rpg'}
                         className="tavern-frame-btn !min-h-[42px] !px-2.5 !text-[10px] justify-center"
                     >
