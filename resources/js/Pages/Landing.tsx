@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Head } from '@inertiajs/react';
 import gsap from 'gsap';
@@ -8,7 +8,6 @@ import Lenis from 'lenis';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { Navbar } from '@/Components/Landing/Navbar';
 import { NormalLandingView } from '@/Components/Landing/NormalLandingView';
-import { TeleportLoader } from '@/Components/Landing/TeleportLoader';
 import { CloudEntranceOverlay } from '@/Components/Landing/CloudEntranceOverlay';
 import { Hero } from '@/Components/Landing/Hero';
 import { Features } from '@/Components/Landing/Features';
@@ -78,10 +77,7 @@ export default function Landing() {
     useEffect(() => {
         window.localStorage.setItem('landing_time', timeMode);
     }, [timeMode]);
-    const [portalDone, setPortalDone] = useState<boolean>(() => {
-        if (typeof window === 'undefined') return true;
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    });
+    const [portalDone, setPortalDone] = useState<boolean>(true);
     const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,10 +96,6 @@ export default function Landing() {
         onChange();
         mediaQuery.addEventListener('change', onChange);
         return () => mediaQuery.removeEventListener('change', onChange);
-    }, []);
-
-    const handlePortalComplete = useCallback(() => {
-        setPortalDone(true);
     }, []);
 
     useEffect(() => {
@@ -316,12 +308,7 @@ export default function Landing() {
             ) : (
                 <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>
                     <NightFlashlight active={timeMode === 'night' && portalDone} reducedMotion={reducedMotion} />
-                    {showIntro && (
-                        <>
-                            <TeleportLoader mode={mode} lang={lang} onComplete={handlePortalComplete} />
-                            <CloudEntranceOverlay active={portalDone} />
-                        </>
-                    )}
+                    {showIntro && <CloudEntranceOverlay active={portalDone} />}
                     <Navbar
                         mode={mode}
                         lang={lang}
