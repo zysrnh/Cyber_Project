@@ -9,6 +9,7 @@ import {
     Loader2,
     ShieldAlert,
 } from 'lucide-react';
+import { NormalAuthView } from '@/Components/Auth/NormalAuthView';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { SceneLayout } from '@/Layouts/SceneLayout';
 import {
@@ -49,7 +50,10 @@ interface TokenPreview {
 
 export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAuthSceneProps) {
     const [activeTab, setActiveTab] = useState<'login' | 'register'>(initialTab);
-    const [mode, setMode] = useState<LandingMode>('rpg');
+    const [mode, setMode] = useState<LandingMode>(() => {
+        if (typeof window === 'undefined') return 'rpg';
+        return window.localStorage.getItem('landing_mode') === 'normal' ? 'normal' : 'rpg';
+    });
     const [lang, setLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
@@ -80,6 +84,10 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
         document.documentElement.lang = lang;
         window.localStorage.setItem('lang', lang);
     }, [lang]);
+
+    useEffect(() => {
+        window.localStorage.setItem('landing_mode', mode);
+    }, [mode]);
 
     const switchTab = (next: 'login' | 'register') => {
         if (next === activeTab) return;
@@ -183,6 +191,41 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
           : isRpg
             ? 'Daftar dengan Segel Undangan'
             : 'Daftar Akun CyberTavern';
+
+    if (mode === 'normal') {
+        return (
+            <>
+                <Head title={isLogin ? (isEn ? 'Sign In — Cyberlabs' : 'Masuk — Cyberlabs') : isEn ? 'Register — Cyberlabs' : 'Daftar — Cyberlabs'} />
+                <NormalAuthView
+                    activeTab={activeTab}
+                    onSwitchTab={switchTab}
+                    lang={lang}
+                    onChangeLang={setLang}
+                    onToggleMode={toggleMode}
+                    showPassword={showPassword}
+                    onToggleShowPassword={() => setShowPassword((prev) => !prev)}
+                    checkingToken={checkingToken}
+                    tokenPreview={tokenPreview}
+                    tokenCheckError={tokenCheckError}
+                    onVerifyToken={verifyTokenCode}
+                    loginData={loginForm.data}
+                    loginErrors={loginForm.errors as Record<string, string | undefined>}
+                    loginProcessing={loginForm.processing}
+                    onChangeLogin={(field, value) =>
+                        loginForm.setData({ ...loginForm.data, [field]: value })
+                    }
+                    onSubmitLogin={handleLoginSubmit}
+                    registerData={registerForm.data}
+                    registerErrors={registerForm.errors as Record<string, string | undefined>}
+                    registerProcessing={registerForm.processing}
+                    onChangeRegister={(field, value) =>
+                        registerForm.setData({ ...registerForm.data, [field]: value })
+                    }
+                    onSubmitRegister={handleRegisterSubmit}
+                />
+            </>
+        );
+    }
 
     return (
         <>

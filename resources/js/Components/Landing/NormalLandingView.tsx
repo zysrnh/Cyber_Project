@@ -5,8 +5,6 @@ import {
     ArrowLeft,
     ArrowRight,
     CheckCircle2,
-    ChevronLeft,
-    ChevronRight,
     LogOut,
     Menu,
     RotateCcw,
@@ -140,7 +138,6 @@ export function NormalLandingView({
         { slide: 4, label: isEn ? 'Start' : 'Mulai' },
     ];
 
-    const formattedSlideNum = `*0${activeSlide + 1}`;
     const progressPercent = ((activeSlide + 1) / totalSlides) * 100;
 
     return (
@@ -167,13 +164,13 @@ export function NormalLandingView({
                         onClick={() => goToSlide(0)}
                         className="flex items-center gap-2.5 text-left cursor-pointer"
                     >
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] bg-[#1C1917] text-[11px] font-bold tracking-wider text-white">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] bg-[#1C1917] font-normal-ui text-[11px] font-bold tracking-[0.06em] text-white">
                             CL
                         </span>
-                        <span className="font-cinzel text-base font-bold tracking-[0.08em] text-[#1C1917]">
+                        <span className="font-normal-heading text-base font-extrabold uppercase tracking-[0.08em] text-[#1C1917]">
                             CYBERLABS
                         </span>
-                        <span className="hidden sm:inline-block rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#57534E]">
+                        <span className="hidden sm:inline-block rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 font-normal-ui text-[10px] font-semibold uppercase tracking-[0.1em] text-[#57534E]">
                             {isEn ? 'Normal Mode' : 'Mode Normal'}
                         </span>
                     </button>
@@ -189,7 +186,7 @@ export function NormalLandingView({
                                     key={tab.slide}
                                     type="button"
                                     onClick={() => goToSlide(tab.slide)}
-                                    className={`relative py-1 text-xs font-semibold uppercase tracking-[0.12em] cursor-pointer transition-colors ${
+                                    className={`relative py-1 font-sans text-xs font-semibold uppercase tracking-[0.1em] cursor-pointer transition-colors ${
                                         isActive
                                             ? 'text-[#1C1917]'
                                             : 'text-[#78716C] hover:text-[#1C1917]'
@@ -215,7 +212,7 @@ export function NormalLandingView({
                                     key={code}
                                     type="button"
                                     onClick={() => onChangeLang(code)}
-                                    className={`px-2.5 py-1 text-[11px] font-bold uppercase rounded-[2px] cursor-pointer transition-colors ${
+                                    className={`px-2.5 py-1 font-normal-ui text-[10.5px] font-semibold uppercase tracking-[0.06em] rounded-[2px] cursor-pointer transition-colors ${
                                         lang === code
                                             ? 'bg-[#1C1917] text-white'
                                             : 'text-[#57534E] hover:text-[#1C1917]'
@@ -229,7 +226,7 @@ export function NormalLandingView({
                         <button
                             type="button"
                             onClick={onRequestModeSwitch}
-                            className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#7A351E] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#7A351E] hover:bg-[#7A351E] hover:text-white cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#7A351E] bg-[#FFFFFF] px-3 py-1.5 font-normal-ui text-[11.5px] font-semibold text-[#7A351E] hover:bg-[#7A351E] hover:text-white cursor-pointer transition-colors"
                         >
                             <Sparkles className="h-3.5 w-3.5" />
                             <span>{pickText(landingContent.nav.modeToggle, mode, lang)}</span>
@@ -239,7 +236,7 @@ export function NormalLandingView({
                             <div className="flex items-center gap-2">
                                 <Link
                                     href="/dashboard"
-                                    className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#1C1917] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#3A3430] transition-colors"
+                                    className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#1C1917] px-3.5 py-1.5 font-normal-ui text-[11.5px] font-semibold text-white hover:bg-[#3A3430] transition-colors"
                                 >
                                     <span>Dashboard</span>
                                 </Link>
@@ -254,8 +251,8 @@ export function NormalLandingView({
                             </div>
                         ) : (
                             <Link
-                                href="/enter"
-                                className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#7A351E] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#5E2715] transition-colors"
+                                href="/login"
+                                className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#7A351E] px-4 py-1.5 font-normal-ui text-[11.5px] font-semibold text-white hover:bg-[#5E2715] transition-colors"
                             >
                                 <span>{pickText(landingContent.nav.login, mode, lang)}</span>
                                 <ArrowRight className="h-3.5 w-3.5" />
@@ -281,7 +278,7 @@ export function NormalLandingView({
                                     key={tab.slide}
                                     type="button"
                                     onClick={() => goToSlide(tab.slide)}
-                                    className={`px-3 py-1.5 text-xs font-semibold uppercase rounded-[2px] border ${
+                                    className={`px-3 py-1.5 font-sans text-xs font-semibold uppercase rounded-[2px] border ${
                                         activeSlide === tab.slide
                                             ? 'border-[#1C1917] bg-[#1C1917] text-white'
                                             : 'border-[#DED8CC] bg-[#F6F4EF] text-[#1C1917]'
@@ -298,7 +295,7 @@ export function NormalLandingView({
                                         key={code}
                                         type="button"
                                         onClick={() => onChangeLang(code)}
-                                        className={`px-2.5 py-1 text-xs font-bold uppercase rounded-[2px] ${
+                                        className={`px-2.5 py-1 font-normal-ui text-[11px] font-semibold uppercase rounded-[2px] ${
                                             lang === code
                                                 ? 'bg-[#1C1917] text-white'
                                                 : 'text-[#57534E]'
@@ -314,14 +311,14 @@ export function NormalLandingView({
                                     setMobileOpen(false);
                                     onRequestModeSwitch(e);
                                 }}
-                                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#7A351E] px-3 py-1.5 text-xs font-semibold text-[#7A351E]"
+                                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#7A351E] px-3 py-1.5 font-normal-ui text-xs font-semibold text-[#7A351E]"
                             >
                                 <Sparkles className="h-3.5 w-3.5" />
                                 <span>{pickText(landingContent.nav.modeToggle, mode, lang)}</span>
                             </button>
                             <Link
-                                href={auth?.user ? '/dashboard' : '/enter'}
-                                className="ml-auto inline-flex items-center gap-1.5 rounded-[2px] bg-[#7A351E] px-3.5 py-1.5 text-xs font-semibold text-white"
+                                href={auth?.user ? '/dashboard' : '/login'}
+                                className="ml-auto inline-flex items-center gap-1.5 rounded-[2px] bg-[#7A351E] px-3.5 py-1.5 font-normal-ui text-xs font-semibold text-white"
                             >
                                 <span>
                                     {auth?.user
@@ -350,7 +347,7 @@ export function NormalLandingView({
                         className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center justify-center"
                     >
                         <div className="mx-auto w-full max-w-3xl text-center space-y-5 pb-12 lg:pb-0">
-                            <h1 className="font-cinzel text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.08em] text-[#1C1917] leading-[0.98]">
+                            <h1 className="font-normal-heading text-5xl sm:text-7xl lg:text-8xl font-extrabold uppercase tracking-[0.06em] text-[#1C1917] leading-[1]">
                                 CYBERLABS
                             </h1>
 
@@ -369,10 +366,10 @@ export function NormalLandingView({
                         <div className="mx-auto w-full max-w-6xl space-y-8 pb-14 lg:pb-0">
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
                                 <div className="lg:col-span-7 space-y-2">
-                                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                                    <p className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A351E]">
                                         {pickText(landingContent.features.eyebrow, mode, lang)}
                                     </p>
-                                    <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.04em] text-[#1C1917] leading-tight">
+                                    <h2 className="font-normal-heading text-3xl sm:text-5xl font-bold uppercase tracking-[0.02em] text-[#1C1917] leading-tight">
                                         {isEn
                                             ? 'ONE STRUCTURED INTERNSHIP FLOW'
                                             : 'ALUR PKL TERPUSAT & TERUKUR'}
@@ -420,11 +417,11 @@ export function NormalLandingView({
                                         key={step.num}
                                         className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-5 flex flex-col justify-between gap-6"
                                     >
-                                        <span className="font-cinzel text-3xl font-bold text-[#7A351E]">
+                                        <span className="font-normal-heading text-3xl font-extrabold text-[#7A351E]">
                                             {step.num}
                                         </span>
                                         <div className="space-y-1.5">
-                                            <h3 className="text-base font-bold text-[#1C1917]">
+                                            <h3 className="font-normal-heading text-base font-bold text-[#1C1917] normal-case tracking-normal">
                                                 {step.title}
                                             </h3>
                                             <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
@@ -446,18 +443,18 @@ export function NormalLandingView({
                         <div className="mx-auto w-full max-w-6xl space-y-6 pb-14 lg:pb-0">
                             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                                 <div className="space-y-1.5">
-                                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                                    <p className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A351E]">
                                         {pickText(
                                             landingContent.features.questBoard.boardTitle,
                                             mode,
                                             lang,
                                         )}
                                     </p>
-                                    <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[0.04em] text-[#1C1917]">
+                                    <h2 className="font-normal-heading text-2xl sm:text-4xl font-bold uppercase tracking-[0.02em] text-[#1C1917]">
                                         {pickText(landingContent.features.heading, mode, lang)}
                                     </h2>
                                 </div>
-                                <span className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
+                                <span className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.1em] text-[#78716C]">
                                     {featureItems.length}{' '}
                                     {isEn ? 'Core Modules' : 'Modul Utama'}
                                 </span>
@@ -470,14 +467,14 @@ export function NormalLandingView({
                                         className="rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] p-5 space-y-2.5"
                                     >
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+                                            <span className="font-normal-ui text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#78716C]">
                                                 {pickText(item.tag, mode, lang)}
                                             </span>
-                                            <span className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7A351E]">
+                                            <span className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 font-normal-ui text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7A351E]">
                                                 {pickText(item.stamp, mode, lang)}
                                             </span>
                                         </div>
-                                        <h3 className="text-base font-bold text-[#1C1917]">
+                                        <h3 className="font-normal-heading text-base font-bold text-[#1C1917] normal-case tracking-normal">
                                             {pickText(item.title, mode, lang)}
                                         </h3>
                                         <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
@@ -497,10 +494,10 @@ export function NormalLandingView({
                     >
                         <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-14 lg:pb-0">
                             <div className="lg:col-span-5 space-y-4">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                                <p className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A351E]">
                                     {pickText(landingContent.classes.eyebrow, mode, lang)}
                                 </p>
-                                <h2 className="font-cinzel text-3xl sm:text-4xl font-bold tracking-[0.04em] text-[#1C1917] leading-tight">
+                                <h2 className="font-normal-heading text-3xl sm:text-4xl font-bold uppercase tracking-[0.02em] text-[#1C1917] leading-tight">
                                     {pickText(landingContent.classes.heading, mode, lang)}
                                 </h2>
                                 <p className="text-sm sm:text-base text-[#57534E] leading-relaxed">
@@ -535,7 +532,7 @@ export function NormalLandingView({
                                             className="flex items-start gap-2.5 border-l-2 border-[#7A351E] pl-3 py-1"
                                         >
                                             <div>
-                                                <p className="text-xs font-bold uppercase tracking-wider text-[#1C1917]">
+                                                <p className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C1917]">
                                                     {t.tier}
                                                 </p>
                                                 <p className="text-xs text-[#57534E]">{t.desc}</p>
@@ -564,7 +561,7 @@ export function NormalLandingView({
                                         key={group.div}
                                         className="rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-5 space-y-3"
                                     >
-                                        <h3 className="font-cinzel text-sm font-bold tracking-[0.1em] text-[#7A351E] border-b border-[#DED8CC] pb-2">
+                                        <h3 className="font-normal-heading text-sm font-bold tracking-[0.06em] text-[#7A351E] border-b border-[#DED8CC] pb-2">
                                             {group.div}
                                         </h3>
                                         <ul className="space-y-2 text-xs text-[#1C1917]">
@@ -588,10 +585,10 @@ export function NormalLandingView({
                         className="h-full overflow-y-auto grid grid-cols-1 lg:grid-cols-12"
                     >
                         <div className="lg:col-span-7 px-4 sm:px-8 lg:px-14 py-12 flex flex-col justify-center space-y-5 bg-[#FFFFFF]">
-                            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                            <p className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A351E]">
                                 {pickText(landingContent.cta.eyebrow, mode, lang)}
                             </p>
-                            <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.04em] text-[#1C1917] leading-tight">
+                            <h2 className="font-normal-heading text-3xl sm:text-5xl font-bold uppercase tracking-[0.02em] text-[#1C1917] leading-tight">
                                 {pickText(landingContent.cta.heading, mode, lang)}
                             </h2>
                             <p className="max-w-xl text-sm sm:text-base text-[#57534E] leading-relaxed">
@@ -599,8 +596,8 @@ export function NormalLandingView({
                             </p>
                             <div className="pt-2 flex flex-wrap items-center gap-3">
                                 <Link
-                                    href={auth?.user ? '/dashboard' : '/enter'}
-                                    className="inline-flex items-center gap-2 rounded-[2px] bg-[#7A351E] px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#5E2715] transition-colors"
+                                    href={auth?.user ? '/dashboard' : '/login'}
+                                    className="inline-flex items-center gap-2 rounded-[2px] bg-[#7A351E] px-6 py-3 font-normal-ui text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#5E2715] transition-colors"
                                 >
                                     <span>
                                         {auth?.user
@@ -619,7 +616,7 @@ export function NormalLandingView({
                                 <button
                                     type="button"
                                     onClick={() => goToSlide(0)}
-                                    className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#1C1917] hover:text-[#7A351E] cursor-pointer transition-colors"
+                                    className="inline-flex items-center gap-2 font-normal-ui text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1C1917] hover:text-[#7A351E] cursor-pointer transition-colors"
                                 >
                                     <ArrowLeft className="h-3.5 w-3.5" />
                                     <span>REWIND</span>
@@ -628,10 +625,10 @@ export function NormalLandingView({
                             </div>
 
                             <div className="space-y-3">
-                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#7A351E]">
+                                <p className="font-normal-ui text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A351E]">
                                     CYBERLABS PKL PORTAL
                                 </p>
-                                <h3 className="font-cinzel text-2xl font-bold text-[#1C1917]">
+                                <h3 className="font-normal-heading text-2xl font-bold text-[#1C1917] normal-case tracking-normal">
                                     {isEn
                                         ? 'Ready to Register With Your School Token?'
                                         : 'Siap Masuk dengan Token Sekolahmu?'}
@@ -651,39 +648,6 @@ export function NormalLandingView({
                     </section>
                 </div>
             </main>
-
-            {/* Bottom-Right Editorial Slide Controls (< > *01) + Thin Progress Bar */}
-            <div className="pointer-events-none fixed bottom-4 right-4 sm:bottom-6 sm:right-8 z-30 flex items-center gap-4">
-                <div className="pointer-events-auto flex items-center gap-1 rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] px-1.5 py-1">
-                    <button
-                        type="button"
-                        disabled={activeSlide === 0}
-                        onClick={() => stepSlide(-1)}
-                        aria-label={isEn ? 'Previous slide' : 'Slide sebelumnya'}
-                        className="p-1.5 text-[#1C1917] hover:text-[#7A351E] disabled:opacity-30 cursor-pointer disabled:cursor-default transition-colors"
-                    >
-                        <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        disabled={activeSlide === totalSlides - 1}
-                        onClick={() => stepSlide(1)}
-                        aria-label={isEn ? 'Next slide' : 'Slide berikutnya'}
-                        className="p-1.5 text-[#1C1917] hover:text-[#7A351E] disabled:opacity-30 cursor-pointer disabled:cursor-default transition-colors"
-                    >
-                        <ChevronRight className="h-4 w-4" />
-                    </button>
-                </div>
-
-                <div className="flex items-baseline gap-1.5 rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] px-3 py-1">
-                    <span className="font-cinzel text-2xl sm:text-3xl font-bold leading-none text-[#1C1917]">
-                        {formattedSlideNum}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#78716C]">
-                        / 0{totalSlides}
-                    </span>
-                </div>
-            </div>
 
             <div className="relative z-30 h-[3px] w-full bg-[#DED8CC] shrink-0">
                 <div

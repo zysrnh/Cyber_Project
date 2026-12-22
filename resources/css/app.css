@@ -2751,3 +2751,12 @@ html.ink-mode-transition::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+/* Mode Normal scoped typography utilities (does not affect Mode RPG) */
+.font-normal-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+.font-normal-ui {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+}
