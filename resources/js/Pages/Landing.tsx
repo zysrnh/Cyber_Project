@@ -11,15 +11,15 @@ import { NormalLandingView } from '@/Components/Landing/NormalLandingView';
 import { CloudEntranceOverlay } from '@/Components/Landing/CloudEntranceOverlay';
 import { Hero } from '@/Components/Landing/Hero';
 import { Features } from '@/Components/Landing/Features';
-import { CardCarousel } from '@/Components/Landing/CardCarousel';
+import { CardCarousel, useCardSelection } from '@/Components/Landing/CardCarousel';
 import { FinalCta } from '@/Components/Landing/FinalCta';
 import { Footer } from '@/Components/Landing/Footer';
 import { NightFlashlight } from '@/Components/Landing/NightFlashlight';
-import type { LandingLang, LandingMode, LandingTime } from '@/Pages/Landing/landingContent';
+import { landingContent, type LandingLang, type LandingMode, type LandingTime } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SECTION_IDS = ['hero', 'features', 'classes', 'cta'];
+const SECTION_IDS: string[] = landingContent.nav.links.map(item => item.id);
 
 // Keep the same curve commands in each frame so the browser interpolates the ink edge.
 function inkFrames(x: number, y: number): Keyframe[] {
@@ -82,7 +82,9 @@ export default function Landing() {
         if (typeof window === 'undefined') return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
-    const activeSection = useActiveSection(SECTION_IDS);
+    const [activeSlide, setActiveSlide] = useState(0);
+    const selection = useCardSelection();
+    const activeSection = useActiveSection(SECTION_IDS, mode === 'rpg');
     const lenisRef = useRef<Lenis | null>(null);
     const portalDoneRef = useRef<boolean>(portalDone);
 
@@ -253,13 +255,17 @@ export default function Landing() {
         const root = document.documentElement;
         if (root.classList.contains('ink-mode-transition')) return;
 
+        const sectionId = mode === 'rpg' ? activeSection : SECTION_IDS[activeSlide];
         const applySwitch = () => {
             flushSync(() => {
+                setActiveSlide(SECTION_IDS.indexOf(sectionId));
                 setShowIntro(false);
                 setPortalDone(true);
                 setMode(mode === 'rpg' ? 'normal' : 'rpg');
             });
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (mode === 'normal') {
+                document.getElementById(sectionId)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+            }
         };
 
         if (reducedMotion || !document.startViewTransition) {
@@ -304,7 +310,9 @@ export default function Landing() {
                     lang={lang}
                     onChangeLang={setLang}
                     onRequestModeSwitch={requestModeToggle}
-                    onNavigate={handleNavigate}
+                    activeSlide={activeSlide}
+                    setActiveSlide={setActiveSlide}
+                    carousel={<CardCarousel mode={mode} lang={lang} selection={selection} active={SECTION_IDS[activeSlide] === 'classes'} />}
                 />
             ) : (
                 <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>
@@ -324,7 +332,7 @@ export default function Landing() {
                     <main>
                         <Hero mode={mode} lang={lang} isNight={timeMode === 'night'} reducedMotion={reducedMotion} entranceReady={portalDone} skipEntrance={!showIntro} />
                         <Features mode={mode} lang={lang} />
-                        <CardCarousel mode={mode} lang={lang} />
+                        <CardCarousel mode={mode} lang={lang} selection={selection} active={activeSection === 'classes'} />
                         <div className="md:min-h-screen flex flex-col">
                             <FinalCta mode={mode} lang={lang} />
                             <Footer mode={mode} lang={lang} onNavigate={handleNavigate} />

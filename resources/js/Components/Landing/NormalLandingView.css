@@ -1,0 +1,314 @@
+@import "@fontsource/inter/latin-800.css";
+@import "@fontsource/inter/latin-900.css";
+
+.folio {
+    --wash: linear-gradient(108deg, #fce1fd, #ffede0);
+    --ease: cubic-bezier(.68,0,.19,1);
+    --edge: 4vw;
+    --top: clamp(74px, 12dvh, 116px);
+    --bottom: clamp(76px, 13dvh, 124px);
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+    color: #151316;
+    background: #fff;
+    font: 400 clamp(13px, 1vw, 17px)/1.55 Inter, sans-serif;
+}
+.folio :is(button,a):not(:where(.folio-classes *)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5em;
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 40px;
+    transition: opacity .2s, transform .25s;
+}
+.folio button:disabled { opacity: .25; cursor: default; }
+.folio :is(button:enabled,a):not(:where(.folio-classes *)):hover { opacity: .62; }
+.folio > header, .folio-menu, .folio nav, .folio-language, .folio-controls {
+    display: flex;
+    align-items: center;
+}
+.folio > header {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 72px;
+    padding-inline: clamp(28px, 4vw, 48px);
+    justify-content: space-between;
+    z-index: 3;
+    font-size: 13px;
+}
+.folio .folio-brand { font: 900 32px/1 Inter, sans-serif; letter-spacing: -.09em; gap: 4px; }
+.folio-brand sup { font: 14px Inter; }
+.folio-menu { gap: clamp(12px, 1.7vw, 28px); }
+.folio nav { gap: clamp(16px, 2.2vw, 36px); }
+.folio-menu > button, .folio-login, .folio-language {
+    border: 1px solid #19151b33;
+    border-radius: 24px;
+    padding-inline: 16px;
+    height: 40px;
+}
+.folio-login { background: #19151b; color: white; }
+.folio-language { padding-inline: 4px; }
+.folio .folio-language button { min-height: 30px; width: 32px; border-radius: 18px; }
+.folio-language [aria-pressed=true] { background: #19151b; color: white; }
+.folio .folio-toggle { width: 40px; padding: 0; }
+.folio nav button { position: relative; }
+.folio nav button::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 5px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform .4s;
+}
+.folio nav [aria-current]::after, .folio nav button:hover::after { transform: scaleX(1); }
+.folio-language button { text-transform: uppercase; padding: 0 .4em; font-size: .9em; }
+.folio-language [aria-pressed=false] { opacity: .48; }
+.folio .folio-toggle { display: none; }
+.folio main, .folio-track { height: 100%; }
+.folio-track {
+    display: flex;
+    transition: transform 1s var(--ease);
+}
+.folio-track > section {
+    flex: 0 0 100%;
+    position: relative;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c7bec7 transparent;
+    --offset: 0vw;
+}
+.folio [data-position=before] { --offset: -14vw; }
+.folio [data-position=after] { --offset: 14vw; }
+.folio-art, .folio-title, .folio-intro, .folio-list, .folio-end footer {
+    transform: translateX(var(--offset));
+    transition: transform 1.18s var(--ease);
+}
+.folio-art {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 48%;
+    background: linear-gradient(148deg,#f4f3f1 6%,#e8e5e6 46%,#fae1f5 73%,#ffebde);
+    display: grid;
+    place-items: center;
+    transform: translateX(calc(var(--offset) * -.55));
+}
+.folio-art svg { width: 90%; height: 82dvh; justify-self: start; }
+.folio-orbits { transform-origin: 310px 345px; animation: folio-orbit 12s ease-in-out infinite alternate; }
+@keyframes folio-orbit { to { transform: rotate(15deg); } }
+.folio-title {
+    position: absolute;
+    left: 43%;
+    top: 50%;
+    width: 53%;
+    translate: 0 -40%;
+}
+.folio-title::before, .folio-title::after, .folio-intro::before {
+    content: '';
+    position: absolute;
+    background: var(--wash);
+    border-radius: 50%;
+    z-index: -1;
+}
+.folio-title::before { width: 16vw; height: 16vw; right: 4%; top: 26%; }
+.folio-title::after { width: 4vw; height: 4vw; right: 30%; top: 72%; }
+.folio-kicker {
+    text-transform: uppercase;
+    font-size: clamp(10px, .9vw, 16px);
+    font-weight: 600;
+    letter-spacing: .22em;
+    margin-bottom: 1em;
+}
+.folio-title .folio-kicker { letter-spacing: .42em; padding-left: .45vw; }
+.folio h1, .folio h2, .folio-end strong {
+    font: 900 8.1vw/.99 Inter, sans-serif;
+    color: inherit;
+    letter-spacing: -.045em;
+    text-transform: none;
+}
+.folio .folio-action {
+    font-weight: 700;
+    font-size: clamp(12px, 1vw, 18px);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-top: 1.7em;
+    gap: 1em;
+}
+.folio-title .folio-action { float: right; margin-right: 8%; }
+.folio-action svg { width: 5em; transform: scaleX(2.5); transition: translate .35s; stroke-width: 1; }
+.folio-action:hover svg { translate: .6em; }
+.folio-caption { position: absolute; bottom: 6%; left: var(--edge); font-size: .93em; }
+.folio-caption::before { content: ''; display: inline-block; width: 3vw; height: 1px; vertical-align: middle; background: currentColor; margin-right: 1em; }
+.folio-seal {
+    position: absolute;
+    right: var(--edge);
+    top: 15%;
+    width: clamp(72px, 7.2vw, 134px);
+    display: grid;
+    place-items: center;
+}
+.folio-seal svg:first-child { animation: folio-spin 26s linear infinite; fill: currentColor; font: 600 10px Inter; text-transform: uppercase; letter-spacing: .17em; }
+.folio-seal svg + svg { position: absolute; width: 48%; height: 48%; }
+@keyframes folio-spin { to { transform: rotate(360deg); } }
+
+.folio-page {
+    min-height: 100%;
+    display: grid;
+    align-content: center;
+    align-items: center;
+    padding: var(--top) 6vw var(--bottom);
+    gap: 3.5vw;
+}
+.folio-intro { position: relative; }
+.folio h2 { font-weight: 800; font-size: 4.65vw; letter-spacing: -.045em; word-spacing: .035em; }
+.folio h2 + p { margin-top: 2em; max-width: 39ch; }
+.folio-intro::before { width: 21vw; height: 21vw; left: -9vw; top: -3vw; }
+.folio-features { grid-template-columns: 40% 1fr; }
+.folio-features h2 { font-size: 4vw; }
+.folio-list {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 3.2dvh 2.5vw;
+    transition-duration: 1.32s;
+}
+.folio-list article { border-top: 1px solid; padding-top: 1em; }
+.folio-list small { font-size: .73em; text-transform: uppercase; font-weight: 600; letter-spacing: .08em; }
+.folio-list h3 { color: inherit; margin: .45em 0; font: 800 1.16em/1.2 Inter, sans-serif; letter-spacing: -.025em; text-transform: none; }
+.folio-list p { color: #534f55; font-size: .94em; }
+.folio .folio-classes {
+    color: #19151b;
+    background: radial-gradient(ellipse 72% 50% at center, #ffedda, #fce5f5 50%, #fff 100%);
+    --l-magenta-light: #62445b;
+    --l-amber: #6b4225;
+    --l-gold: #885a34;
+}
+.folio-classes > section {
+    min-height: 100%;
+    padding-block: .25rem;
+}
+.folio-classes header { margin-bottom: .5rem; }
+.folio .folio-classes h2 { font: 800 clamp(22px, 3.4vw, 46px)/1.08 Inter, sans-serif; letter-spacing: -.045em; }
+.folio-classes .landing-card-stage { height: 435px; }
+.folio-card-controls { text-align: center; font: 500 14px/1.45 Inter, sans-serif; }
+.folio-card-controls > div:first-child { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.folio-card-controls button {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid #19151b55;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: background-color .2s, transform .2s;
+}
+.folio-card-controls button:nth-child(2) {
+    background: #19151b;
+    color: white;
+    font-weight: 600;
+    width: min(56vw, 240px);
+    font-size: 13px;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+}
+.folio-card-controls button:enabled:hover { transform: translateY(-2px); background: #fff; }
+.folio-card-controls button:nth-child(2):enabled:hover { background: #403144; }
+.folio-card-controls [aria-live] { margin: 12px auto 0; max-width: 65ch; min-height: 65px; }
+.folio-card-controls strong { font-variant-numeric: tabular-nums; }
+.folio-card-controls span::before { content: ' · '; }
+.folio-card-controls p { margin-top: 3px; font-size: 13px; }
+@media (min-width: 921px) and (min-height: 651px) {
+    .folio-track > .folio-classes { height: calc(100% - var(--top) - var(--bottom)); margin-top: var(--top); }
+}
+@media (min-width: 640px) and (max-height: 900px) {
+    .folio-classes > section > div { zoom: .74; }
+}
+@media (max-width: 639px) {
+    .folio-classes .landing-card-stage { height: 355px; }
+}
+.folio-end { grid-template-columns: 55% 1fr; gap: 8vw; background: linear-gradient(to right,white 58%,#fce6fd 58%,#fff1e7); }
+.folio-end h2 { font-size: 6.25vw; }
+.folio-end footer { display: grid; justify-items: start; gap: 1.5em; transition-duration: 1.35s; }
+.folio-end strong { font-size: 4.1vw; }
+.folio-controls {
+    position: absolute;
+    right: var(--edge);
+    bottom: 0;
+    height: var(--bottom);
+    z-index: 2;
+    font-size: clamp(32px,3.9vw,76px);
+    line-height: 1;
+}
+.folio-controls button { width: clamp(44px,4vw,80px); }
+.folio-controls button svg { width: 20px; }
+.folio-controls > svg { width: .75em; height: .75em; margin-left: .55em; }
+.folio-controls span { display: flex; align-items: baseline; gap: .23em; overflow: hidden; }
+.folio-controls b { letter-spacing: -.08em; font-weight: 900; padding-right: .08em; animation: folio-rise .65s var(--ease); }
+.folio-controls small { font-size: 12px; }
+@keyframes folio-rise { from { transform: translateY(100%); opacity: 0; } }
+.folio-progress { position: absolute; inset: auto 0 0; height: 5px; background: linear-gradient(90deg,#f0a7fc,#ffceae); transform-origin: left; transition: transform 1s var(--ease); }
+
+@media (max-width: 920px), (max-height: 650px) {
+    .folio-track > section:not(.folio-cover) { height: calc(100% - var(--top) - var(--bottom)); margin-top: var(--top); }
+    .folio-page { padding-block: 2rem; }
+}
+@media (max-width: 767px) {
+    .folio > header { height: 64px; padding-inline: 16px; }
+    .folio .folio-toggle { display: inline-flex; }
+    .folio-menu { gap: 8px; }
+    .folio-menu nav {
+        position: absolute;
+        inset: 100% 0 auto;
+        padding: 12px 16px;
+        background: white;
+        justify-content: space-between;
+        box-shadow: 0 12px 20px #0001;
+    }
+    .folio-menu[data-open=false] nav { display: none; }
+}
+@media (max-width: 639px) {
+    .folio-menu[data-open=false] > :is(.folio-language,button:not(.folio-toggle)) { display: none; }
+    .folio-menu[data-open=true] { position: absolute; inset: 0; padding: 0 16px; justify-content: flex-end; background: white; }
+    .folio-menu[data-open=true] .folio-login { display: none; }
+    .folio-menu > button:not(.folio-toggle) { padding-inline: 10px; }
+    .folio-card-controls button:nth-child(2) { font-size: 11px; }
+}
+@media (max-width: 850px) {
+    .folio-features, .folio-end { grid-template-columns: 100%; gap: 2rem; }
+    .folio h2, .folio-features h2 { font-size: 9vw; max-width: 12em; }
+    .folio h2 + p { max-width: 62ch; }
+    .folio-intro::before { width: 42vw; height: 42vw; }
+    .folio-end { background: var(--wash); }
+    .folio-end footer { border-top: 1px solid; padding-top: 1em; gap: 1em; }
+    .folio-end strong { font-size: 8vw; }
+}
+@media (max-aspect-ratio: 1/1) {
+    .folio-art { width: 100%; height: 52%; }
+    .folio-art svg { height: 42dvh; align-self: end; justify-self: center; }
+    .folio-seal { top: 2dvh; width: min(15vw, 8dvh); right: 50%; translate: 50% 0; }
+    .folio-title { top: 59%; left: 5%; width: 90%; translate: 0 -10%; }
+    .folio-title .folio-kicker { letter-spacing: .21em; }
+    .folio h1 { font-size: 13.8vw; }
+    .folio-title::before { width: 33vw; height: 33vw; top: 13%; }
+    .folio-title::after { width: 8vw; height: 8vw; right: 36%; }
+    .folio-title .folio-action { margin-top: .8em; }
+    .folio-caption { bottom: 4%; width: min(40%, calc(100% - 202px)); font-size: 11px; }
+    .folio-caption::before { display: none; }
+    .folio-controls { height: 10dvh; min-height: 64px; }
+}
+@media (max-width: 620px) {
+    .folio-list { grid-template-columns: 100%; }
+    .folio-title .folio-kicker { letter-spacing: .14em; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .folio { --top: 54px; --bottom: 52px; }
+    .folio-seal { display: none; }
+    .folio-art svg { height: 70dvh; }
+    .folio-title .folio-kicker { letter-spacing: .12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .folio * { animation: none !important; transition: none !important; }
+}
