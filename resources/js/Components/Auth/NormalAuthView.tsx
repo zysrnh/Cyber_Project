@@ -9,7 +9,7 @@ import {
     Loader2,
     Menu,
     ShieldAlert,
-    Sparkles,
+    Swords,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -63,8 +63,15 @@ export interface NormalAuthViewProps {
     onSubmitRegister: (event: React.FormEvent<HTMLFormElement>) => void;
 }
 
+const WASH_BG = 'linear-gradient(108deg, #fce1fd, #ffede0)';
+const PANEL_WASH_BG =
+    'linear-gradient(148deg, #f4f3f1 6%, #e8e5e6 46%, #fae1f5 73%, #ffebde)';
+
 const INPUT_CLASS =
-    'w-full h-11 rounded-[2px] border border-[#DED8CC] bg-[#FFFFFF] px-3.5 font-sans text-sm text-[#1C1917] placeholder:text-[#A8A29E] transition-colors focus:outline-none focus:border-[#7A351E] focus:ring-1 focus:ring-[#7A351E]/25';
+    'w-full h-11 rounded-xl border border-[#19151b]/18 bg-white px-3.5 font-sans text-sm text-[#19151b] placeholder:text-[#19151b]/35 transition-colors focus:outline-none focus:border-[#19151b] focus:ring-2 focus:ring-[#19151b]/10';
+
+const LABEL_CLASS =
+    'block font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#19151b]/60';
 
 export function NormalAuthView({
     activeTab,
@@ -95,37 +102,47 @@ export function NormalAuthView({
     const mode = 'normal' as const;
 
     return (
-        <div className="min-h-screen w-full bg-[#F6F4EF] text-[#1C1917] font-sans antialiased flex flex-col">
-            {/* Editorial Top Navbar */}
-            <header className="sticky top-0 z-30 border-b border-[#DED8CC] bg-[#FFFFFF]">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
-                    <Link href="/" className="flex items-center gap-2.5 text-left">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] bg-[#1C1917] font-normal-ui text-[11px] font-bold tracking-[0.06em] text-white">
-                            CL
-                        </span>
-                        <span className="font-normal-heading text-base font-extrabold uppercase tracking-[0.08em] text-[#1C1917]">
-                            CYBERLABS
-                        </span>
-                        <span className="hidden sm:inline-block rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] px-2 py-0.5 font-normal-ui text-[10px] font-semibold uppercase tracking-[0.1em] text-[#57534E]">
-                            {isEn ? 'Normal Mode' : 'Mode Normal'}
-                        </span>
+        <div
+            className="min-h-screen w-full bg-white text-[#19151b] font-sans antialiased flex flex-col relative overflow-x-clip"
+            style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
+        >
+            {/* Subtle pastel atmospheric wash mirroring NormalLandingView */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed -top-32 -right-28 h-[420px] w-[420px] rounded-full opacity-55 blur-3xl z-0"
+                style={{ background: WASH_BG }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed bottom-0 -left-32 h-[360px] w-[360px] rounded-full opacity-40 blur-3xl z-0"
+                style={{ background: WASH_BG }}
+            />
+
+            {/* Minimal Folio Top Navbar */}
+            <header className="sticky top-0 z-30 h-[72px] border-b border-[#19151b]/12 bg-white/85 backdrop-blur-md">
+                <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+                    <Link
+                        href="/"
+                        className="font-sans text-[20px] sm:text-[22px] font-black tracking-[-0.06em] text-[#19151b] hover:opacity-70 transition-opacity shrink-0"
+                    >
+                        CyberTavern
                     </Link>
 
                     <div className="hidden md:flex items-center gap-2.5">
                         <div
                             role="group"
                             aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
-                            className="inline-flex rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-0.5"
+                            className="inline-flex h-10 items-center rounded-full border border-[#19151b]/20 bg-white p-1"
                         >
                             {(['id', 'en'] as const).map((code) => (
                                 <button
                                     key={code}
                                     type="button"
                                     onClick={() => onChangeLang(code)}
-                                    className={`px-2.5 py-1 font-normal-ui text-[10.5px] font-semibold uppercase tracking-[0.06em] rounded-[2px] cursor-pointer transition-colors ${
+                                    className={`h-8 w-9 rounded-full font-sans text-[11px] font-semibold uppercase cursor-pointer transition-colors ${
                                         lang === code
-                                            ? 'bg-[#1C1917] text-white'
-                                            : 'text-[#57534E] hover:text-[#1C1917]'
+                                            ? 'bg-[#19151b] text-white'
+                                            : 'text-[#19151b]/50 hover:text-[#19151b]'
                                     }`}
                                 >
                                     {code}
@@ -136,10 +153,11 @@ export function NormalAuthView({
                         <button
                             type="button"
                             onClick={onToggleMode}
-                            className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#7A351E] bg-[#FFFFFF] px-3 py-1.5 font-normal-ui text-[11.5px] font-semibold text-[#7A351E] hover:bg-[#7A351E] hover:text-white cursor-pointer transition-colors"
+                            title={pickText(landingContent.nav.modeToggle, mode, lang)}
+                            aria-label={pickText(landingContent.nav.modeToggle, mode, lang)}
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#19151b]/20 bg-white text-[#19151b] hover:opacity-65 cursor-pointer transition-opacity"
                         >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>{pickText(landingContent.nav.modeToggle, mode, lang)}</span>
+                            <Swords className="h-4 w-4" />
                         </button>
                     </div>
 
@@ -147,18 +165,18 @@ export function NormalAuthView({
                         type="button"
                         onClick={() => setMobileOpen((prev) => !prev)}
                         aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-                        className="md:hidden inline-flex items-center justify-center rounded-[2px] border border-[#DED8CC] p-2 text-[#1C1917]"
+                        className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#19151b]/20 text-[#19151b]"
                     >
                         {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
                     </button>
                 </div>
 
                 {mobileOpen && (
-                    <div className="md:hidden border-t border-[#DED8CC] bg-[#FFFFFF] px-4 py-3 space-y-3">
+                    <div className="md:hidden border-b border-[#19151b]/12 bg-white px-5 py-4 space-y-3 shadow-sm">
                         <div className="flex flex-wrap gap-2">
                             <Link
                                 href="/"
-                                className="px-3 py-1.5 font-sans text-xs font-semibold uppercase rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] text-[#1C1917]"
+                                className="px-3.5 py-2 font-sans text-xs font-semibold rounded-full border border-[#19151b]/15 bg-white text-[#19151b]"
                             >
                                 {isEn ? 'Home' : 'Beranda'}
                             </Link>
@@ -168,10 +186,10 @@ export function NormalAuthView({
                                     onSwitchTab('login');
                                     setMobileOpen(false);
                                 }}
-                                className={`px-3 py-1.5 font-sans text-xs font-semibold uppercase rounded-[2px] border ${
+                                className={`px-3.5 py-2 font-sans text-xs font-semibold rounded-full border ${
                                     isLogin
-                                        ? 'border-[#1C1917] bg-[#1C1917] text-white'
-                                        : 'border-[#DED8CC] bg-[#F6F4EF] text-[#1C1917]'
+                                        ? 'border-[#19151b] bg-[#19151b] text-white'
+                                        : 'border-[#19151b]/15 bg-white text-[#19151b]'
                                 }`}
                             >
                                 {isEn ? 'Sign In' : 'Masuk'}
@@ -182,26 +200,26 @@ export function NormalAuthView({
                                     onSwitchTab('register');
                                     setMobileOpen(false);
                                 }}
-                                className={`px-3 py-1.5 font-sans text-xs font-semibold uppercase rounded-[2px] border ${
+                                className={`px-3.5 py-2 font-sans text-xs font-semibold rounded-full border ${
                                     !isLogin
-                                        ? 'border-[#1C1917] bg-[#1C1917] text-white'
-                                        : 'border-[#DED8CC] bg-[#F6F4EF] text-[#1C1917]'
+                                        ? 'border-[#19151b] bg-[#19151b] text-white'
+                                        : 'border-[#19151b]/15 bg-white text-[#19151b]'
                                 }`}
                             >
                                 {isEn ? 'Register' : 'Daftar'}
                             </button>
                         </div>
-                        <div className="pt-2 border-t border-[#EAE5DA] flex flex-wrap items-center gap-2">
-                            <div className="inline-flex rounded-[2px] border border-[#DED8CC] bg-[#F6F4EF] p-0.5">
+                        <div className="pt-2 border-t border-[#19151b]/10 flex flex-wrap items-center gap-2">
+                            <div className="inline-flex h-9 items-center rounded-full border border-[#19151b]/20 bg-white p-0.5">
                                 {(['id', 'en'] as const).map((code) => (
                                     <button
                                         key={code}
                                         type="button"
                                         onClick={() => onChangeLang(code)}
-                                        className={`px-2.5 py-1 font-normal-ui text-[11px] font-semibold uppercase rounded-[2px] ${
+                                        className={`h-7 w-8 rounded-full font-sans text-[11px] font-semibold uppercase ${
                                             lang === code
-                                                ? 'bg-[#1C1917] text-white'
-                                                : 'text-[#57534E]'
+                                                ? 'bg-[#19151b] text-white'
+                                                : 'text-[#19151b]/55'
                                         }`}
                                     >
                                         {code}
@@ -214,9 +232,9 @@ export function NormalAuthView({
                                     setMobileOpen(false);
                                     onToggleMode();
                                 }}
-                                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#7A351E] px-3 py-1.5 font-normal-ui text-xs font-semibold text-[#7A351E]"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#19151b]/20 px-4 font-sans text-xs font-semibold text-[#19151b]"
                             >
-                                <Sparkles className="h-3.5 w-3.5" />
+                                <Swords className="h-3.5 w-3.5" />
                                 <span>{pickText(landingContent.nav.modeToggle, mode, lang)}</span>
                             </button>
                         </div>
@@ -225,25 +243,31 @@ export function NormalAuthView({
             </header>
 
             {/* Main Auth Area */}
-            <main className="flex-1 flex flex-col justify-center mx-auto w-full max-w-5xl px-4 sm:px-8 py-8 sm:py-12">
+            <main className="relative z-10 flex-1 flex flex-col justify-center mx-auto w-full max-w-5xl px-5 sm:px-8 py-8 sm:py-12">
                 <div className="mb-5">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-1.5 font-normal-ui text-xs font-semibold uppercase tracking-[0.08em] text-[#57534E] hover:text-[#7A351E] transition-colors"
+                        className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#19151b]/60 hover:text-[#19151b] transition-colors"
                     >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         <span>{isEn ? 'Back to Home' : 'Kembali ke Beranda'}</span>
                     </Link>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 rounded-[4px] border border-[#DED8CC] bg-[#FFFFFF] overflow-hidden">
+                <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#19151b]/12 bg-white overflow-hidden shadow-[0_12px_40px_rgba(25,21,27,0.04)]">
                     {/* Left Info Panel */}
-                    <aside className="lg:col-span-5 bg-[#EAE5DA] border-b lg:border-b-0 lg:border-r border-[#DED8CC] p-6 sm:p-10 flex flex-col justify-center gap-6">
+                    <aside
+                        className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#19151b]/10 p-6 sm:p-10 flex flex-col justify-center gap-6"
+                        style={{ background: PANEL_WASH_BG }}
+                    >
                         <div className="space-y-3">
-                            <p className="font-normal-ui text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7A351E]">
-                                {isEn ? 'Cyberlabs PKL Portal' : 'Portal PKL Cyberlabs'}
+                            <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-[#19151b]/60">
+                                {isEn ? 'CyberTavern PKL Portal' : 'Portal PKL CyberTavern'}
                             </p>
-                            <h1 className="font-normal-heading text-2xl sm:text-3xl font-extrabold text-[#1C1917] leading-tight normal-case tracking-normal">
+                            <h1
+                                className="font-sans text-3xl sm:text-4xl font-black tracking-[-0.04em] text-[#19151b] leading-[1.08] normal-case"
+                                style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
+                            >
                                 {isLogin
                                     ? isEn
                                         ? 'Welcome Back'
@@ -252,7 +276,7 @@ export function NormalAuthView({
                                       ? 'Create Your Account'
                                       : 'Daftar Akun Baru'}
                             </h1>
-                            <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                            <p className="text-xs sm:text-sm text-[#19151b]/65 leading-relaxed">
                                 {isLogin
                                     ? isEn
                                         ? 'Sign in to submit daily reports, track project milestones, and review mentor feedback.'
@@ -263,7 +287,7 @@ export function NormalAuthView({
                             </p>
                         </div>
 
-                        <ul className="space-y-2.5 text-xs text-[#3A3430]">
+                        <ul className="space-y-2.5 text-xs text-[#19151b]/80">
                             {[
                                 isEn
                                     ? 'Centralized daily attendance & progress log'
@@ -276,7 +300,7 @@ export function NormalAuthView({
                                     : 'Bisa beralih ke Mode RPG kapan saja di navbar',
                             ].map((item) => (
                                 <li key={item} className="flex items-start gap-2">
-                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7A351E] mt-0.5" />
+                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#19151b] mt-0.5" />
                                     <span>{item}</span>
                                 </li>
                             ))}
@@ -284,20 +308,20 @@ export function NormalAuthView({
                     </aside>
 
                     {/* Right Form Panel */}
-                    <section className="lg:col-span-7 p-6 sm:p-10">
+                    <section className="lg:col-span-7 p-6 sm:p-10 bg-white">
                         <div
                             role="tablist"
-                            className="mb-6 flex items-center gap-6 border-b border-[#DED8CC]"
+                            className="mb-6 flex items-center gap-6 border-b border-[#19151b]/12"
                         >
                             <button
                                 type="button"
                                 role="tab"
                                 aria-selected={isLogin}
                                 onClick={() => onSwitchTab('login')}
-                                className={`pb-2.5 font-normal-ui text-xs font-semibold uppercase tracking-[0.1em] border-b-2 -mb-[1px] cursor-pointer transition-colors ${
+                                className={`pb-2.5 font-sans text-[13px] font-semibold border-b-[1.5px] -mb-[1px] cursor-pointer transition-colors ${
                                     isLogin
-                                        ? 'border-[#7A351E] text-[#7A351E]'
-                                        : 'border-transparent text-[#78716C] hover:text-[#1C1917]'
+                                        ? 'border-[#19151b] text-[#19151b]'
+                                        : 'border-transparent text-[#19151b]/50 hover:text-[#19151b]'
                                 }`}
                             >
                                 {isEn ? 'Sign In' : 'Masuk'}
@@ -307,10 +331,10 @@ export function NormalAuthView({
                                 role="tab"
                                 aria-selected={!isLogin}
                                 onClick={() => onSwitchTab('register')}
-                                className={`pb-2.5 font-normal-ui text-xs font-semibold uppercase tracking-[0.1em] border-b-2 -mb-[1px] cursor-pointer transition-colors ${
+                                className={`pb-2.5 font-sans text-[13px] font-semibold border-b-[1.5px] -mb-[1px] cursor-pointer transition-colors ${
                                     !isLogin
-                                        ? 'border-[#7A351E] text-[#7A351E]'
-                                        : 'border-transparent text-[#78716C] hover:text-[#1C1917]'
+                                        ? 'border-[#19151b] text-[#19151b]'
+                                        : 'border-transparent text-[#19151b]/50 hover:text-[#19151b]'
                                 }`}
                             >
                                 {isEn ? 'Register' : 'Daftar'}
@@ -320,10 +344,7 @@ export function NormalAuthView({
                         {isLogin ? (
                             <form onSubmit={onSubmitLogin} className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label
-                                        htmlFor="normal-login-email"
-                                        className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
-                                    >
+                                    <label htmlFor="normal-login-email" className={LABEL_CLASS}>
                                         {pickText(landingContent.login.emailLabel, mode, lang)}
                                     </label>
                                     <input
@@ -337,21 +358,18 @@ export function NormalAuthView({
                                         onChange={(e) => onChangeLogin('email', e.target.value)}
                                         placeholder={landingContent.login.emailPlaceholder}
                                         className={`${INPUT_CLASS} ${
-                                            loginErrors.email ? 'border-[#A61E1E]' : ''
+                                            loginErrors.email ? 'border-red-500' : ''
                                         }`}
                                     />
                                     {loginErrors.email && (
-                                        <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                        <p className="text-xs font-medium text-red-600" role="alert">
                                             {loginErrors.email}
                                         </p>
                                     )}
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label
-                                        htmlFor="normal-login-password"
-                                        className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
-                                    >
+                                    <label htmlFor="normal-login-password" className={LABEL_CLASS}>
                                         {pickText(landingContent.login.passwordLabel, mode, lang)}
                                     </label>
                                     <div className="relative">
@@ -367,7 +385,7 @@ export function NormalAuthView({
                                             }
                                             placeholder={landingContent.login.passwordPlaceholder}
                                             className={`${INPUT_CLASS} pr-10 ${
-                                                loginErrors.password ? 'border-[#A61E1E]' : ''
+                                                loginErrors.password ? 'border-red-500' : ''
                                             }`}
                                         />
                                         <button
@@ -382,7 +400,7 @@ export function NormalAuthView({
                                                       ? 'Show password'
                                                       : 'Lihat kata sandi'
                                             }
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#1C1917] cursor-pointer"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#19151b]/45 hover:text-[#19151b] cursor-pointer"
                                         >
                                             {showPassword ? (
                                                 <EyeOff className="h-4 w-4" />
@@ -392,20 +410,20 @@ export function NormalAuthView({
                                         </button>
                                     </div>
                                     {loginErrors.password && (
-                                        <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                        <p className="text-xs font-medium text-red-600" role="alert">
                                             {loginErrors.password}
                                         </p>
                                     )}
                                 </div>
 
-                                <label className="inline-flex items-center gap-2 text-xs text-[#57534E] cursor-pointer select-none">
+                                <label className="inline-flex items-center gap-2 text-xs text-[#19151b]/65 cursor-pointer select-none">
                                     <input
                                         type="checkbox"
                                         checked={loginData.remember}
                                         onChange={(e) =>
                                             onChangeLogin('remember', e.target.checked)
                                         }
-                                        className="h-4 w-4 rounded-[2px] border-[#DED8CC] accent-[#7A351E]"
+                                        className="h-4 w-4 rounded border-[#19151b]/25 accent-[#19151b]"
                                     />
                                     <span>{isEn ? 'Remember session' : 'Ingat sesi masuk'}</span>
                                 </label>
@@ -413,7 +431,7 @@ export function NormalAuthView({
                                 {loginErrors.general && (
                                     <div
                                         role="alert"
-                                        className="flex items-start gap-2 rounded-[2px] border border-[#A61E1E]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+                                        className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
                                     >
                                         <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
                                         <span>{loginErrors.general}</span>
@@ -423,7 +441,7 @@ export function NormalAuthView({
                                 <button
                                     type="submit"
                                     disabled={loginProcessing}
-                                    className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#7A351E] font-normal-ui text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#5E2715] disabled:opacity-60 cursor-pointer transition-colors"
+                                    className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-[#19151b] font-sans text-xs font-semibold uppercase tracking-[0.1em] text-white hover:opacity-85 disabled:opacity-55 cursor-pointer transition-opacity"
                                 >
                                     {loginProcessing && (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -431,12 +449,12 @@ export function NormalAuthView({
                                     <span>{isEn ? 'Sign In' : 'Masuk'}</span>
                                 </button>
 
-                                <p className="pt-2 text-center text-xs text-[#57534E]">
+                                <p className="pt-2 text-center text-xs text-[#19151b]/60">
                                     {isEn ? 'Have an invite token? ' : 'Punya token undangan? '}
                                     <button
                                         type="button"
                                         onClick={() => onSwitchTab('register')}
-                                        className="font-normal-ui font-semibold text-[#7A351E] hover:underline cursor-pointer"
+                                        className="font-semibold text-[#19151b] hover:underline cursor-pointer"
                                     >
                                         {isEn ? 'Register here' : 'Daftar di sini'}
                                     </button>
@@ -445,15 +463,12 @@ export function NormalAuthView({
                         ) : (
                             <form onSubmit={onSubmitRegister} className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label
-                                        htmlFor="normal-reg-token"
-                                        className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
-                                    >
+                                    <label htmlFor="normal-reg-token" className={LABEL_CLASS}>
                                         {isEn ? 'Invite Token Code' : 'Kode Token Undangan'}
                                     </label>
                                     <div className="flex gap-2">
                                         <div className="relative flex-1">
-                                            <KeyRound className="h-4 w-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                            <KeyRound className="h-4 w-4 text-[#19151b]/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                             <input
                                                 id="normal-reg-token"
                                                 name="invite_code"
@@ -474,7 +489,7 @@ export function NormalAuthView({
                                             type="button"
                                             disabled={checkingToken}
                                             onClick={() => onVerifyToken(registerData.invite_code)}
-                                            className="px-4 h-11 shrink-0 inline-flex items-center gap-1.5 rounded-[2px] border border-[#1C1917] bg-[#FFFFFF] font-normal-ui text-xs font-semibold text-[#1C1917] hover:bg-[#1C1917] hover:text-white disabled:opacity-60 cursor-pointer transition-colors"
+                                            className="px-5 h-11 shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#19151b] bg-white font-sans text-xs font-semibold text-[#19151b] hover:bg-[#19151b] hover:text-white disabled:opacity-55 cursor-pointer transition-colors"
                                         >
                                             {checkingToken && (
                                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -483,17 +498,17 @@ export function NormalAuthView({
                                         </button>
                                     </div>
                                     {registerErrors.invite_code && (
-                                        <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                        <p className="text-xs font-medium text-red-600" role="alert">
                                             {registerErrors.invite_code}
                                         </p>
                                     )}
                                     {tokenCheckError && (
-                                        <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                        <p className="text-xs font-medium text-red-600" role="alert">
                                             {tokenCheckError}
                                         </p>
                                     )}
                                     {tokenPreview && (
-                                        <div className="rounded-[2px] border border-[#2F6F4E]/30 bg-[#ECFDF5] px-3 py-2 text-xs text-[#166534] space-y-0.5">
+                                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800 space-y-0.5">
                                             <p className="font-semibold">
                                                 {tokenPreview.roleNormal}
                                                 {tokenPreview.guildName
@@ -511,10 +526,7 @@ export function NormalAuthView({
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label
-                                            htmlFor="normal-reg-name"
-                                            className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
-                                        >
+                                        <label htmlFor="normal-reg-name" className={LABEL_CLASS}>
                                             {isEn ? 'Full Name' : 'Nama Lengkap'}
                                         </label>
                                         <input
@@ -530,17 +542,14 @@ export function NormalAuthView({
                                             className={INPUT_CLASS}
                                         />
                                         {registerErrors.name && (
-                                            <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                            <p className="text-xs font-medium text-red-600" role="alert">
                                                 {registerErrors.name}
                                             </p>
                                         )}
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label
-                                            htmlFor="normal-reg-email"
-                                            className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
-                                        >
+                                        <label htmlFor="normal-reg-email" className={LABEL_CLASS}>
                                             Email
                                         </label>
                                         <input
@@ -556,7 +565,7 @@ export function NormalAuthView({
                                             className={INPUT_CLASS}
                                         />
                                         {registerErrors.email && (
-                                            <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                            <p className="text-xs font-medium text-red-600" role="alert">
                                                 {registerErrors.email}
                                             </p>
                                         )}
@@ -567,7 +576,7 @@ export function NormalAuthView({
                                     <div className="space-y-1.5">
                                         <label
                                             htmlFor="normal-reg-password"
-                                            className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
+                                            className={LABEL_CLASS}
                                         >
                                             {isEn ? 'Password' : 'Kata Sandi'}
                                         </label>
@@ -596,7 +605,7 @@ export function NormalAuthView({
                                                           ? 'Show password'
                                                           : 'Lihat kata sandi'
                                                 }
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#1C1917] cursor-pointer"
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#19151b]/45 hover:text-[#19151b] cursor-pointer"
                                             >
                                                 {showPassword ? (
                                                     <EyeOff className="h-4 w-4" />
@@ -606,7 +615,7 @@ export function NormalAuthView({
                                             </button>
                                         </div>
                                         {registerErrors.password && (
-                                            <p className="text-xs font-medium text-[#A61E1E]" role="alert">
+                                            <p className="text-xs font-medium text-red-600" role="alert">
                                                 {registerErrors.password}
                                             </p>
                                         )}
@@ -615,7 +624,7 @@ export function NormalAuthView({
                                     <div className="space-y-1.5">
                                         <label
                                             htmlFor="normal-reg-password-confirm"
-                                            className="block font-normal-ui text-[11px] font-semibold uppercase tracking-[0.08em] text-[#57534E]"
+                                            className={LABEL_CLASS}
                                         >
                                             {isEn ? 'Confirm Password' : 'Konfirmasi Sandi'}
                                         </label>
@@ -640,7 +649,7 @@ export function NormalAuthView({
                                 <button
                                     type="submit"
                                     disabled={registerProcessing}
-                                    className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#7A351E] font-normal-ui text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#5E2715] disabled:opacity-60 cursor-pointer transition-colors"
+                                    className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full bg-[#19151b] font-sans text-xs font-semibold uppercase tracking-[0.1em] text-white hover:opacity-85 disabled:opacity-55 cursor-pointer transition-opacity"
                                 >
                                     {registerProcessing && (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -648,12 +657,12 @@ export function NormalAuthView({
                                     <span>{isEn ? 'Create Account' : 'Daftar Akun'}</span>
                                 </button>
 
-                                <p className="pt-2 text-center text-xs text-[#57534E]">
+                                <p className="pt-2 text-center text-xs text-[#19151b]/60">
                                     {isEn ? 'Already have an account? ' : 'Sudah punya akun? '}
                                     <button
                                         type="button"
                                         onClick={() => onSwitchTab('login')}
-                                        className="font-normal-ui font-semibold text-[#7A351E] hover:underline cursor-pointer"
+                                        className="font-semibold text-[#19151b] hover:underline cursor-pointer"
                                     >
                                         {isEn ? 'Sign in here' : 'Masuk di sini'}
                                     </button>
@@ -664,9 +673,9 @@ export function NormalAuthView({
                 </div>
             </main>
 
-            <footer className="border-t border-[#DED8CC] bg-[#FFFFFF] px-4 sm:px-8 py-4">
-                <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#57534E]">
-                    <span>© 2026 Cyberlabs</span>
+            <footer className="relative z-10 border-t border-[#19151b]/10 bg-white/80 px-5 sm:px-8 lg:px-12 py-4">
+                <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#19151b]/55">
+                    <span className="font-semibold text-[#19151b]">CyberTavern</span>
                     <span>
                         {isEn
                             ? 'Integrated Internship Management System'

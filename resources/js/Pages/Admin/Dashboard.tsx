@@ -4,6 +4,7 @@ import {
     AccountRowItem,
     AccountScrollPanel,
 } from '@/Components/Admin/AccountScrollPanel';
+import { NormalAdminDashboard } from '@/Components/Admin/NormalAdminDashboard';
 import {
     GrimoireDatasetBook,
     ProjectThemeItem,
@@ -75,11 +76,15 @@ export default function AdminDashboard({
     const [overviewPage, setOverviewPage] = useState(0);
     const [mode, setMode] = useState<UiMode>(() => {
         if (typeof window === 'undefined') return 'rpg';
-        return window.localStorage.getItem('cybertavern_ui_mode') === 'normal' ? 'normal' : 'rpg';
+        const saved =
+            window.localStorage.getItem('landing_mode') ??
+            window.localStorage.getItem('cybertavern_ui_mode');
+        return saved === 'normal' ? 'normal' : 'rpg';
     });
 
     useEffect(() => {
         window.localStorage.setItem('cybertavern_ui_mode', mode);
+        window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
 
     const toggleMode = () => {
@@ -260,6 +265,28 @@ export default function AdminDashboard({
             </div>
         </div>
     );
+
+    if (mode === 'normal') {
+        return (
+            <>
+                <Head title="Dashboard Super Admin — Cyberlabs" />
+                <NormalAdminDashboard
+                    activeTab={activeTab}
+                    onSelectTab={setActiveTab}
+                    onToggleMode={toggleMode}
+                    stats={stats}
+                    roleBreakdown={roleBreakdown}
+                    recentUsers={recentUsers}
+                    classLines={classLines}
+                    projectThemes={projectThemes}
+                    inviteTokens={inviteTokens}
+                    guilds={guilds}
+                    pklPeriods={pklPeriods}
+                    accounts={accounts}
+                />
+            </>
+        );
+    }
 
     return (
         <>
