@@ -82,6 +82,9 @@ export default function Landing() {
         if (typeof window === 'undefined') return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
+    const [dark, setDark] = useState(() =>
+        typeof window !== 'undefined' && window.localStorage.getItem('normal_theme') === 'dark'
+    );
     const [activeSlide, setActiveSlide] = useState(0);
     const selection = useCardSelection();
     const activeSection = useActiveSection(SECTION_IDS, mode === 'rpg');
@@ -251,10 +254,51 @@ export default function Landing() {
         });
     };
 
-    const requestModeToggle = async (event?: React.MouseEvent<HTMLButtonElement>) => {
+    const runLandingTransition = async (
+        event: React.MouseEvent<HTMLButtonElement> | undefined,
+        applySwitch: () => void,
+        duration: number,
+        shape: 'ink' | 'circle' = 'ink',
+    ) => {
         const root = document.documentElement;
         if (root.classList.contains('ink-mode-transition')) return;
 
+        if (reducedMotion || !document.startViewTransition) {
+            applySwitch();
+            return;
+        }
+
+        const rect = event?.currentTarget.getBoundingClientRect();
+        const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 64;
+        const y = rect ? rect.top + rect.height / 2 : 36;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4;
+        const frames = shape === 'ink' ? inkFrames(x, y) : [
+            { clipPath: `circle(0px at ${x}px ${y}px)` },
+            { clipPath: `circle(${radius}px at ${x}px ${y}px)` },
+        ];
+
+        root.classList.add('ink-mode-transition');
+        const transition = document.startViewTransition(applySwitch);
+        let reveal: Animation | undefined;
+        try {
+            await transition.ready;
+            reveal = root.animate(frames, {
+                duration,
+                easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
+                fill: 'forwards',
+                pseudoElement: '::view-transition-new(root)',
+            });
+        } catch {
+            // A skipped transition still runs the DOM update.
+            transition.skipTransition();
+        } finally {
+            await transition.finished.catch(() => {});
+            reveal?.cancel();
+            root.classList.remove('ink-mode-transition');
+        }
+    };
+
+    const requestModeToggle = (event?: React.MouseEvent<HTMLButtonElement>) => {
         const sectionId = mode === 'rpg' ? activeSection : SECTION_IDS[activeSlide];
         const applySwitch = () => {
             flushSync(() => {
@@ -267,34 +311,14 @@ export default function Landing() {
                 document.getElementById(sectionId)?.scrollIntoView({ block: 'start', behavior: 'instant' });
             }
         };
+        void runLandingTransition(event, applySwitch, 1550);
+    };
 
-        if (reducedMotion || !document.startViewTransition) {
-            applySwitch();
-            return;
-        }
-
-        const rect = event?.currentTarget.getBoundingClientRect();
-        const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 64;
-        const y = rect ? rect.top + rect.height / 2 : 36;
-        const frames = inkFrames(x, y);
-
-        root.classList.add('ink-mode-transition');
-        const transition = document.startViewTransition(applySwitch);
-        try {
-            await transition.ready;
-            root.animate(frames, {
-                duration: 1550,
-                easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
-                fill: 'forwards',
-                pseudoElement: '::view-transition-new(root)',
-            });
-        } catch {
-            // A skipped transition still runs the DOM update.
-            transition.skipTransition();
-        } finally {
-            await transition.finished.catch(() => {});
-            root.classList.remove('ink-mode-transition');
-        }
+    const toggleNormalTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
+        void runLandingTransition(event, () => {
+            flushSync(() => setDark(!dark));
+            window.localStorage.setItem('normal_theme', dark ? 'light' : 'dark');
+        }, 850, 'circle');
     };
 
     const toggleTime = () => {
@@ -310,6 +334,8 @@ export default function Landing() {
                     lang={lang}
                     onChangeLang={setLang}
                     onRequestModeSwitch={requestModeToggle}
+                    dark={dark}
+                    onToggleTheme={toggleNormalTheme}
                     activeSlide={activeSlide}
                     setActiveSlide={setActiveSlide}
                     carousel={<CardCarousel mode={mode} lang={lang} selection={selection} active={SECTION_IDS[activeSlide] === 'classes'} />}

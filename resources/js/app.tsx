@@ -41,7 +41,7 @@ createInertiaApp({
         createRoot(el).render(
             <>
                 <App {...props} />
-                <TavernPageLoader />
+                <TavernPageLoader initialComponent={props.initialPage.component} />
             </>
         );
     },

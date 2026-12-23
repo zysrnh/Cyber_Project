@@ -2760,3 +2760,9 @@ html.ink-mode-transition::view-transition-new(root) {
 .font-normal-ui {
   font-family: 'Poppins', 'Inter', system-ui, sans-serif;
 }
+
+/* Keep landing scrolling available while hiding the outer browser scrollbar. */
+html.landing-scroll-root,
+html.landing-scroll-root body { scrollbar-width: none; }
+html.landing-scroll-root::-webkit-scrollbar,
+html.landing-scroll-root body::-webkit-scrollbar { display: none; width: 0; height: 0; }

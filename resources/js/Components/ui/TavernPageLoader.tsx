@@ -43,7 +43,12 @@ function waitForCriticalImages(maxWaitMs: number): Promise<void> {
  * Global Inertia route-transition & image preloading curtain so backgrounds
  * and RPG scene assets never flash missing when navigating between pages.
  */
-export function TavernPageLoader() {
+export function TavernPageLoader({ initialComponent }: { initialComponent: string }) {
+    const [component, setComponent] = useState(initialComponent);
+    const isNormalLanding = () =>
+        window.localStorage.getItem('landing_mode') === 'normal';
+    const landingPath = document.querySelector<HTMLMetaElement>('meta[name="app-base"]')?.content.replace(/\/+$/, '') || '';
+
     const [visible, setVisible] = useState(true);
     const navigatedRef = useRef(false);
     const revealTimerRef = useRef<number | null>(null);
@@ -82,6 +87,11 @@ export function TavernPageLoader() {
         const offStart = router.on('start', (event) => {
             const visit = event.detail.visit;
             if (visit.prefetch) return;
+            if (visit.url.pathname.replace(/\/+$/, '') === landingPath && isNormalLanding()) {
+                clearTimers();
+                setVisible(false);
+                return;
+            }
             navigatedRef.current = false;
             clearTimers();
 
@@ -95,7 +105,8 @@ export function TavernPageLoader() {
             }
         });
 
-        const offNavigate = router.on('navigate', () => {
+        const offNavigate = router.on('navigate', (event) => {
+            setComponent(event.detail.page.component);
             navigatedRef.current = true;
             clearTimers();
             setVisible(true);
@@ -120,6 +131,8 @@ export function TavernPageLoader() {
             offFinish();
         };
     }, []);
+
+    if (component === 'Landing' && isNormalLanding()) return null;
 
     return (
         <div

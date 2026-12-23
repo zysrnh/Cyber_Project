@@ -49,14 +49,9 @@ export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarou
                 return;
             }
 
-            if (mode === 'normal') {
-                setRevealedMap(prev => ({ ...prev, [cardId]: true }));
-                setFlippedMap(prev => ({ ...prev, [cardId]: true }));
-                return;
-            }
             setRevealingId(cardId);
         },
-        [cards, mode, revealedMap, revealingId, setFlippedMap, setRevealedMap]
+        [cards, revealedMap, revealingId, setFlippedMap]
     );
 
     const handleRevealComplete = useCallback((cardId: string) => {
@@ -134,7 +129,7 @@ export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarou
 
                 {/* 3D Carousel Stage with Atmospheric RPG Summon Altar */}
                 <div
-                    className={`relative flex items-center justify-center py-4 sm:py-6 transition-[transform,opacity] duration-700 delay-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    className={`class-stage-wrap relative flex items-center justify-center py-4 sm:py-6 transition-[transform,opacity] duration-700 delay-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         inView ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-[0.98]'
                     }`}
                 >
@@ -286,14 +281,15 @@ export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarou
                     <div className="folio-card-controls">
                         <div>
                             <button type="button" aria-label={pickText(landingContent.classes.prev, mode, lang)}
-                                onClick={() => goTo(activeIndex - 1)}><ArrowLeft size={18} /></button>
-                            <button type="button" disabled={isCenterLocked} onClick={() => triggerGachaReveal(centerCard.id)}>
+                                onClick={() => goTo(activeIndex - 1)}><ArrowLeft size={19} /><span>{pickText(landingContent.classes.prev, mode, lang)}</span></button>
+                            <button type="button" disabled={isCenterLocked || isCenterRevealing} aria-busy={isCenterRevealing} onClick={() => triggerGachaReveal(centerCard.id)}>
                                 {isCenterLocked ? pickText(centerCard.tier, mode, lang)
+                                    : isCenterRevealing ? pickText(landingContent.classes.revealingCta, mode, lang)
                                     : flippedMap[centerCard.id] ? (lang === 'en' ? 'Flip back' : 'Balik kartu')
                                     : pickText(landingContent.classes.revealCta, mode, lang)}
                             </button>
                             <button type="button" aria-label={pickText(landingContent.classes.next, mode, lang)}
-                                onClick={() => goTo(activeIndex + 1)}><ArrowRight size={18} /></button>
+                                onClick={() => goTo(activeIndex + 1)}><span>{pickText(landingContent.classes.next, mode, lang)}</span><ArrowRight size={19} /></button>
                         </div>
                         <div aria-live="polite">
                             <strong>{activeIndex + 1} / {cards.length}</strong>

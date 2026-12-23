@@ -2,15 +2,17 @@ import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
-    ArrowUpRight,
-    Asterisk,
     ArrowRight,
+    Asterisk,
     ChevronLeft,
     ChevronRight,
+    LogIn,
     LogOut,
     Menu,
+    Moon,
     RotateCcw,
-    Sparkles,
+    Sun,
+    Swords,
     X,
 } from 'lucide-react';
 import {
@@ -29,6 +31,8 @@ export interface NormalLandingViewProps {
     onRequestModeSwitch: (event?: React.MouseEvent<HTMLButtonElement>) => void;
     activeSlide: number;
     setActiveSlide: React.Dispatch<React.SetStateAction<number>>;
+    dark: boolean;
+    onToggleTheme: React.MouseEventHandler<HTMLButtonElement>;
     carousel: React.ReactNode;
 }
 
@@ -38,6 +42,8 @@ export function NormalLandingView({
     onRequestModeSwitch,
     activeSlide,
     setActiveSlide,
+    dark,
+    onToggleTheme,
     carousel,
 }: NormalLandingViewProps) {
     const { auth } = usePage<SharedPageProps>().props;
@@ -141,6 +147,15 @@ export function NormalLandingView({
 
     const copy = (value: DualText) => pickText(value, mode, lang);
     const { hero, features, cta, footer, nav } = landingContent;
+    const themeLabel = dark
+        ? (isEn ? 'Light mode' : 'Mode terang')
+        : (isEn ? 'Dark mode' : 'Mode gelap');
+    const switchModeButton = (
+        <button type="button" className="folio-icon" onClick={onRequestModeSwitch}
+            title={copy(nav.modeToggle)} aria-label={copy(nav.modeToggle)}>
+            <Swords size={19} />
+        </button>
+    );
     const modeLabel = isEn ? 'Normal Mode' : 'Mode Normal';
     const destination = auth?.user ? '/dashboard' : '/login';
     const slideProps = (index: number) => ({
@@ -152,12 +167,12 @@ export function NormalLandingView({
     });
 
     return (
-        <div className="folio" onKeyDown={(event) => {
+        <div className="folio" data-theme={dark ? 'dark' : 'light'} onKeyDown={(event) => {
             if (event.key === 'Escape') setMobileOpen(false);
         }}>
             <header>
                 <button className="folio-brand" onClick={() => goToSlide(0)} aria-label={hero.title}>
-                    CT<sup>✳</sup>
+                    {landingContent.brand}
                 </button>
                 <div className="folio-menu" data-open={mobileOpen}>
                     <nav aria-label={copy(nav.ariaLabel)}>
@@ -171,8 +186,19 @@ export function NormalLandingView({
                             <button key={code} aria-pressed={lang === code} onClick={() => onChangeLang(code)}>{code}</button>
                         ))}
                     </div>
-                    <button onClick={onRequestModeSwitch}><Sparkles size={15} /> {copy(nav.modeToggle)}</button>
-                    <Link className="folio-login" href={destination}>{auth?.user ? 'Dashboard' : copy(nav.login)} <ArrowUpRight size={16} /></Link>
+                    <button className="folio-icon folio-theme" type="button" title={themeLabel} aria-label={themeLabel}
+                        onClick={onToggleTheme}>
+                        {dark ? <Sun size={19} /> : <Moon size={19} />}
+                    </button>
+                    {switchModeButton}
+                    <Link
+                        className="folio-icon folio-login"
+                        href={destination}
+                        title={auth?.user ? 'Dashboard' : copy(nav.login)}
+                        aria-label={auth?.user ? 'Dashboard' : copy(nav.login)}
+                    >
+                        <LogIn size={19} />
+                    </Link>
                     {auth?.user && (
                         <button onClick={() => router.post('/logout')} aria-label={isEn ? 'Logout' : 'Keluar'}>
                             <LogOut size={16} />
@@ -217,14 +243,18 @@ export function NormalLandingView({
                                 <path fill="currentColor" d="M465 54Q469 138 542 141Q469 145 465 228Q461 145 388 141Q461 138 465 54M125 479Q128 526 169 529Q128 532 125 579Q122 532 81 529Q122 526 125 479"/>
                             </svg>
                         </div>
-                        <div className="folio-seal">
+                        <button type="button" className="folio-seal" onClick={onToggleTheme}
+                            aria-label={themeLabel} title={themeLabel}>
                             <svg viewBox="0 0 120 120" aria-hidden="true">
                                 <defs><path id="folio-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0"/></defs>
                                 <text><textPath href="#folio-ring" textLength="286">{hero.title} • {modeLabel} • </textPath></text>
                             </svg>
-                            <Asterisk aria-hidden="true" strokeWidth={3.5} />
+                            <span className="folio-seal-core" aria-hidden="true">
+                                {dark ? <Moon size={40} strokeWidth={1.7} fill="currentColor" />
+                                    : <Sun size={40} strokeWidth={1.7} />}
+                            </span>
                             <span className="sr-only">{modeLabel}</span>
-                        </div>
+                        </button>
                         <div className="folio-title">
                             <p className="folio-kicker">{copy(hero.subtitle)}</p>
                             <h1>{hero.title}</h1>
@@ -270,7 +300,7 @@ export function NormalLandingView({
                                 <strong>{hero.title}</strong>
                                 <p>{copy(hero.subtitle)} — {copy(hero.caption)}</p>
                                 <span>{footer.copyright}</span>
-                                <button onClick={onRequestModeSwitch}>{copy(nav.modeToggle)} <ArrowUpRight size={14} /></button>
+                                {switchModeButton}
                             </footer>
                         </div>
                     </section>
