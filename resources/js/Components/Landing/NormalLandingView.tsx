@@ -255,7 +255,7 @@ export function NormalLandingView({
                             </div>
                         ) : (
                             <Link
-                                href="/enter"
+                                href="/login"
                                 className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#7A351E] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#5E2715] transition-colors"
                             >
                                 <span>{pickText(landingContent.nav.login, mode, lang)}</span>
@@ -321,7 +321,7 @@ export function NormalLandingView({
                                 <span>{pickText(landingContent.nav.modeToggle, mode, lang)}</span>
                             </button>
                             <Link
-                                href={auth?.user ? '/dashboard' : '/enter'}
+                                href={auth?.user ? '/dashboard' : '/login'}
                                 className="ml-auto inline-flex items-center gap-1.5 rounded-[2px] bg-[#7A351E] px-3.5 py-1.5 text-xs font-semibold text-white"
                             >
                                 <span>
@@ -361,7 +361,7 @@ export function NormalLandingView({
 
                             <div className="pt-3 flex flex-col items-center gap-2.5">
                                 <Link
-                                    href={auth?.user ? '/dashboard' : '/enter'}
+                                    href={auth?.user ? '/dashboard' : '/login'}
                                     className="inline-flex items-center gap-2 rounded-[2px] bg-[#7A351E] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white hover:bg-[#5E2715] transition-colors"
                                 >
                                     <span>
@@ -520,7 +520,7 @@ export function NormalLandingView({
                             </p>
                             <div className="pt-2 flex flex-wrap items-center gap-3">
                                 <Link
-                                    href={auth?.user ? '/dashboard' : '/enter'}
+                                    href={auth?.user ? '/dashboard' : '/login'}
                                     className="inline-flex items-center gap-2 rounded-[2px] bg-[#7A351E] px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#5E2715] transition-colors"
                                 >
                                     <span>
