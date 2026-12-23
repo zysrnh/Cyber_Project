@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 
 const MAX_IMAGE_WAIT_MS = 1100;
 const INITIAL_WAIT_MS = 650;
+const MIN_NORMAL_LOADER_MS = 900;
 
 function waitForCriticalImages(maxWaitMs: number): Promise<void> {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -39,11 +40,23 @@ function waitForCriticalImages(maxWaitMs: number): Promise<void> {
     ]);
 }
 
-function NormalMonogramLoader({ dark }: { dark: boolean }) {
+function NormalMonogramLoader({
+    dark,
+    visible,
+    progressFilled,
+}: {
+    dark: boolean;
+    visible: boolean;
+    progressFilled: boolean;
+}) {
     const orbits = [-24, -20, -16, -12, -8, -4, 0, 4, 8, 12];
 
     return (
-        <div className="flex flex-col items-center gap-4">
+        <div
+            className={`flex flex-col items-center gap-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                visible ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-0'
+            }`}
+        >
             <svg
                 viewBox="0 0 240 240"
                 aria-hidden="true"
@@ -60,8 +73,11 @@ function NormalMonogramLoader({ dark }: { dark: boolean }) {
                     strokeOpacity="0.45"
                 />
 
-                {/* Layered diagonal wireframe orbital ribbons */}
-                <g className="origin-center animate-[spin_18s_linear_infinite]">
+                {/* Layered diagonal wireframe orbital ribbons centered at (120, 120) */}
+                <g
+                    className="animate-[spin_18s_linear_infinite]"
+                    style={{ transformOrigin: '120px 120px' }}
+                >
                     {orbits.map((deg, idx) => (
                         <ellipse
                             key={deg}
@@ -82,14 +98,12 @@ function NormalMonogramLoader({ dark }: { dark: boolean }) {
                 <path
                     d="M174 34 L179 52 L197 57 L179 62 L174 80 L169 62 L151 57 L169 52 Z"
                     fill="currentColor"
-                    className="animate-pulse"
                 />
 
                 {/* Bottom-left 4-point star sparkle */}
                 <path
                     d="M54 164 L57.5 176.5 L70 180 L57.5 183.5 L54 196 L50.5 183.5 L38 180 L50.5 176.5 Z"
                     fill="currentColor"
-                    className="animate-pulse"
                 />
 
                 {/* Interlocking bold geometric CT monogram */}
@@ -128,14 +142,15 @@ function NormalMonogramLoader({ dark }: { dark: boolean }) {
                     CYBERTAVERN
                 </p>
                 <div
-                    className={`h-[2px] w-24 overflow-hidden ${
+                    className={`h-[2px] w-28 overflow-hidden ${
                         dark ? 'bg-[#3A3430]' : 'bg-[#DED8CC]'
                     }`}
                 >
                     <div
-                        className={`h-full w-1/2 animate-[pulse_1.1s_ease-in-out_infinite] ${
+                        className={`h-full transition-[width] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             dark ? 'bg-[#F6F4EF]' : 'bg-[#1C1917]'
                         }`}
+                        style={{ width: progressFilled ? '100%' : '8%' }}
                     />
                 </div>
             </div>
@@ -157,6 +172,7 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         window.localStorage.getItem('landing_time') === 'night';
 
     const [visible, setVisible] = useState(true);
+    const [progressFilled, setProgressFilled] = useState(false);
     const navigatedRef = useRef(false);
     const revealTimerRef = useRef<number | null>(null);
     const slowPostTimerRef = useRef<number | null>(null);
@@ -175,11 +191,32 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
             }
         };
 
-        const revealAfterImages = (maxWait: number) => {
-            clearTimers();
+        const startProgressSweep = () => {
+            setProgressFilled(false);
             window.requestAnimationFrame(() => {
                 window.requestAnimationFrame(() => {
-                    waitForCriticalImages(maxWait).then(() => {
+                    if (!cancelled) setProgressFilled(true);
+                });
+            });
+        };
+
+        const revealAfterImages = (maxWait: number, targetComponent: string) => {
+            clearTimers();
+            const minHold =
+                targetComponent === 'Landing' && isNormalLanding()
+                    ? MIN_NORMAL_LOADER_MS
+                    : 0;
+
+            const minDelayPromise =
+                minHold > 0
+                    ? new Promise<void>((resolve) => {
+                          revealTimerRef.current = window.setTimeout(resolve, minHold);
+                      })
+                    : Promise.resolve();
+
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => {
+                    Promise.all([waitForCriticalImages(maxWait), minDelayPromise]).then(() => {
                         if (!cancelled) {
                             setVisible(false);
                         }
@@ -188,8 +225,9 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
             });
         };
 
-        // Initial page load reveal once critical images are ready
-        revealAfterImages(INITIAL_WAIT_MS);
+        // Initial page load reveal
+        startProgressSweep();
+        revealAfterImages(INITIAL_WAIT_MS, initialComponent);
 
         const offStart = router.on('start', (event) => {
             const visit = event.detail.visit;
@@ -199,20 +237,26 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
 
             if (visit.method === 'get') {
                 setVisible(true);
+                startProgressSweep();
             } else {
                 // Only show curtain on POST/PUT/DELETE if it takes longer than quick inline validation
                 slowPostTimerRef.current = window.setTimeout(() => {
-                    if (!cancelled) setVisible(true);
+                    if (!cancelled) {
+                        setVisible(true);
+                        startProgressSweep();
+                    }
                 }, 220);
             }
         });
 
         const offNavigate = router.on('navigate', (event) => {
-            setComponent(event.detail.page.component);
+            const nextComponent = event.detail.page.component;
+            setComponent(nextComponent);
             navigatedRef.current = true;
             clearTimers();
             setVisible(true);
-            revealAfterImages(MAX_IMAGE_WAIT_MS);
+            startProgressSweep();
+            revealAfterImages(MAX_IMAGE_WAIT_MS, nextComponent);
         });
 
         const offFinish = router.on('finish', () => {
@@ -232,7 +276,7 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
             offNavigate();
             offFinish();
         };
-    }, []);
+    }, [initialComponent]);
 
     const showNormalLoader = component === 'Landing' && isNormalLanding();
     const darkNormal = isNightMode();
@@ -241,7 +285,7 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         <div
             aria-hidden={!visible}
             aria-busy={visible}
-            className={`fixed inset-0 z-[999] flex flex-col items-center justify-center transition-opacity duration-300 ${
+            className={`fixed inset-0 z-[999] flex flex-col items-center justify-center transition-opacity duration-500 ease-out ${
                 showNormalLoader
                     ? darkNormal
                         ? 'bg-[#141210] text-[#F6F4EF]'
@@ -250,7 +294,11 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
             } ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         >
             {showNormalLoader ? (
-                <NormalMonogramLoader dark={darkNormal} />
+                <NormalMonogramLoader
+                    dark={darkNormal}
+                    visible={visible}
+                    progressFilled={progressFilled}
+                />
             ) : (
                 <div className="flex flex-col items-center gap-3">
                     <img
