@@ -351,7 +351,10 @@ export function NormalLandingView({
                         className="h-full overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 flex items-center justify-center"
                     >
                         <div className="mx-auto w-full max-w-3xl text-center space-y-4 pb-12 lg:pb-0">
-                            <h1 className="font-cinzel text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.06em] text-[#1C1917] leading-[1.02]">
+                            <h1
+                                className="font-cinzel font-bold uppercase text-[#1C1917] tracking-[0.08em] sm:tracking-[0.14em] leading-none"
+                                style={{ fontSize: 'clamp(26px, 6.6vw, 84px)' }}
+                            >
                                 {landingContent.hero.title}
                             </h1>
 

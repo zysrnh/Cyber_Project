@@ -35,7 +35,7 @@ function inkFrames(x: number, y: number): Keyframe[] {
             const a = (i / samples) * 2 * Math.PI;
             const ripple = Math.sin(9 * a + 5 * t) + 0.55 * Math.cos(23 * a - 8 * t)
                 + 0.38 * Math.sin(47 * a + 11 * t) + 0.26 * Math.cos(89 * a - 14 * t);
-            const r = (radius + 4) * t + amplitude * ripple;
+            const r = (radius + 48) * t + amplitude * ripple;
             const angle = a + 0.035 * Math.sin(17 * a + 6 * t) * Math.sin(Math.PI * t);
             return [x + r * Math.cos(angle), y + r * Math.sin(angle)];
         });
@@ -279,6 +279,7 @@ export default function Landing() {
             root.animate(frames, {
                 duration: 1550,
                 easing: 'cubic-bezier(0.32, 0.08, 0.24, 1)',
+                fill: 'forwards',
                 pseudoElement: '::view-transition-new(root)',
             });
         } catch {
