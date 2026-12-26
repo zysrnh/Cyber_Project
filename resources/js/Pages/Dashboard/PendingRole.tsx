@@ -78,7 +78,7 @@ export default function PendingRole() {
                         aria-label="CyberTavern"
                         className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                     >
-                        <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
+                        <BrandLogo variant="rpg" />
                     </a>
 
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

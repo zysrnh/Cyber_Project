@@ -127,7 +127,7 @@ export function NormalAuthView({
                         aria-label="CyberTavern"
                         className="inline-flex items-center hover:opacity-75 transition-opacity shrink-0"
                     >
-                        <BrandLogo variant="normal" theme="light" className="h-7 w-auto" />
+                        <BrandLogo variant="normal" theme="light" size="sm" />
                     </Link>
 
                     <div className="hidden md:flex items-center gap-2.5">

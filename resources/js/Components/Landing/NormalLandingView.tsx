@@ -175,7 +175,6 @@ export function NormalLandingView({
                     <BrandLogo
                         variant="normal"
                         theme={dark ? 'dark' : 'light'}
-                        className="h-7 sm:h-9 w-auto"
                     />
                 </button>
                 <div className="folio-menu" data-open={mobileOpen}>

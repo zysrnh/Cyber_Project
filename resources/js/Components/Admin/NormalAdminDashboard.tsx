@@ -329,7 +329,7 @@ export function NormalAdminDashboard({
                             aria-label="CyberTavern"
                             className="inline-flex items-center hover:opacity-75 transition-opacity shrink-0"
                         >
-                            <BrandLogo variant="normal" theme="light" className="h-6 sm:h-7 w-auto" />
+                            <BrandLogo variant="normal" theme="light" size="sm" />
                         </Link>
                         {authUser && (
                             <span className="inline-flex items-center gap-1.5 text-[10px] leading-tight text-[#19151b]/65 truncate max-w-[240px]">

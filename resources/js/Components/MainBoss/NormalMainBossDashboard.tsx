@@ -103,7 +103,7 @@ export function NormalMainBossDashboard({
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
                     <div>
                         <div className="flex items-center gap-2">
-                            <BrandLogo variant="normal" theme="light" className="h-6 w-auto" />
+                            <BrandLogo variant="normal" theme="light" size="sm" />
                             <span className="text-[#19151b]/25">/</span>
                             <span className="text-xs font-semibold uppercase tracking-wider text-[#19151b]/60">
                                 {isEn ? 'Chief Examiner' : 'Penilai Utama'}

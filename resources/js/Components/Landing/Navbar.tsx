@@ -56,7 +56,7 @@ export function Navbar({
                 aria-label={landingContent.brand}
                 className="inline-flex items-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
             >
-                <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
+                <BrandLogo variant="rpg" />
             </button>
 
             <div className="flex items-center gap-2 sm:gap-2.5 md:gap-4 lg:gap-7">

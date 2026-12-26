@@ -1059,7 +1059,7 @@ export default function TravelerDashboard({
                                         aria-label="CyberTavern"
                                         className="hidden sm:inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                                     >
-                                        <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
+                                        <BrandLogo variant="rpg" />
                                     </a>
                                     <div className="lg:hidden">
                                         <WoodButton
@@ -2579,7 +2579,7 @@ export default function TravelerDashboard({
                                     aria-label="CyberTavern"
                                     className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                                 >
-                                    <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
+                                    <BrandLogo variant="rpg" />
                                 </a>
                             </div>
 

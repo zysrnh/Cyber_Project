@@ -253,7 +253,7 @@ export function SceneLayout({
                     aria-label={landingContent.brand}
                     className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                 >
-                    <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
+                    <BrandLogo variant="rpg" />
                 </Link>
 
                 <div className="flex items-center gap-1.5 sm:gap-5 md:gap-8 shrink-0">

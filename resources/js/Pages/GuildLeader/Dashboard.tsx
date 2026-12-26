@@ -445,7 +445,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                             aria-label="CyberTavern"
                             className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                         >
-                            <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
+                            <BrandLogo variant="rpg" />
                         </Link>
                         {sceneView === 'table' && (
                             <button
