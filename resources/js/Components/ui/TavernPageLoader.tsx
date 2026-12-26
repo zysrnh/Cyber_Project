@@ -177,6 +177,12 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
     const slowPostTimerRef = useRef<number | null>(null);
 
     useEffect(() => {
+        if (typeof window === 'undefined') return;
+        (window as Window & { __tavernLoaderVisible?: boolean }).__tavernLoaderVisible = visible;
+        window.dispatchEvent(new CustomEvent('tavern:loader-state', { detail: { visible } }));
+    }, [visible]);
+
+    useEffect(() => {
         let cancelled = false;
 
         const clearTimers = () => {

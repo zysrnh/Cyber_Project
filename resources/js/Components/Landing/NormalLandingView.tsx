@@ -159,14 +159,53 @@ export function NormalLandingView({
             return;
         }
 
-        const delay = hasBootedRef.current ? 0 : 180;
-        const timer = window.setTimeout(() => {
-            hasBootedRef.current = true;
+        if (hasBootedRef.current) {
             setDigitValue(target);
-        }, delay);
+            return;
+        }
 
-        return () => window.clearTimeout(timer);
+        let timer: number | null = null;
+        let safetyTimer: number | null = null;
+
+        const scheduleRoll = (delayMs: number) => {
+            if (timer !== null) window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+                hasBootedRef.current = true;
+                setDigitValue(target);
+            }, delayMs);
+        };
+
+        const loaderVisible = (
+            window as Window & { __tavernLoaderVisible?: boolean }
+        ).__tavernLoaderVisible;
+
+        const onLoaderState = (event: Event) => {
+            const detail = (event as CustomEvent<{ visible?: boolean }>).detail;
+            if (detail && !detail.visible) {
+                window.removeEventListener('tavern:loader-state', onLoaderState);
+                if (safetyTimer !== null) window.clearTimeout(safetyTimer);
+                scheduleRoll(220);
+            }
+        };
+
+        if (loaderVisible) {
+            window.addEventListener('tavern:loader-state', onLoaderState);
+            safetyTimer = window.setTimeout(() => {
+                window.removeEventListener('tavern:loader-state', onLoaderState);
+                scheduleRoll(0);
+            }, 1800);
+        } else {
+            scheduleRoll(240);
+        }
+
+        return () => {
+            window.removeEventListener('tavern:loader-state', onLoaderState);
+            if (timer !== null) window.clearTimeout(timer);
+            if (safetyTimer !== null) window.clearTimeout(safetyTimer);
+        };
     }, [activeSlide]);
+
+    const reelShiftPct = (digitValue * 100) / (totalSlides + 1);
 
     const copy = (value: DualText) => pickText(value, mode, lang);
     const { hero, features, cta, footer, nav } = landingContent;
@@ -366,7 +405,7 @@ export function NormalLandingView({
                     <span className="folio-odometer-ones">
                         <span
                             className="folio-odometer-reel"
-                            style={{ transform: `translate3d(0, calc(${digitValue} * -1 * var(--slot-h)), 0)` }}
+                            style={{ transform: `translate3d(0, -${reelShiftPct}%, 0)` }}
                         >
                             {Array.from({ length: totalSlides + 1 }, (_, i) => (
                                 <b key={i}>{i}</b>

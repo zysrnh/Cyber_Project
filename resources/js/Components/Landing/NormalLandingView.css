@@ -381,7 +381,7 @@
 .folio-end footer { display: grid; justify-items: start; gap: 1.5em; transition-duration: 1.35s; }
 .folio-end strong { font-size: 4.1vw; }
 .folio-controls {
-    --slot-h: 1.12em;
+    --slot-h: 1.28em;
     position: absolute;
     right: var(--edge);
     bottom: 18px;
@@ -407,14 +407,14 @@
     display: inline-block;
     height: var(--slot-h);
     overflow: hidden;
-    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 .folio-odometer-reel {
     display: flex;
     flex-direction: column;
     will-change: transform;
-    transition: transform .68s cubic-bezier(.22, 1, .36, 1);
+    transition: transform .95s var(--ease);
 }
 .folio-odometer-reel b {
     display: block;
