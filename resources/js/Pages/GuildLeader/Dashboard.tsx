@@ -510,7 +510,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         src: '/landing/board/paper-2.webp',
                                         rotate: '1.2deg',
                                         eyebrow: isEn ? 'Divisions' : 'Sebaran Divisi',
-                                        value: `P:${divisionCounts.prog} D:${divisionCounts.dkv} M:${divisionCounts.dm}`,
+                                        value: `${divisionCounts.prog} / ${divisionCounts.dkv} / ${divisionCounts.dm}`,
                                         sub: 'Prog · DKV · Digital',
                                         onClick: () => openPanel('students'),
                                     },
@@ -563,14 +563,14 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                         : 'border-[#5C411C] bg-[#D8B165]'
                                                 }`}
                                             />
-                                            <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
-                                                <p className="font-cinzel text-[5.2cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
+                                            <div className="absolute inset-x-[14%] inset-y-[17%] flex flex-col justify-between text-[#241814] overflow-hidden">
+                                                <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] border-b border-[#7A2A14]/20 pb-[1.5cqw] truncate">
                                                     {item.eyebrow}
                                                 </p>
-                                                <p className="font-cinzel text-[11.5cqw] font-extrabold text-[#241814] leading-none truncate">
+                                                <p className="font-cinzel text-[11cqw] font-extrabold text-[#241814] leading-none tracking-tight truncate">
                                                     {item.value}
                                                 </p>
-                                                <p className="font-sans text-[5.2cqw] font-semibold text-[#4A2E1B] truncate">
+                                                <p className="font-sans text-[5cqw] font-semibold text-[#4A2E1B] truncate">
                                                     {item.sub}
                                                 </p>
                                             </div>
@@ -579,8 +579,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 })}
                             </div>
 
-                            {/* Bottom Row: 2 Pinned Papers */}
-                            <div className="grid grid-cols-2 gap-4 sm:gap-8 px-6 sm:px-14 items-center">
+                            {/* Bottom Row: 2 Pinned Papers matching top row width */}
+                            <div className="flex justify-center gap-3 sm:gap-5 items-center">
                                 {[
                                     {
                                         key: 'paper-periods',
@@ -590,11 +590,12 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         value:
                                             activePeriod?.name ??
                                             (isEn ? 'No Period' : 'Belum Ada'),
-                                        sub: activePeriod
-                                            ? `${activePeriod.starts_at ?? '-'} — ${activePeriod.ends_at ?? '-'}`
-                                            : isEn
-                                              ? 'Inspect periods'
-                                              : 'Lihat periode',
+                                        sub:
+                                            activePeriod?.starts_at && activePeriod?.ends_at
+                                                ? `${activePeriod.starts_at} — ${activePeriod.ends_at}`
+                                                : isEn
+                                                  ? 'Active batch schedule'
+                                                  : 'Jadwal gelombang aktif',
                                         onClick: () => openPanel('periods'),
                                     },
                                     {
@@ -630,7 +631,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                     : 'drop-shadow(0 8px 14px rgba(10,5,3,0.68))',
                                                 containerType: 'inline-size',
                                             }}
-                                            className={`group relative w-full max-w-[235px] mx-auto aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 focus:outline-none ${
+                                            className={`group relative w-[33%] aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 focus:outline-none ${
                                                 isLit ? 'z-30' : 'hover:z-30'
                                             }`}
                                         >
@@ -648,11 +649,11 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                         : 'border-[#5C411C] bg-[#D8B165]'
                                                 }`}
                                             />
-                                            <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
-                                                <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
+                                            <div className="absolute inset-x-[14%] inset-y-[17%] flex flex-col justify-between text-[#241814] overflow-hidden">
+                                                <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] border-b border-[#7A2A14]/20 pb-[1.5cqw] truncate">
                                                     {item.eyebrow}
                                                 </p>
-                                                <p className="font-cinzel text-[7.6cqw] font-extrabold text-[#241814] leading-tight line-clamp-2">
+                                                <p className="font-cinzel text-[7.8cqw] font-extrabold text-[#241814] leading-snug line-clamp-2">
                                                     {item.value}
                                                 </p>
                                                 <p className="font-sans text-[4.8cqw] font-semibold text-[#4A2E1B] truncate">
