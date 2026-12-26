@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Traveler;
 
 use App\Enums\DivisionType;
 use App\Http\Controllers\Controller;
+use App\Models\BossEvaluation;
+use App\Models\MentorFeedback;
 use App\Models\ProjectTheme;
 use App\Models\Quest;
 use App\Models\QuestLog;
@@ -112,6 +114,7 @@ class TravelerController extends Controller
             'period:id,name,duration_type,start_date,end_date',
             'classLine',
             'projectTheme:id,title,category,difficulty,weight,description',
+            'bossEvaluations.evaluator:id,name',
         ]);
 
         $classLine = $user->classLine;
@@ -251,6 +254,35 @@ class TravelerController extends Controller
                 'totalCompletedQuests' => $totalCompletedQuests,
                 'totalReports' => $totalReports,
             ],
+            'mentorFeedbacks' => MentorFeedback::query()
+                ->where('student_id', $user->id)
+                ->with('trainer:id,name')
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get()
+                ->map(fn (MentorFeedback $f): array => [
+                    'id' => $f->id,
+                    'trainerName' => $f->trainer?->name ?? 'Mentor',
+                    'message' => $f->message,
+                    'createdAt' => $f->created_at?->format('d M Y H:i') ?? '-',
+                ])
+                ->values(),
+            'bossEvaluations' => $user->bossEvaluations
+                ->map(fn (BossEvaluation $eval): array => [
+                    'id' => $eval->id,
+                    'stage' => $eval->stage,
+                    'stageLabel' => BossEvaluation::stageLabel($eval->stage),
+                    'evaluatorName' => $eval->evaluator?->name ?? 'Penilai Utama',
+                    'scoreProject' => $eval->score_project,
+                    'scoreUiux' => $eval->score_uiux,
+                    'scorePresentation' => $eval->score_presentation,
+                    'totalScore' => $eval->total_score,
+                    'decision' => $eval->decision,
+                    'decisionLabel' => $eval->decisionLabel(),
+                    'notes' => $eval->notes,
+                    'evaluatedAt' => $eval->evaluated_at?->format('d M Y H:i') ?? '-',
+                ])
+                ->values(),
         ]);
     }
 

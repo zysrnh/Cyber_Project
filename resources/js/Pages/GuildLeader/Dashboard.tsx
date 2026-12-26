@@ -696,11 +696,14 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         key: 'paper-quests',
                                         src: '/landing/board/paper-5.webp',
                                         rotate: '-1.6deg',
-                                        eyebrow: isEn ? 'Quest Progress' : 'Progres Quest',
+                                        eyebrow: isEn ? 'Quest & Verdicts' : 'Progres & Kelulusan',
                                         value: `${questTotals.done} / ${questTotals.total}`,
-                                        sub: isEn
-                                            ? 'Quests cleared · Open roster'
-                                            : 'Quest selesai · Buka daftar',
+                                        sub:
+                                            summary.evaluatedCount > 0
+                                                ? `Evaluated ${summary.evaluatedCount} · Golden ${summary.goldenTicketCount}`
+                                                : isEn
+                                                  ? 'Quests cleared · Open roster'
+                                                  : 'Quest selesai · Buka daftar',
                                         onClick: () => openPanel('students'),
                                     },
                                 ].map((item) => {
@@ -1051,12 +1054,16 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                                 {s.name}
                                                             </p>
                                                             <p className="text-[11px] text-[#5C3A21] truncate">
-                                                                {s.division_label ?? '-'} ·{' '}
-                                                                {s.class_name ?? '-'}
+                                                                {s.division_label ?? '-'} · Rank {s.class_rank} ({s.class_name ?? '-'})
                                                             </p>
                                                             <p className="text-[10.5px] text-[#5C3A21]/80 truncate">
                                                                 {s.project_title ?? '-'}
                                                             </p>
+                                                            {s.boss_evaluation && (
+                                                                <p className="mt-0.5 text-[10.5px] font-bold text-[#6E2511] truncate">
+                                                                    {s.boss_evaluation.decision_label} · Skor {s.boss_evaluation.total_score}
+                                                                </p>
+                                                            )}
                                                         </div>
                                                         <div className="flex items-center justify-between pt-1.5 border-t border-[#6E4A2E]/18">
                                                             <span className="text-[11px] font-semibold text-[#3B2112]">

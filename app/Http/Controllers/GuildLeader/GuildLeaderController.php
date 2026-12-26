@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GuildLeader;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\BossEvaluation;
 use App\Models\Guild;
 use App\Models\PklPeriod;
 use App\Models\Quest;
@@ -26,7 +27,13 @@ class GuildLeaderController extends Controller
 
         $travelersQuery = User::query()
             ->where('role', UserRole::TRAVELER)
-            ->with(['guild:id,name,code,city', 'period:id,name,starts_at,ends_at', 'classLine:id,name,division,rank_c_name,rank_b_name,rank_a_name,rank_s_name', 'projectTheme:id,name_rpg,name_normal'])
+            ->with([
+                'guild:id,name,code,city',
+                'period:id,name,starts_at,ends_at',
+                'classLine:id,name,division,rank_c_name,rank_b_name,rank_a_name,rank_s_name',
+                'projectTheme:id,name_rpg,name_normal',
+                'bossEvaluations',
+            ])
             ->orderBy('name');
 
         if ($guildId) {
@@ -75,6 +82,7 @@ class GuildLeaderController extends Controller
             $totalQuests = $relevantQuests->count();
 
             $studentReports = $reportsByUser->get($student->id, collect());
+            $latestEval = $student->bossEvaluations->last();
 
             return [
                 'id' => $student->id,
@@ -86,6 +94,7 @@ class GuildLeaderController extends Controller
                 'guild_name' => $student->guild?->name,
                 'period_id' => $student->pkl_period_id,
                 'period_name' => $student->period?->name,
+                'class_rank' => $student->effectiveClassRank(),
                 'class_name' => $student->currentClassName(),
                 'project_title' => $student->main_quest_title
                     ?? $student->projectTheme?->name_normal
@@ -94,6 +103,12 @@ class GuildLeaderController extends Controller
                 'quests_total' => $totalQuests,
                 'reports_count' => $studentReports->count(),
                 'latest_report_date' => $studentReports->first()?->report_date?->format('Y-m-d'),
+                'boss_evaluation' => $latestEval ? [
+                    'stage_label' => BossEvaluation::stageLabel($latestEval->stage),
+                    'total_score' => $latestEval->total_score,
+                    'decision' => $latestEval->decision,
+                    'decision_label' => $latestEval->decisionLabel(),
+                ] : null,
                 'recent_reports' => $studentReports->take(10)->map(fn (TravelerReport $r): array => [
                     'id' => $r->id,
                     'report_date' => $r->report_date?->format('Y-m-d'),
@@ -154,6 +169,8 @@ class GuildLeaderController extends Controller
                 'onboardedStudents' => collect($studentRows)->filter(fn (array $s) => ! empty($s['division']))->count(),
                 'totalReports' => $reports->count(),
                 'todayReports' => $reports->filter(fn (TravelerReport $r) => $r->report_date?->isToday())->count(),
+                'evaluatedCount' => $travelers->filter(fn (User $u) => $u->bossEvaluations->isNotEmpty())->count(),
+                'goldenTicketCount' => $travelers->filter(fn (User $u) => $u->bossEvaluations->contains('decision', BossEvaluation::DECISION_GOLDEN_TICKET))->count(),
             ],
         ]);
     }

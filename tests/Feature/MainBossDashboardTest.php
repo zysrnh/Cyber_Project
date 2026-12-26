@@ -120,6 +120,16 @@ class MainBossDashboardTest extends TestCase
                 ->where('students.0.can_evaluate', false)
             );
 
+        $this->actingAs($student->fresh())
+            ->get(route('traveler.dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Traveler/Dashboard')
+                ->where('progression.currentRank', 'S')
+                ->has('bossEvaluations', 3)
+                ->where('bossEvaluations.2.decision', BossEvaluation::DECISION_GOLDEN_TICKET)
+            );
+
         // Evaluasi lagi setelah lulus final ditolak
         $this->actingAs($boss)
             ->post(route('main-boss.students.evaluate', $student), [

@@ -85,6 +85,28 @@ interface TravelerProgression {
     totalReports: number;
 }
 
+interface TravelerMentorFeedbackItem {
+    id: number;
+    trainerName: string;
+    message: string;
+    createdAt: string;
+}
+
+interface TravelerBossEvaluationItem {
+    id: number;
+    stage: 'basic' | 'advance' | 'expert';
+    stageLabel: string;
+    evaluatorName: string;
+    scoreProject: number;
+    scoreUiux: number;
+    scorePresentation: number;
+    totalScore: number;
+    decision: 'class_upgrade' | 'regular_pass' | 'golden_ticket';
+    decisionLabel: string;
+    notes: string | null;
+    evaluatedAt: string;
+}
+
 interface TravelerDashboardProps {
     profile: TravelerProfile;
     classLine: TravelerClassLine | null;
@@ -98,6 +120,8 @@ interface TravelerDashboardProps {
         weeklyLabel: string;
     };
     progression?: TravelerProgression;
+    mentorFeedbacks?: TravelerMentorFeedbackItem[];
+    bossEvaluations?: TravelerBossEvaluationItem[];
 }
 
 interface ParallaxLayerConfig {
@@ -277,6 +301,8 @@ export default function TravelerDashboard({
         totalCompletedQuests: 0,
         totalReports: 0,
     },
+    mentorFeedbacks = [],
+    bossEvaluations = [],
 }: TravelerDashboardProps) {
     const { flash } = usePage<SharedPageProps>().props;
     const [activeTab, setActiveTab] = useState<TravelerTabKey>('profile');
@@ -1968,6 +1994,71 @@ export default function TravelerDashboard({
                                                                 ))}
                                                             </div>
                                                         </div>
+
+                                                        {(mentorFeedbacks.length > 0 || bossEvaluations.length > 0) && (
+                                                            <>
+                                                                <div className="h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
+                                                                <div className="space-y-3">
+                                                                    {bossEvaluations.length > 0 && (
+                                                                        <div className="space-y-1.5">
+                                                                            <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A351E]">
+                                                                                {isEn
+                                                                                    ? 'Judgement Day Verdicts'
+                                                                                    : 'Hasil Sidang Penilai Utama'}
+                                                                            </p>
+                                                                            {bossEvaluations.map((ev) => (
+                                                                                <div
+                                                                                    key={ev.id}
+                                                                                    className={`rounded-[3px] border p-2.5 text-xs ${
+                                                                                        ev.decision === 'golden_ticket'
+                                                                                            ? 'border-[#C6862C] bg-[#F5DCA0]/45'
+                                                                                            : 'border-[#6E4A2E]/30 bg-[#5A3218]/[0.05]'
+                                                                                    }`}
+                                                                                >
+                                                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                                        <span className="font-cinzel font-bold text-[#6E2511]">
+                                                                                            {ev.stageLabel} · {ev.decisionLabel}
+                                                                                        </span>
+                                                                                        <span className="font-cinzel text-[11px] font-bold text-[#24130A]">
+                                                                                            {isEn ? 'Score' : 'Skor'}: {ev.totalScore}
+                                                                                        </span>
+                                                                                    </div>
+                                                                                    <p className="mt-0.5 text-[10.5px] text-[#5C3A24]">
+                                                                                        Project {ev.scoreProject} · UI/UX {ev.scoreUiux} ·{' '}
+                                                                                        {isEn ? 'Presentation' : 'Presentasi'} {ev.scorePresentation}
+                                                                                    </p>
+                                                                                    {ev.notes && (
+                                                                                        <p className="mt-1 text-[11px] text-[#24130A]">
+                                                                                            “{ev.notes}” — {ev.evaluatorName}
+                                                                                        </p>
+                                                                                    )}
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                    )}
+
+                                                                    {mentorFeedbacks.length > 0 && (
+                                                                        <div className="space-y-1.5">
+                                                                            <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A351E]">
+                                                                                {isEn ? 'Mentor Guidance Notes' : 'Catatan Arahan Mentor'}
+                                                                            </p>
+                                                                            {mentorFeedbacks.slice(0, 3).map((fb) => (
+                                                                                <div
+                                                                                    key={fb.id}
+                                                                                    className="rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.04] px-2.5 py-2 text-[11px]"
+                                                                                >
+                                                                                    <div className="flex justify-between text-[10px] font-semibold text-[#5C3A24]">
+                                                                                        <span>{fb.trainerName}</span>
+                                                                                        <span>{fb.createdAt}</span>
+                                                                                    </div>
+                                                                                    <p className="mt-0.5 text-[#24130A]">{fb.message}</p>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 </FantasyScrollPanel>
                                             </div>
@@ -1995,14 +2086,20 @@ export default function TravelerDashboard({
                                                 {isRpg ? profile.divisionRpgTitle : divisionTitle}
                                             </p>
                                             <h2 className="mt-0.5 font-cinzel text-lg font-bold uppercase tracking-[0.08em] text-[#FFF8F1]">
-                                                {classLine?.rankCName ?? '-'}
+                                                {(progression.currentRank === 'S'
+                                                    ? classLine?.rankSName
+                                                    : progression.currentRank === 'A'
+                                                      ? classLine?.rankAName
+                                                      : progression.currentRank === 'B'
+                                                        ? classLine?.rankBName
+                                                        : classLine?.rankCName) ?? '-'}
                                             </h2>
                                             <p className="mt-0.5 font-sans text-xs text-[#D9C7B0]/90">
                                                 {profile.name}
                                             </p>
                                             <div className="mt-2 inline-flex items-center gap-1.5 rounded-[2px] border border-[#D4A15A]/50 bg-[#2C1B12] px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#F6E3B0]">
                                                 <Award className="h-3 w-3" />
-                                                <span>Rank C · Starter</span>
+                                                <span>Rank {progression.currentRank}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -2025,53 +2122,53 @@ export default function TravelerDashboard({
                                                 </div>
 
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                                    {[
-                                                        {
-                                                            tier: 'Rank C',
-                                                            name: classLine.rankCName,
-                                                            current: true,
-                                                        },
-                                                        {
-                                                            tier: 'Rank B',
-                                                            name: classLine.rankBName,
-                                                            current: false,
-                                                        },
-                                                        {
-                                                            tier: 'Rank A',
-                                                            name: classLine.rankAName,
-                                                            current: false,
-                                                        },
-                                                        {
-                                                            tier: 'Rank S',
-                                                            name: classLine.rankSName,
-                                                            current: false,
-                                                        },
-                                                    ].map((step) => (
-                                                        <div
-                                                            key={step.tier}
-                                                            className={`rounded-[4px] border p-3 text-center ${
-                                                                step.current
-                                                                    ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-1 ring-[#C6862C]'
-                                                                    : 'border-[#6E4728]/40 bg-[#FFFDF8]/60 opacity-75'
-                                                            }`}
-                                                        >
-                                                            <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
-                                                                {step.tier}
-                                                            </span>
-                                                            <p className="mt-1 font-cinzel text-sm font-bold text-[#241108]">
-                                                                {step.name}
-                                                            </p>
-                                                            <span className="mt-1 inline-block font-sans text-[10px] font-semibold text-[#54321D]">
-                                                                {step.current
-                                                                    ? isEn
-                                                                        ? 'Active'
-                                                                        : 'Aktif'
-                                                                    : isEn
-                                                                      ? 'Locked'
-                                                                      : 'Terkunci'}
-                                                            </span>
-                                                        </div>
-                                                    ))}
+                                                    {(['C', 'B', 'A', 'S'] as const).map((rankCode) => {
+                                                        const rankName =
+                                                            rankCode === 'S'
+                                                                ? classLine.rankSName
+                                                                : rankCode === 'A'
+                                                                  ? classLine.rankAName
+                                                                  : rankCode === 'B'
+                                                                    ? classLine.rankBName
+                                                                    : classLine.rankCName;
+                                                        const rankIndex = ['C', 'B', 'A', 'S'].indexOf(rankCode);
+                                                        const currentIndex = ['C', 'B', 'A', 'S'].indexOf(progression.currentRank);
+                                                        const isActiveRank = rankIndex === currentIndex;
+                                                        const isUnlocked = rankIndex < currentIndex;
+
+                                                        return (
+                                                            <div
+                                                                key={rankCode}
+                                                                className={`rounded-[4px] border p-3 text-center ${
+                                                                    isActiveRank
+                                                                        ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-1 ring-[#C6862C]'
+                                                                        : isUnlocked
+                                                                          ? 'border-[#6E4728]/55 bg-[#EFE2BE]/70'
+                                                                          : 'border-[#6E4728]/40 bg-[#FFFDF8]/60 opacity-75'
+                                                                }`}
+                                                            >
+                                                                <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                    Rank {rankCode}
+                                                                </span>
+                                                                <p className="mt-1 font-cinzel text-sm font-bold text-[#241108]">
+                                                                    {rankName}
+                                                                </p>
+                                                                <span className="mt-1 inline-block font-sans text-[10px] font-semibold text-[#54321D]">
+                                                                    {isActiveRank
+                                                                        ? isEn
+                                                                            ? 'Active'
+                                                                            : 'Aktif'
+                                                                        : isUnlocked
+                                                                          ? isEn
+                                                                              ? 'Cleared'
+                                                                              : 'Terlewati'
+                                                                          : isEn
+                                                                            ? 'Locked'
+                                                                            : 'Terkunci'}
+                                                                </span>
+                                                            </div>
+                                                        );
+                                                    })}
                                                 </div>
 
                                                 <p className="font-sans text-xs leading-relaxed text-[#3F2414]">

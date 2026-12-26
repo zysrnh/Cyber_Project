@@ -176,8 +176,10 @@ export function NormalGuildLeaderDashboard({
                         </div>
                         <p className="mt-2 text-2xl font-bold">{periods.length}</p>
                         <p className="mt-0.5 text-[11px] text-[#19151b]/55 truncate">
-                            {periods.find((p) => p.is_active)?.name ??
-                                (isEn ? 'No active period' : 'Belum ada periode aktif')}
+                            {summary.evaluatedCount > 0
+                                ? `Evaluasi: ${summary.evaluatedCount} · Golden Ticket: ${summary.goldenTicketCount}`
+                                : periods.find((p) => p.is_active)?.name ??
+                                  (isEn ? 'No active period' : 'Belum ada periode aktif')}
                         </p>
                     </div>
                 </section>
@@ -314,6 +316,7 @@ export function NormalGuildLeaderDashboard({
                                                         {student.division_label ?? '-'}
                                                     </p>
                                                     <p className="text-[11px] text-[#19151b]/55">
+                                                        Rank {student.class_rank} ·{' '}
                                                         {student.class_name ??
                                                             (isEn ? 'Pending' : 'Belum pilih')}
                                                     </p>
@@ -322,10 +325,16 @@ export function NormalGuildLeaderDashboard({
                                                     <p className="truncate">
                                                         {student.project_title ?? '-'}
                                                     </p>
-                                                    {student.period_name && (
-                                                        <p className="text-[11px] text-[#19151b]/55">
-                                                            {student.period_name}
+                                                    {student.boss_evaluation ? (
+                                                        <p className="text-[11px] font-semibold text-amber-800">
+                                                            {student.boss_evaluation.decision_label} ({student.boss_evaluation.total_score})
                                                         </p>
+                                                    ) : (
+                                                        student.period_name && (
+                                                            <p className="text-[11px] text-[#19151b]/55">
+                                                                {student.period_name}
+                                                            </p>
+                                                        )
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3 font-medium">
