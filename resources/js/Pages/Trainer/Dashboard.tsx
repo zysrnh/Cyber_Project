@@ -416,18 +416,18 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                 </header>
 
                 {/* Role & Hover HUD */}
-                <div className="pointer-events-none fixed top-[66px] sm:top-[74px] left-3 sm:left-6 md:left-12 z-30 max-w-md">
+                <div className="pointer-events-none fixed top-[66px] sm:top-[74px] left-3 sm:left-6 md:left-12 z-30 max-w-xl">
                     <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                         {isEn ? 'Trainer' : 'Mentor Teknis'} · {userName}
                     </p>
-                    <p className="font-sans text-[11.5px] text-[#FFF3DC]/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] truncate">
+                    <p className="font-sans text-[11.5px] text-[#FFF3DC]/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                         {hudHint}
                     </p>
                 </div>
 
                 {/* 5 Pinned Papers inside Empty Wooden Board + Desk Paper Hitboxes */}
                 <div className="fixed inset-0 z-20 pointer-events-none">
-                    <div className="pointer-events-auto fixed left-[29%] top-[24%] w-[42%] h-[42%] flex flex-col justify-center gap-2 sm:gap-3 px-2 sm:px-3">
+                    <div className="pointer-events-auto fixed left-[17%] top-[16%] w-[60%] h-[56%] flex flex-col justify-center gap-3 sm:gap-5 px-2 sm:px-4">
                         {/* Top Row: 3 Papers */}
                         <div className="grid grid-cols-3 gap-2 sm:gap-3.5 items-center">
                             {[
