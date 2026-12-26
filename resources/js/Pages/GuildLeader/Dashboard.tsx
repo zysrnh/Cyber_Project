@@ -50,7 +50,7 @@ const TABLE_LAYERS: ParallaxLayer[] = [
     { key: 'prop-coins', src: '/landing/guild-leader/prop-coins.webp', depth: 20, zClass: 'z-[6]' },
 ];
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 6;
 
 export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const { auth } = usePage<SharedPageProps>().props;
@@ -670,7 +670,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     >
                         <div
                             onClick={(e) => e.stopPropagation()}
-                            className="relative w-[min(94vw,860px)] aspect-[1200/826] max-h-[88dvh] flex flex-col justify-between bg-no-repeat bg-center bg-[length:100%_100%] px-10 sm:px-16 py-9 sm:py-12 drop-shadow-[0_24px_48px_rgba(0,0,0,0.9)] desk-paper-enter overflow-hidden"
+                            className="relative w-[min(94vw,860px)] aspect-[1200/826] max-h-[88dvh] flex flex-col justify-between bg-no-repeat bg-center bg-[length:100%_100%] px-14 sm:px-20 pt-11 sm:pt-14 pb-9 sm:pb-12 drop-shadow-[0_24px_48px_rgba(0,0,0,0.9)] desk-paper-enter overflow-hidden"
                             style={{
                                 backgroundImage:
                                     "url('/landing/login/register-parchment.webp')",
@@ -846,7 +846,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                                 {r.report_date ?? '-'}
                                                             </span>
                                                         </div>
-                                                        <p className="text-[#3B2112] leading-relaxed line-clamp-4">
+                                                        <p className="text-[#3B2112] leading-snug line-clamp-2">
                                                             {r.content}
                                                         </p>
                                                     </div>
@@ -884,7 +884,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                     <p className="font-semibold text-[#7A351E] truncate">
                                                         {rep.title}
                                                     </p>
-                                                    <p className="text-[#3B2112] leading-relaxed line-clamp-3">
+                                                    <p className="text-[#3B2112] leading-snug line-clamp-2">
                                                         {rep.content}
                                                     </p>
                                                 </div>
