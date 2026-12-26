@@ -37,7 +37,7 @@
     --wash: linear-gradient(110deg, var(--sky), var(--beige));
 }
 .folio[data-theme=dark] .folio-cover {
-    background: radial-gradient(ellipse 48% 52% at 50% 48%, #0E1F4D 0%, #081433 52%, var(--paper) 100%);
+    background: radial-gradient(ellipse 68% 60% at 50% 48%, #0E1F4D 0%, #081433 46%, #040917 94%);
 }
 .folio[data-theme=dark] .folio-art { opacity: .62; }
 .folio[data-theme=dark] .folio-list p { color: var(--muted); }
@@ -145,7 +145,7 @@
     --nx: 0;
     --ny: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse 48% 52% at 50% 48%, #D0E3FF 0%, #E7F1FF 52%, var(--paper) 100%);
+    background: radial-gradient(ellipse 72% 62% at 50% 48%, #D0E3FF 0%, #E7F1FF 48%, #F9FCFF 92%);
 }
 .folio-title {
     position: absolute;
