@@ -70,9 +70,9 @@ function NormalMonogramLoader({
                     cy="120"
                     r="82"
                     fill="none"
-                    stroke="currentColor"
+                    stroke={dark ? '#7096D1' : '#334EAC'}
                     strokeWidth="0.9"
-                    strokeOpacity="0.45"
+                    strokeOpacity="0.5"
                 />
 
                 {/* Layered diagonal wireframe orbital ribbons centered at (120, 120) */}
@@ -88,9 +88,9 @@ function NormalMonogramLoader({
                             rx="102"
                             ry={28 + idx * 1.8}
                             fill="none"
-                            stroke="currentColor"
+                            stroke={dark ? '#7096D1' : '#334EAC'}
                             strokeWidth="0.75"
-                            strokeOpacity={0.22 + (idx / orbits.length) * 0.28}
+                            strokeOpacity={0.22 + (idx / orbits.length) * 0.3}
                             transform={`rotate(${-34 + deg * 0.7} 120 120)`}
                         />
                     ))}
@@ -99,13 +99,13 @@ function NormalMonogramLoader({
                 {/* Top-right 4-point star sparkle */}
                 <path
                     d="M174 34 L179 52 L197 57 L179 62 L174 80 L169 62 L151 57 L169 52 Z"
-                    fill="currentColor"
+                    fill={dark ? '#7096D1' : '#334EAC'}
                 />
 
                 {/* Bottom-left 4-point star sparkle */}
                 <path
                     d="M54 164 L57.5 176.5 L70 180 L57.5 183.5 L54 196 L50.5 183.5 L38 180 L50.5 176.5 Z"
-                    fill="currentColor"
+                    fill={dark ? '#7096D1' : '#334EAC'}
                 />
 
                 {/* Interlocking bold geometric CT monogram */}
@@ -135,20 +135,22 @@ function NormalMonogramLoader({
                 </text>
             </svg>
 
-            <div className="flex flex-col items-center gap-2">
-                <BrandLogo
-                    variant="normal"
-                    theme={dark ? 'dark' : 'light'}
-                    className="h-7 w-auto"
-                />
+            <div className="flex flex-col items-center gap-2.5">
+                <span
+                    className={`text-[11px] font-bold tracking-[0.28em] uppercase ${
+                        dark ? 'text-[#A8C2EA]' : 'text-[#334EAC]'
+                    }`}
+                >
+                    CyberTavern
+                </span>
                 <div
                     className={`h-[2px] w-28 overflow-hidden ${
-                        dark ? 'bg-[#3A3430]' : 'bg-[#DED8CC]'
+                        dark ? 'bg-[#122452]' : 'bg-[#D0E3FF]'
                     }`}
                 >
                     <div
                         className={`h-full transition-[width] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            dark ? 'bg-[#F6F4EF]' : 'bg-[#1C1917]'
+                            dark ? 'bg-[#7096D1]' : 'bg-[#334EAC]'
                         }`}
                         style={{ width: progressFilled ? '100%' : '8%' }}
                     />
@@ -293,8 +295,8 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
             className={`fixed inset-0 z-[999] flex flex-col items-center justify-center transition-opacity duration-500 ease-out ${
                 showNormalLoader
                     ? darkNormal
-                        ? 'bg-[#141210] text-[#F6F4EF]'
-                        : 'bg-[#F6F4EF] text-[#1C1917]'
+                        ? 'bg-[#050C1F] text-[#F2F7FF]'
+                        : 'bg-[#F9FCFF] text-[#081F5C]'
                     : 'bg-[#120A06]'
             } ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         >
