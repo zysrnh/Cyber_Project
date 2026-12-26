@@ -71,6 +71,20 @@
     font-size: 13px;
 }
 .folio .folio-brand { display: inline-flex; align-items: center; padding: 0; border: 0; background: transparent; }
+.folio .folio-brand img {
+    filter: drop-shadow(0 4px 10px rgba(8, 31, 92, 0.24));
+    transition: filter .25s ease, transform .25s ease;
+}
+.folio[data-theme=dark] .folio-brand img {
+    filter: drop-shadow(0 4px 14px rgba(112, 150, 209, 0.34));
+}
+.folio .folio-brand:hover img {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 6px 14px rgba(8, 31, 92, 0.32));
+}
+.folio[data-theme=dark] .folio-brand:hover img {
+    filter: drop-shadow(0 6px 18px rgba(112, 150, 209, 0.48));
+}
 .folio .folio-icon {
     width: 40px;
     padding: 0;
