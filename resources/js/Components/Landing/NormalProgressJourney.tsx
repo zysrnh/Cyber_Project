@@ -49,6 +49,7 @@ export function NormalProgressJourney({
 
     const pathRef = useRef<SVGPathElement>(null);
     const starRef = useRef<SVGGElement>(null);
+    const loopRef = useRef<SVGGElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const panelContentRef = useRef<HTMLDivElement>(null);
     const starLenRef = useRef({ value: 0 });
@@ -59,6 +60,7 @@ export function NormalProgressJourney({
     const [nodeCoords, setNodeCoords] = useState(FALLBACK_NODES);
     const [displayedStage, setDisplayedStage] = useState(activeStage);
     const hasAnimatedStageRef = useRef(false);
+    const directionRef = useRef<1 | -1>(1);
 
     // Measure SVG curve & compute exact coordinates for all 6 stage nodes
     useEffect(() => {
@@ -77,20 +79,18 @@ export function NormalProgressJourney({
         path.style.strokeDasharray = `${len}`;
         path.style.strokeDashoffset = `${len - initialLen}`;
         starLenRef.current.value = initialLen;
-        if (starRef.current) {
-            const pt = path.getPointAtLength(initialLen);
-            starRef.current.setAttribute(
-                'transform',
-                `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`,
-            );
-        }
+        const pt = path.getPointAtLength(initialLen);
+        const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
+        starRef.current?.setAttribute('transform', tr);
+        loopRef.current?.setAttribute('transform', tr);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Animate solid path stroke reveal + traveling 4-point star along the curve
+    // Animate solid path stroke reveal + traveling 4-point star & under-node loop along the curve
     useEffect(() => {
         const path = pathRef.current;
         const star = starRef.current;
+        const loop = loopRef.current;
         if (!path || !star) return;
 
         const len = totalLenRef.current || path.getTotalLength();
@@ -101,26 +101,27 @@ export function NormalProgressJourney({
             path.style.strokeDashoffset = `${len - targetLen}`;
             starLenRef.current.value = targetLen;
             const pt = path.getPointAtLength(targetLen);
-            star.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+            const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
+            star.setAttribute('transform', tr);
+            loop?.setAttribute('transform', tr);
             return;
         }
 
         const ctx = gsap.context(() => {
             gsap.to(path, {
                 strokeDashoffset: len - targetLen,
-                duration: 0.56,
-                ease: 'power3.out',
+                duration: 0.42,
+                ease: 'power2.out',
             });
             gsap.to(starLenRef.current, {
                 value: targetLen,
-                duration: 0.56,
-                ease: 'power3.out',
+                duration: 0.42,
+                ease: 'power2.out',
                 onUpdate: () => {
                     const pt = path.getPointAtLength(starLenRef.current.value);
-                    star.setAttribute(
-                        'transform',
-                        `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`,
-                    );
+                    const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
+                    star.setAttribute('transform', tr);
+                    loop?.setAttribute('transform', tr);
                 },
             });
         });
@@ -128,9 +129,10 @@ export function NormalProgressJourney({
         return () => ctx.revert();
     }, [activeStage, reducedMotion]);
 
-    // Phase 1: Exit old content to left when activeStage changes
+    // Phase 1: Exit old content in motion direction when activeStage changes
     useEffect(() => {
         if (activeStage === displayedStage) return;
+        directionRef.current = activeStage > displayedStage ? 1 : -1;
         const el = panelContentRef.current;
         if (!el) {
             setDisplayedStage(activeStage);
@@ -141,8 +143,8 @@ export function NormalProgressJourney({
         gsap.killTweensOf(el);
         const tween = gsap.to(el, {
             opacity: 0,
-            x: reducedMotion ? 0 : -24,
-            duration: reducedMotion ? 0.14 : 0.18,
+            x: reducedMotion ? 0 : directionRef.current * -18,
+            duration: reducedMotion ? 0.12 : 0.14,
             ease: 'power2.in',
             onComplete: () => setDisplayedStage(activeStage),
         });
@@ -153,7 +155,7 @@ export function NormalProgressJourney({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeStage, reducedMotion]);
 
-    // Phase 2: Enter new content from right once displayedStage updates
+    // Phase 2: Enter new content smoothly from opposite side of motion direction
     useEffect(() => {
         const el = panelContentRef.current;
         if (!el) return;
@@ -166,12 +168,12 @@ export function NormalProgressJourney({
         gsap.killTweensOf(el);
         const tween = gsap.fromTo(
             el,
-            { opacity: 0, x: reducedMotion ? 0 : 28 },
+            { opacity: 0, x: reducedMotion ? 0 : directionRef.current * 22 },
             {
                 opacity: 1,
                 x: 0,
-                duration: reducedMotion ? 0.22 : 0.34,
-                ease: 'power3.out',
+                duration: reducedMotion ? 0.2 : 0.28,
+                ease: 'power2.out',
                 clearProps: 'transform',
             },
         );
@@ -238,14 +240,7 @@ export function NormalProgressJourney({
     };
 
     const currentItem = stages[displayedStage];
-    const activeCoord = nodeCoords[activeStage] ?? FALLBACK_NODES[activeStage];
-
-    const loopLeft = activeCoord.x - 16;
-    const loopRight = activeCoord.x + 16;
-    const loopY = activeCoord.y + 10;
-    const activeLoopD = `M ${loopLeft} ${loopY} C ${activeCoord.x - 62} ${loopY + 46}, ${
-        activeCoord.x + 62
-    } ${loopY + 46}, ${loopRight} ${loopY}`;
+    const relativeLoopD = 'M -16 10 C -58 54, 58 54, 16 10';
 
     return (
         <div className="npj-section" data-reduced={reducedMotion ? 'true' : 'false'}>
@@ -297,23 +292,25 @@ export function NormalProgressJourney({
                                 strokeWidth="2.2"
                                 strokeLinecap="round"
                             />
-                            <path
-                                className="npj-node-loop-track"
-                                d={activeLoopD}
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.2"
-                                strokeDasharray="3 5"
-                            />
-                            <path
-                                className="npj-node-loop-orb"
-                                d={activeLoopD}
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                pathLength={100}
-                            />
+                            <g ref={loopRef}>
+                                <path
+                                    className="npj-node-loop-track"
+                                    d={relativeLoopD}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.2"
+                                    strokeDasharray="3 5"
+                                />
+                                <path
+                                    className="npj-node-loop-orb"
+                                    d={relativeLoopD}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                    strokeLinecap="round"
+                                    pathLength={100}
+                                />
+                            </g>
                             <g ref={starRef} className="npj-star-marker">
                                 <path d={STAR_PATH_D} fill="currentColor" />
                             </g>
