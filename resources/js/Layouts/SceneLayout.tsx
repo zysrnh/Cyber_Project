@@ -13,7 +13,7 @@ export interface SceneLayoutProps {
     mode: LandingMode;
     lang?: LandingLang;
     onChangeLang?: (lang: LandingLang) => void;
-    onToggleMode: () => void;
+    onToggleMode: (event?: React.MouseEvent<HTMLButtonElement>) => void;
     exiting?: boolean;
     /** When true (used by /enter & custom full-stage scenes), main fills the full interactive stage */
     fullStage?: boolean;

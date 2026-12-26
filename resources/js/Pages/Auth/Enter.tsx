@@ -1,4 +1,6 @@
+import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, MessageSquareText, Sparkles, X } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
@@ -7,6 +9,7 @@ import { ClassPosterPicker } from '@/Components/Traveler/ClassPosterPicker';
 import { DIVISION_NPCS } from '@/data/divisionNpcs';
 import { pickSeniorDialogue } from '@/data/seniorDialogues';
 import { SceneLayout } from '@/Layouts/SceneLayout';
+import { runInkViewTransition } from '@/lib/inkTransition';
 import {
     LandingLang,
     LandingMode,
@@ -81,8 +84,21 @@ export default function Enter() {
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [focusedZone]);
 
-    const toggleMode = () => {
-        setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+    const toggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        void runInkViewTransition(
+            event,
+            () => {
+                flushSync(() => {
+                    setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+                });
+            },
+            1550,
+            'ink',
+            reducedMotion,
+        );
     };
 
     const proceedTo = (url: string) => {

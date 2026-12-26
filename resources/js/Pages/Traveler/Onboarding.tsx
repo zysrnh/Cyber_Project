@@ -1,5 +1,8 @@
+import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { runInkViewTransition } from '@/lib/inkTransition';
 import gsap from 'gsap';
 import {
     ArrowLeft,
@@ -673,7 +676,22 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                 mode={mode}
                 lang={lang}
                 onChangeLang={setLang}
-                onToggleMode={() => setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'))}
+                onToggleMode={(event) => {
+                    const reducedMotion =
+                        typeof window !== 'undefined' &&
+                        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    void runInkViewTransition(
+                        event,
+                        () => {
+                            flushSync(() => {
+                                setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+                            });
+                        },
+                        1550,
+                        'ink',
+                        reducedMotion,
+                    );
+                }}
                 exiting={exiting}
                 backgroundSrc={activeSceneBg}
                 highlightedLayerKeys={highlightedLayerKeys}
