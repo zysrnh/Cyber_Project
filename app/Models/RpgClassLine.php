@@ -27,6 +27,26 @@ class RpgClassLine extends Model
         return $this->hasMany(User::class, 'rpg_class_line_id');
     }
 
+    public function nameForRank(string $rank): ?string
+    {
+        return match (strtoupper($rank)) {
+            'S' => $this->rank_s_name ?: $this->rank_a_name ?: $this->rank_c_name,
+            'A' => $this->rank_a_name ?: $this->rank_b_name ?: $this->rank_c_name,
+            'B' => $this->rank_b_name ?: $this->rank_c_name,
+            default => $this->rank_c_name,
+        };
+    }
+
+    public static function nextRankFor(string $rank): ?string
+    {
+        return match (strtoupper($rank)) {
+            'C' => 'B',
+            'B' => 'A',
+            'A' => 'S',
+            default => null,
+        };
+    }
+
     protected function casts(): array
     {
         return [

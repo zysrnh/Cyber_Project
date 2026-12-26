@@ -13,6 +13,7 @@ use App\Models\TravelerReport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,7 +21,7 @@ use Inertia\Response;
 class MainBossController extends Controller
 {
     /**
-     * Halaman Dashboard Main Boss (Penilai Utama) — Judgement Day & Golden Ticket.
+     * Halaman Dashboard Main Boss (Penilai Utama) — Judgement Day, Naik Class & Golden Ticket.
      */
     public function index(): Response
     {
@@ -29,9 +30,9 @@ class MainBossController extends Controller
             ->with([
                 'guild:id,name,code',
                 'period:id,name',
-                'classLine:id,name,division,rank_c_name,rank_a_name,rank_s_name',
+                'classLine:id,name,division,rank_c_name,rank_b_name,rank_a_name,rank_s_name',
                 'projectTheme:id,name_rpg,name_normal',
-                'bossEvaluation.evaluator:id,name',
+                'bossEvaluations.evaluator:id,name',
             ])
             ->orderBy('name')
             ->get();
@@ -67,7 +68,11 @@ class MainBossController extends Controller
             $completedDistinct = $studentLogs->pluck('quest_id')->unique()->count();
             $totalXp = (int) $studentLogs->sum('xp_earned');
             $studentFeedbacks = $feedbacksByStudent->get($student->id, collect());
-            $eval = $student->bossEvaluation;
+
+            $currentStage = $student->currentEvaluationStage();
+            $stageEvaluated = $student->bossEvaluations->contains('stage', $currentStage);
+            $isFinalized = $student->hasFinalGraduation() || $stageEvaluated;
+            $latestEval = $student->bossEvaluations->last();
 
             return [
                 'id' => $student->id,
@@ -77,7 +82,14 @@ class MainBossController extends Controller
                 'period_name' => $student->period?->name,
                 'division' => $divisionValue,
                 'division_label' => $student->division?->label(),
-                'class_name' => $student->classLine?->rank_c_name ?? $student->classLine?->name,
+                'class_rank' => $student->effectiveClassRank(),
+                'class_name' => $student->currentClassName(),
+                'next_class_rank' => $student->nextClassRank(),
+                'next_class_name' => $student->nextClassName(),
+                'current_stage' => $currentStage,
+                'current_stage_label' => BossEvaluation::stageLabel($currentStage),
+                'is_finalized' => $isFinalized,
+                'can_evaluate' => ! $isFinalized,
                 'project_theme_name' => $student->projectTheme?->name_normal ?? $student->projectTheme?->name_rpg,
                 'main_quest_title' => $student->main_quest_title,
                 'quests_done' => $completedDistinct,
@@ -90,8 +102,24 @@ class MainBossController extends Controller
                     'message' => $f->message,
                     'created_at' => $f->created_at?->format('Y-m-d'),
                 ])->values()->all(),
-                'evaluation' => $eval ? [
+                'evaluation' => $latestEval ? [
+                    'id' => $latestEval->id,
+                    'stage' => $latestEval->stage,
+                    'stage_label' => BossEvaluation::stageLabel($latestEval->stage),
+                    'evaluator_name' => $latestEval->evaluator?->name ?? 'Penilai Utama',
+                    'score_project' => $latestEval->score_project,
+                    'score_uiux' => $latestEval->score_uiux,
+                    'score_presentation' => $latestEval->score_presentation,
+                    'total_score' => $latestEval->total_score,
+                    'decision' => $latestEval->decision,
+                    'decision_label' => $latestEval->decisionLabel(),
+                    'notes' => $latestEval->notes,
+                    'evaluated_at' => $latestEval->evaluated_at?->format('Y-m-d H:i'),
+                ] : null,
+                'evaluations' => $student->bossEvaluations->map(fn (BossEvaluation $eval): array => [
                     'id' => $eval->id,
+                    'stage' => $eval->stage,
+                    'stage_label' => BossEvaluation::stageLabel($eval->stage),
                     'evaluator_name' => $eval->evaluator?->name ?? 'Penilai Utama',
                     'score_project' => $eval->score_project,
                     'score_uiux' => $eval->score_uiux,
@@ -101,11 +129,12 @@ class MainBossController extends Controller
                     'decision_label' => $eval->decisionLabel(),
                     'notes' => $eval->notes,
                     'evaluated_at' => $eval->evaluated_at?->format('Y-m-d H:i'),
-                ] : null,
+                ])->values()->all(),
             ];
         })->values()->all();
 
         $evaluatedRows = collect($studentRows)->filter(fn (array $s): bool => $s['evaluation'] !== null)->values();
+        $pendingCount = collect($studentRows)->where('can_evaluate', true)->count();
         $goldenRows = $evaluatedRows
             ->filter(fn (array $s): bool => $s['evaluation']['decision'] === BossEvaluation::DECISION_GOLDEN_TICKET)
             ->values()
@@ -114,12 +143,12 @@ class MainBossController extends Controller
         $guildBreakdown = $travelers
             ->groupBy(fn (User $u): string => $u->guild?->name ?? 'Umum')
             ->map(function ($group, string $guildName): array {
-                $evals = $group->map(fn (User $u) => $u->bossEvaluation)->filter();
+                $evals = $group->flatMap(fn (User $u) => $u->bossEvaluations);
 
                 return [
                     'guild_name' => $guildName,
                     'total_students' => $group->count(),
-                    'evaluated_count' => $evals->count(),
+                    'evaluated_count' => $group->filter(fn (User $u) => $u->bossEvaluations->isNotEmpty())->count(),
                     'golden_count' => $evals->where('decision', BossEvaluation::DECISION_GOLDEN_TICKET)->count(),
                 ];
             })
@@ -136,11 +165,11 @@ class MainBossController extends Controller
             'guildBreakdown' => $guildBreakdown,
             'summary' => [
                 'totalStudents' => count($studentRows),
-                'pendingCount' => count($studentRows) - $evaluatedRows->count(),
+                'pendingCount' => $pendingCount,
                 'evaluatedCount' => $evaluatedRows->count(),
                 'goldenTicketCount' => count($goldenRows),
                 'regularPassCount' => $evaluatedRows->where('evaluation.decision', BossEvaluation::DECISION_REGULAR_PASS)->count(),
-                'classUpgradeCount' => $evaluatedRows->where('evaluation.decision', BossEvaluation::DECISION_CLASS_UPGRADE)->count(),
+                'classUpgradeCount' => $travelers->filter(fn (User $u) => $u->bossEvaluations->contains('decision', BossEvaluation::DECISION_CLASS_UPGRADE))->count(),
                 'averageScore' => $avgScore,
                 'dkvCount' => $travelers->where('division', DivisionType::DKV)->count(),
                 'dmCount' => $travelers->where('division', DivisionType::DIGITAL_MARKETER)->count(),
@@ -150,14 +179,17 @@ class MainBossController extends Controller
     }
 
     /**
-     * Menyimpan keputusan & nilai evaluasi akhir Judgement Day (final, sekali putusan).
+     * Menyimpan keputusan evaluasi Judgement Day pada tahap aktif dan mempromosikan class_rank jika layak.
      */
     public function evaluate(Request $request, User $student): RedirectResponse
     {
         abort_unless($student->role === UserRole::TRAVELER, 404);
 
-        if (BossEvaluation::query()->where('student_id', $student->id)->exists()) {
-            return back()->with('error', "Evaluasi akhir untuk {$student->name} sudah dikunci permanen dan tidak bisa direvisi.");
+        $student->load('classLine', 'bossEvaluations');
+        $stage = $student->currentEvaluationStage();
+
+        if ($student->hasFinalGraduation() || $student->bossEvaluations->contains('stage', $stage)) {
+            return back()->with('error', "Evaluasi untuk {$student->name} pada tahap ini sudah dikunci permanen dan tidak bisa direvisi.");
         }
 
         $validated = $request->validate([
@@ -180,18 +212,33 @@ class MainBossController extends Controller
             2,
         );
 
-        BossEvaluation::create([
-            'student_id' => $student->id,
-            'evaluator_id' => $request->user()->id,
-            'score_project' => $validated['score_project'],
-            'score_uiux' => $validated['score_uiux'],
-            'score_presentation' => $validated['score_presentation'],
-            'total_score' => $totalScore,
-            'decision' => $validated['decision'],
-            'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
-            'evaluated_at' => now(),
-        ]);
+        DB::transaction(function () use ($request, $student, $stage, $validated, $totalScore): void {
+            BossEvaluation::create([
+                'student_id' => $student->id,
+                'evaluator_id' => $request->user()->id,
+                'stage' => $stage,
+                'score_project' => $validated['score_project'],
+                'score_uiux' => $validated['score_uiux'],
+                'score_presentation' => $validated['score_presentation'],
+                'total_score' => $totalScore,
+                'decision' => $validated['decision'],
+                'notes' => trim((string) ($validated['notes'] ?? '')) ?: null,
+                'evaluated_at' => now(),
+            ]);
 
-        return back()->with('success', "Putusan Judgement Day untuk {$student->name} resmi dikunci ({$totalScore}).");
+            if ($validated['decision'] === BossEvaluation::DECISION_GOLDEN_TICKET) {
+                $student->update(['class_rank' => 'S']);
+            } elseif ($validated['decision'] === BossEvaluation::DECISION_CLASS_UPGRADE) {
+                $nextRank = $student->nextClassRank();
+                if ($nextRank !== null) {
+                    $student->update(['class_rank' => $nextRank]);
+                }
+            }
+        });
+
+        $student->refresh()->load('classLine');
+        $rankInfo = "Rank {$student->effectiveClassRank()}" . ($student->currentClassName() ? " ({$student->currentClassName()})" : '');
+
+        return back()->with('success', "Putusan Judgement Day {$student->name} terkunci ({$totalScore}) · {$rankInfo}.");
     }
 }

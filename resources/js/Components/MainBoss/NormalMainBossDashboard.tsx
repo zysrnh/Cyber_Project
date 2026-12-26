@@ -64,7 +64,7 @@ export function NormalMainBossDashboard({
         const q = search.trim().toLowerCase();
         const base =
             tab === 'queue'
-                ? students.filter((s) => s.evaluation === null)
+                ? students.filter((s) => s.can_evaluate)
                 : tab === 'evaluated'
                   ? students.filter((s) => s.evaluation !== null)
                   : goldenWinners;
@@ -282,13 +282,13 @@ export function NormalMainBossDashboard({
                                                 <td className="px-4 py-3">
                                                     <p className="font-semibold">{s.name}</p>
                                                     <p className="text-[11px] text-[#19151b]/55">
-                                                        {s.guild_name ?? '-'} · {s.division_label ?? '-'}
+                                                        {s.guild_name ?? '-'} · Rank {s.class_rank} ({s.class_name ?? '-'})
                                                     </p>
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <p className="font-semibold">{s.main_quest_title ?? '-'}</p>
                                                     <p className="text-[11px] text-[#19151b]/55">
-                                                        {s.project_theme_name ?? '-'}
+                                                        {s.project_theme_name ?? '-'} · {s.current_stage_label}
                                                     </p>
                                                 </td>
                                                 <td className="px-4 py-3">
@@ -296,7 +296,7 @@ export function NormalMainBossDashboard({
                                                     {s.reports_count} {isEn ? 'reports' : 'laporan'}
                                                 </td>
                                                 <td className="px-4 py-3">
-                                                    {s.evaluation ? (
+                                                    {!s.can_evaluate && s.evaluation ? (
                                                         <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#19151b]/20 bg-[#19151b]/5 px-2 py-0.5 font-semibold">
                                                             <Lock className="h-3 w-3" />
                                                             <span>
@@ -304,8 +304,8 @@ export function NormalMainBossDashboard({
                                                             </span>
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[#19151b]/55">
-                                                            {isEn ? 'Pending Judgement' : 'Menunggu Sidang'}
+                                                        <span className="text-[#19151b]/65 font-medium">
+                                                            {s.current_stage_label}
                                                         </span>
                                                     )}
                                                 </td>
@@ -317,7 +317,7 @@ export function NormalMainBossDashboard({
                                                     >
                                                         <Gavel className="h-3 w-3" />
                                                         <span>
-                                                            {s.evaluation
+                                                            {!s.can_evaluate
                                                                 ? isEn
                                                                     ? 'View Verdict'
                                                                     : 'Lihat Putusan'
@@ -365,7 +365,7 @@ export function NormalMainBossDashboard({
                             </button>
                         </div>
 
-                        {selectedStudent.evaluation ? (
+                        {!selectedStudent.can_evaluate && selectedStudent.evaluation ? (
                             <div className="space-y-3 text-xs">
                                 <div className="rounded-[4px] border border-[#19151b]/15 bg-[#FAF9FB] p-3.5 space-y-2">
                                     <div className="flex items-center justify-between">
@@ -434,8 +434,19 @@ export function NormalMainBossDashboard({
 
                                 <div>
                                     <label className="block text-[11px] font-semibold text-[#19151b]/70 mb-1">
-                                        {isEn ? 'Final Decision (No Revisions)' : 'Keputusan Final (Tanpa Revisi)'} · Rata-rata: {previewAvg}
+                                        {isEn
+                                            ? `Final Decision (${selectedStudent.current_stage_label}) · Avg: ${previewAvg}`
+                                            : `Keputusan ${selectedStudent.current_stage_label} · Rata-rata: ${previewAvg}`}
                                     </label>
+                                    {selectedStudent.next_class_rank && (
+                                        <p className="mb-1.5 text-[11px] font-semibold text-emerald-800">
+                                            {isEn ? 'Class Upgrade target' : 'Target Naik Class'}:{' '}
+                                            {selectedStudent.class_name ?? `Rank ${selectedStudent.class_rank}`} (
+                                            {selectedStudent.class_rank}) →{' '}
+                                            {selectedStudent.next_class_name ?? `Rank ${selectedStudent.next_class_rank}`} (
+                                            {selectedStudent.next_class_rank})
+                                        </p>
+                                    )}
                                     <div className="grid grid-cols-3 gap-2">
                                         {(
                                             [

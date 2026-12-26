@@ -184,12 +184,7 @@ class TravelerController extends Controller
         $level = intdiv($totalXp, $xpPerLevel) + 1;
         $currentLevelXp = $totalXp % $xpPerLevel;
         $progressPercent = (int) round(($currentLevelXp / $xpPerLevel) * 100);
-        $currentRank = match (true) {
-            $level >= 10 => 'S',
-            $level >= 6 => 'A',
-            $level >= 3 => 'B',
-            default => 'C',
-        };
+        $currentRank = $user->effectiveClassRank();
 
         return Inertia::render('Traveler/Dashboard', [
             'profile' => [

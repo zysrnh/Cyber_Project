@@ -158,7 +158,7 @@ export default function MainBossDashboard(props: MainBossDashboardProps) {
     const userName = auth.user?.name ?? (isEn ? 'Main Boss' : 'Penilai Utama');
 
     const queueStudents = useMemo(
-        () => students.filter((s) => s.evaluation === null),
+        () => students.filter((s) => s.can_evaluate),
         [students],
     );
     const evaluatedStudents = useMemo(
@@ -772,13 +772,12 @@ export default function MainBossDashboard(props: MainBossDashboardProps) {
                                                 <span>{isEn ? 'Back to roster' : 'Kembali ke daftar'}</span>
                                             </button>
                                             <span className="font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#5C3A21]">
-                                                {selectedStudent.guild_name ?? '-'} · {selectedStudent.division_label ?? '-'} ·{' '}
-                                                {selectedStudent.quests_done}/{selectedStudent.quests_total} Quest ·{' '}
-                                                {selectedStudent.total_xp} XP
+                                                {selectedStudent.guild_name ?? '-'} · Rank {selectedStudent.class_rank} (
+                                                {selectedStudent.class_name ?? '-'}) · {selectedStudent.current_stage_label}
                                             </span>
                                         </div>
 
-                                        {selectedStudent.evaluation ? (
+                                        {!selectedStudent.can_evaluate && selectedStudent.evaluation ? (
                                             <div className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#5A3218]/[0.05] p-4 space-y-3">
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="inline-flex items-center gap-1.5 font-cinzel text-sm font-bold text-[#6E2511]">
@@ -867,11 +866,20 @@ export default function MainBossDashboard(props: MainBossDashboardProps) {
                                                 </div>
 
                                                 <div>
-                                                    <p className="font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1.5">
+                                                    <p className="font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
                                                         {isEn
-                                                            ? `Final Verdict (Permanent) · Avg: ${previewAvg}`
-                                                            : `Keputusan Final (Sekali Putusan) · Rata-rata: ${previewAvg}`}
+                                                            ? `Final Verdict (${selectedStudent.current_stage_label}) · Avg: ${previewAvg}`
+                                                            : `Putusan ${selectedStudent.current_stage_label} · Rata-rata: ${previewAvg}`}
                                                     </p>
+                                                    {selectedStudent.next_class_rank && (
+                                                        <p className="mb-1.5 text-[11px] font-semibold text-[#6E2511]">
+                                                            {isEn ? 'Class Upgrade path' : 'Jalur Naik Class'}:{' '}
+                                                            {selectedStudent.class_name ?? `Rank ${selectedStudent.class_rank}`} (
+                                                            {selectedStudent.class_rank}) →{' '}
+                                                            {selectedStudent.next_class_name ?? `Rank ${selectedStudent.next_class_rank}`} (
+                                                            {selectedStudent.next_class_rank})
+                                                        </p>
+                                                    )}
                                                     <div className="grid grid-cols-3 gap-2">
                                                         {(
                                                             [
@@ -982,27 +990,27 @@ export default function MainBossDashboard(props: MainBossDashboardProps) {
                                                         {s.main_quest_title ?? (isEn ? 'No project title' : 'Belum ada judul project')}
                                                     </p>
                                                     <p className="text-[10.5px] text-[#5C3A21] truncate">
-                                                        {s.guild_name ?? '-'} · {s.division_label ?? '-'}
+                                                        {s.guild_name ?? '-'} · Rank {s.class_rank} ({s.class_name ?? '-'})
                                                     </p>
                                                 </div>
                                                 <div className="flex items-center justify-between pt-1 border-t border-[#6E4A2E]/15">
                                                     <span className="text-[11px] font-semibold">
-                                                        {s.evaluation
-                                                            ? `${s.evaluation.decision_label} · ${s.evaluation.total_score}`
-                                                            : `${s.quests_done}/${s.quests_total} Quest · ${s.total_xp} XP`}
+                                                        {s.can_evaluate
+                                                            ? `${s.current_stage_label} · ${s.quests_done}/${s.quests_total} Quest`
+                                                            : `${s.evaluation?.decision_label ?? '-'} · ${s.evaluation?.total_score ?? 0}`}
                                                     </span>
                                                     <button
                                                         type="button"
                                                         onClick={() => selectStudentForEvaluation(s)}
                                                         className="font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45 hover:border-[#7A2A14] cursor-pointer"
                                                     >
-                                                        {s.evaluation
+                                                        {s.can_evaluate
                                                             ? isEn
-                                                                ? 'View →'
-                                                                : 'Detail →'
+                                                                ? 'Evaluate →'
+                                                                : 'Nilai / Naik Class →'
                                                             : isEn
-                                                              ? 'Evaluate →'
-                                                              : 'Nilai Final →'}
+                                                              ? 'View →'
+                                                              : 'Detail →'}
                                                     </button>
                                                 </div>
                                             </div>

@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'division', 'rpg_class_line_id', 'project_theme_id', 'main_quest_title', 'guild_id', 'pkl_period_id', 'is_active'])]
+#[Fillable(['name', 'email', 'password', 'role', 'division', 'rpg_class_line_id', 'class_rank', 'project_theme_id', 'main_quest_title', 'guild_id', 'pkl_period_id', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -79,7 +79,59 @@ class User extends Authenticatable
 
     public function bossEvaluation(): HasOne
     {
-        return $this->hasOne(BossEvaluation::class, 'student_id');
+        return $this->hasOne(BossEvaluation::class, 'student_id')->latestOfMany();
+    }
+
+    public function bossEvaluations(): HasMany
+    {
+        return $this->hasMany(BossEvaluation::class, 'student_id')->orderBy('id');
+    }
+
+    public function effectiveClassRank(): string
+    {
+        $rank = strtoupper((string) ($this->class_rank ?? 'C'));
+
+        return in_array($rank, ['C', 'B', 'A', 'S'], true) ? $rank : 'C';
+    }
+
+    public function currentClassName(): ?string
+    {
+        return $this->classLine?->nameForRank($this->effectiveClassRank());
+    }
+
+    public function nextClassRank(): ?string
+    {
+        return RpgClassLine::nextRankFor($this->effectiveClassRank());
+    }
+
+    public function nextClassName(): ?string
+    {
+        $nextRank = $this->nextClassRank();
+
+        return $nextRank ? $this->classLine?->nameForRank($nextRank) : null;
+    }
+
+    public function currentEvaluationStage(): string
+    {
+        return match ($this->effectiveClassRank()) {
+            'B' => BossEvaluation::STAGE_ADVANCE,
+            'A', 'S' => BossEvaluation::STAGE_EXPERT,
+            default => BossEvaluation::STAGE_BASIC,
+        };
+    }
+
+    public function hasFinalGraduation(): bool
+    {
+        $evals = $this->relationLoaded('bossEvaluations')
+            ? $this->bossEvaluations
+            : $this->bossEvaluations()->get(['decision']);
+
+        return $evals->contains(
+            fn (BossEvaluation $eval): bool => in_array($eval->decision, [
+                BossEvaluation::DECISION_REGULAR_PASS,
+                BossEvaluation::DECISION_GOLDEN_TICKET,
+            ], true)
+        );
     }
 
     /**

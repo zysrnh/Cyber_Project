@@ -1,4 +1,6 @@
 export type BossDecision = 'class_upgrade' | 'regular_pass' | 'golden_ticket';
+export type BossStage = 'basic' | 'advance' | 'expert';
+export type ClassRank = 'C' | 'B' | 'A' | 'S';
 
 export interface BossMentorFeedback {
     id: number;
@@ -9,6 +11,8 @@ export interface BossMentorFeedback {
 
 export interface BossEvaluationItem {
     id: number;
+    stage: BossStage;
+    stage_label: string;
     evaluator_name: string;
     score_project: number;
     score_uiux: number;
@@ -28,7 +32,14 @@ export interface BossStudentItem {
     period_name: string | null;
     division: string | null;
     division_label: string | null;
+    class_rank: ClassRank;
     class_name: string | null;
+    next_class_rank: ClassRank | null;
+    next_class_name: string | null;
+    current_stage: BossStage;
+    current_stage_label: string;
+    is_finalized: boolean;
+    can_evaluate: boolean;
     project_theme_name: string | null;
     main_quest_title: string | null;
     quests_done: number;
@@ -37,6 +48,7 @@ export interface BossStudentItem {
     reports_count: number;
     mentor_feedbacks: BossMentorFeedback[];
     evaluation: BossEvaluationItem | null;
+    evaluations: BossEvaluationItem[];
 }
 
 export interface BossGuildBreakdownItem {

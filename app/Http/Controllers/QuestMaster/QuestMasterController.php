@@ -30,7 +30,7 @@ class QuestMasterController extends Controller
     {
         $travelers = User::query()
             ->where('role', UserRole::TRAVELER)
-            ->with(['guild:id,name,code,city', 'period:id,name,starts_at,ends_at', 'classLine:id,name,division,rank_c_name', 'projectTheme:id,name_rpg,name_normal'])
+            ->with(['guild:id,name,code,city', 'period:id,name,starts_at,ends_at', 'classLine:id,name,division,rank_c_name,rank_b_name,rank_a_name,rank_s_name', 'projectTheme:id,name_rpg,name_normal'])
             ->orderBy('name')
             ->get();
 
@@ -86,7 +86,7 @@ class QuestMasterController extends Controller
                 'guild_name' => $student->guild?->name,
                 'period_id' => $student->pkl_period_id,
                 'period_name' => $student->period?->name,
-                'class_name' => $student->classLine?->rank_c_name ?? $student->classLine?->name,
+                'class_name' => $student->currentClassName(),
                 'project_title' => $student->main_quest_title
                     ?? $student->projectTheme?->name_normal
                     ?? $student->projectTheme?->name_rpg,

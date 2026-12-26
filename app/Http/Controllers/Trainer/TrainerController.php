@@ -32,7 +32,7 @@ class TrainerController extends Controller
             ->with([
                 'guild:id,name,code',
                 'period:id,name',
-                'classLine:id,name,division,rank_c_name',
+                'classLine:id,name,division,rank_c_name,rank_b_name,rank_a_name,rank_s_name',
                 'projectTheme:id,name_rpg,name_normal',
             ])
             ->orderBy('name')
@@ -88,7 +88,7 @@ class TrainerController extends Controller
                 'division' => $divisionValue,
                 'division_label' => $student->division?->label(),
                 'guild_name' => $student->guild?->name,
-                'class_name' => $student->classLine?->rank_c_name ?? $student->classLine?->name,
+                'class_name' => $student->currentClassName(),
                 'project_theme_id' => $student->project_theme_id,
                 'project_theme_name' => $student->projectTheme?->name_normal ?? $student->projectTheme?->name_rpg,
                 'main_quest_title' => $student->main_quest_title,

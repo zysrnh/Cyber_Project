@@ -13,11 +13,18 @@ class BossEvaluation extends Model
 
     public const DECISION_GOLDEN_TICKET = 'golden_ticket';
 
+    public const STAGE_BASIC = 'basic';
+
+    public const STAGE_ADVANCE = 'advance';
+
+    public const STAGE_EXPERT = 'expert';
+
     protected $table = 'boss_evaluations';
 
     protected $fillable = [
         'student_id',
         'evaluator_id',
+        'stage',
         'score_project',
         'score_uiux',
         'score_presentation',
@@ -52,9 +59,18 @@ class BossEvaluation extends Model
     {
         return match ($this->decision) {
             self::DECISION_GOLDEN_TICKET => $lang === 'en' ? 'Golden Ticket Winner' : 'Golden Ticket Cyberlabs',
-            self::DECISION_CLASS_UPGRADE => $lang === 'en' ? 'Class Upgrade' : 'Class Upgrade',
+            self::DECISION_CLASS_UPGRADE => 'Class Upgrade',
             self::DECISION_REGULAR_PASS => $lang === 'en' ? 'Regular Pass (Certificate)' : 'Lulus PKL Reguler',
             default => $this->decision,
+        };
+    }
+
+    public static function stageLabel(string $stage, string $lang = 'id'): string
+    {
+        return match ($stage) {
+            self::STAGE_ADVANCE => $lang === 'en' ? 'Advance (Rank B)' : 'Advance (Rank B)',
+            self::STAGE_EXPERT => $lang === 'en' ? 'Expert / Final Boss (Rank A/S)' : 'Expert / Final Boss (Rank A/S)',
+            default => $lang === 'en' ? 'Basic (Rank C)' : 'Basic (Rank C)',
         };
     }
 }
