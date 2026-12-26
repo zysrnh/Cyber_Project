@@ -12,6 +12,7 @@ import {
     X,
 } from 'lucide-react';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
+import { renderTextWithLinks } from '@/lib/linkifyText';
 import type {
     GuildLeaderDashboardProps,
     GuildLeaderStudent,
@@ -379,8 +380,25 @@ export function NormalGuildLeaderDashboard({
                                             </span>
                                         </div>
                                         <p className="text-xs leading-relaxed text-[#19151b]/75">
-                                            {rep.content}
+                                            {renderTextWithLinks(
+                                                rep.content,
+                                                'underline font-semibold text-[#19151b] hover:opacity-70 break-all',
+                                            )}
                                         </p>
+                                        {rep.image_url && (
+                                            <a
+                                                href={rep.image_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-block pt-1"
+                                            >
+                                                <img
+                                                    src={rep.image_url}
+                                                    alt={rep.title}
+                                                    className="max-h-36 rounded-[4px] border border-[#19151b]/15 object-contain"
+                                                />
+                                            </a>
+                                        )}
                                     </div>
                                 ))
                             )}
@@ -467,8 +485,25 @@ export function NormalGuildLeaderDashboard({
                                                 </span>
                                             </div>
                                             <p className="text-xs leading-relaxed text-[#19151b]/75">
-                                                {rep.content}
+                                                {renderTextWithLinks(
+                                                    rep.content,
+                                                    'underline font-semibold text-[#19151b] hover:opacity-70 break-all',
+                                                )}
                                             </p>
+                                            {rep.image_url && (
+                                                <a
+                                                    href={rep.image_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-block pt-1"
+                                                >
+                                                    <img
+                                                        src={rep.image_url}
+                                                        alt={rep.title}
+                                                        className="max-h-36 rounded-[4px] border border-[#19151b]/15 object-contain"
+                                                    />
+                                                </a>
+                                            )}
                                         </div>
                                     ))
                                 )}

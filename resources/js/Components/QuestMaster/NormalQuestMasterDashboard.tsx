@@ -15,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
+import { renderTextWithLinks } from '@/lib/linkifyText';
 import {
     buildCyberWarriorInviteLetter,
     type QuestMasterDashboardProps,
@@ -50,10 +51,14 @@ export function NormalQuestMasterDashboard({
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [selectedReport, setSelectedReport] = useState<QuestMasterReportItem | null>(null);
 
+    const [schoolMode, setSchoolMode] = useState<'existing' | 'new'>('existing');
+
     const tokenForm = useForm({
         label: '',
         target_role: 'traveler' as 'traveler' | 'guild_leader',
         guild_id: guilds[0]?.id ? String(guilds[0].id) : '',
+        new_guild_name: '',
+        new_guild_city: '',
         pkl_period_id: periods[0]?.id ? String(periods[0].id) : '',
         max_uses: 25,
     });
@@ -376,8 +381,21 @@ export function NormalQuestMasterDashboard({
                                     className="sm:col-span-2 rounded-[4px] border border-[#19151b]/20 bg-white px-2.5 py-1.5"
                                 />
                                 <select
-                                    value={tokenForm.data.guild_id}
-                                    onChange={(e) => tokenForm.setData('guild_id', e.target.value)}
+                                    value={schoolMode === 'new' ? '__new__' : tokenForm.data.guild_id}
+                                    onChange={(e) => {
+                                        if (e.target.value === '__new__') {
+                                            setSchoolMode('new');
+                                            tokenForm.setData('guild_id', '');
+                                        } else {
+                                            setSchoolMode('existing');
+                                            tokenForm.setData({
+                                                ...tokenForm.data,
+                                                guild_id: e.target.value,
+                                                new_guild_name: '',
+                                                new_guild_city: '',
+                                            });
+                                        }
+                                    }}
                                     className="rounded-[4px] border border-[#19151b]/20 bg-white px-2.5 py-1.5"
                                 >
                                     <option value="">{isEn ? 'Any School' : 'Semua Sekolah'}</option>
@@ -386,7 +404,20 @@ export function NormalQuestMasterDashboard({
                                             {g.name}
                                         </option>
                                     ))}
+                                    <option value="__new__">
+                                        {isEn ? '+ Other / New School...' : '+ Sekolah Baru (Ketik)...'}
+                                    </option>
                                 </select>
+                                {schoolMode === 'new' && (
+                                    <input
+                                        type="text"
+                                        required
+                                        value={tokenForm.data.new_guild_name}
+                                        onChange={(e) => tokenForm.setData('new_guild_name', e.target.value)}
+                                        placeholder={isEn ? 'New school name...' : 'Nama sekolah baru...'}
+                                        className="sm:col-span-2 rounded-[4px] border border-[#19151b]/20 bg-white px-2.5 py-1.5"
+                                    />
+                                )}
                                 <select
                                     value={tokenForm.data.target_role}
                                     onChange={(e) =>
@@ -487,7 +518,26 @@ export function NormalQuestMasterDashboard({
                                 <X className="h-4 w-4" />
                             </button>
                         </div>
-                        <p className="text-xs leading-relaxed whitespace-pre-line">{selectedReport.content}</p>
+                        <p className="text-xs leading-relaxed whitespace-pre-line">
+                            {renderTextWithLinks(
+                                selectedReport.content,
+                                'underline font-semibold text-[#19151b] hover:opacity-70 break-all',
+                            )}
+                        </p>
+                        {selectedReport.image_url && (
+                            <a
+                                href={selectedReport.image_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block pt-1"
+                            >
+                                <img
+                                    src={selectedReport.image_url}
+                                    alt={selectedReport.title}
+                                    className="max-h-48 rounded-[4px] border border-[#19151b]/15 object-contain"
+                                />
+                            </a>
+                        )}
                     </div>
                 </div>
             )}

@@ -60,11 +60,12 @@ class QuestMasterController extends Controller
             ->orderByDesc('report_date')
             ->orderByDesc('id')
             ->limit(120)
-            ->get(['id', 'user_id', 'report_date', 'type', 'title', 'content', 'status']);
+            ->get(['id', 'user_id', 'report_date', 'type', 'title', 'content', 'image_path', 'status']);
 
         $reportsByUser = $reports->groupBy('user_id');
+        $storagePrefix = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/').'/storage/';
 
-        $studentRows = $travelers->map(function (User $student) use ($activeQuests, $completedByUser, $reportsByUser): array {
+        $studentRows = $travelers->map(function (User $student) use ($activeQuests, $completedByUser, $reportsByUser, $storagePrefix): array {
             $divisionValue = $student->division?->value;
             $relevantQuests = $activeQuests->filter(
                 fn (Quest $q) => $q->division === null || $q->division === $divisionValue
@@ -98,12 +99,13 @@ class QuestMasterController extends Controller
                     'type' => $r->type,
                     'title' => $r->title,
                     'content' => $r->content,
+                    'image_url' => $r->image_path ? $storagePrefix.ltrim($r->image_path, '/') : null,
                     'status' => $r->status,
                 ])->values()->all(),
             ];
         })->values()->all();
 
-        $recentReports = $reports->take(36)->map(function (TravelerReport $r) use ($travelers): array {
+        $recentReports = $reports->take(36)->map(function (TravelerReport $r) use ($travelers, $storagePrefix): array {
             $owner = $travelers->firstWhere('id', $r->user_id);
 
             return [
@@ -116,6 +118,7 @@ class QuestMasterController extends Controller
                 'type' => $r->type,
                 'title' => $r->title,
                 'content' => $r->content,
+                'image_url' => $r->image_path ? $storagePrefix.ltrim($r->image_path, '/') : null,
                 'status' => $r->status,
             ];
         })->values()->all();
@@ -213,9 +216,30 @@ class QuestMasterController extends Controller
             'label' => ['required', 'string', 'max:120'],
             'target_role' => ['required', Rule::in([UserRole::TRAVELER->value, UserRole::GUILD_LEADER->value])],
             'guild_id' => ['nullable', 'exists:guilds,id'],
+            'new_guild_name' => ['nullable', 'string', 'max:120'],
+            'new_guild_city' => ['nullable', 'string', 'max:80'],
             'pkl_period_id' => ['nullable', 'exists:pkl_periods,id'],
             'max_uses' => ['required', 'integer', 'min:1', 'max:500'],
         ]);
+
+        $guildId = $validated['guild_id'] ?? null;
+        $newGuildName = trim((string) ($validated['new_guild_name'] ?? ''));
+
+        if ($newGuildName !== '') {
+            $existing = Guild::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($newGuildName)])->first();
+            if ($existing) {
+                $guildId = $existing->id;
+            } else {
+                $guildCode = strtoupper(Str::slug(Str::limit($newGuildName, 10, ''), '')).'-'.strtoupper(Str::random(3));
+                $createdGuild = Guild::create([
+                    'name' => $newGuildName,
+                    'code' => $guildCode,
+                    'city' => trim((string) ($validated['new_guild_city'] ?? '')) ?: null,
+                    'is_active' => true,
+                ]);
+                $guildId = $createdGuild->id;
+            }
+        }
 
         $code = InviteToken::generateUniqueCode('CW');
 
@@ -223,7 +247,7 @@ class QuestMasterController extends Controller
             'code' => $code,
             'label' => $validated['label'],
             'target_role' => $validated['target_role'],
-            'guild_id' => $validated['guild_id'] ?? null,
+            'guild_id' => $guildId,
             'pkl_period_id' => $validated['pkl_period_id'] ?? null,
             'max_uses' => $validated['max_uses'],
             'used_count' => 0,

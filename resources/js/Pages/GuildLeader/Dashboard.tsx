@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { NormalGuildLeaderDashboard } from '@/Components/GuildLeader/NormalGuildLeaderDashboard';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import { renderTextWithLinks } from '@/lib/linkifyText';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
@@ -975,8 +976,22 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                 </span>
                                             </div>
                                             <p className="text-[12.5px] leading-relaxed text-[#24130A] whitespace-pre-line">
-                                                {selectedReport.content}
+                                                {renderTextWithLinks(selectedReport.content)}
                                             </p>
+                                            {selectedReport.image_url && (
+                                                <a
+                                                    href={selectedReport.image_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="block pt-1"
+                                                >
+                                                    <img
+                                                        src={selectedReport.image_url}
+                                                        alt={selectedReport.title}
+                                                        className="max-h-40 rounded-[3px] border border-[#6E4A2E]/35 object-contain bg-black/5 hover:opacity-90 transition-opacity"
+                                                    />
+                                                </a>
+                                            )}
                                         </div>
                                     </div>
                                 ) : (

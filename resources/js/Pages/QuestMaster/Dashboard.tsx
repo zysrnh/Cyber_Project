@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { NormalQuestMasterDashboard } from '@/Components/QuestMaster/NormalQuestMasterDashboard';
+import { renderTextWithLinks } from '@/lib/linkifyText';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
@@ -70,6 +71,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [showCreateToken, setShowCreateToken] = useState(false);
     const [showCreateQuest, setShowCreateQuest] = useState(false);
+    const [schoolMode, setSchoolMode] = useState<'existing' | 'new'>('existing');
 
     const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -77,6 +79,8 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
         label: '',
         target_role: 'traveler' as 'traveler' | 'guild_leader',
         guild_id: guilds[0]?.id ? String(guilds[0].id) : '',
+        new_guild_name: '',
+        new_guild_city: '',
         pkl_period_id: periods[0]?.id ? String(periods[0].id) : '',
         max_uses: 25,
     });
@@ -643,16 +647,17 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                             onClick={() => setShowCreateToken((v) => !v)}
                                             className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/50 hover:border-[#6E2511] cursor-pointer"
                                         >
-                                            <Plus className="h-3.5 w-3.5" />
-                                            <span>
-                                                {showCreateToken
-                                                    ? isEn
-                                                        ? 'View List'
-                                                        : 'Lihat Daftar'
-                                                    : isEn
-                                                      ? 'New Invite'
-                                                      : 'Buat Undangan'}
-                                            </span>
+                                            {showCreateToken ? (
+                                                <>
+                                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                                    <span>{isEn ? 'Back to List' : 'Kembali ke Daftar'}</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Plus className="h-3.5 w-3.5" />
+                                                    <span>{isEn ? 'New Invite' : 'Buat Undangan'}</span>
+                                                </>
+                                            )}
                                         </button>
                                     )}
                                     {activePanel === 'quests' && !selectedReport && (
@@ -661,16 +666,17 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                             onClick={() => setShowCreateQuest((v) => !v)}
                                             className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/50 hover:border-[#6E2511] cursor-pointer"
                                         >
-                                            <Plus className="h-3.5 w-3.5" />
-                                            <span>
-                                                {showCreateQuest
-                                                    ? isEn
-                                                        ? 'View List'
-                                                        : 'Lihat Daftar'
-                                                    : isEn
-                                                      ? 'New Quest'
-                                                      : 'Tambah Quest'}
-                                            </span>
+                                            {showCreateQuest ? (
+                                                <>
+                                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                                    <span>{isEn ? 'Back to List' : 'Kembali ke Daftar'}</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Plus className="h-3.5 w-3.5" />
+                                                    <span>{isEn ? 'New Quest' : 'Tambah Quest'}</span>
+                                                </>
+                                            )}
                                         </button>
                                     )}
                                     <button
@@ -709,8 +715,22 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                         <div className="rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] p-4 space-y-2">
                                             <p className="font-cinzel text-sm font-bold">{selectedReport.title}</p>
                                             <p className="text-[12.5px] leading-relaxed whitespace-pre-line">
-                                                {selectedReport.content}
+                                                {renderTextWithLinks(selectedReport.content)}
                                             </p>
+                                            {selectedReport.image_url && (
+                                                <a
+                                                    href={selectedReport.image_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="block pt-1"
+                                                >
+                                                    <img
+                                                        src={selectedReport.image_url}
+                                                        alt={selectedReport.title}
+                                                        className="max-h-40 rounded-[3px] border border-[#6E4A2E]/35 object-contain bg-black/5 hover:opacity-90 transition-opacity"
+                                                    />
+                                                </a>
+                                            )}
                                         </div>
                                     </div>
                                 ) : activePanel === 'overview' ? (
@@ -831,13 +851,13 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                             </select>
                                         </div>
                                         <div className="sm:col-span-2 flex justify-end pt-1">
-                                            <button
+                                            <WoodButton
+                                                variant="compact"
                                                 type="submit"
                                                 disabled={questForm.processing}
-                                                className="rounded-[3px] bg-[#6E2511] px-4 py-1.5 font-cinzel text-[10.5px] font-bold uppercase tracking-wider text-[#FFF3DC] hover:bg-[#521A0B] cursor-pointer"
                                             >
                                                 {isEn ? 'Publish Quest' : 'Terbitkan Quest'}
-                                            </button>
+                                            </WoodButton>
                                         </div>
                                     </form>
                                 ) : activePanel === 'quests' ? (
@@ -873,7 +893,8 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                             e.preventDefault();
                                             tokenForm.post('/quest-master/tokens', {
                                                 onSuccess: () => {
-                                                    tokenForm.reset('label');
+                                                    tokenForm.reset('label', 'new_guild_name', 'new_guild_city');
+                                                    setSchoolMode('existing');
                                                     setShowCreateToken(false);
                                                 },
                                             });
@@ -890,7 +911,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                 value={tokenForm.data.label}
                                                 onChange={(e) => tokenForm.setData('label', e.target.value)}
                                                 placeholder={isEn ? 'e.g. SMKN 2 Bandung Batch 1' : 'misal: SMKN 2 Bandung Gelombang 1'}
-                                                className="w-full rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2.5 py-1.5 text-xs focus:outline-none"
+                                                className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2.5 py-1.5 text-xs font-medium text-[#24130A] placeholder:text-[#6E4A2E]/65 focus:border-[#7A2A14] focus:outline-none"
                                             />
                                         </div>
                                         <div>
@@ -898,16 +919,32 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                 {isEn ? 'School / Guild' : 'Sekolah / Guild'}
                                             </label>
                                             <select
-                                                value={tokenForm.data.guild_id}
-                                                onChange={(e) => tokenForm.setData('guild_id', e.target.value)}
-                                                className="w-full rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2.5 py-1.5 text-xs"
+                                                value={schoolMode === 'new' ? '__new__' : tokenForm.data.guild_id}
+                                                onChange={(e) => {
+                                                    if (e.target.value === '__new__') {
+                                                        setSchoolMode('new');
+                                                        tokenForm.setData('guild_id', '');
+                                                    } else {
+                                                        setSchoolMode('existing');
+                                                        tokenForm.setData({
+                                                            ...tokenForm.data,
+                                                            guild_id: e.target.value,
+                                                            new_guild_name: '',
+                                                            new_guild_city: '',
+                                                        });
+                                                    }
+                                                }}
+                                                className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/65 px-2.5 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none cursor-pointer"
                                             >
-                                                <option value="">{isEn ? 'Any School' : 'Semua Sekolah'}</option>
+                                                <option value="">{isEn ? 'All Schools (General)' : 'Semua Sekolah (Umum)'}</option>
                                                 {guilds.map((g) => (
                                                     <option key={g.id} value={String(g.id)}>
                                                         {g.name}
                                                     </option>
                                                 ))}
+                                                <option value="__new__">
+                                                    {isEn ? '+ Other / New School...' : '+ Sekolah Lain (Ketik Nama)...'}
+                                                </option>
                                             </select>
                                         </div>
                                         <div>
@@ -920,7 +957,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                     onChange={(e) =>
                                                         tokenForm.setData('target_role', e.target.value as 'traveler' | 'guild_leader')
                                                     }
-                                                    className="flex-1 rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2 py-1.5 text-xs"
+                                                    className="flex-1 border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/65 px-2 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none cursor-pointer"
                                                 >
                                                     <option value="traveler">{isEn ? 'PKL Student' : 'Siswa PKL'}</option>
                                                     <option value="guild_leader">{isEn ? 'School Supervisor' : 'Pembina Sekolah'}</option>
@@ -931,18 +968,47 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                     max={500}
                                                     value={tokenForm.data.max_uses}
                                                     onChange={(e) => tokenForm.setData('max_uses', Number(e.target.value) || 1)}
-                                                    className="w-16 rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2 py-1.5 text-xs"
+                                                    className="w-16 border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2 py-1.5 text-xs font-semibold text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
                                                 />
                                             </div>
                                         </div>
+                                        {schoolMode === 'new' && (
+                                            <>
+                                                <div>
+                                                    <label className="block font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
+                                                        {isEn ? 'New School Name' : 'Nama Sekolah Baru'}
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        required
+                                                        value={tokenForm.data.new_guild_name}
+                                                        onChange={(e) => tokenForm.setData('new_guild_name', e.target.value)}
+                                                        placeholder={isEn ? 'e.g. SMKN 4 Bandung' : 'misal: SMKN 4 Bandung'}
+                                                        className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2.5 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
+                                                        {isEn ? 'City (Optional)' : 'Kota (Opsional)'}
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={tokenForm.data.new_guild_city}
+                                                        onChange={(e) => tokenForm.setData('new_guild_city', e.target.value)}
+                                                        placeholder={isEn ? 'e.g. Bandung' : 'misal: Bandung'}
+                                                        className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2.5 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
+                                                    />
+                                                </div>
+                                            </>
+                                        )}
                                         <div className="sm:col-span-2 flex justify-end pt-1">
-                                            <button
+                                            <WoodButton
+                                                variant="compact"
                                                 type="submit"
                                                 disabled={tokenForm.processing}
-                                                className="rounded-[3px] bg-[#6E2511] px-4 py-1.5 font-cinzel text-[10.5px] font-bold uppercase tracking-wider text-[#FFF3DC] hover:bg-[#521A0B] cursor-pointer"
                                             >
                                                 {isEn ? 'Stamp Seal Code' : 'Terbitkan Segel Undangan'}
-                                            </button>
+                                            </WoodButton>
                                         </div>
                                     </form>
                                 ) : activePanel === 'tokens' ? (

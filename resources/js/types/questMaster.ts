@@ -8,6 +8,7 @@ export interface QuestMasterReportItem {
     type: string;
     title: string;
     content: string;
+    image_url?: string | null;
     status: string;
 }
 

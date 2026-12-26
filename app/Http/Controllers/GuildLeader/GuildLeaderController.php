@@ -59,11 +59,13 @@ class GuildLeaderController extends Controller
             ->orderByDesc('report_date')
             ->orderByDesc('id')
             ->limit(120)
-            ->get(['id', 'user_id', 'report_date', 'type', 'title', 'content', 'status', 'created_at']);
+            ->get(['id', 'user_id', 'report_date', 'type', 'title', 'content', 'image_path', 'status', 'created_at']);
 
         $reportsByUser = $reports->groupBy('user_id');
 
-        $studentRows = $travelers->map(function (User $student) use ($activeQuests, $completedByUser, $reportsByUser): array {
+        $storagePrefix = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/').'/storage/';
+
+        $studentRows = $travelers->map(function (User $student) use ($activeQuests, $completedByUser, $reportsByUser, $storagePrefix): array {
             $divisionValue = $student->division?->value;
             $relevantQuests = $activeQuests->filter(
                 fn (Quest $q) => $q->division === null || $q->division === $divisionValue
@@ -98,6 +100,7 @@ class GuildLeaderController extends Controller
                     'type' => $r->type,
                     'title' => $r->title,
                     'content' => $r->content,
+                    'image_url' => $r->image_path ? $storagePrefix.ltrim($r->image_path, '/') : null,
                     'status' => $r->status,
                 ])->values()->all(),
             ];
@@ -118,7 +121,7 @@ class GuildLeaderController extends Controller
             ->values()
             ->all();
 
-        $recentReports = $reports->take(30)->map(function (TravelerReport $r) use ($travelers): array {
+        $recentReports = $reports->take(30)->map(function (TravelerReport $r) use ($travelers, $storagePrefix): array {
             $owner = $travelers->firstWhere('id', $r->user_id);
 
             return [
@@ -130,6 +133,7 @@ class GuildLeaderController extends Controller
                 'type' => $r->type,
                 'title' => $r->title,
                 'content' => $r->content,
+                'image_url' => $r->image_path ? $storagePrefix.ltrim($r->image_path, '/') : null,
                 'status' => $r->status,
             ];
         })->values()->all();

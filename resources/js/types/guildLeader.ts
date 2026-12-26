@@ -7,6 +7,7 @@ export interface GuildLeaderReportItem {
     type: string;
     title: string;
     content: string;
+    image_url?: string | null;
     status: string;
 }
 
