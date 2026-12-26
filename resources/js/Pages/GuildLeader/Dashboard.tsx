@@ -481,7 +481,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
 
                         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                             <div
-                                className="nav-thin-lang"
+                                className="nav-thin-lang h-8 sm:h-10"
                                 role="group"
                                 aria-label="Language"
                             >
