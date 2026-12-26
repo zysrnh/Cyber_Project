@@ -232,22 +232,21 @@ export function NormalLandingView({
                 onClick={() => setMobileOpen(false)}
             >
                 <div className="folio-track" style={{ transform: `translate3d(${-100 * activeSlide}%,0,0)` }}>
-                    <section {...slideProps(0)} className="folio-cover">
-                        <div className="folio-art" aria-hidden="true">
-                            <svg viewBox="0 0 640 700" fill="none">
-                                <circle cx="310" cy="345" r="256" stroke="currentColor" strokeWidth=".7" />
-                                <g className="folio-orbits" stroke="currentColor" strokeWidth=".65">
-                                    {Array.from({ length: 14 }, (_, i) => (
-                                        <ellipse key={i} cx="310" cy="345" rx="337" ry="132" transform={`rotate(${-48 + i * 2.2} 310 345)`} />
-                                    ))}
-                                </g>
-                                <g fill="currentColor" fontFamily="Inter,sans-serif" fontWeight="900" fontSize="370">
-                                    <text x="64" y="410">C</text>
-                                    <text x="255" y="551">T</text>
-                                </g>
-                                <path fill="currentColor" d="M465 54Q469 138 542 141Q469 145 465 228Q461 145 388 141Q461 138 465 54M125 479Q128 526 169 529Q128 532 125 579Q122 532 81 529Q122 526 125 479"/>
-                            </svg>
-                        </div>
+                    <section
+                        {...slideProps(0)}
+                        className="folio-cover"
+                        onMouseMove={(event) => {
+                            const rect = event.currentTarget.getBoundingClientRect();
+                            const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+                            const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+                            event.currentTarget.style.setProperty('--nx', nx.toFixed(3));
+                            event.currentTarget.style.setProperty('--ny', ny.toFixed(3));
+                        }}
+                        onMouseLeave={(event) => {
+                            event.currentTarget.style.setProperty('--nx', '0');
+                            event.currentTarget.style.setProperty('--ny', '0');
+                        }}
+                    >
                         <button type="button" className="folio-seal" onClick={onToggleTheme}
                             aria-label={themeLabel} title={themeLabel}>
                             <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -261,8 +260,43 @@ export function NormalLandingView({
                             <span className="sr-only">{modeLabel}</span>
                         </button>
                         <div className="folio-title">
-                            <p className="folio-kicker">{copy(hero.subtitle)}</p>
-                            <h1>{hero.title}</h1>
+                            <div className="folio-wordmark-stage">
+                                <div className="folio-art" aria-hidden="true">
+                                    <svg viewBox="0 0 640 640" fill="none">
+                                        <circle
+                                            className="folio-orbit-ring"
+                                            cx="320"
+                                            cy="320"
+                                            r="242"
+                                            stroke="currentColor"
+                                            strokeWidth="1.25"
+                                        />
+                                        <g className="folio-orbits" stroke="currentColor" strokeWidth="1.05">
+                                            {Array.from({ length: 14 }, (_, i) => (
+                                                <ellipse
+                                                    key={i}
+                                                    cx="320"
+                                                    cy="320"
+                                                    rx="295"
+                                                    ry="114"
+                                                    transform={`rotate(${-45 + i * 2.1} 320 320)`}
+                                                />
+                                            ))}
+                                        </g>
+                                        <path
+                                            className="folio-spark folio-spark--top"
+                                            fill="currentColor"
+                                            d="M452 46Q456 118 520 121Q456 125 452 197Q448 125 384 121Q448 118 452 46"
+                                        />
+                                        <path
+                                            className="folio-spark folio-spark--bottom"
+                                            fill="currentColor"
+                                            d="M174 446Q177 492 216 495Q177 498 174 544Q171 498 132 495Q171 492 174 446"
+                                        />
+                                    </svg>
+                                </div>
+                                <h1>{hero.title}</h1>
+                            </div>
                             <Link className="folio-action" href={destination}>
                                 {auth?.user ? 'Dashboard' : copy(hero.cta)}<ArrowRight />
                             </Link>
