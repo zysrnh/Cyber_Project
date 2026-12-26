@@ -349,13 +349,13 @@ export function NormalLandingView({
                                 />
                                 <path
                                     className="folio-signal-path folio-signal-path--slow"
-                                    d="M -20 640 Q 65 665, 150 690 Q 420 770, 720 650 T 1460 720"
+                                    d="M -20 740 Q 65 752, 150 762 Q 430 812, 720 715 T 1460 768"
                                     stroke="currentColor"
                                     strokeWidth="1"
                                 />
                                 <circle cx="340" cy="166" r="3" fill="currentColor" className="folio-signal-dot" />
                                 <circle cx="1060" cy="205" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--2" />
-                                <circle cx="720" cy="650" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--3" />
+                                <circle cx="720" cy="715" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--3" />
                             </svg>
                             <div className="folio-reticle folio-reticle--tl" />
                             <div className="folio-code-chip">
