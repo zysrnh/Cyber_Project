@@ -295,9 +295,9 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                         className="absolute overflow-hidden"
                         style={{
                             left: '82%',
-                            top: '17.5%',
-                            width: '18.5%',
-                            height: '53%',
+                            top: '16.5%',
+                            width: '15%',
+                            height: '54%',
                         }}
                     >
                         {WINDOW_VISTA_LAYERS.map((vista) => (
@@ -332,6 +332,12 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                 }}
                             />
                         </div>
+                        {/* Wood backing seal when shutters close so zero sky leaks at arch edges */}
+                        <div
+                            className={`absolute inset-0 bg-[#2C180E] transition-opacity duration-500 ${
+                                isWindowOpen ? 'opacity-0' : 'opacity-95'
+                            }`}
+                        />
                     </div>
                 </div>
 
@@ -343,9 +349,9 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                         const isRightShutter = layer.key === 'window-right';
                         const shutterTransform =
                             isLeftShutter && !isWindowOpen
-                                ? 'perspective(1200px) rotateY(156deg)'
+                                ? 'perspective(1400px) rotateY(152deg) scaleX(0.68) skewY(-3deg) translateY(2.6%)'
                                 : isRightShutter && !isWindowOpen
-                                  ? 'perspective(1200px) rotateY(-156deg)'
+                                  ? 'perspective(1400px) rotateY(-150deg) scaleX(1.2) skewY(2deg) translateY(1%)'
                                   : isHighlighted
                                     ? 'scale(1.012)'
                                     : undefined;
@@ -365,9 +371,9 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                     className="block h-full w-full object-cover object-center transition-[filter,transform] duration-500 ease-out"
                                     style={{
                                         transformOrigin: isLeftShutter
-                                            ? '84.5% 48%'
+                                            ? '84.1% 43%'
                                             : isRightShutter
-                                              ? '96.5% 48%'
+                                              ? '95.0% 42%'
                                               : undefined,
                                         filter: isHighlighted
                                             ? 'drop-shadow(0 0 14px rgba(255, 224, 130, 0.96)) brightness(1.16) saturate(1.08)'
