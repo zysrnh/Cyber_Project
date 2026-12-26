@@ -293,7 +293,6 @@ export function NormalLandingView({
                                 <h1>{hero.title}</h1>
                             </div>
                         </div>
-                        <p className="folio-caption">{copy(hero.caption)}</p>
                     </section>
                     <section {...slideProps(1)}>
                         <div className="folio-page folio-features">
