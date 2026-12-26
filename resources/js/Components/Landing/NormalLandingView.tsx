@@ -343,9 +343,9 @@ export function NormalLandingView({
                             <svg className="folio-signals" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
                                 <path
                                     className="folio-signal-path"
-                                    d="M110 210 C 260 130, 420 165, 620 260 C 780 335, 920 185, 1060 205 S 1310 450, 1440 450 L 1464 450"
+                                    d="M110 210 Q 340 120, 560 250 T 1060 205 T 1440 315"
                                     stroke="currentColor"
-                                    strokeWidth="1.35"
+                                    strokeWidth="1"
                                 />
                                 <path
                                     className="folio-signal-path folio-signal-path--slow"
@@ -353,7 +353,7 @@ export function NormalLandingView({
                                     stroke="currentColor"
                                     strokeWidth="1"
                                 />
-                                <circle cx="346" cy="169" r="3" fill="currentColor" className="folio-signal-dot" />
+                                <circle cx="340" cy="166" r="3" fill="currentColor" className="folio-signal-dot" />
                                 <circle cx="1060" cy="205" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--2" />
                                 <circle cx="720" cy="650" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--3" />
                             </svg>
