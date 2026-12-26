@@ -381,6 +381,7 @@
 .folio-end footer { display: grid; justify-items: start; gap: 1.5em; transition-duration: 1.35s; }
 .folio-end strong { font-size: 4.1vw; }
 .folio-controls {
+    --slot-h: 1.12em;
     position: absolute;
     right: var(--edge);
     bottom: 18px;
@@ -390,11 +391,36 @@
     pointer-events: none;
     user-select: none;
 }
-.folio-controls b {
-    display: block;
-    letter-spacing: -.06em;
+.folio-odometer {
+    display: inline-flex;
+    align-items: center;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -.06em;
+}
+.folio-odometer-tens {
+    display: inline-block;
+    height: var(--slot-h);
+    line-height: var(--slot-h);
+}
+.folio-odometer-ones {
+    display: inline-block;
+    height: var(--slot-h);
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+}
+.folio-odometer-reel {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+    transition: transform .68s cubic-bezier(.22, 1, .36, 1);
+}
+.folio-odometer-reel b {
+    display: block;
+    height: var(--slot-h);
+    line-height: var(--slot-h);
+    text-align: center;
 }
 .folio-progress { position: absolute; inset: auto 0 0; height: 5px; background: linear-gradient(90deg,var(--accent),var(--sky)); transform-origin: left; transition: transform 1s var(--ease); }
 

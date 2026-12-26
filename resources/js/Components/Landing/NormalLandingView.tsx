@@ -145,9 +145,8 @@ export function NormalLandingView({
         };
     }, [stepSlide, mobileOpen, activeSlide, navLinks]);
 
-    const displayRef = useRef(0);
     const hasBootedRef = useRef(false);
-    const [displayNumber, setDisplayNumber] = useState(0);
+    const [digitValue, setDigitValue] = useState(0);
 
     useEffect(() => {
         const target = activeSlide + 1;
@@ -156,52 +155,18 @@ export function NormalLandingView({
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) {
             hasBootedRef.current = true;
-            displayRef.current = target;
-            setDisplayNumber(target);
+            setDigitValue(target);
             return;
         }
 
-        let rafId = 0;
-        const delay = hasBootedRef.current ? 0 : 260;
+        const delay = hasBootedRef.current ? 0 : 180;
         const timer = window.setTimeout(() => {
             hasBootedRef.current = true;
-            const from = displayRef.current;
-            if (from === target) return;
-
-            const steps = Math.abs(target - from);
-            if (steps <= 1) {
-                displayRef.current = target;
-                setDisplayNumber(target);
-                return;
-            }
-
-            const duration = Math.min(420, steps * 130);
-            const startTime = performance.now();
-            const tick = (now: number) => {
-                const progress = Math.min(1, (now - startTime) / duration);
-                const eased = 1 - Math.pow(1 - progress, 2);
-                const next = Math.round(from + (target - from) * eased);
-                if (next !== displayRef.current) {
-                    displayRef.current = next;
-                    setDisplayNumber(next);
-                }
-                if (progress < 1) {
-                    rafId = window.requestAnimationFrame(tick);
-                } else {
-                    displayRef.current = target;
-                    setDisplayNumber(target);
-                }
-            };
-            rafId = window.requestAnimationFrame(tick);
+            setDigitValue(target);
         }, delay);
 
-        return () => {
-            window.clearTimeout(timer);
-            if (rafId) window.cancelAnimationFrame(rafId);
-        };
+        return () => window.clearTimeout(timer);
     }, [activeSlide]);
-
-    const formatSlideNum = (num: number) => String(num).padStart(2, '0');
 
     const copy = (value: DualText) => pickText(value, mode, lang);
     const { hero, features, cta, footer, nav } = landingContent;
@@ -393,7 +358,22 @@ export function NormalLandingView({
                 </div>
             </main>
             <div className="folio-controls" aria-live="polite">
-                <b>{formatSlideNum(displayNumber)}</b>
+                <span className="sr-only">
+                    {String(activeSlide + 1).padStart(2, '0')}
+                </span>
+                <span className="folio-odometer" aria-hidden="true">
+                    <span className="folio-odometer-tens">0</span>
+                    <span className="folio-odometer-ones">
+                        <span
+                            className="folio-odometer-reel"
+                            style={{ transform: `translate3d(0, calc(${digitValue} * -1 * var(--slot-h)), 0)` }}
+                        >
+                            {Array.from({ length: totalSlides + 1 }, (_, i) => (
+                                <b key={i}>{i}</b>
+                            ))}
+                        </span>
+                    </span>
+                </span>
             </div>
             <div className="folio-progress" style={{ transform: `scaleX(${(activeSlide + 1) / totalSlides})` }} />
         </div>
