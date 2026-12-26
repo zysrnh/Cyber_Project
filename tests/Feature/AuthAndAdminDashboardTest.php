@@ -52,7 +52,7 @@ class AuthAndAdminDashboardTest extends TestCase
 
         $boss = User::factory()->role(UserRole::MAIN_BOSS)->create();
         $this->actingAs($boss)->get('/admin/dashboard')->assertForbidden();
-        $this->actingAs($boss)->get('/dashboard')->assertOk();
+        $this->actingAs($boss)->get('/dashboard')->assertRedirect(route('main-boss.dashboard'));
     }
 
     public function test_inactive_user_cannot_login(): void

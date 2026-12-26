@@ -51,6 +51,7 @@ enum UserRole: string
             self::GUILD_LEADER => 'guild-leader.dashboard',
             self::QUEST_MASTER => 'quest-master.dashboard',
             self::TRAINER => 'trainer.dashboard',
+            self::MAIN_BOSS => 'main-boss.dashboard',
             default => 'dashboard',
         };
     }

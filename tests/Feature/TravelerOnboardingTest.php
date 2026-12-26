@@ -129,7 +129,7 @@ class TravelerOnboardingTest extends TestCase
         $this->actingAs($fresh)->get('/traveler/dashboard')->assertOk();
     }
 
-    public function test_non_traveler_cannot_access_traveler_routes_and_sees_pending_role(): void
+    public function test_non_traveler_cannot_access_traveler_routes_and_redirects_to_own_dashboard(): void
     {
         $boss = User::factory()->create([
             'role' => UserRole::MAIN_BOSS,
@@ -138,6 +138,6 @@ class TravelerOnboardingTest extends TestCase
 
         $this->actingAs($boss)->get('/traveler/onboarding')->assertForbidden();
         $this->actingAs($boss)->get('/traveler/dashboard')->assertForbidden();
-        $this->actingAs($boss)->get('/dashboard')->assertOk();
+        $this->actingAs($boss)->get('/dashboard')->assertRedirect(route('main-boss.dashboard'));
     }
 }

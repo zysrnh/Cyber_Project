@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -74,6 +75,11 @@ class User extends Authenticatable
     public function mentorAssignments(): HasMany
     {
         return $this->hasMany(MentorAssignment::class, 'trainer_id');
+    }
+
+    public function bossEvaluation(): HasOne
+    {
+        return $this->hasOne(BossEvaluation::class, 'student_id');
     }
 
     /**

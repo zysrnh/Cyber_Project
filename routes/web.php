@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenControll
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\GuildLeader\GuildLeaderController;
+use App\Http\Controllers\MainBoss\MainBossController;
 use App\Http\Controllers\QuestMaster\QuestMasterController;
 use App\Http\Controllers\Trainer\TrainerController;
 use App\Http\Controllers\Traveler\TravelerController;
@@ -48,6 +49,10 @@ Route::middleware('auth')->group(function (): void {
 
         if ($user?->role === UserRole::TRAINER) {
             return redirect()->route('trainer.dashboard');
+        }
+
+        if ($user?->role === UserRole::MAIN_BOSS) {
+            return redirect()->route('main-boss.dashboard');
         }
 
         if ($user?->role === UserRole::TRAVELER) {
@@ -99,6 +104,14 @@ Route::middleware(['auth', 'role:trainer'])
     ->group(function (): void {
         Route::get('/dashboard', [TrainerController::class, 'index'])->name('dashboard');
         Route::post('/students/{student}/feedback', [TrainerController::class, 'storeFeedback'])->name('feedback.store');
+    });
+
+Route::middleware(['auth', 'role:main_boss'])
+    ->prefix('main-boss')
+    ->name('main-boss.')
+    ->group(function (): void {
+        Route::get('/dashboard', [MainBossController::class, 'index'])->name('dashboard');
+        Route::post('/students/{student}/evaluate', [MainBossController::class, 'evaluate'])->name('students.evaluate');
     });
 
 Route::middleware(['auth', 'role:super_admin'])
