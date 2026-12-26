@@ -13,7 +13,8 @@ import { WoodButton } from '@/Components/Landing/WoodButton';
 import { NormalTrainerDashboard } from '@/Components/Trainer/NormalTrainerDashboard';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import { renderTextWithLinks } from '@/lib/linkifyText';
-import type { LandingLang, LandingMode, LandingTime } from '@/Pages/Landing/landingContent';
+import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
+import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
 import type {
     TrainerDashboardProps,
@@ -56,10 +57,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
-    const [timeMode, setTimeMode] = useState<LandingTime>(() => {
-        if (typeof window === 'undefined') return 'night';
-        return window.localStorage.getItem('landing_time') === 'sunset' ? 'sunset' : 'night';
-    });
+    const [timeMode, toggleTimeMode] = useIndonesiaTimeMode();
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const [activePanel, setActivePanel] = useState<ActivePanel>(null);
     const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
@@ -84,10 +82,6 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
     useEffect(() => {
         window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
-
-    useEffect(() => {
-        window.localStorage.setItem('landing_time', timeMode);
-    }, [timeMode]);
 
     useEffect(() => {
         ROOM_LAYERS.forEach((layer) => {
@@ -407,7 +401,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
 
                             <button
                                 type="button"
-                                onClick={() => setTimeMode((t) => (t === 'night' ? 'sunset' : 'night'))}
+                                onClick={toggleTimeMode}
                                 aria-label={
                                     isNight
                                         ? isEn

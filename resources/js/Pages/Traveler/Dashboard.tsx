@@ -12,6 +12,7 @@ import {
 } from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
+import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
 
@@ -321,10 +322,7 @@ export default function TravelerDashboard({
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
-    const [timeMode, setTimeMode] = useState<'sunset' | 'night'>(() => {
-        if (typeof window === 'undefined') return 'sunset';
-        return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
-    });
+    const [timeMode, toggleTimeMode] = useIndonesiaTimeMode();
     const [isWindowOpen, setIsWindowOpen] = useState<boolean>(() => {
         if (typeof window === 'undefined') return true;
         return window.localStorage.getItem('traveler_window_open') !== 'closed';
@@ -387,10 +385,6 @@ export default function TravelerDashboard({
         document.documentElement.lang = lang;
         window.localStorage.setItem('lang', lang);
     }, [lang]);
-
-    useEffect(() => {
-        window.localStorage.setItem('landing_time', timeMode);
-    }, [timeMode]);
 
     useEffect(() => {
         window.localStorage.setItem('cybertavern_ui_mode', mode);
@@ -805,7 +799,7 @@ export default function TravelerDashboard({
 
             <button
                 type="button"
-                onClick={() => setTimeMode((prev) => (prev === 'sunset' ? 'night' : 'sunset'))}
+                onClick={() => toggleTimeMode()}
                 aria-label={
                     isNight
                         ? isEn

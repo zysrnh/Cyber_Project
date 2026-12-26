@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
+import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
@@ -311,14 +312,7 @@ export function DashboardLayout({
     const deskParallaxRef = useRef<HTMLDivElement | null>(null);
     const deskPropsParallaxRef = useRef<HTMLDivElement | null>(null);
 
-    const [timeMode, setTimeMode] = useState<'sunset' | 'night'>(() => {
-        if (typeof window === 'undefined') return 'sunset';
-        return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
-    });
-
-    useEffect(() => {
-        window.localStorage.setItem('landing_time', timeMode);
-    }, [timeMode]);
+    const [timeMode, toggleTimeMode] = useIndonesiaTimeMode();
 
     useEffect(() => {
         return () => {
@@ -475,7 +469,7 @@ export function DashboardLayout({
     };
 
     const toggleTime = () => {
-        setTimeMode((prev) => (prev === 'sunset' ? 'night' : 'sunset'));
+        toggleTimeMode();
     };
 
     const toggleWindowShutters = () => {

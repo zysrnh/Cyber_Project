@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { resolveIndonesiaTimeMode } from '@/lib/timeOfDay';
 
 const MAX_IMAGE_WAIT_MS = 1100;
 const INITIAL_WAIT_MS = 650;
@@ -168,8 +169,7 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         typeof window !== 'undefined' &&
         window.localStorage.getItem('landing_mode') === 'normal';
     const isNightMode = () =>
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem('landing_time') === 'night';
+        typeof window !== 'undefined' && resolveIndonesiaTimeMode() === 'night';
 
     const [visible, setVisible] = useState(true);
     const [progressFilled, setProgressFilled] = useState(false);

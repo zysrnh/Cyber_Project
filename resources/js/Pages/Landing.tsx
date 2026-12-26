@@ -15,8 +15,9 @@ import { CardCarousel, useCardSelection } from '@/Components/Landing/CardCarouse
 import { FinalCta } from '@/Components/Landing/FinalCta';
 import { Footer } from '@/Components/Landing/Footer';
 import { NightFlashlight } from '@/Components/Landing/NightFlashlight';
-import { landingContent, type LandingLang, type LandingMode, type LandingTime } from '@/Pages/Landing/landingContent';
+import { landingContent, type LandingLang, type LandingMode } from '@/Pages/Landing/landingContent';
 import { runInkViewTransition } from '@/lib/inkTransition';
+import { useIndonesiaNormalDark, useIndonesiaTimeMode } from '@/lib/timeOfDay';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,10 +33,7 @@ export default function Landing() {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
-    const [timeMode, setTimeMode] = useState<LandingTime>(() => {
-        if (typeof window === 'undefined') return 'sunset';
-        return window.localStorage.getItem('landing_time') === 'night' ? 'night' : 'sunset';
-    });
+    const [timeMode, toggleTime] = useIndonesiaTimeMode();
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -45,18 +43,12 @@ export default function Landing() {
     useEffect(() => {
         window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
-
-    useEffect(() => {
-        window.localStorage.setItem('landing_time', timeMode);
-    }, [timeMode]);
     const [portalDone, setPortalDone] = useState<boolean>(true);
     const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     });
-    const [dark, setDark] = useState(() =>
-        typeof window !== 'undefined' && window.localStorage.getItem('normal_theme') === 'dark'
-    );
+    const [dark, toggleDarkTheme] = useIndonesiaNormalDark();
     const [activeSlide, setActiveSlide] = useState(0);
     const selection = useCardSelection();
     const activeSection = useActiveSection(SECTION_IDS, mode === 'rpg');
@@ -251,13 +243,8 @@ export default function Landing() {
 
     const toggleNormalTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
         void runLandingTransition(event, () => {
-            flushSync(() => setDark(!dark));
-            window.localStorage.setItem('normal_theme', dark ? 'light' : 'dark');
+            flushSync(() => toggleDarkTheme());
         }, 850, 'circle');
-    };
-
-    const toggleTime = () => {
-        setTimeMode((prev) => (prev === 'sunset' ? 'night' : 'sunset'));
     };
 
     return (
