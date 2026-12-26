@@ -13,6 +13,12 @@ import {
     X,
 } from 'lucide-react';
 import {
+    CodeSquareLinear,
+    CpuBoltLinear,
+    LayersMinimalisticLinear,
+    MedalRibbonStarLinear,
+} from '@icons-d2/react';
+import {
     landingContent,
     pickText,
     type LandingLang,
@@ -304,6 +310,38 @@ export function NormalLandingView({
                             <span className="sr-only">{themeLabel}</span>
                         </button>
                         <div className="folio-details" aria-hidden="true">
+                            <svg className="folio-signals" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+                                <path
+                                    className="folio-signal-path"
+                                    d="M110 210 Q 340 120, 560 250 T 1060 205 T 1330 320"
+                                    stroke="currentColor"
+                                    strokeWidth="1"
+                                />
+                                <path
+                                    className="folio-signal-path folio-signal-path--slow"
+                                    d="M150 690 Q 420 770, 720 650 T 1260 660"
+                                    stroke="currentColor"
+                                    strokeWidth="1"
+                                />
+                                <circle cx="340" cy="166" r="3" fill="currentColor" className="folio-signal-dot" />
+                                <circle cx="1060" cy="205" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--2" />
+                                <circle cx="720" cy="650" r="3" fill="currentColor" className="folio-signal-dot folio-signal-dot--3" />
+                            </svg>
+                            <div className="folio-reticle folio-reticle--tl" />
+                            <div className="folio-code-chip">
+                                <span className="folio-pulse-dot" />
+                                <span>&lt;/&gt;</span>
+                                <i />
+                            </div>
+                            <svg className="folio-radar" viewBox="0 0 72 72" fill="none">
+                                <circle cx="36" cy="36" r="28" stroke="currentColor" strokeDasharray="3 6" />
+                                <circle cx="36" cy="36" r="16" stroke="currentColor" strokeOpacity="0.45" />
+                                <path d="M36 4v8M36 60v8M4 36h8M60 36h8" stroke="currentColor" />
+                            </svg>
+                            <div className="folio-node folio-node--1"><CodeSquareLinear size={18} /></div>
+                            <div className="folio-node folio-node--2"><CpuBoltLinear size={18} /></div>
+                            <div className="folio-node folio-node--3"><LayersMinimalisticLinear size={18} /></div>
+                            <div className="folio-node folio-node--4"><MedalRibbonStarLinear size={18} /></div>
                             <div className="folio-dotfield" />
                             <svg className="folio-satellite" viewBox="0 0 140 140" fill="none">
                                 <circle cx="70" cy="70" r="31" stroke="currentColor" />
@@ -312,7 +350,7 @@ export function NormalLandingView({
                                 <path d="M70 59v22M59 70h22" stroke="currentColor" />
                             </svg>
                             <div className="folio-cross">+</div>
-                            <div className="folio-ruler">{Array.from({ length: 17 }, (_, i) => <i key={i} />)}</div>
+                            <div className="folio-ruler">{Array.from({ length: 17 }, (_, i) => <i key={i} style={{ animationDelay: `${i * 0.14}s` }} />)}</div>
                         </div>
                         <div className="folio-title">
                             <div className="folio-wordmark-stage">
