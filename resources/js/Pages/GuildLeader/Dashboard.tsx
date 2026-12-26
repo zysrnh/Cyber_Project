@@ -236,6 +236,16 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     : `Siswa (${summary.totalStudents})`,
                 onOpen: () => openPanel('students'),
             },
+            ...(sceneView === 'room'
+                ? [
+                      {
+                          key: 'divisions',
+                          highlightKey: 'paper-divisions',
+                          label: isEn ? 'Divisions' : 'Sebaran Divisi',
+                          onOpen: () => openPanel('students'),
+                      },
+                  ]
+                : []),
             {
                 key: 'reports',
                 highlightKey: sceneView === 'room' ? 'paper-reports' : 'prop-scroll',
@@ -250,6 +260,16 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                 label: isEn ? 'PKL Periods' : 'Periode PKL',
                 onOpen: () => openPanel('periods'),
             },
+            ...(sceneView === 'room'
+                ? [
+                      {
+                          key: 'quests',
+                          highlightKey: 'paper-quests',
+                          label: isEn ? 'Quest Progress' : 'Progres Quest',
+                          onOpen: () => openPanel('students'),
+                      },
+                  ]
+                : []),
             {
                 key: 'scene',
                 highlightKey: sceneView === 'room' ? 'front-table' : 'prop-pouch',
