@@ -564,7 +564,12 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                   hoveredNpc.id === 'npc-prog' ? '34%' : '42%'
               } at ${hoveredNpc.spotX} ${hoveredNpc.spotY}, rgba(255, 214, 138, 0.09) 0%, rgba(16, 9, 5, 0.24) 48%, rgba(8, 4, 3, 0.54) 86%)`,
           }
-        : undefined;
+        : hoveredZone === 'keeper'
+          ? {
+                background:
+                    'radial-gradient(ellipse 26% 42% at 85% 56%, rgba(255, 214, 138, 0.11) 0%, rgba(16, 9, 5, 0.24) 48%, rgba(8, 4, 3, 0.52) 86%)',
+            }
+          : undefined;
 
     const topHudInfo = hoveredNpc
         ? {
@@ -585,7 +590,19 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                   ? `Click to choose (${hoveredNpc.badge.en})`
                   : `Klik untuk memilih (${hoveredNpc.badge.id})`,
           }
-        : {
+        : hoveredZone === 'keeper'
+          ? {
+                eyebrow: isEn ? 'Tavern Master' : 'Penjaga Tavern',
+                title: isRpg ? 'Guild Tavern Keeper' : 'Pengelola Tavern',
+                hint: isEn
+                    ? keeperDialogOpen
+                        ? 'Click to hide greeting'
+                        : 'Click to open greeting'
+                    : keeperDialogOpen
+                      ? 'Klik untuk tutup sapaan'
+                      : 'Klik untuk buka sapaan',
+            }
+          : {
               eyebrow: `${auth.user?.name ?? 'Traveler'}${guildName ? ` · ${guildName}` : ''}${periodName ? ` · ${periodName}` : ''}`,
               title: isEn
                   ? isRpg
@@ -723,7 +740,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                         }
                         onClick={() => setKeeperDialogOpen((prev) => !prev)}
                         aria-label="Tavern Keeper Dialogue"
-                        className="fixed left-[73%] top-[33%] w-[18%] h-[36%] z-30 cursor-pointer focus:outline-none"
+                        className="fixed left-[76%] top-[37%] w-[19%] h-[38%] z-30 cursor-pointer focus:outline-none"
                     />
                 )}
 
