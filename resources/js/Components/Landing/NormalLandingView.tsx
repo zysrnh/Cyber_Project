@@ -297,9 +297,6 @@ export function NormalLandingView({
                                 </div>
                                 <h1>{hero.title}</h1>
                             </div>
-                            <Link className="folio-action" href={destination}>
-                                {auth?.user ? 'Dashboard' : copy(hero.cta)}<ArrowRight />
-                            </Link>
                         </div>
                         <p className="folio-caption">{copy(hero.caption)}</p>
                     </section>
