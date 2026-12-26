@@ -498,7 +498,7 @@
 }
 .folio-details { position: absolute; inset: 0; pointer-events: none; color: var(--accent); overflow: hidden; }
 .folio-signals { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .34; }
-.folio-signal-path { stroke-dasharray: 4 8; animation: folio-signal-flow 22s linear infinite; }
+.folio-signal-path { stroke-dasharray: 5 8; animation: folio-signal-flow 22s linear infinite; }
 .folio-signal-path--slow { stroke-dasharray: 3 9; animation-duration: 30s; animation-direction: reverse; }
 .folio-signal-dot { animation: folio-dot-pulse 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .folio-signal-dot--2 { animation-delay: 1.1s; }
