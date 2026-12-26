@@ -30,7 +30,7 @@ export interface NormalAuthViewProps {
     onSwitchTab: (tab: 'login' | 'register') => void;
     lang: LandingLang;
     onChangeLang: (lang: LandingLang) => void;
-    onToggleMode: () => void;
+    onToggleMode: (event?: React.MouseEvent<HTMLButtonElement>) => void;
     showPassword: boolean;
     onToggleShowPassword: () => void;
     checkingToken: boolean;
@@ -228,9 +228,9 @@ export function NormalAuthView({
                             </div>
                             <button
                                 type="button"
-                                onClick={() => {
+                                onClick={(e) => {
                                     setMobileOpen(false);
-                                    onToggleMode();
+                                    onToggleMode(e);
                                 }}
                                 className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#19151b]/20 px-4 font-sans text-xs font-semibold text-[#19151b]"
                             >

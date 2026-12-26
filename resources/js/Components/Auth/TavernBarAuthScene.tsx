@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Head, useForm } from '@inertiajs/react';
+import { runInkViewTransition } from '@/lib/inkTransition';
 import {
     Check,
     CheckCircle2,
@@ -100,8 +102,21 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
         }
     };
 
-    const toggleMode = () => {
-        setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+    const toggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        void runInkViewTransition(
+            event,
+            () => {
+                flushSync(() => {
+                    setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+                });
+            },
+            1550,
+            'ink',
+            reducedMotion,
+        );
     };
 
     const triggerShake = () => {
