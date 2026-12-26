@@ -25,6 +25,7 @@ import {
     type DualText,
 } from '@/Pages/Landing/landingContent';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
+import { NormalProgressJourney } from '@/Components/Landing/NormalProgressJourney';
 import type { SharedPageProps } from '@/types/auth';
 
 import { useLandingParallax } from '@/hooks/useLandingParallax';
@@ -62,7 +63,19 @@ export function NormalLandingView({
     const totalSlides = landingContent.nav.links.length;
 
     const navLinks = landingContent.nav.links;
-    const featureItems = landingContent.features.questBoard.items;
+    const journeyTotal = landingContent.features.journey.stages.length;
+    const [journeyStage, setJourneyStage] = useState(0);
+    const prevSlideRef = useRef(activeSlide);
+
+    useEffect(() => {
+        const prev = prevSlideRef.current;
+        prevSlideRef.current = activeSlide;
+        if (activeSlide === 1 && prev === 0) {
+            setJourneyStage(0);
+        } else if (activeSlide === 1 && prev > 1) {
+            setJourneyStage(journeyTotal - 1);
+        }
+    }, [activeSlide, journeyTotal]);
 
     const goToSlide = useCallback(
         (index: number) => {
@@ -74,11 +87,28 @@ export function NormalLandingView({
 
     const stepSlide = useCallback(
         (delta: number) => {
+            const isDesktopJourney =
+                typeof window !== 'undefined' &&
+                window.innerWidth >= 768 &&
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (activeSlide === 1 && isDesktopJourney) {
+                if (delta > 0 && journeyStage < journeyTotal - 1) {
+                    setJourneyStage((prev) => Math.min(journeyTotal - 1, prev + 1));
+                    return true;
+                }
+                if (delta < 0 && journeyStage > 0) {
+                    setJourneyStage((prev) => Math.max(0, prev - 1));
+                    return true;
+                }
+            }
+
             setActiveSlide((prev) =>
                 Math.max(0, Math.min(totalSlides - 1, prev + delta)),
             );
+            return false;
         },
-        [totalSlides, setActiveSlide],
+        [activeSlide, journeyStage, journeyTotal, totalSlides, setActiveSlide],
     );
 
     // Wheel & keyboard navigation across slides (no vertical page scroll)
@@ -108,7 +138,8 @@ export function NormalLandingView({
 
             event.preventDefault();
             const now = performance.now();
-            if (now - wheelLockRef.current < 850) return;
+            const cooldown = activeSlide === 1 && window.innerWidth >= 768 ? 480 : 850;
+            if (now - wheelLockRef.current < cooldown) return;
 
             const dominantDelta =
                 Math.abs(event.deltaY) >= Math.abs(event.deltaX)
@@ -214,7 +245,7 @@ export function NormalLandingView({
     const reelShiftPct = (digitValue * 100) / (totalSlides + 1);
 
     const copy = (value: DualText) => pickText(value, mode, lang);
-    const { hero, features, cta, footer, nav } = landingContent;
+    const { hero, cta, footer, nav } = landingContent;
     const themeLabel = dark
         ? (isEn ? 'Light mode' : 'Mode terang')
         : (isEn ? 'Dark mode' : 'Mode gelap');
@@ -313,7 +344,7 @@ export function NormalLandingView({
                             <svg className="folio-signals" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
                                 <path
                                     className="folio-signal-path"
-                                    d="M110 210 Q 340 120, 560 250 T 1060 205 T 1330 320"
+                                    d="M110 210 Q 340 120, 560 250 T 1060 205 T 1440 315"
                                     stroke="currentColor"
                                     strokeWidth="1"
                                 />
@@ -392,23 +423,13 @@ export function NormalLandingView({
                             </div>
                         </div>
                     </section>
-                    <section {...slideProps(1)}>
-                        <div className="folio-page folio-features">
-                            <div className="folio-intro">
-                                <p className="folio-kicker">{copy(features.eyebrow)}</p>
-                                <h2>{copy(features.heading)}</h2>
-                                <p>{copy(features.body)}</p>
-                            </div>
-                            <div className="folio-list">
-                                {featureItems.map((item, index) => (
-                                    <article key={item.id}>
-                                        <small>0{index + 1} / {copy(item.tag)} · {copy(item.stamp)}</small>
-                                        <h3>{copy(item.title)}</h3>
-                                        <p>{copy(item.summary)}</p>
-                                    </article>
-                                ))}
-                            </div>
-                        </div>
+                    <section {...slideProps(1)} className="folio-journey-slide">
+                        <NormalProgressJourney
+                            lang={lang}
+                            activeStage={journeyStage}
+                            onSelectStage={setJourneyStage}
+                            isActiveSlide={activeSlide === 1}
+                        />
                     </section>
                     <section {...slideProps(2)} className="folio-classes landing-theme">
                         {carousel}

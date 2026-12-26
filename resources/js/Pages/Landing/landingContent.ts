@@ -191,6 +191,79 @@ export const landingContent = {
         },
         platformsRow1: ['Web', 'Windows', 'macOS', 'Linux'],
         platformsRow2: ['iPhone', 'Android', 'iPad'],
+        journey: {
+            heading: {
+                id: 'Sistem Progres Terstruktur',
+                en: 'Structured Progress System',
+            },
+            description: {
+                id: 'Alur perjalanan siswa PKL dari latihan dasar hingga evaluasi kelulusan unggulan.',
+                en: 'A guided internship journey from foundational drills to final honors evaluation.',
+            },
+            recurring: {
+                from: { id: 'Lapor harian', en: 'Daily log' },
+                to: { id: 'Ulasan mentor & pembina', en: 'Mentor & supervisor review' },
+            },
+            stages: [
+                {
+                    id: 'foundation',
+                    title: { id: 'Tugas Fondasi', en: 'Foundation Tasks' },
+                    description: {
+                        id: 'Latihan antarmuka dan pengolahan data bersama mentor.',
+                        en: 'Interface and data-handling exercises guided by your mentor.',
+                    },
+                    mockup: {
+                        items: [
+                            { id: 'Komponen antarmuka responsif', en: 'Responsive UI components' },
+                            { id: 'Alur pengolahan data CRUD', en: 'CRUD data-handling flow' },
+                            { id: 'Ulasan praktik bersama mentor', en: 'Hands-on mentor review' },
+                        ],
+                    },
+                },
+                {
+                    id: 'project',
+                    title: { id: 'Proyek Unik', en: 'Unique Project' },
+                    description: {
+                        id: 'Aplikasi web sesuai hasil kuesioner topik dan minat.',
+                        en: 'A tailored web application built from your topic and interest survey.',
+                    },
+                    mockup: {
+                        choices: [
+                            { id: 'Antarmuka Web', en: 'Web Interface' },
+                            { id: 'Sistem Data', en: 'Data System' },
+                            { id: 'Automasi', en: 'Automation' },
+                        ],
+                        cardTitle: { id: 'Aplikasi Web Personal', en: 'Personal Web App' },
+                        cardMeta: { id: 'Topik sesuai minat', en: 'Interest-matched topic' },
+                    },
+                },
+                {
+                    id: 'basic',
+                    title: { id: 'Tahap Basic', en: 'Basic Stage' },
+                    description: {
+                        id: 'Tuntaskan target dasar sebelum lanjut.',
+                        en: 'Complete core targets before advancing.',
+                    },
+                    mockup: {
+                        progressLabel: { id: 'Target dasar', en: 'Core targets' },
+                        nextStage: { id: 'Tahap lanjut', en: 'Next stage' },
+                        unlocked: { id: 'Terbuka', en: 'Unlocked' },
+                    },
+                },
+                {
+                    id: 'evaluation',
+                    title: { id: 'Evaluasi Akhir', en: 'Final Evaluation' },
+                    description: {
+                        id: 'Penentuan kelulusan unggulan dan rekomendasi kerja.',
+                        en: 'Final honors graduation verdict and career recommendation.',
+                    },
+                    mockup: {
+                        badgeTitle: { id: 'Kelulusan Unggulan', en: 'Honors Graduation' },
+                        badgeSubtitle: { id: 'Rekomendasi kerja', en: 'Career recommendation' },
+                    },
+                },
+            ],
+        },
         questBoard: {
             boardTitle: {
                 rpg: 'Pratinjau Papan Misi Tavern',

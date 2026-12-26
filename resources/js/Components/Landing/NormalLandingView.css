@@ -643,3 +643,544 @@
 .folio[data-parallax=on] [data-parallax-layer] {
     transform-origin: center;
 }
+
+/* ============================================================================
+   Section 02 — Normal Progress Journey ("Satu Garis Perjalanan")
+   ============================================================================ */
+.folio-journey-slide {
+    background: radial-gradient(ellipse 64% 58% at 62% 38%, #D0E3FF 0%, #E7F1FF 44%, #F9FCFF 92%);
+}
+.folio[data-theme=dark] .folio-journey-slide {
+    background: radial-gradient(ellipse 64% 58% at 62% 38%, #0E1F4D 0%, #081433 46%, #040917 94%);
+}
+.npj-section {
+    position: relative;
+    min-height: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.npj-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--accent);
+    overflow: hidden;
+}
+.npj-bg-orbit {
+    position: absolute;
+    right: 4%;
+    top: 10%;
+    width: clamp(160px, 20vw, 280px);
+    opacity: .24;
+    animation: folio-radar-spin 42s linear infinite;
+}
+.npj-bg-dots {
+    position: absolute;
+    left: 6%;
+    bottom: 14%;
+    width: 72px;
+    height: 48px;
+    background: radial-gradient(circle, var(--accent) 1px, transparent 1.5px) 0 0 / 12px 12px;
+    opacity: .38;
+}
+.npj-bg-icon {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    display: grid;
+    place-items: center;
+    opacity: .68;
+    animation: folio-node-float 7.2s ease-in-out infinite;
+}
+.npj-bg-icon--tr { right: 11%; top: 20%; }
+.npj-bg-icon--bl { left: 8%; bottom: 26%; animation-delay: -3s; }
+
+.npj-shell {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(var(--top) - 4px) 0 calc(var(--bottom) - 18px);
+    gap: clamp(14px, 2dvh, 26px);
+}
+.npj-header {
+    padding-inline: clamp(28px, 6vw, 84px);
+    max-width: 780px;
+}
+.npj-header h2 {
+    font: 900 clamp(28px, 3.5vw, 52px)/1.06 Inter, sans-serif;
+    letter-spacing: -.04em;
+    color: var(--ink);
+    margin: 0;
+}
+.npj-header p {
+    margin-top: 10px;
+    font-size: clamp(13px, 1.02vw, 16px);
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 56ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.npj-desktop {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(16px, 2.8dvh, 30px);
+}
+.npj-track-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(118px, 17dvh, 172px);
+}
+.npj-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--accent);
+    overflow: visible;
+}
+.npj-path-dashed {
+    stroke-dasharray: 5 8;
+    opacity: .34;
+}
+.npj-path-solid {
+    opacity: .92;
+}
+.npj-star-marker {
+    color: var(--ink);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+.npj-nodes {
+    position: absolute;
+    inset: 0;
+}
+.folio .npj-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--ink);
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .25s;
+}
+.folio .npj-node:hover { opacity: 1; }
+.folio .npj-node:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+    border-radius: 50%;
+}
+.npj-node-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--paper);
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), background-color .3s, border-color .3s;
+}
+.npj-node.is-passed .npj-node-dot {
+    background: var(--accent);
+}
+.npj-node.is-active .npj-node-dot {
+    transform: scale(1.45);
+    background: var(--ink);
+    border-color: var(--ink);
+}
+.npj-node-orbit {
+    position: absolute;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px dashed var(--accent);
+    opacity: 0;
+    transform: scale(.65);
+    transition: opacity .35s ease, transform .4s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+}
+.npj-node.is-active .npj-node-orbit {
+    opacity: .85;
+    transform: scale(1);
+    animation: folio-radar-spin 11s linear infinite;
+}
+.npj-node-label {
+    position: absolute;
+    top: calc(100% + 14px);
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: var(--muted);
+    transition: color .25s ease, transform .25s ease;
+}
+.npj-node.is-active .npj-node-label {
+    color: var(--ink);
+    font-weight: 700;
+    transform: translateY(2px);
+}
+
+/* Semi-glass active stage panel */
+.npj-panel-stage {
+    padding-inline: clamp(28px, 6vw, 84px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    perspective: 1100px;
+}
+.npj-panel {
+    width: min(100%, 960px);
+    padding: clamp(22px, 3vw, 36px) clamp(24px, 3.6vw, 44px);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 20px 44px var(--shadow);
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+.npj-panel-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(20px, 3.5vw, 48px);
+}
+.npj-panel-copy h3 {
+    margin: 0;
+    font: 800 clamp(22px, 2.3vw, 34px)/1.12 Inter, sans-serif;
+    letter-spacing: -.035em;
+    color: var(--ink);
+    text-transform: none;
+}
+.npj-panel-copy p {
+    margin-top: 12px;
+    font-size: clamp(14px, 1.05vw, 16px);
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 38ch;
+}
+.npj-panel-visual {
+    display: flex;
+    justify-content: center;
+}
+
+/* Mini UI Mockups */
+.npj-mockup {
+    width: 100%;
+    max-width: 360px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    display: grid;
+    gap: 10px;
+}
+.npj-check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+}
+.npj-check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+.npj-check-mark { display: grid; place-items: center; }
+
+.npj-mockup--project { gap: 0; justify-items: center; }
+.npj-choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+.npj-choice-pill {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--paper);
+}
+.npj-choice-pill--selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+}
+.npj-choice-link {
+    width: 1px;
+    height: 18px;
+    background: var(--accent);
+    transform-origin: top;
+    opacity: .6;
+}
+.npj-project-card {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.npj-project-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.npj-project-card strong { display: block; font-size: 13px; font-weight: 700; color: var(--ink); }
+.npj-project-card small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.npj-bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+.npj-bar-head strong {
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+.npj-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    overflow: hidden;
+}
+.npj-bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transform-origin: left;
+}
+.npj-lock-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color .3s ease;
+}
+.npj-lock-row.is-unlocked { color: var(--ink); }
+.npj-lock-wrap {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+}
+
+.npj-mockup--eval { padding: 20px; }
+.npj-badge-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 8px 6px;
+}
+.npj-badge-card {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.npj-badge-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.npj-badge-card strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
+.npj-badge-card small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.npj-badge-star {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+    pointer-events: none;
+}
+.npj-badge-star--tl { top: -6px; right: 12px; }
+.npj-badge-star--br { bottom: -6px; left: 10px; width: 16px; height: 16px; opacity: .75; }
+
+/* Recurring activity loop */
+.npj-loop {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 22px;
+    color: var(--accent);
+}
+.npj-loop-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.npj-loop-orb {
+    stroke-dasharray: 4 96;
+    animation: npj-loop-orbit 4.6s linear infinite;
+}
+.npj-loop-text {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+}
+.npj-loop-arrow { color: var(--accent); font-weight: 700; }
+@keyframes npj-loop-orbit {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -100; }
+}
+
+/* Mobile (<768px) & reduced-motion static view */
+.npj-mobile { display: none; }
+
+@media (max-width: 767px) {
+    .npj-section { height: auto; overflow: visible; }
+    .npj-shell { padding: calc(var(--top) + 8px) 20px 88px; gap: 20px; }
+    .npj-header { padding-inline: 0; }
+    .npj-desktop, .npj-bg { display: none; }
+    .npj-mobile {
+        display: grid;
+        gap: 18px;
+    }
+    .npj-mobile-timeline {
+        position: relative;
+        display: grid;
+        gap: 16px;
+        padding-left: 22px;
+    }
+    .npj-mobile-timeline::before {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 10px;
+        bottom: 10px;
+        width: 1.5px;
+        background: var(--line);
+    }
+    .npj-mobile-card {
+        position: relative;
+    }
+    .npj-mobile-dot {
+        position: absolute;
+        left: -22px;
+        top: 18px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid var(--paper);
+    }
+    .npj-mobile-body {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--surface) 78%, transparent);
+        display: grid;
+        gap: 10px;
+    }
+    .npj-mobile-body h3 {
+        margin: 0;
+        font: 800 18px/1.2 Inter, sans-serif;
+        color: var(--ink);
+        text-transform: none;
+    }
+    .npj-mobile-body p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--muted);
+    }
+    .npj-loop--mobile {
+        border: 1px dashed var(--line);
+        border-radius: 999px;
+        justify-self: start;
+    }
+    .npj-loop--mobile .npj-loop-text { white-space: normal; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .npj-section { height: auto; overflow: visible; }
+    .npj-desktop { display: none; }
+    .npj-mobile {
+        display: grid;
+        gap: 18px;
+        padding-inline: clamp(24px, 6vw, 84px);
+    }
+    .npj-mobile-timeline {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        padding-left: 0;
+    }
+    .npj-mobile-timeline::before, .npj-mobile-dot { display: none; }
+    .npj-mobile-body {
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+        display: grid;
+        gap: 10px;
+    }
+    .npj-mobile-body h3 { margin: 0; font: 800 18px/1.2 Inter, sans-serif; color: var(--ink); text-transform: none; }
+    .npj-mobile-body p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .npj-loop--mobile { border: 1px dashed var(--line); border-radius: 999px; justify-self: start; }
+    .npj-bg-orbit, .npj-bg-icon, .npj-node-orbit, .npj-loop-orb { animation: none !important; }
+}
