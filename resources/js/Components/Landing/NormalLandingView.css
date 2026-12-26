@@ -25,27 +25,27 @@
 }
 .folio[data-theme=dark] {
     color-scheme: dark;
-    --paper: #111522;
-    --ink: #dce3ef;
-    --line: #536684;
-    --surface: #1e263b;
-    --accent: #98a9c4;
-    --muted: #98a9c4;
-    --sky: #303d59;
-    --beige: #1e263b;
-    --shadow: #00000040;
+    --paper: #081F5C;
+    --ink: #F9FCFF;
+    --line: #7096D166;
+    --surface: #142E73;
+    --accent: #D0E3FF;
+    --muted: #D0E3FF;
+    --sky: #334EAC;
+    --beige: #142E73;
+    --shadow: #030D2B66;
     --wash: linear-gradient(110deg, var(--sky), var(--beige));
 }
 .folio[data-theme=dark] .folio-cover {
-    background: radial-gradient(ellipse 68% 62% at 50% 48%, #303d59 0%, #1e263b 48%, var(--paper) 100%);
+    background: radial-gradient(ellipse 72% 62% at 50% 48%, #334EAC 0%, #152F78 46%, #081F5C 92%);
 }
 .folio[data-theme=dark] .folio-art { opacity: .68; }
 .folio[data-theme=dark] .folio-list p { color: var(--muted); }
 .folio[data-theme=dark] .folio-classes {
-    --l-magenta-light: #98a9c4;
-    background: radial-gradient(ellipse 72% 50% at center,#303d59,#1e263b 50%,var(--paper));
+    --l-magenta-light: #D0E3FF;
+    background: radial-gradient(ellipse 72% 50% at center, #334EAC, #152F78 50%, #081F5C);
 }
-.folio[data-theme=dark] .folio-end { background: linear-gradient(to right,var(--paper) 58%,#1e263b 58%,#303d59); }
+.folio[data-theme=dark] .folio-end { background: linear-gradient(to right, #081F5C 58%, #152F78 58%, #334EAC); }
 .folio :is(button,a):not(:where(.folio-classes *)) {
     display: inline-flex;
     align-items: center;
