@@ -568,6 +568,21 @@ export function TavernBarAuthScene({ initialTab, prefillCode = '' }: TavernBarAu
                                         </div>
                                     </header>
 
+                                    {prefillCode && tokenPreview && (
+                                        <div className="mb-3 rounded-[3px] border border-[#7A351E]/45 bg-[#5A3218]/[0.07] px-3.5 py-2 text-center scene-fade-in">
+                                            <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A2A14]">
+                                                {isEn
+                                                    ? '✦ Official Cyber Warrior Invitation ✦'
+                                                    : '✦ Surat Undangan Resmi Cyber Warrior ✦'}
+                                            </p>
+                                            <p className="mt-0.5 text-[11.5px] font-medium text-[#2A1409]">
+                                                {isEn
+                                                    ? `You are invited as ${tokenPreview.roleRpg}${tokenPreview.guildName ? ` representing ${tokenPreview.guildName}` : ''}.`
+                                                    : `Kamu diundang bergabung sebagai ${tokenPreview.roleRpg}${tokenPreview.guildName ? ` mewakili ${tokenPreview.guildName}` : ''}.`}
+                                            </p>
+                                        </div>
+                                    )}
+
                                     <form onSubmit={handleRegisterSubmit}>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3.5">
                                             {/* LEFT COLUMN */}

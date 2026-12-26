@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenControll
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\GuildLeader\GuildLeaderController;
+use App\Http\Controllers\QuestMaster\QuestMasterController;
 use App\Http\Controllers\Traveler\TravelerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,10 @@ Route::middleware('auth')->group(function (): void {
             return redirect()->route('guild-leader.dashboard');
         }
 
+        if ($user?->role === UserRole::QUEST_MASTER) {
+            return redirect()->route('quest-master.dashboard');
+        }
+
         if ($user?->role === UserRole::TRAVELER) {
             return $user->needsTravelerOnboarding()
                 ? redirect()->route('traveler.onboarding')
@@ -69,6 +74,17 @@ Route::middleware(['auth', 'role:guild_leader'])
     ->name('guild-leader.')
     ->group(function (): void {
         Route::get('/dashboard', [GuildLeaderController::class, 'index'])->name('dashboard');
+    });
+
+Route::middleware(['auth', 'role:quest_master'])
+    ->prefix('quest-master')
+    ->name('quest-master.')
+    ->group(function (): void {
+        Route::get('/dashboard', [QuestMasterController::class, 'index'])->name('dashboard');
+        Route::post('/tokens', [QuestMasterController::class, 'storeToken'])->name('tokens.store');
+        Route::patch('/tokens/{inviteToken}/toggle', [QuestMasterController::class, 'toggleToken'])->name('tokens.toggle');
+        Route::post('/quests', [QuestMasterController::class, 'storeQuest'])->name('quests.store');
+        Route::patch('/quests/{quest}/toggle', [QuestMasterController::class, 'toggleQuest'])->name('quests.toggle');
     });
 
 Route::middleware(['auth', 'role:super_admin'])
