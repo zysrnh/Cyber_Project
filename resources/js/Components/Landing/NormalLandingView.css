@@ -58,7 +58,7 @@
     z-index: 3;
     font-size: 13px;
 }
-.folio .folio-brand { font: 900 clamp(18px, 1.65vw, 26px)/1 Inter, sans-serif; letter-spacing: -.06em; }
+.folio .folio-brand { display: inline-flex; align-items: center; padding: 0; border: 0; background: transparent; }
 .folio .folio-icon {
     width: 40px;
     padding: 0;

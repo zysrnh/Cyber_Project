@@ -15,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import {
     MentorAssignmentEditor,
     type MentorScopeDraft,
@@ -144,7 +145,7 @@ export function NormalQuestMasterDashboard({
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
                     <div>
                         <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold tracking-tight">CyberTavern</span>
+                            <BrandLogo variant="normal" theme="light" className="h-6 w-auto" />
                             <span className="text-[#19151b]/25">/</span>
                             <span className="text-xs font-semibold uppercase tracking-wider text-[#19151b]/60">
                                 {isEn ? 'Cyberlabs Supervisor' : 'Pembina Cyberlabs'}

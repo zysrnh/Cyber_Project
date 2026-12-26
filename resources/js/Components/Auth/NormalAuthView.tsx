@@ -13,6 +13,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { landingContent, pickText, type LandingLang } from '@/Pages/Landing/landingContent';
 
 export interface NormalAuthTokenPreview {
@@ -123,9 +124,10 @@ export function NormalAuthView({
                 <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
                     <Link
                         href="/"
-                        className="font-sans text-[20px] sm:text-[22px] font-black tracking-[-0.06em] text-[#19151b] hover:opacity-70 transition-opacity shrink-0"
+                        aria-label="CyberTavern"
+                        className="inline-flex items-center hover:opacity-75 transition-opacity shrink-0"
                     >
-                        CyberTavern
+                        <BrandLogo variant="normal" theme="light" className="h-7 w-auto" />
                     </Link>
 
                     <div className="hidden md:flex items-center gap-2.5">

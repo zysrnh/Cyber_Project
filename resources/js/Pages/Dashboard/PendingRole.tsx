@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { Clock3 } from 'lucide-react';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
@@ -74,9 +75,10 @@ export default function PendingRole() {
                     <a
                         href="/"
                         onClick={navigateToGate}
-                        className="font-cinzel text-[14px] sm:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0]"
+                        aria-label="CyberTavern"
+                        className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                     >
-                        CyberTavern
+                        <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
                     </a>
 
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

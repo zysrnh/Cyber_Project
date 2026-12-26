@@ -21,6 +21,7 @@ import {
     type LandingLang,
     type DualText,
 } from '@/Pages/Landing/landingContent';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import type { SharedPageProps } from '@/types/auth';
 
 import './NormalLandingView.css';
@@ -172,7 +173,11 @@ export function NormalLandingView({
         }}>
             <header>
                 <button className="folio-brand" onClick={() => goToSlide(0)} aria-label={hero.title}>
-                    {landingContent.brand}
+                    <BrandLogo
+                        variant="normal"
+                        theme={dark ? 'dark' : 'light'}
+                        className="h-7 sm:h-9 w-auto"
+                    />
                 </button>
                 <div className="folio-menu" data-open={mobileOpen}>
                     <nav aria-label={copy(nav.ariaLabel)}>

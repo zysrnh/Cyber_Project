@@ -20,6 +20,7 @@ import {
     X,
 } from 'lucide-react';
 import type { AccountRowItem } from '@/Components/Admin/AccountScrollPanel';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import type {
     ProjectThemeItem,
     RpgClassLineItem,
@@ -325,9 +326,10 @@ export function NormalAdminDashboard({
                     <div className="flex flex-col justify-center min-w-0">
                         <Link
                             href="/"
-                            className="font-sans text-[20px] sm:text-[22px] font-black tracking-[-0.06em] leading-tight text-[#19151b] hover:opacity-70 transition-opacity shrink-0"
+                            aria-label="CyberTavern"
+                            className="inline-flex items-center hover:opacity-75 transition-opacity shrink-0"
                         >
-                            CyberTavern
+                            <BrandLogo variant="normal" theme="light" className="h-6 sm:h-7 w-auto" />
                         </Link>
                         {authUser && (
                             <span className="inline-flex items-center gap-1.5 text-[10px] leading-tight text-[#19151b]/65 truncate max-w-[240px]">

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { Menu, X } from 'lucide-react';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import {
     LandingLang,
     LandingMode,
@@ -249,9 +250,10 @@ export function SceneLayout({
             <header className="fixed top-0 inset-x-0 z-50 h-[64px] sm:h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.86)] via-[rgba(22,13,9,0.52)] to-transparent">
                 <Link
                     href="/"
-                    className="font-cinzel text-[13.5px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                    aria-label={landingContent.brand}
+                    className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                 >
-                    {landingContent.brand}
+                    <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
                 </Link>
 
                 <div className="flex items-center gap-1.5 sm:gap-5 md:gap-8 shrink-0">

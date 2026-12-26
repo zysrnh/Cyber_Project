@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { NormalGuildLeaderDashboard } from '@/Components/GuildLeader/NormalGuildLeaderDashboard';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { renderTextWithLinks } from '@/lib/linkifyText';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
@@ -441,9 +442,10 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     <div className="pointer-events-auto flex items-center gap-3 min-w-0">
                         <Link
                             href="/"
-                            className="font-cinzel text-[13px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                            aria-label="CyberTavern"
+                            className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                         >
-                            CyberTavern
+                            <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
                         </Link>
                         {sceneView === 'table' && (
                             <button

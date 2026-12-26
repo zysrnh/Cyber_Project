@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
@@ -1115,9 +1116,10 @@ export function DashboardLayout({
                                 <a
                                     href="/"
                                     onClick={navigateToGate}
-                                    className="hidden sm:inline-block font-cinzel text-[16px] md:text-[20px] font-bold uppercase tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.7)]"
+                                    aria-label="CyberTavern"
+                                    className="hidden sm:inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                                 >
-                                    CyberTavern
+                                    <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
                                 </a>
                                 <div className="lg:hidden">
                                     <WoodButton
@@ -1503,9 +1505,10 @@ export function DashboardLayout({
                             <a
                                 href="/"
                                 onClick={navigateToGate}
-                                className="font-cinzel text-[13px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                                aria-label="CyberTavern"
+                                className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                             >
-                                CyberTavern
+                                <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
                             </a>
                         </div>
 

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { NormalQuestMasterDashboard } from '@/Components/QuestMaster/NormalQuestMasterDashboard';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import {
     MentorAssignmentEditor,
     type MentorScopeDraft,
@@ -480,9 +481,10 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                     <div className="pointer-events-auto flex items-center gap-3 min-w-0">
                         <Link
                             href="/"
-                            className="font-cinzel text-[13px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                            aria-label="CyberTavern"
+                            className="inline-flex items-center hover:opacity-85 transition-opacity shrink-0"
                         >
-                            CyberTavern
+                            <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
                         </Link>
                     </div>
 

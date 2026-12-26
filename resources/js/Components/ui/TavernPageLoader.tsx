@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { resolveIndonesiaTimeMode } from '@/lib/timeOfDay';
 
 const MAX_IMAGE_WAIT_MS = 1100;
@@ -135,13 +136,11 @@ function NormalMonogramLoader({
             </svg>
 
             <div className="flex flex-col items-center gap-2">
-                <p
-                    className={`text-[11px] font-bold uppercase tracking-[0.34em] ${
-                        dark ? 'text-[#F6F4EF]/85' : 'text-[#1C1917]/85'
-                    }`}
-                >
-                    CYBERTAVERN
-                </p>
+                <BrandLogo
+                    variant="normal"
+                    theme={dark ? 'dark' : 'light'}
+                    className="h-7 w-auto"
+                />
                 <div
                     className={`h-[2px] w-28 overflow-hidden ${
                         dark ? 'bg-[#3A3430]' : 'bg-[#DED8CC]'
@@ -308,9 +307,7 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
                         draggable={false}
                         className="h-9 w-9 animate-[spin_3.2s_linear_infinite] drop-shadow-[0_0_12px_rgba(240,190,110,0.65)] select-none"
                     />
-                    <p className="font-cinzel text-xs font-bold uppercase tracking-[0.28em] text-[#F0BE6E]/90">
-                        CYBERTAVERN
-                    </p>
+                    <BrandLogo variant="rpg" className="h-8 w-auto" />
                 </div>
             )}
         </div>

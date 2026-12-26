@@ -2,6 +2,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
+import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { LandingLang, LandingMode, LandingTime, landingContent, pickText } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
 
@@ -52,9 +53,10 @@ export function Navbar({
                     setMobileMenuOpen(false);
                     onNavigate('hero');
                 }}
-                className="font-cinzel text-[15px] sm:text-[18px] lg:text-[20px] font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] lg:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors cursor-pointer shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.65)]"
+                aria-label={landingContent.brand}
+                className="inline-flex items-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
             >
-                {landingContent.brand}
+                <BrandLogo variant="rpg" className="h-7 sm:h-9 w-auto" />
             </button>
 
             <div className="flex items-center gap-2 sm:gap-2.5 md:gap-4 lg:gap-7">
