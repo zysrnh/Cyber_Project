@@ -1,9 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Power, Shield, Trash2, UserPlus } from 'lucide-react';
+import { Power, Shield, SlidersHorizontal, Trash2, UserPlus } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
+import type { GuildItem } from '@/Components/Admin/GuildScrollPanel';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import {
+    MentorAssignmentEditor,
+    type MentorScopeDraft,
+} from '@/Components/Shared/MentorAssignmentEditor';
 import type { SharedPageProps, UiMode, UserRoleValue } from '@/types/auth';
+import type { MentorScopeSummary } from '@/types/trainer';
 
 export interface AccountRowItem {
     id: number;
@@ -14,11 +20,13 @@ export interface AccountRowItem {
     normalLabel: string;
     isActive: boolean;
     createdAt: string;
+    mentorScope?: MentorScopeSummary | null;
 }
 
 interface AccountScrollPanelProps {
     mode: UiMode;
     accounts: AccountRowItem[];
+    guilds: GuildItem[];
 }
 
 const ROLE_OPTIONS: Array<{ value: UserRoleValue; rpg: string; normal: string }> = [
@@ -30,14 +38,29 @@ const ROLE_OPTIONS: Array<{ value: UserRoleValue; rpg: string; normal: string }>
     { value: 'traveler', rpg: 'Traveler', normal: 'Siswa PKL' },
 ];
 
-export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) {
+export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPanelProps) {
     const currentUserId = usePage<SharedPageProps>().props.auth.user?.id ?? null;
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [role, setRole] = useState<UserRoleValue>('trainer');
+    const [createScope, setCreateScope] = useState<MentorScopeDraft>({
+        all_guilds: false,
+        guild_ids: guilds[0]?.id ? [guilds[0].id] : [],
+        all_divisions: true,
+        divisions: [],
+    });
     const [submitting, setSubmitting] = useState(false);
+
+    const [editingMentorId, setEditingMentorId] = useState<number | null>(null);
+    const [editScope, setEditScope] = useState<MentorScopeDraft>({
+        all_guilds: false,
+        guild_ids: [],
+        all_divisions: false,
+        divisions: [],
+    });
+    const [savingScopeId, setSavingScopeId] = useState<number | null>(null);
 
     const [roleFilter, setRoleFilter] = useState<'all' | UserRoleValue>('all');
 
@@ -49,9 +72,22 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
     const handleCreate = (e: React.FormEvent) => {
         e.preventDefault();
         setSubmitting(true);
+        const payload =
+            role === 'trainer'
+                ? {
+                      name,
+                      email,
+                      password,
+                      role,
+                      all_guilds: createScope.all_guilds,
+                      guild_ids: createScope.guild_ids,
+                      all_divisions: createScope.all_divisions,
+                      divisions: createScope.divisions,
+                  }
+                : { name, email, password, role };
         router.post(
             '/admin/accounts',
-            { name, email, password, role },
+            payload,
             {
                 preserveScroll: true,
                 preserveState: true,
@@ -61,6 +97,39 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                     setPassword('');
                 },
                 onFinish: () => setSubmitting(false),
+            },
+        );
+    };
+
+    const startEditingMentor = (acc: AccountRowItem) => {
+        if (editingMentorId === acc.id) {
+            setEditingMentorId(null);
+            return;
+        }
+        setEditingMentorId(acc.id);
+        setEditScope({
+            all_guilds: acc.mentorScope?.all_guilds ?? false,
+            guild_ids: acc.mentorScope?.guild_ids ?? [],
+            all_divisions: acc.mentorScope?.all_divisions ?? false,
+            divisions: acc.mentorScope?.divisions ?? [],
+        });
+    };
+
+    const saveMentorScope = (trainerId: number) => {
+        setSavingScopeId(trainerId);
+        router.put(
+            `/admin/accounts/${trainerId}/assignments`,
+            {
+                all_guilds: editScope.all_guilds,
+                guild_ids: editScope.guild_ids,
+                all_divisions: editScope.all_divisions,
+                divisions: editScope.divisions,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => setEditingMentorId(null),
+                onFinish: () => setSavingScopeId(null),
             },
         );
     };
@@ -162,6 +231,15 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                             </div>
                         </div>
 
+                        {role === 'trainer' && (
+                            <MentorAssignmentEditor
+                                guilds={guilds}
+                                value={createScope}
+                                onChange={setCreateScope}
+                                variant="parchment"
+                            />
+                        )}
+
                         <div className="pt-3 flex justify-center">
                             <WoodButton type="submit" variant="secondary" disabled={submitting}>
                                 {submitting
@@ -251,6 +329,37 @@ export function AccountScrollPanel({ mode, accounts }: AccountScrollPanelProps) 
                                             <p className="text-xs italic text-[#5C3A24] truncate">
                                                 {acc.email}
                                             </p>
+
+                                            {acc.role === 'trainer' && (
+                                                <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+                                                    <span className="inline-block rounded-[2px] border border-[#6E4A2E]/35 bg-[#5A3218]/[0.06] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#4A2E1B]">
+                                                        Cakupan: {acc.mentorScope?.summary_label ?? 'Belum ditugaskan'}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => startEditingMentor(acc)}
+                                                        className="inline-flex items-center gap-1 font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/45 hover:border-[#6E2511] cursor-pointer"
+                                                    >
+                                                        <SlidersHorizontal className="h-3 w-3" />
+                                                        <span>
+                                                            {editingMentorId === acc.id ? 'Tutup' : 'Atur Sekolah & Jurusan'}
+                                                        </span>
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            {acc.role === 'trainer' && editingMentorId === acc.id && (
+                                                <div className="mt-2">
+                                                    <MentorAssignmentEditor
+                                                        guilds={guilds}
+                                                        value={editScope}
+                                                        onChange={setEditScope}
+                                                        onSave={() => saveMentorScope(acc.id)}
+                                                        saving={savingScopeId === acc.id}
+                                                        variant="parchment"
+                                                    />
+                                                </div>
+                                            )}
 
                                             <div className="mt-1.5 flex items-center justify-between gap-2">
                                                 <select

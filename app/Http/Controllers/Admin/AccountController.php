@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\MentorAssignment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,22 @@ class AccountController extends Controller
             'is_active' => true,
         ]);
 
+        if ($user->role === UserRole::TRAINER) {
+            $scopeInput = MentorAssignment::validateInput($request);
+            MentorAssignment::syncFromInput($user, $scopeInput);
+        }
+
         return back()->with('success', "Akun {$user->name} ({$user->role->rpgLabel()}) berhasil didaftarkan.");
+    }
+
+    public function updateAssignments(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->role === UserRole::TRAINER, 404);
+
+        $scopeInput = MentorAssignment::validateInput($request);
+        MentorAssignment::syncFromInput($user, $scopeInput);
+
+        return back()->with('success', "Cakupan sekolah & jurusan untuk {$user->name} berhasil diperbarui.");
     }
 
     public function updateRole(Request $request, User $user): RedirectResponse

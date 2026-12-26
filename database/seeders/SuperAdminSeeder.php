@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\DivisionType;
 use App\Enums\UserRole;
+use App\Models\Guild;
+use App\Models\MentorAssignment;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -36,6 +39,12 @@ class SuperAdminSeeder extends Seeder
             [
                 'name' => 'Mentor Teknis',
                 'email' => 'trainer@cybertavern.test',
+                'role' => UserRole::TRAINER,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Mentor Kreatif DKV',
+                'email' => 'mentor.kreatif@cybertavern.test',
                 'role' => UserRole::TRAINER,
                 'is_active' => true,
             ],
@@ -76,6 +85,28 @@ class SuperAdminSeeder extends Seeder
                     'is_active' => $account['is_active'],
                 ],
             );
+        }
+
+        $smkn1 = Guild::query()->where('code', 'SMKN1-BDG')->first();
+        $techMentor = User::query()->where('email', 'trainer@cybertavern.test')->first();
+        $creativeMentor = User::query()->where('email', 'mentor.kreatif@cybertavern.test')->first();
+
+        if ($techMentor && $techMentor->mentorAssignments()->count() === 0) {
+            MentorAssignment::syncFromInput($techMentor, [
+                'all_guilds' => $smkn1 === null,
+                'guild_ids' => $smkn1 ? [$smkn1->id] : [],
+                'all_divisions' => false,
+                'divisions' => [DivisionType::PROGRAMMER->value],
+            ]);
+        }
+
+        if ($creativeMentor && $creativeMentor->mentorAssignments()->count() === 0) {
+            MentorAssignment::syncFromInput($creativeMentor, [
+                'all_guilds' => true,
+                'guild_ids' => [],
+                'all_divisions' => false,
+                'divisions' => [DivisionType::DKV->value, DivisionType::DIGITAL_MARKETER->value],
+            ]);
         }
     }
 }

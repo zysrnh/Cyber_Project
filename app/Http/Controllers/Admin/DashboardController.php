@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Guild;
 use App\Models\InviteToken;
+use App\Models\MentorAssignment;
 use App\Models\PklPeriod;
 use App\Models\ProjectTheme;
 use App\Models\RpgClassLine;
@@ -154,6 +155,7 @@ class DashboardController extends Controller
             ->values();
 
         $allAccounts = User::query()
+            ->with('mentorAssignments.guild:id,name')
             ->latest('id')
             ->get(['id', 'name', 'email', 'role', 'is_active', 'created_at'])
             ->map(fn (User $account): array => [
@@ -165,6 +167,9 @@ class DashboardController extends Controller
                 'normalLabel' => $account->role->normalLabel(),
                 'isActive' => $account->is_active,
                 'createdAt' => $account->created_at?->format('d M Y') ?? '-',
+                'mentorScope' => $account->role === UserRole::TRAINER
+                    ? MentorAssignment::summarizeForTrainer($account)
+                    : null,
             ])
             ->values();
 

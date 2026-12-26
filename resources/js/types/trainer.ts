@@ -55,7 +55,18 @@ export interface TrainerThemeItem {
     students_count: number;
 }
 
+export interface MentorScopeSummary {
+    all_guilds: boolean;
+    guild_ids: number[];
+    all_divisions: boolean;
+    divisions: string[];
+    school_labels: string[];
+    division_labels: string[];
+    summary_label: string;
+}
+
 export interface TrainerDashboardProps {
+    assignmentScope: MentorScopeSummary;
     students: TrainerStudent[];
     themes: TrainerThemeItem[];
     recentLogs: TrainerQuestLogItem[];

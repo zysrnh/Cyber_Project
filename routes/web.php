@@ -90,6 +90,7 @@ Route::middleware(['auth', 'role:quest_master'])
         Route::patch('/tokens/{inviteToken}/toggle', [QuestMasterController::class, 'toggleToken'])->name('tokens.toggle');
         Route::post('/quests', [QuestMasterController::class, 'storeQuest'])->name('quests.store');
         Route::patch('/quests/{quest}/toggle', [QuestMasterController::class, 'toggleQuest'])->name('quests.toggle');
+        Route::put('/mentors/{mentor}/assignments', [QuestMasterController::class, 'updateMentorAssignments'])->name('mentors.assignments');
     });
 
 Route::middleware(['auth', 'role:trainer'])
@@ -129,6 +130,7 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::delete('/periods/{period}', [AdminGuildController::class, 'destroyPeriod'])->name('periods.destroy');
 
         Route::post('/accounts', [AdminAccountController::class, 'store'])->name('accounts.store');
+        Route::put('/accounts/{user}/assignments', [AdminAccountController::class, 'updateAssignments'])->name('accounts.assignments');
         Route::patch('/accounts/{user}/role', [AdminAccountController::class, 'updateRole'])->name('accounts.role');
         Route::patch('/accounts/{user}/toggle', [AdminAccountController::class, 'toggle'])->name('accounts.toggle');
         Route::delete('/accounts/{user}', [AdminAccountController::class, 'destroy'])->name('accounts.destroy');

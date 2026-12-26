@@ -83,6 +83,16 @@ export interface QuestMasterToken {
     is_active: boolean;
 }
 
+import type { MentorScopeSummary } from '@/types/trainer';
+
+export interface QuestMasterMentorItem {
+    id: number;
+    name: string;
+    email: string;
+    is_active: boolean;
+    scope: MentorScopeSummary;
+}
+
 export interface QuestMasterDashboardProps {
     students: QuestMasterStudent[];
     recentReports: QuestMasterReportItem[];
@@ -91,6 +101,7 @@ export interface QuestMasterDashboardProps {
     periods: QuestMasterPeriod[];
     themes: QuestMasterTheme[];
     tokens: QuestMasterToken[];
+    mentors: QuestMasterMentorItem[];
     summary: {
         totalStudents: number;
         activeQuests: number;

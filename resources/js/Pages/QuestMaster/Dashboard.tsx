@@ -14,6 +14,10 @@ import {
 } from 'lucide-react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { NormalQuestMasterDashboard } from '@/Components/QuestMaster/NormalQuestMasterDashboard';
+import {
+    MentorAssignmentEditor,
+    type MentorScopeDraft,
+} from '@/Components/Shared/MentorAssignmentEditor';
 import { renderTextWithLinks } from '@/lib/linkifyText';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
@@ -21,11 +25,12 @@ import type { SharedPageProps } from '@/types/auth';
 import {
     buildCyberWarriorInviteLetter,
     type QuestMasterDashboardProps,
+    type QuestMasterMentorItem,
     type QuestMasterReportItem,
     type QuestMasterToken,
 } from '@/types/questMaster';
 
-type ActivePanel = 'overview' | 'quests' | 'students' | 'reports' | 'tokens' | 'themes' | null;
+type ActivePanel = 'overview' | 'quests' | 'students' | 'reports' | 'tokens' | 'mentors' | 'themes' | null;
 
 interface ParallaxLayer {
     key: string;
@@ -126,7 +131,7 @@ function ParchmentSelect({
 
 export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
     const { auth } = usePage<SharedPageProps>().props;
-    const { students, recentReports, quests, guilds, periods, themes, tokens, summary } = props;
+    const { students, recentReports, quests, guilds, periods, themes, tokens, mentors, summary } = props;
 
     const [mode, setMode] = useState<LandingMode>(() => {
         if (typeof window === 'undefined') return 'rpg';
@@ -139,6 +144,14 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const [activePanel, setActivePanel] = useState<ActivePanel>(null);
     const [selectedReport, setSelectedReport] = useState<QuestMasterReportItem | null>(null);
+    const [editingMentor, setEditingMentor] = useState<QuestMasterMentorItem | null>(null);
+    const [mentorDraft, setMentorDraft] = useState<MentorScopeDraft>({
+        all_guilds: false,
+        guild_ids: [],
+        all_divisions: false,
+        divisions: [],
+    });
+    const [savingMentor, setSavingMentor] = useState(false);
     const [focusedDockIndex, setFocusedDockIndex] = useState(0);
     const [page, setPage] = useState(1);
     const [copiedId, setCopiedId] = useState<number | null>(null);
@@ -202,10 +215,41 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
 
     const openPanel = (panel: ActivePanel) => {
         setSelectedReport(null);
+        setEditingMentor(null);
         setShowCreateToken(false);
         setShowCreateQuest(false);
         setPage(1);
         setActivePanel(panel);
+    };
+
+    const openMentorEditor = (mentor: QuestMasterMentorItem) => {
+        setEditingMentor(mentor);
+        setMentorDraft({
+            all_guilds: mentor.scope.all_guilds,
+            guild_ids: mentor.scope.guild_ids,
+            all_divisions: mentor.scope.all_divisions,
+            divisions: mentor.scope.divisions,
+        });
+    };
+
+    const saveMentorScope = () => {
+        if (!editingMentor) return;
+        setSavingMentor(true);
+        router.put(
+            `/quest-master/mentors/${editingMentor.id}/assignments`,
+            {
+                all_guilds: mentorDraft.all_guilds,
+                guild_ids: mentorDraft.guild_ids,
+                all_divisions: mentorDraft.all_divisions,
+                divisions: mentorDraft.divisions,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => setEditingMentor(null),
+                onFinish: () => setSavingMentor(false),
+            },
+        );
     };
 
     const handleToggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
@@ -273,13 +317,19 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                 onOpen: () => openPanel('tokens'),
             },
             {
+                key: 'mentors',
+                highlightKey: 'right-shelf',
+                label: isEn ? `Mentors (${mentors.length})` : `Atur Mentor (${mentors.length})`,
+                onOpen: () => openPanel('mentors'),
+            },
+            {
                 key: 'themes',
                 highlightKey: 'desk-orb',
                 label: isEn ? 'Project Themes' : 'Tema Project',
                 onOpen: () => openPanel('themes'),
             },
         ],
-        [isEn, summary.activeQuests, summary.totalStudents, summary.totalReports],
+        [isEn, summary.activeQuests, summary.totalStudents, summary.totalReports, mentors.length],
     );
 
     const activeDockItem = dockItems[focusedDockIndex % dockItems.length] ?? dockItems[0];
@@ -298,9 +348,10 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
         if (activePanel === 'reports') return Math.max(1, Math.ceil(recentReports.length / PAGE_SIZE));
         if (activePanel === 'quests') return Math.max(1, Math.ceil(quests.length / PAGE_SIZE));
         if (activePanel === 'tokens') return Math.max(1, Math.ceil(tokens.length / PAGE_SIZE));
+        if (activePanel === 'mentors') return Math.max(1, Math.ceil(mentors.length / PAGE_SIZE));
         if (activePanel === 'themes') return Math.max(1, Math.ceil(themes.length / PAGE_SIZE));
         return 1;
-    }, [activePanel, students.length, recentReports.length, quests.length, tokens.length, themes.length]);
+    }, [activePanel, students.length, recentReports.length, quests.length, tokens.length, mentors.length, themes.length]);
 
     const currentPage = Math.min(page, totalPages);
 
@@ -352,7 +403,12 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                 ? 'Cyber Warrior Seal · Create & copy school invitation letters'
                 : 'Segel Undangan · Buat & salin Surat Undangan Cyber Warrior';
         }
-        if (hoveredKey === 'desk-orb' || hoveredKey === 'right-shelf') {
+        if (hoveredKey === 'right-shelf') {
+            return isEn
+                ? 'Mentor Archive · Assign schools & divisions supervised by each Mentor'
+                : 'Arsip Mentor · Atur sekolah & jurusan yang diawasi tiap Mentor';
+        }
+        if (hoveredKey === 'desk-orb') {
             return isEn
                 ? 'Oracle Orb · Inspect main project themes & periods'
                 : 'Bola Kristal · Lihat tema project utama & periode aktif';
@@ -366,6 +422,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
     const pagedReports = recentReports.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const pagedQuests = quests.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const pagedTokens = tokens.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const pagedMentors = mentors.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const pagedThemes = themes.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
     return (
@@ -609,6 +666,16 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                         className="fixed left-[65%] top-[70%] w-[11%] h-[20%] cursor-pointer focus:outline-none"
                     />
 
+                    {/* Right Shelf -> Mentor Assignments */}
+                    <button
+                        type="button"
+                        onMouseEnter={() => setHoveredKey('right-shelf')}
+                        onMouseLeave={() => setHoveredKey((p) => (p === 'right-shelf' ? null : p))}
+                        onClick={() => openPanel('mentors')}
+                        aria-label="Assign Mentors"
+                        className="fixed left-[84%] top-[28%] w-[16%] h-[35%] cursor-pointer focus:outline-none"
+                    />
+
                     {/* Crystal Orb -> Project Themes */}
                     <button
                         type="button"
@@ -708,9 +775,15 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                       ? isEn
                                                           ? 'Cyber Warrior Invitation Seals'
                                                           : 'Segel & Surat Undangan Cyber Warrior'
-                                                      : isEn
-                                                        ? 'Main Project Themes'
-                                                        : 'Tema Project Utama'}
+                                                      : activePanel === 'mentors'
+                                                        ? editingMentor
+                                                            ? editingMentor.name
+                                                            : isEn
+                                                              ? 'Mentor Scope Assignments'
+                                                              : 'Pengaturan Sekolah & Jurusan Mentor'
+                                                        : isEn
+                                                          ? 'Main Project Themes'
+                                                          : 'Tema Project Utama'}
                                     </h2>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -1135,6 +1208,62 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                             </div>
                                         ))}
                                     </div>
+                                ) : activePanel === 'mentors' ? (
+                                    editingMentor ? (
+                                        <div className="space-y-3 scene-fade-in">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditingMentor(null)}
+                                                    className="inline-flex items-center gap-1 font-cinzel text-[10.5px] font-bold uppercase text-[#7A351E] hover:underline cursor-pointer"
+                                                >
+                                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                                    <span>{isEn ? 'Back to Mentor list' : 'Kembali ke daftar Mentor'}</span>
+                                                </button>
+                                                <span className="text-[11px] text-[#5C3A21]">{editingMentor.email}</span>
+                                            </div>
+                                            <MentorAssignmentEditor
+                                                guilds={guilds}
+                                                value={mentorDraft}
+                                                onChange={setMentorDraft}
+                                                onSave={saveMentorScope}
+                                                saving={savingMentor}
+                                                variant="parchment"
+                                                lang={lang}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div key={`mnt-${currentPage}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in">
+                                            {pagedMentors.map((m) => (
+                                                <div
+                                                    key={m.id}
+                                                    className="rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] px-3.5 py-2.5 flex flex-col justify-between gap-1.5"
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <p className="font-cinzel font-bold truncate">{m.name}</p>
+                                                            <span className="text-[10px] font-semibold text-[#5C3A21]">
+                                                                {m.is_active ? (isEn ? 'Active' : 'Aktif') : isEn ? 'Off' : 'Nonaktif'}
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-[10.5px] text-[#5C3A21] truncate">{m.email}</p>
+                                                        <p className="mt-1 text-[11px] font-semibold text-[#6E2511] line-clamp-2">
+                                                            {m.scope.summary_label}
+                                                        </p>
+                                                    </div>
+                                                    <div className="pt-1 border-t border-[#6E4A2E]/15 flex justify-end">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openMentorEditor(m)}
+                                                            className="font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45 hover:border-[#7A2A14] cursor-pointer"
+                                                        >
+                                                            {isEn ? 'Assign School & Division' : 'Atur Sekolah & Jurusan'}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )
                                 ) : (
                                     <div key={`thm-${currentPage}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in">
                                         {pagedThemes.map((t) => (
@@ -1154,7 +1283,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                             </div>
 
                             {/* Pagination Footer */}
-                            {!selectedReport && !showCreateQuest && !showCreateToken && totalPages > 1 && (
+                            {!selectedReport && !editingMentor && !showCreateQuest && !showCreateToken && totalPages > 1 && (
                                 <div className="flex items-center justify-between border-t border-[#6E4A2E]/25 pt-2.5 shrink-0 text-xs text-[#3B2112]">
                                     <button
                                         type="button"

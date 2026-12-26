@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -68,6 +69,60 @@ class User extends Authenticatable
     public function reports(): HasMany
     {
         return $this->hasMany(TravelerReport::class);
+    }
+
+    public function mentorAssignments(): HasMany
+    {
+        return $this->hasMany(MentorAssignment::class, 'trainer_id');
+    }
+
+    /**
+     * Scope siswa PKL yang berada di bawah pengawasan Mentor (berdasarkan sekolah & jurusan).
+     */
+    public function scopeSupervisedByTrainer(Builder $query, self $trainer): Builder
+    {
+        $assignments = $trainer->mentorAssignments()->get(['guild_id', 'division']);
+
+        if ($assignments->isEmpty()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $outer) use ($assignments): void {
+            foreach ($assignments as $assignment) {
+                $outer->orWhere(function (Builder $rule) use ($assignment): void {
+                    if ($assignment->guild_id !== null) {
+                        $rule->where('guild_id', $assignment->guild_id);
+                    }
+                    if ($assignment->division !== null) {
+                        $rule->where('division', $assignment->division);
+                    }
+                });
+            }
+        });
+    }
+
+    /**
+     * Memeriksa apakah Mentor memiliki hak pengawasan atas siswa tertentu.
+     */
+    public function supervisesStudent(self $student): bool
+    {
+        if ($this->role !== UserRole::TRAINER || $student->role !== UserRole::TRAVELER) {
+            return false;
+        }
+
+        $assignments = $this->mentorAssignments()->get(['guild_id', 'division']);
+        if ($assignments->isEmpty()) {
+            return false;
+        }
+
+        $studentDivision = $student->division?->value;
+
+        return $assignments->contains(function (MentorAssignment $assignment) use ($student, $studentDivision): bool {
+            $guildMatch = $assignment->guild_id === null || (int) $assignment->guild_id === (int) $student->guild_id;
+            $divisionMatch = $assignment->division === null || $assignment->division === $studentDivision;
+
+            return $guildMatch && $divisionMatch;
+        });
     }
 
     /**

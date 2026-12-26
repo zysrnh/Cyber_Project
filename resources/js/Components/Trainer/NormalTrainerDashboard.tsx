@@ -26,6 +26,7 @@ interface NormalTrainerDashboardProps extends TrainerDashboardProps {
 
 export function NormalTrainerDashboard({
     userName,
+    assignmentScope,
     students,
     recentLogs,
     recentReports,
@@ -70,7 +71,9 @@ export function NormalTrainerDashboard({
                                 {isEn ? 'Technical Mentor' : 'Mentor Teknis'}
                             </span>
                         </div>
-                        <p className="text-xs text-[#19151b]/55">{userName}</p>
+                        <p className="text-xs text-[#19151b]/55">
+                            {userName} · <span className="font-semibold text-[#19151b]">{assignmentScope.summary_label}</span>
+                        </p>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -204,14 +207,27 @@ export function NormalTrainerDashboard({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-[#19151b]/8">
-                                    {filteredStudents.map((s) => (
-                                        <tr key={s.id} className="hover:bg-[#19151b]/[0.02]">
-                                            <td className="px-4 py-3">
-                                                <p className="font-semibold">{s.name}</p>
-                                                <p className="text-[11px] text-[#19151b]/55">
-                                                    {s.division_label ?? '-'} · {s.class_name ?? '-'}
-                                                </p>
+                                    {filteredStudents.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-4 py-8 text-center text-xs text-[#19151b]/55">
+                                                {students.length === 0
+                                                    ? isEn
+                                                        ? `No students in your current scope (${assignmentScope.summary_label}). Ask Super Admin or Cyberlabs Supervisor to assign schools & divisions.`
+                                                        : `Belum ada siswa dalam cakupan pengawasan (${assignmentScope.summary_label}). Hubungi Admin atau Pembina Cyberlabs untuk penugasan sekolah & jurusan.`
+                                                    : isEn
+                                                      ? 'No matching students.'
+                                                      : 'Siswa tidak ditemukan.'}
                                             </td>
+                                        </tr>
+                                    ) : (
+                                        filteredStudents.map((s) => (
+                                            <tr key={s.id} className="hover:bg-[#19151b]/[0.02]">
+                                                <td className="px-4 py-3">
+                                                    <p className="font-semibold">{s.name}</p>
+                                                    <p className="text-[11px] text-[#19151b]/55">
+                                                        {s.guild_name ?? '-'} · {s.division_label ?? '-'} · {s.class_name ?? '-'}
+                                                    </p>
+                                                </td>
                                             <td className="px-4 py-3">
                                                 <p className="font-semibold">{s.main_quest_title ?? '-'}</p>
                                                 <p className="text-[11px] text-[#19151b]/55">
@@ -233,7 +249,8 @@ export function NormalTrainerDashboard({
                                                 </button>
                                             </td>
                                         </tr>
-                                    ))}
+                                        ))
+                                    )}
                                 </tbody>
                             </table>
                         </div>

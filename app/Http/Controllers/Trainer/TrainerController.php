@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Enums\DivisionType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\MentorAssignment;
 use App\Models\MentorFeedback;
 use App\Models\ProjectTheme;
 use App\Models\Quest;
@@ -21,10 +22,13 @@ class TrainerController extends Controller
     /**
      * Halaman Dashboard Mentor (Trainer) — pantau progres Main Quest & beri feedback.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $trainer = $request->user();
+
         $travelers = User::query()
             ->where('role', UserRole::TRAVELER)
+            ->supervisedByTrainer($trainer)
             ->with([
                 'guild:id,name,code',
                 'period:id,name',
@@ -167,6 +171,7 @@ class TrainerController extends Controller
         })->values()->all();
 
         return Inertia::render('Trainer/Dashboard', [
+            'assignmentScope' => MentorAssignment::summarizeForTrainer($trainer),
             'students' => $studentRows,
             'themes' => $themes,
             'recentLogs' => $recentLogs,
@@ -190,6 +195,7 @@ class TrainerController extends Controller
     public function storeFeedback(Request $request, User $student): RedirectResponse
     {
         abort_unless($student->role === UserRole::TRAVELER, 404);
+        abort_unless($request->user()->supervisesStudent($student), 403);
 
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:1000'],

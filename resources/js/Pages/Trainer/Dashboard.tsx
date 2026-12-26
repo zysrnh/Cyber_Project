@@ -46,7 +46,7 @@ const PAGE_SIZE = 6;
 
 export default function TrainerDashboard(props: TrainerDashboardProps) {
     const { auth } = usePage<SharedPageProps>().props;
-    const { students, themes, recentLogs, recentReports, summary } = props;
+    const { assignmentScope, students, themes, recentLogs, recentReports, summary } = props;
 
     const [mode, setMode] = useState<LandingMode>(() => {
         if (typeof window === 'undefined') return 'rpg';
@@ -500,7 +500,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                 {/* Role & Hover HUD */}
                 <div className="pointer-events-none fixed top-[66px] sm:top-[74px] left-3 sm:left-6 md:left-12 z-30 max-w-xl">
                     <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                        {isEn ? 'Trainer' : 'Mentor Teknis'} · {userName}
+                        {isEn ? 'Trainer' : 'Mentor Teknis'} · {userName} · {assignmentScope.summary_label}
                     </p>
                     <p className="font-sans text-[11.5px] text-[#FFF3DC]/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                         {hudHint}
@@ -1005,23 +1005,35 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                         )}
                                     </div>
                                 ) : activePanel === 'students' ? (
-                                    <div key={`st-${currentPage}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in">
-                                        {pagedStudents.map((s) => (
-                                            <div
-                                                key={s.id}
-                                                className="rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.08] px-3.5 py-2.5 flex flex-col justify-between gap-1.5 transition-all"
-                                            >
-                                                <div>
-                                                    <p className="font-cinzel font-bold text-[12.5px] truncate">
-                                                        {s.name}
-                                                    </p>
-                                                    <p className="text-[11px] font-semibold text-[#7A351E] truncate">
-                                                        {s.main_quest_title ?? (isEn ? 'No project title' : 'Belum ada judul project')}
-                                                    </p>
-                                                    <p className="text-[10.5px] text-[#5C3A21] truncate">
-                                                        {s.project_theme_name ?? '-'} · {s.division_label ?? '-'}
-                                                    </p>
-                                                </div>
+                                    pagedStudents.length === 0 ? (
+                                        <div className="py-10 text-center space-y-1.5 scene-fade-in">
+                                            <p className="font-cinzel text-sm font-bold text-[#6E2511]">
+                                                {isEn ? 'No Mentees In Scope' : 'Belum Ada Siswa Bimbingan'}
+                                            </p>
+                                            <p className="text-xs text-[#5C3A21] max-w-md mx-auto">
+                                                {isEn
+                                                    ? `Current supervision scope: ${assignmentScope.summary_label}. Ask Admin or Quest Master to assign your schools & divisions.`
+                                                    : `Cakupan aktif: ${assignmentScope.summary_label}. Minta Admin atau Pembina Cyberlabs mengatur sekolah & jurusan yang Anda awasi.`}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div key={`st-${currentPage}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in">
+                                            {pagedStudents.map((s) => (
+                                                <div
+                                                    key={s.id}
+                                                    className="rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.08] px-3.5 py-2.5 flex flex-col justify-between gap-1.5 transition-all"
+                                                >
+                                                    <div>
+                                                        <p className="font-cinzel font-bold text-[12.5px] truncate">
+                                                            {s.name}
+                                                        </p>
+                                                        <p className="text-[11px] font-semibold text-[#7A351E] truncate">
+                                                            {s.main_quest_title ?? (isEn ? 'No project title' : 'Belum ada judul project')}
+                                                        </p>
+                                                        <p className="text-[10.5px] text-[#5C3A21] truncate">
+                                                            {s.guild_name ?? '-'} · {s.division_label ?? '-'}
+                                                        </p>
+                                                    </div>
                                                 <div className="flex items-center justify-between pt-1 border-t border-[#6E4A2E]/15">
                                                     <span className="text-[11px] font-semibold">
                                                         {s.quests_done}/{s.quests_total} Quest · {s.total_xp} XP
@@ -1039,7 +1051,8 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                                 </div>
                                             </div>
                                         ))}
-                                    </div>
+                                        </div>
+                                    )
                                 ) : activePanel === 'themes' ? (
                                     <div key={`thm-${currentPage}`} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in">
                                         {pagedThemes.map((t) => (

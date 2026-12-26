@@ -334,7 +334,7 @@ export default function AdminDashboard({
                 ) : activeTab === 'guilds' ? (
                     <GuildScrollPanel mode={mode} guilds={guilds} pklPeriods={pklPeriods} />
                 ) : (
-                    <AccountScrollPanel mode={mode} accounts={accounts} />
+                    <AccountScrollPanel mode={mode} accounts={accounts} guilds={guilds} />
                 )}
             </DashboardLayout>
         </>

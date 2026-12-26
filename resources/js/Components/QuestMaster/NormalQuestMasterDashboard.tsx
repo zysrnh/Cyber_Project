@@ -15,10 +15,15 @@ import {
     X,
 } from 'lucide-react';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
+import {
+    MentorAssignmentEditor,
+    type MentorScopeDraft,
+} from '@/Components/Shared/MentorAssignmentEditor';
 import { renderTextWithLinks } from '@/lib/linkifyText';
 import {
     buildCyberWarriorInviteLetter,
     type QuestMasterDashboardProps,
+    type QuestMasterMentorItem,
     type QuestMasterReportItem,
     type QuestMasterToken,
 } from '@/types/questMaster';
@@ -39,6 +44,7 @@ export function NormalQuestMasterDashboard({
     guilds,
     periods,
     tokens,
+    mentors,
     summary,
     lang,
     onChangeLang,
@@ -46,10 +52,18 @@ export function NormalQuestMasterDashboard({
     onLogout,
 }: NormalQuestMasterDashboardProps) {
     const isEn = lang === 'en';
-    const [tab, setTab] = useState<'students' | 'reports' | 'quests' | 'tokens'>('students');
+    const [tab, setTab] = useState<'students' | 'reports' | 'quests' | 'tokens' | 'mentors'>('students');
     const [search, setSearch] = useState('');
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [selectedReport, setSelectedReport] = useState<QuestMasterReportItem | null>(null);
+    const [editingMentorId, setEditingMentorId] = useState<number | null>(null);
+    const [mentorDraft, setMentorDraft] = useState<MentorScopeDraft>({
+        all_guilds: false,
+        guild_ids: [],
+        all_divisions: false,
+        divisions: [],
+    });
+    const [savingMentorId, setSavingMentorId] = useState<number | null>(null);
 
     const [schoolMode, setSchoolMode] = useState<'existing' | 'new'>('existing');
 
@@ -89,6 +103,39 @@ export function NormalQuestMasterDashboard({
         await navigator.clipboard.writeText(text);
         setCopiedId(token.id);
         window.setTimeout(() => setCopiedId((prev) => (prev === token.id ? null : prev)), 2200);
+    };
+
+    const toggleEditMentor = (mentor: QuestMasterMentorItem) => {
+        if (editingMentorId === mentor.id) {
+            setEditingMentorId(null);
+            return;
+        }
+        setEditingMentorId(mentor.id);
+        setMentorDraft({
+            all_guilds: mentor.scope.all_guilds,
+            guild_ids: mentor.scope.guild_ids,
+            all_divisions: mentor.scope.all_divisions,
+            divisions: mentor.scope.divisions,
+        });
+    };
+
+    const saveMentorScope = (mentorId: number) => {
+        setSavingMentorId(mentorId);
+        router.put(
+            `/quest-master/mentors/${mentorId}/assignments`,
+            {
+                all_guilds: mentorDraft.all_guilds,
+                guild_ids: mentorDraft.guild_ids,
+                all_divisions: mentorDraft.all_divisions,
+                divisions: mentorDraft.divisions,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => setEditingMentorId(null),
+                onFinish: () => setSavingMentorId(null),
+            },
+        );
     };
 
     return (
@@ -182,6 +229,47 @@ export function NormalQuestMasterDashboard({
                         </div>
                         <p className="mt-2 text-2xl font-bold">{summary.activeTokens}</p>
                     </div>
+                    {tab === 'mentors' && (
+                        <div className="p-4 divide-y divide-[#19151b]/8">
+                            {mentors.map((mentor) => (
+                                <div key={mentor.id} className="py-3 first:pt-0 last:pb-0 space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                                        <div>
+                                            <p className="font-semibold">{mentor.name}</p>
+                                            <p className="text-[11px] text-[#19151b]/55">{mentor.email}</p>
+                                            <p className="mt-1 inline-block rounded-[4px] bg-[#19151b]/5 px-2 py-0.5 text-[11px] font-medium">
+                                                {mentor.scope.summary_label}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleEditMentor(mentor)}
+                                            className="rounded-[4px] border border-[#19151b]/25 px-3 py-1.5 text-xs font-semibold hover:bg-[#19151b] hover:text-white cursor-pointer"
+                                        >
+                                            {editingMentorId === mentor.id
+                                                ? isEn
+                                                    ? 'Close'
+                                                    : 'Tutup'
+                                                : isEn
+                                                  ? 'Assign Scope'
+                                                  : 'Atur Sekolah & Jurusan'}
+                                        </button>
+                                    </div>
+                                    {editingMentorId === mentor.id && (
+                                        <MentorAssignmentEditor
+                                            guilds={guilds}
+                                            value={mentorDraft}
+                                            onChange={setMentorDraft}
+                                            onSave={() => saveMentorScope(mentor.id)}
+                                            saving={savingMentorId === mentor.id}
+                                            variant="flat"
+                                            lang={lang}
+                                        />
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </section>
 
                 <section className="rounded-[4px] border border-[#19151b]/12 bg-white">
@@ -193,6 +281,7 @@ export function NormalQuestMasterDashboard({
                                     ['reports', isEn ? 'Daily Reports' : 'Pantau Laporan'],
                                     ['quests', isEn ? 'Quests' : 'Kelola Quest'],
                                     ['tokens', isEn ? 'Invitation Codes' : 'Kode Undangan'],
+                                    ['mentors', isEn ? 'Mentors' : 'Atur Mentor'],
                                 ] as const
                             ).map(([key, label]) => (
                                 <button
@@ -487,6 +576,47 @@ export function NormalQuestMasterDashboard({
                                     </div>
                                 ))}
                             </div>
+                        </div>
+                    )}
+                    {tab === 'mentors' && (
+                        <div className="p-4 divide-y divide-[#19151b]/8">
+                            {mentors.map((mentor) => (
+                                <div key={mentor.id} className="py-3 first:pt-0 last:pb-0 space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                                        <div>
+                                            <p className="font-semibold">{mentor.name}</p>
+                                            <p className="text-[11px] text-[#19151b]/55">{mentor.email}</p>
+                                            <p className="mt-1 inline-block rounded-[4px] bg-[#19151b]/5 px-2 py-0.5 text-[11px] font-medium">
+                                                {mentor.scope.summary_label}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleEditMentor(mentor)}
+                                            className="rounded-[4px] border border-[#19151b]/25 px-3 py-1.5 text-xs font-semibold hover:bg-[#19151b] hover:text-white cursor-pointer"
+                                        >
+                                            {editingMentorId === mentor.id
+                                                ? isEn
+                                                    ? 'Close'
+                                                    : 'Tutup'
+                                                : isEn
+                                                  ? 'Assign Scope'
+                                                  : 'Atur Sekolah & Jurusan'}
+                                        </button>
+                                    </div>
+                                    {editingMentorId === mentor.id && (
+                                        <MentorAssignmentEditor
+                                            guilds={guilds}
+                                            value={mentorDraft}
+                                            onChange={setMentorDraft}
+                                            onSave={() => saveMentorScope(mentor.id)}
+                                            saving={savingMentorId === mentor.id}
+                                            variant="flat"
+                                            lang={lang}
+                                        />
+                                    )}
+                                </div>
+                            ))}
                         </div>
                     )}
                 </section>

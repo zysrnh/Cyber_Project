@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Guild;
 use App\Models\InviteToken;
+use App\Models\MentorAssignment;
 use App\Models\PklPeriod;
 use App\Models\ProjectTheme;
 use App\Models\Quest;
@@ -186,6 +187,21 @@ class QuestMasterController extends Controller
             ->values()
             ->all();
 
+        $mentors = User::query()
+            ->where('role', UserRole::TRAINER)
+            ->with('mentorAssignments.guild:id,name')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'is_active'])
+            ->map(fn (User $mentor): array => [
+                'id' => $mentor->id,
+                'name' => $mentor->name,
+                'email' => $mentor->email,
+                'is_active' => (bool) $mentor->is_active,
+                'scope' => MentorAssignment::summarizeForTrainer($mentor),
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('QuestMaster/Dashboard', [
             'students' => $studentRows,
             'recentReports' => $recentReports,
@@ -194,6 +210,7 @@ class QuestMasterController extends Controller
             'periods' => $periods,
             'themes' => $themes,
             'tokens' => $tokens,
+            'mentors' => $mentors,
             'summary' => [
                 'totalStudents' => count($studentRows),
                 'activeQuests' => $activeQuests->count(),
@@ -317,5 +334,18 @@ class QuestMasterController extends Controller
                 ? "Quest \"{$quest->title}\" diaktifkan."
                 : "Quest \"{$quest->title}\" dinonaktifkan.",
         );
+    }
+
+    /**
+     * Mengatur sekolah & jurusan yang diawasi oleh seorang Mentor.
+     */
+    public function updateMentorAssignments(Request $request, User $mentor): RedirectResponse
+    {
+        abort_unless($mentor->role === UserRole::TRAINER, 404);
+
+        $scopeInput = MentorAssignment::validateInput($request);
+        MentorAssignment::syncFromInput($mentor, $scopeInput);
+
+        return back()->with('success', "Penugasan Mentor {$mentor->name} berhasil diperbarui.");
     }
 }
