@@ -116,10 +116,11 @@
     position: relative;
     overflow: hidden auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent) transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     --offset: 0vw;
 }
+.folio-track > section::-webkit-scrollbar { display: none; }
 .folio [data-position=before] { --offset: -14vw; }
 .folio [data-position=after] { --offset: 14vw; }
 .folio-art, .folio-title, .folio-intro, .folio-list, .folio-end footer {
@@ -129,6 +130,7 @@
 .folio-cover {
     --nx: 0;
     --ny: 0;
+    overflow: hidden;
     background: radial-gradient(ellipse 72% 62% at 50% 48%, #D0E3FF 0%, #E7F1FF 48%, #F9FCFF 92%);
 }
 .folio-title {
