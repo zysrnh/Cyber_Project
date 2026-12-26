@@ -1,23 +1,25 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { landingContent, type LandingLang } from '@/Pages/Landing/landingContent';
+import { landingContent, pickText, type LandingLang } from '@/Pages/Landing/landingContent';
 
 export interface NormalProgressJourneyProps {
     lang: LandingLang;
     activeStage: number;
     onSelectStage: (index: number) => void;
-    isActiveSlide: boolean;
 }
 
+// Horizontal tangents at (0, 90) and (1200, 90) align seamlessly at exact 50% slide height
 const JOURNEY_PATH_D =
-    'M 0 92 C 165 24, 295 148, 430 88 C 565 28, 700 150, 845 86 C 970 34, 1085 128, 1200 88';
-const NODE_FRACTIONS = [0.14, 0.38, 0.62, 0.86];
+    'M 0 90 C 120 90, 190 44, 300 44 C 410 44, 490 132, 600 132 C 710 132, 790 46, 900 46 C 1010 46, 1080 90, 1200 90';
+const NODE_FRACTIONS = [0.10, 0.26, 0.42, 0.58, 0.74, 0.90];
 const FALLBACK_NODES = [
-    { x: 168, y: 69 },
-    { x: 456, y: 78 },
-    { x: 744, y: 112 },
-    { x: 1032, y: 80 },
+    { x: 120, y: 74 },
+    { x: 312, y: 44 },
+    { x: 504, y: 108 },
+    { x: 696, y: 112 },
+    { x: 888, y: 46 },
+    { x: 1080, y: 78 },
 ];
 const STAR_PATH_D = 'M 0 -13 Q 1 -1 13 0 Q 1 1 0 13 Q -1 1 -13 0 Q -1 -1 0 -13 Z';
 
@@ -36,86 +38,13 @@ function usePrefersReducedMotion(): boolean {
     return reduced;
 }
 
-function getStageResultLine(stageIndex: number, lang: LandingLang): string {
-    const stage = landingContent.features.journey.stages[stageIndex];
-    if ('items' in stage.mockup) {
-        return stage.mockup.items[stage.mockup.items.length - 1][lang];
-    }
-    if ('cardTitle' in stage.mockup) {
-        return `${stage.mockup.cardTitle[lang]} · ${stage.mockup.cardMeta[lang]}`;
-    }
-    if ('progressLabel' in stage.mockup) {
-        return `${stage.mockup.progressLabel[lang]} · ${stage.mockup.unlocked[lang]}`;
-    }
-    return `${stage.mockup.badgeTitle[lang]} · ${stage.mockup.badgeSubtitle[lang]}`;
-}
-
-function CertificateMockup({
-    stageIndex,
-    lang,
-    reducedMotion,
-    animate,
-}: {
-    stageIndex: number;
-    lang: LandingLang;
-    reducedMotion: boolean;
-    animate: boolean;
-}) {
-    const fillRef = useRef<HTMLDivElement>(null);
-    const starRef = useRef<SVGSVGElement>(null);
-    const resultLine = getStageResultLine(stageIndex, lang);
-
-    useEffect(() => {
-        const fill = fillRef.current;
-        const star = starRef.current;
-        if (!fill || !star) return;
-
-        if (reducedMotion || !animate) {
-            fill.style.transform = 'scaleX(1)';
-            star.style.opacity = '1';
-            star.style.transform = 'scale(1)';
-            return;
-        }
-
-        const ctx = gsap.context(() => {
-            gsap.fromTo(
-                star,
-                { scale: 0.72, opacity: 0 },
-                { scale: 1, opacity: 1, duration: 0.44, ease: 'power3.out', delay: 0.1 },
-            );
-            gsap.fromTo(
-                fill,
-                { scaleX: 0 },
-                { scaleX: 1, duration: 0.56, ease: 'power3.out', delay: 0.16 },
-            );
-        });
-
-        return () => ctx.revert();
-    }, [stageIndex, reducedMotion, animate]);
-
-    return (
-        <div className="npj-cert">
-            <div className="npj-cert-emblem" aria-hidden="true">
-                <svg ref={starRef} viewBox="-18 -18 36 36" className="npj-cert-star">
-                    <path d={STAR_PATH_D} fill="currentColor" />
-                </svg>
-            </div>
-            <div className="npj-cert-bar-track" aria-hidden="true">
-                <div ref={fillRef} className="npj-cert-bar-fill" />
-            </div>
-            <p className="npj-cert-result">{resultLine}</p>
-        </div>
-    );
-}
-
 export function NormalProgressJourney({
     lang,
     activeStage,
     onSelectStage,
-    isActiveSlide,
 }: NormalProgressJourneyProps) {
     const journey = landingContent.features.journey;
-    const stages = journey.stages;
+    const stages = landingContent.features.questBoard.items;
     const reducedMotion = usePrefersReducedMotion();
 
     const pathRef = useRef<SVGPathElement>(null);
@@ -131,7 +60,7 @@ export function NormalProgressJourney({
     const [displayedStage, setDisplayedStage] = useState(activeStage);
     const hasAnimatedStageRef = useRef(false);
 
-    // Measure SVG curve & compute exact coordinates for all 4 stage nodes
+    // Measure SVG curve & compute exact coordinates for all 6 stage nodes
     useEffect(() => {
         const path = pathRef.current;
         if (!path) return;
@@ -252,7 +181,7 @@ export function NormalProgressJourney({
         };
     }, [displayedStage, reducedMotion]);
 
-    // Smooth cursor tilt (max 4 deg) on the desktop semi-glass panel
+    // Smooth cursor tilt (max 4 deg) on the active stage block
     useEffect(() => {
         const panel = panelRef.current;
         if (!panel || reducedMotion) return;
@@ -308,16 +237,15 @@ export function NormalProgressJourney({
         }
     };
 
-    const currentStage = stages[displayedStage];
+    const currentItem = stages[displayedStage];
     const activeCoord = nodeCoords[activeStage] ?? FALLBACK_NODES[activeStage];
 
-    // Small curved loop hanging from beneath the active node and returning to the path
     const loopLeft = activeCoord.x - 16;
     const loopRight = activeCoord.x + 16;
     const loopY = activeCoord.y + 10;
-    const activeLoopD = `M ${loopLeft} ${loopY} C ${activeCoord.x - 74} ${loopY + 58}, ${
-        activeCoord.x + 74
-    } ${loopY + 58}, ${loopRight} ${loopY}`;
+    const activeLoopD = `M ${loopLeft} ${loopY} C ${activeCoord.x - 62} ${loopY + 46}, ${
+        activeCoord.x + 62
+    } ${loopY + 46}, ${loopRight} ${loopY}`;
 
     return (
         <div className="npj-section" data-reduced={reducedMotion ? 'true' : 'false'}>
@@ -338,7 +266,7 @@ export function NormalProgressJourney({
             </div>
 
             <div className="npj-shell">
-                {/* Top-left heading + max 2-line description (unchanged) */}
+                {/* Top-left heading + max 2-line description */}
                 <header className="npj-header">
                     <h2>{journey.heading[lang]}</h2>
                     <p>{journey.description[lang]}</p>
@@ -369,13 +297,12 @@ export function NormalProgressJourney({
                                 strokeWidth="2.2"
                                 strokeLinecap="round"
                             />
-                            {/* Curved recurring loop hanging below the active node */}
                             <path
                                 className="npj-node-loop-track"
                                 d={activeLoopD}
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="1.25"
+                                strokeWidth="1.2"
                                 strokeDasharray="3 5"
                             />
                             <path
@@ -383,7 +310,7 @@ export function NormalProgressJourney({
                                 d={activeLoopD}
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="3.2"
+                                strokeWidth="3"
                                 strokeLinecap="round"
                                 pathLength={100}
                             />
@@ -392,9 +319,9 @@ export function NormalProgressJourney({
                             </g>
                         </svg>
 
-                        {/* 4 interactive stage nodes on the curve */}
+                        {/* 6 interactive stage nodes matching RPG questBoard points */}
                         <div className="npj-nodes" role="tablist" aria-label={journey.heading[lang]}>
-                            {stages.map((stage, idx) => {
+                            {stages.map((item, idx) => {
                                 const coord = nodeCoords[idx] ?? FALLBACK_NODES[idx];
                                 const isActive = idx === activeStage;
                                 const isPassed = idx < activeStage;
@@ -402,7 +329,7 @@ export function NormalProgressJourney({
 
                                 return (
                                     <button
-                                        key={stage.id}
+                                        key={item.id}
                                         type="button"
                                         role="tab"
                                         aria-selected={isActive}
@@ -419,21 +346,16 @@ export function NormalProgressJourney({
                                     >
                                         <span className="npj-node-orbit" aria-hidden="true" />
                                         <span className="npj-node-dot" aria-hidden="true" />
-                                        <span className="npj-node-label">{stage.title[lang]}</span>
+                                        <span className="npj-node-label">
+                                            {pickText(item.title, 'normal', lang)}
+                                        </span>
                                     </button>
                                 );
                             })}
                         </div>
                     </div>
 
-                    {/* Loop caption positioned cleanly beneath the active loop arc */}
-                    <div className="npj-loop-caption" aria-label={`${journey.recurring.from[lang]} → ${journey.recurring.to[lang]}`}>
-                        <span>{journey.recurring.from[lang]}</span>
-                        <span className="npj-loop-arrow" aria-hidden="true">→</span>
-                        <span>{journey.recurring.to[lang]}</span>
-                    </div>
-
-                    {/* Single unified semi-glass panel (no nested boxes) */}
+                    {/* Clean unboxed active stage editorial copy directly on canvas */}
                     <div className="npj-panel-stage">
                         <div
                             ref={panelRef}
@@ -443,46 +365,27 @@ export function NormalProgressJourney({
                             onMouseMove={handlePanelMove}
                             onMouseLeave={handlePanelLeave}
                         >
-                            <div ref={panelContentRef} className="npj-panel-grid">
-                                <div className="npj-panel-copy">
-                                    <h3>{currentStage.title[lang]}</h3>
-                                    <p>{currentStage.description[lang]}</p>
-                                </div>
-                                <div className="npj-panel-visual">
-                                    <CertificateMockup
-                                        stageIndex={displayedStage}
-                                        lang={lang}
-                                        reducedMotion={reducedMotion}
-                                        animate={isActiveSlide}
-                                    />
-                                </div>
+                            <div ref={panelContentRef} className="npj-panel-copy npj-panel-copy--open">
+                                <h3>{pickText(currentItem.title, 'normal', lang)}</h3>
+                                <p>{pickText(currentItem.summary, 'normal', lang)}</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Mobile (<768px): vertical path on left + 4 stacked cards + 1-line loop */}
+                {/* Mobile (<768px): vertical path on left + 6 stacked items */}
                 <div className="npj-mobile">
                     <div className="npj-mobile-timeline">
-                        {stages.map((stage, idx) => (
-                            <article key={stage.id} className="npj-mobile-card">
+                        {stages.map((item) => (
+                            <article key={item.id} className="npj-mobile-card">
                                 <span className="npj-mobile-dot" aria-hidden="true" />
                                 <div className="npj-mobile-body">
-                                    <h3>{stage.title[lang]}</h3>
-                                    <p>{stage.description[lang]}</p>
-                                    <CertificateMockup
-                                        stageIndex={idx}
-                                        lang={lang}
-                                        reducedMotion={reducedMotion}
-                                        animate={isActiveSlide}
-                                    />
+                                    <h3>{pickText(item.title, 'normal', lang)}</h3>
+                                    <p>{pickText(item.summary, 'normal', lang)}</p>
                                 </div>
                             </article>
                         ))}
                     </div>
-                    <p className="npj-mobile-loop">
-                        {journey.recurring.from[lang]} → {journey.recurring.to[lang]}
-                    </p>
                 </div>
             </div>
         </div>

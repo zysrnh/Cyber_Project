@@ -62,7 +62,7 @@ export function NormalLandingView({
     const totalSlides = landingContent.nav.links.length;
 
     const navLinks = landingContent.nav.links;
-    const journeyTotal = landingContent.features.journey.stages.length;
+    const journeyTotal = landingContent.features.questBoard.items.length;
     const [journeyStage, setJourneyStage] = useState(0);
     const prevSlideRef = useRef(activeSlide);
 
@@ -343,9 +343,9 @@ export function NormalLandingView({
                             <svg className="folio-signals" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
                                 <path
                                     className="folio-signal-path"
-                                    d="M110 210 Q 340 120, 560 250 T 1060 205 T 1440 315"
+                                    d="M110 210 Q 350 110, 610 265 T 1120 340 Q 1290 450, 1440 450"
                                     stroke="currentColor"
-                                    strokeWidth="1"
+                                    strokeWidth="1.35"
                                 />
                                 <path
                                     className="folio-signal-path folio-signal-path--slow"
@@ -427,7 +427,6 @@ export function NormalLandingView({
                             lang={lang}
                             activeStage={journeyStage}
                             onSelectStage={setJourneyStage}
-                            isActiveSlide={activeSlide === 1}
                         />
                     </section>
                     <section {...slideProps(2)} className="folio-classes landing-theme">
