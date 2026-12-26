@@ -230,7 +230,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         () => [
             {
                 key: 'students',
-                highlightKey: sceneView === 'room' ? 'quest-board-empty' : 'prop-map',
+                highlightKey: sceneView === 'room' ? 'paper-students' : 'prop-map',
                 label: isEn
                     ? `Students (${summary.totalStudents})`
                     : `Siswa (${summary.totalStudents})`,
@@ -238,7 +238,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
             },
             {
                 key: 'reports',
-                highlightKey: sceneView === 'room' ? 'quest-board-empty' : 'prop-scroll',
+                highlightKey: sceneView === 'room' ? 'paper-reports' : 'prop-scroll',
                 label: isEn
                     ? `Reports (${summary.totalReports})`
                     : `Laporan (${summary.totalReports})`,
@@ -246,7 +246,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
             },
             {
                 key: 'periods',
-                highlightKey: sceneView === 'room' ? 'quest-board-empty' : 'prop-compass',
+                highlightKey: sceneView === 'room' ? 'paper-periods' : 'prop-compass',
                 label: isEn ? 'PKL Periods' : 'Periode PKL',
                 onOpen: () => openPanel('periods'),
             },
@@ -256,11 +256,11 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                 label:
                     sceneView === 'room'
                         ? isEn
-                            ? 'Top-Down Desk'
-                            : 'Meja Top-Down'
+                            ? 'Inspect Desk'
+                            : 'Meja Kerja'
                         : isEn
-                          ? 'Back to Hall'
-                          : 'Lihat Ruangan',
+                          ? 'Quest Board'
+                          : 'Papan Quest',
                 onOpen: () => switchScene(sceneView === 'room' ? 'table' : 'room'),
             },
         ],
@@ -303,10 +303,35 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const activeLayers = sceneView === 'room' ? ROOM_LAYERS : TABLE_LAYERS;
 
     const hudHint = (() => {
+        if (hoveredKey === 'paper-students') {
+            return isEn
+                ? 'Student Ledger · Click to view PKL student roster'
+                : 'Catatan Siswa · Klik untuk melihat daftar siswa PKL';
+        }
+        if (hoveredKey === 'paper-divisions') {
+            return isEn
+                ? 'Division Spread · Click to inspect student divisions'
+                : 'Sebaran Divisi · Klik untuk melihat divisi siswa';
+        }
+        if (hoveredKey === 'paper-reports') {
+            return isEn
+                ? 'Daily Reports · Click to read student field reports'
+                : 'Laporan Harian · Klik untuk membaca laporan siswa';
+        }
+        if (hoveredKey === 'paper-periods') {
+            return isEn
+                ? 'PKL Period · Click to inspect active schedule'
+                : 'Periode PKL · Klik untuk melihat jadwal aktif';
+        }
+        if (hoveredKey === 'paper-quests') {
+            return isEn
+                ? 'Quest Progress · Click to inspect student quest progress'
+                : 'Progres Quest · Klik untuk melihat capaian quest siswa';
+        }
         if (hoveredKey === 'front-table') {
             return isEn
-                ? 'Supervisor Desk · Click to inspect the top-down desk'
-                : 'Meja Pembina · Klik untuk masuk ke tampilan meja top-down';
+                ? 'Supervisor Desk · Click to inspect the map, scrolls, and compass'
+                : 'Meja Kerja · Klik untuk memeriksa peta, gulungan laporan, dan kompas';
         }
         if (hoveredKey === 'prop-map') {
             return isEn
@@ -330,8 +355,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         }
         return sceneView === 'room'
             ? isEn
-                ? 'Click any pinned note on the Quest Board, or click the Front Desk'
-                : 'Klik kertas di Papan Quest untuk detail, atau klik Meja Depan'
+                ? 'Click any pinned note on the Quest Board, or inspect the Desk below'
+                : 'Klik kertas di Papan Quest untuk detail, atau periksa Meja Kerja di bawah'
             : isEn
               ? 'Click the Map, Scroll, Compass, or Coin Pouch on the desk'
               : 'Klik Peta, Gulungan, Kompas, atau Kantong Koin di atas meja';
@@ -472,7 +497,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                             <div className="grid grid-cols-3 gap-2.5 sm:gap-4 items-center">
                                 {[
                                     {
-                                        key: 'students',
+                                        key: 'paper-students',
                                         src: '/landing/board/paper-1.webp',
                                         rotate: '-2deg',
                                         eyebrow: isEn ? 'PKL Students' : 'Siswa PKL',
@@ -481,18 +506,16 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         onClick: () => openPanel('students'),
                                     },
                                     {
-                                        key: 'divisions',
+                                        key: 'paper-divisions',
                                         src: '/landing/board/paper-2.webp',
                                         rotate: '1.2deg',
                                         eyebrow: isEn ? 'Divisions' : 'Sebaran Divisi',
                                         value: `P:${divisionCounts.prog} D:${divisionCounts.dkv} M:${divisionCounts.dm}`,
-                                        sub: isEn
-                                            ? 'Prog · DKV · Digital'
-                                            : 'Prog · DKV · Digital',
+                                        sub: 'Prog · DKV · Digital',
                                         onClick: () => openPanel('students'),
                                     },
                                     {
-                                        key: 'reports',
+                                        key: 'paper-reports',
                                         src: '/landing/board/paper-3.webp',
                                         rotate: '1.8deg',
                                         eyebrow: isEn ? 'Daily Reports' : 'Laporan Harian',
@@ -500,47 +523,67 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         sub: `${summary.todayReports} ${isEn ? 'today' : 'hari ini'}`,
                                         onClick: () => openPanel('reports'),
                                     },
-                                ].map((item) => (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={item.onClick}
-                                        style={{
-                                            transform: `rotate(${item.rotate})`,
-                                            containerType: 'inline-size',
-                                        }}
-                                        className="group relative w-full aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 hover:!rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 focus:outline-none drop-shadow-[0_8px_14px_rgba(10,5,3,0.68)] hover:drop-shadow-[0_14px_24px_rgba(10,5,3,0.82)]"
-                                    >
-                                        <img
-                                            src={item.src}
-                                            alt=""
-                                            draggable={false}
-                                            className="h-full w-full object-contain select-none pointer-events-none"
-                                        />
-                                        <span
-                                            aria-hidden="true"
-                                            className="absolute top-[5%] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#5C411C] bg-[#D8B165] group-hover:bg-[#872408] group-hover:border-[#241814] shadow-sm transition-colors"
-                                        />
-                                        <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
-                                            <p className="font-cinzel text-[5.2cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
-                                                {item.eyebrow}
-                                            </p>
-                                            <p className="font-cinzel text-[12cqw] font-extrabold text-[#241814] leading-none truncate">
-                                                {item.value}
-                                            </p>
-                                            <p className="font-sans text-[5.4cqw] font-semibold text-[#4A2E1B] truncate">
-                                                {item.sub}
-                                            </p>
-                                        </div>
-                                    </button>
-                                ))}
+                                ].map((item) => {
+                                    const isLit = hoveredKey === item.key;
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onMouseEnter={() => setHoveredKey(item.key)}
+                                            onMouseLeave={() =>
+                                                setHoveredKey((prev) =>
+                                                    prev === item.key ? null : prev,
+                                                )
+                                            }
+                                            onClick={item.onClick}
+                                            style={{
+                                                transform: isLit
+                                                    ? 'translateY(-6px) scale(1.05) rotate(0deg)'
+                                                    : `rotate(${item.rotate})`,
+                                                filter: isLit
+                                                    ? 'drop-shadow(0 14px 24px rgba(10,5,3,0.82)) drop-shadow(0 0 16px rgba(255,222,128,0.78)) brightness(1.08)'
+                                                    : 'drop-shadow(0 8px 14px rgba(10,5,3,0.68))',
+                                                containerType: 'inline-size',
+                                            }}
+                                            className={`group relative w-full aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 focus:outline-none ${
+                                                isLit ? 'z-30' : 'hover:z-30'
+                                            }`}
+                                        >
+                                            <img
+                                                src={item.src}
+                                                alt=""
+                                                draggable={false}
+                                                className="h-full w-full object-contain select-none pointer-events-none"
+                                            />
+                                            <span
+                                                aria-hidden="true"
+                                                className={`absolute top-[5%] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border shadow-sm transition-colors ${
+                                                    isLit
+                                                        ? 'border-[#241814] bg-[#872408] ring-2 ring-[#F7D475]'
+                                                        : 'border-[#5C411C] bg-[#D8B165]'
+                                                }`}
+                                            />
+                                            <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
+                                                <p className="font-cinzel text-[5.2cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
+                                                    {item.eyebrow}
+                                                </p>
+                                                <p className="font-cinzel text-[11.5cqw] font-extrabold text-[#241814] leading-none truncate">
+                                                    {item.value}
+                                                </p>
+                                                <p className="font-sans text-[5.2cqw] font-semibold text-[#4A2E1B] truncate">
+                                                    {item.sub}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
                             </div>
 
                             {/* Bottom Row: 2 Pinned Papers */}
                             <div className="grid grid-cols-2 gap-4 sm:gap-8 px-6 sm:px-14 items-center">
                                 {[
                                     {
-                                        key: 'periods',
+                                        key: 'paper-periods',
                                         src: '/landing/board/paper-4.webp',
                                         rotate: '1.4deg',
                                         eyebrow: isEn ? 'Active Period' : 'Periode PKL Aktif',
@@ -555,50 +598,70 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         onClick: () => openPanel('periods'),
                                     },
                                     {
-                                        key: 'quests',
+                                        key: 'paper-quests',
                                         src: '/landing/board/paper-5.webp',
                                         rotate: '-1.6deg',
                                         eyebrow: isEn ? 'Quest Progress' : 'Progres Quest',
                                         value: `${questTotals.done} / ${questTotals.total}`,
                                         sub: isEn
-                                            ? 'Quests cleared · Click roster'
+                                            ? 'Quests cleared · Open roster'
                                             : 'Quest selesai · Buka daftar',
                                         onClick: () => openPanel('students'),
                                     },
-                                ].map((item) => (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={item.onClick}
-                                        style={{
-                                            transform: `rotate(${item.rotate})`,
-                                            containerType: 'inline-size',
-                                        }}
-                                        className="group relative w-full max-w-[235px] mx-auto aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 hover:!rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 focus:outline-none drop-shadow-[0_8px_14px_rgba(10,5,3,0.68)] hover:drop-shadow-[0_14px_24px_rgba(10,5,3,0.82)]"
-                                    >
-                                        <img
-                                            src={item.src}
-                                            alt=""
-                                            draggable={false}
-                                            className="h-full w-full object-contain select-none pointer-events-none"
-                                        />
-                                        <span
-                                            aria-hidden="true"
-                                            className="absolute top-[5%] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#5C411C] bg-[#D8B165] group-hover:bg-[#872408] group-hover:border-[#241814] shadow-sm transition-colors"
-                                        />
-                                        <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
-                                            <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
-                                                {item.eyebrow}
-                                            </p>
-                                            <p className="font-cinzel text-[9.2cqw] font-extrabold text-[#241814] leading-tight truncate">
-                                                {item.value}
-                                            </p>
-                                            <p className="font-sans text-[4.8cqw] font-semibold text-[#4A2E1B] truncate">
-                                                {item.sub}
-                                            </p>
-                                        </div>
-                                    </button>
-                                ))}
+                                ].map((item) => {
+                                    const isLit = hoveredKey === item.key;
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onMouseEnter={() => setHoveredKey(item.key)}
+                                            onMouseLeave={() =>
+                                                setHoveredKey((prev) =>
+                                                    prev === item.key ? null : prev,
+                                                )
+                                            }
+                                            onClick={item.onClick}
+                                            style={{
+                                                transform: isLit
+                                                    ? 'translateY(-6px) scale(1.05) rotate(0deg)'
+                                                    : `rotate(${item.rotate})`,
+                                                filter: isLit
+                                                    ? 'drop-shadow(0 14px 24px rgba(10,5,3,0.82)) drop-shadow(0 0 16px rgba(255,222,128,0.78)) brightness(1.08)'
+                                                    : 'drop-shadow(0 8px 14px rgba(10,5,3,0.68))',
+                                                containerType: 'inline-size',
+                                            }}
+                                            className={`group relative w-full max-w-[235px] mx-auto aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 focus:outline-none ${
+                                                isLit ? 'z-30' : 'hover:z-30'
+                                            }`}
+                                        >
+                                            <img
+                                                src={item.src}
+                                                alt=""
+                                                draggable={false}
+                                                className="h-full w-full object-contain select-none pointer-events-none"
+                                            />
+                                            <span
+                                                aria-hidden="true"
+                                                className={`absolute top-[5%] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border shadow-sm transition-colors ${
+                                                    isLit
+                                                        ? 'border-[#241814] bg-[#872408] ring-2 ring-[#F7D475]'
+                                                        : 'border-[#5C411C] bg-[#D8B165]'
+                                                }`}
+                                            />
+                                            <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
+                                                <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
+                                                    {item.eyebrow}
+                                                </p>
+                                                <p className="font-cinzel text-[7.6cqw] font-extrabold text-[#241814] leading-tight line-clamp-2">
+                                                    {item.value}
+                                                </p>
+                                                <p className="font-sans text-[4.8cqw] font-semibold text-[#4A2E1B] truncate">
+                                                    {item.sub}
+                                                </p>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 
