@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\GuildController as AdminGuildController;
 use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\GuildLeader\GuildLeaderController;
 use App\Http\Controllers\Traveler\TravelerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,10 @@ Route::middleware('auth')->group(function (): void {
             return redirect()->route('admin.dashboard');
         }
 
+        if ($user?->role === UserRole::GUILD_LEADER) {
+            return redirect()->route('guild-leader.dashboard');
+        }
+
         if ($user?->role === UserRole::TRAVELER) {
             return $user->needsTravelerOnboarding()
                 ? redirect()->route('traveler.onboarding')
@@ -57,6 +62,13 @@ Route::middleware(['auth', 'role:traveler'])
         Route::post('/main-quest', [TravelerController::class, 'selectMainQuest'])->name('main-quest.select');
         Route::post('/reports', [TravelerController::class, 'storeReport'])->name('reports.store');
         Route::delete('/reports/{report}', [TravelerController::class, 'destroyReport'])->name('reports.destroy');
+    });
+
+Route::middleware(['auth', 'role:guild_leader'])
+    ->prefix('guild-leader')
+    ->name('guild-leader.')
+    ->group(function (): void {
+        Route::get('/dashboard', [GuildLeaderController::class, 'index'])->name('dashboard');
     });
 
 Route::middleware(['auth', 'role:super_admin'])

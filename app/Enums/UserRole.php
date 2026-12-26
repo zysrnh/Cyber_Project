@@ -48,6 +48,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::SUPER_ADMIN => 'admin.dashboard',
+            self::GUILD_LEADER => 'guild-leader.dashboard',
             default => 'dashboard',
         };
     }

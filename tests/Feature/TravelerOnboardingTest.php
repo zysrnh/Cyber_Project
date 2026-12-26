@@ -131,13 +131,13 @@ class TravelerOnboardingTest extends TestCase
 
     public function test_non_traveler_cannot_access_traveler_routes_and_sees_pending_role(): void
     {
-        $leader = User::factory()->create([
-            'role' => UserRole::GUILD_LEADER,
+        $trainer = User::factory()->create([
+            'role' => UserRole::TRAINER,
             'is_active' => true,
         ]);
 
-        $this->actingAs($leader)->get('/traveler/onboarding')->assertForbidden();
-        $this->actingAs($leader)->get('/traveler/dashboard')->assertForbidden();
-        $this->actingAs($leader)->get('/dashboard')->assertOk();
+        $this->actingAs($trainer)->get('/traveler/onboarding')->assertForbidden();
+        $this->actingAs($trainer)->get('/traveler/dashboard')->assertForbidden();
+        $this->actingAs($trainer)->get('/dashboard')->assertOk();
     }
 }
