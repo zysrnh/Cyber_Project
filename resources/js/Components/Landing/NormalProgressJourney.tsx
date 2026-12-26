@@ -129,6 +129,7 @@ export function NormalProgressJourney({
 
     const [nodeCoords, setNodeCoords] = useState(FALLBACK_NODES);
     const [displayedStage, setDisplayedStage] = useState(activeStage);
+    const hasAnimatedStageRef = useRef(false);
 
     // Measure SVG curve & compute exact coordinates for all 4 stage nodes
     useEffect(() => {
@@ -198,7 +199,7 @@ export function NormalProgressJourney({
         return () => ctx.revert();
     }, [activeStage, reducedMotion]);
 
-    // Exit old content to left, enter new content from right (fade only if reduced motion)
+    // Phase 1: Exit old content to left when activeStage changes
     useEffect(() => {
         if (activeStage === displayedStage) return;
         const el = panelContentRef.current;
@@ -207,31 +208,49 @@ export function NormalProgressJourney({
             return;
         }
 
-        const ctx = gsap.context(() => {
-            gsap.to(el, {
-                opacity: 0,
-                x: reducedMotion ? 0 : -24,
-                duration: reducedMotion ? 0.16 : 0.2,
-                ease: 'power2.in',
-                onComplete: () => {
-                    setDisplayedStage(activeStage);
-                    gsap.fromTo(
-                        el,
-                        { opacity: 0, x: reducedMotion ? 0 : 28 },
-                        {
-                            opacity: 1,
-                            x: 0,
-                            duration: reducedMotion ? 0.24 : 0.36,
-                            ease: 'power3.out',
-                            clearProps: 'transform',
-                        },
-                    );
-                },
-            });
-        }, el);
+        hasAnimatedStageRef.current = true;
+        gsap.killTweensOf(el);
+        const tween = gsap.to(el, {
+            opacity: 0,
+            x: reducedMotion ? 0 : -24,
+            duration: reducedMotion ? 0.14 : 0.18,
+            ease: 'power2.in',
+            onComplete: () => setDisplayedStage(activeStage),
+        });
 
-        return () => ctx.revert();
-    }, [activeStage, displayedStage, reducedMotion]);
+        return () => {
+            tween.kill();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [activeStage, reducedMotion]);
+
+    // Phase 2: Enter new content from right once displayedStage updates
+    useEffect(() => {
+        const el = panelContentRef.current;
+        if (!el) return;
+        if (!hasAnimatedStageRef.current) {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+            return;
+        }
+
+        gsap.killTweensOf(el);
+        const tween = gsap.fromTo(
+            el,
+            { opacity: 0, x: reducedMotion ? 0 : 28 },
+            {
+                opacity: 1,
+                x: 0,
+                duration: reducedMotion ? 0.22 : 0.34,
+                ease: 'power3.out',
+                clearProps: 'transform',
+            },
+        );
+
+        return () => {
+            tween.kill();
+        };
+    }, [displayedStage, reducedMotion]);
 
     // Smooth cursor tilt (max 4 deg) on the desktop semi-glass panel
     useEffect(() => {
