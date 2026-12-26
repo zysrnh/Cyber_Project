@@ -161,7 +161,7 @@
 .folio-art {
     color: var(--accent);
     position: absolute;
-    left: 51%;
+    left: 50%;
     top: 50%;
     translate: -50% -50%;
     width: clamp(190px, 26vw, 440px);
@@ -546,7 +546,7 @@
 @keyframes folio-cta-glow {
     50% { opacity: .16; transform: scale(1.04); }
 }
-.folio[data-parallax=off] [data-parallax-layer] { translate: none; rotate: none; scale: none; }
+.folio[data-parallax=off] [data-parallax-layer] { rotate: none; scale: none; }
 .folio[data-parallax=on] .folio-track > section[inert] * {
     animation-play-state: paused;
 }

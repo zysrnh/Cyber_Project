@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 type Depth = 0.2 | 0.5 | 1 | 1.4;
-type Layer = { node: HTMLElement; depth: Depth; delay: number; kind: string };
+type Layer = { node: HTMLElement; depth: Depth; delay: number; kind: string; originX: string; originY: string; opacity: number };
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 /** One scheduler for the entire slide deck. Motion composes with card transforms. */
@@ -28,7 +28,15 @@ export function useLandingParallax() {
             found.forEach((node, index) => {
                 saved.set(node, node.getAttribute('style'));
                 node.dataset.parallaxLayer = '';
-                layers.get(section)!.push({ node, depth, kind, delay: kind === 'feature' ? index * 100 : kind === 'cta' ? 550 : 0 });
+                const computed = getComputedStyle(node);
+                const origin = computed.translate === 'none' ? ['0px', '0px'] : computed.translate.split(' ');
+                layers.get(section)!.push({
+                    node, depth, kind,
+                    originX: origin[0],
+                    originY: origin[1] ?? '0px',
+                    opacity: node.classList.contains('folio-art') ? Number(computed.opacity) : 1,
+                    delay: kind === 'feature' ? index * 100 : kind === 'cta' ? 550 : 0,
+                });
             });
         };
         sections.forEach(section => {
@@ -96,9 +104,9 @@ export function useLandingParallax() {
                         dy += remaining * 22;
                         opacity = 1 - remaining;
                     }
-                    node.style.translate = `${dx * intensity}px ${dy * intensity}px`;
+                    node.style.translate = `calc(${layer.originX} + ${dx * intensity}px) calc(${layer.originY} + ${dy * intensity}px)`;
                     node.style.scale = String(1 + (scale - 1) * intensity);
-                    node.style.opacity = String(opacity);
+                    node.style.opacity = String(opacity * layer.opacity);
                     if (kind === 'feature') {
                         node.style.rotate = hovered === node && pointer.matches ? `${-y} ${x} 0 2deg` : '0deg';
                     }
