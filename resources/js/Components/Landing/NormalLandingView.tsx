@@ -21,6 +21,7 @@ import {
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import type { SharedPageProps } from '@/types/auth';
 
+import { useLandingParallax } from '@/hooks/useLandingParallax';
 import './NormalLandingView.css';
 
 export interface NormalLandingViewProps {
@@ -44,6 +45,7 @@ export function NormalLandingView({
     onToggleTheme,
     carousel,
 }: NormalLandingViewProps) {
+    const parallaxRef = useLandingParallax();
     const { auth } = usePage<SharedPageProps>().props;
     const [mobileOpen, setMobileOpen] = useState(false);
     const wheelLockRef = useRef(-Infinity);
@@ -164,7 +166,7 @@ export function NormalLandingView({
     });
 
     return (
-        <div className="folio" data-theme={dark ? 'dark' : 'light'} onKeyDown={(event) => {
+        <div ref={parallaxRef} className="folio" data-theme={dark ? 'dark' : 'light'} onKeyDown={(event) => {
             if (event.key === 'Escape') setMobileOpen(false);
         }}>
             <header>
@@ -230,17 +232,6 @@ export function NormalLandingView({
                     <section
                         {...slideProps(0)}
                         className="folio-cover"
-                        onMouseMove={(event) => {
-                            const rect = event.currentTarget.getBoundingClientRect();
-                            const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-                            const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-                            event.currentTarget.style.setProperty('--nx', nx.toFixed(3));
-                            event.currentTarget.style.setProperty('--ny', ny.toFixed(3));
-                        }}
-                        onMouseLeave={(event) => {
-                            event.currentTarget.style.setProperty('--nx', '0');
-                            event.currentTarget.style.setProperty('--ny', '0');
-                        }}
                     >
                         <button type="button" className="folio-seal" onClick={onToggleTheme}
                             aria-label={themeLabel} title={themeLabel}>

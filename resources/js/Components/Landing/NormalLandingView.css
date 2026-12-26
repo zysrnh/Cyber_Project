@@ -508,3 +508,48 @@
     .folio-dotfield, .folio-cross, .folio-ruler { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .folio-satellite { animation: none; } }
+
+/* Motion only. Rest positions, dimensions, content and navigation stay intact. */
+.folio[data-parallax=on] .folio-track > section { isolation: isolate; }
+.folio[data-parallax=on] .folio-track > section::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: inherit;
+    pointer-events: none;
+    translate: var(--parallax-bg-x, 0px) var(--parallax-bg-y, 0px);
+}
+.folio[data-parallax=on] .folio-intro::before {
+    translate: var(--parallax-far-x, 0px) var(--parallax-far-y, 0px);
+}
+.folio[data-parallax=on] :is(.folio-title,.folio-intro,.folio-list,.folio-end footer,.folio-art,.folio-wordmark-stage) {
+    transform: none;
+    transition: none;
+}
+.folio[data-parallax=on] :is(.folio-art svg,.folio-spark,.folio-satellite,.folio-wordmark-stage h1,.folio-end .folio-action) {
+    animation: none;
+}
+.folio[data-parallax=on] .folio-features .folio-list { perspective: 1000px; }
+.folio[data-parallax=on] .folio-features article { transform-style: preserve-3d; }
+.folio[data-parallax=on] .folio-end .folio-action::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: folio-cta-glow 2.8s .8s ease-in-out infinite;
+}
+.folio[data-parallax=on] .folio-end .folio-action { position: relative; }
+@keyframes folio-cta-glow {
+    50% { opacity: .16; transform: scale(1.04); }
+}
+.folio[data-parallax=off] [data-parallax-layer] { translate: none; rotate: none; scale: none; }
+.folio[data-parallax=on] .folio-track > section[inert] * {
+    animation-play-state: paused;
+}
+.folio[data-parallax=on] [data-parallax-layer] {
+    transform-origin: center;
+}
