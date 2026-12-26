@@ -25,27 +25,27 @@
 }
 .folio[data-theme=dark] {
     color-scheme: dark;
-    --paper: #081F5C;
-    --ink: #F9FCFF;
-    --line: #7096D166;
-    --surface: #142E73;
-    --accent: #D0E3FF;
-    --muted: #D0E3FF;
-    --sky: #334EAC;
-    --beige: #142E73;
-    --shadow: #030D2B66;
+    --paper: #050C1F;
+    --ink: #F2F7FF;
+    --line: #7096D142;
+    --surface: #0A1633;
+    --accent: #7096D1;
+    --muted: #A8C2EA;
+    --sky: #122452;
+    --beige: #0A1633;
+    --shadow: #00000070;
     --wash: linear-gradient(110deg, var(--sky), var(--beige));
 }
 .folio[data-theme=dark] .folio-cover {
-    background: radial-gradient(ellipse 72% 62% at 50% 48%, #334EAC 0%, #152F78 46%, #081F5C 92%);
+    background: radial-gradient(ellipse 68% 60% at 50% 48%, #0E1F4D 0%, #081433 46%, #040917 94%);
 }
-.folio[data-theme=dark] .folio-art { opacity: .68; }
+.folio[data-theme=dark] .folio-art { opacity: .62; }
 .folio[data-theme=dark] .folio-list p { color: var(--muted); }
 .folio[data-theme=dark] .folio-classes {
-    --l-magenta-light: #D0E3FF;
-    background: radial-gradient(ellipse 72% 50% at center, #334EAC, #152F78 50%, #081F5C);
+    --l-magenta-light: #7096D1;
+    background: radial-gradient(ellipse 72% 50% at center, #0E1F4D, #081433 50%, #050C1F);
 }
-.folio[data-theme=dark] .folio-end { background: linear-gradient(to right, #081F5C 58%, #152F78 58%, #334EAC); }
+.folio[data-theme=dark] .folio-end { background: linear-gradient(to right, #050C1F 58%, #0A1633 58%, #122452); }
 .folio :is(button,a):not(:where(.folio-classes *)) {
     display: inline-flex;
     align-items: center;
