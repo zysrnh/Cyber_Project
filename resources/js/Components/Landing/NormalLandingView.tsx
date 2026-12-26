@@ -146,10 +146,7 @@ export function NormalLandingView({
     }, [stepSlide, mobileOpen, activeSlide, navLinks]);
 
     const hasBootedRef = useRef(false);
-    const [slideBadge, setSlideBadge] = useState<{
-        current: number;
-        previous: number | null;
-    }>({ current: 0, previous: null });
+    const [tickerValue, setTickerValue] = useState(0);
 
     useEffect(() => {
         const target = activeSlide + 1;
@@ -158,22 +155,23 @@ export function NormalLandingView({
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) {
             hasBootedRef.current = true;
-            setSlideBadge({ current: target, previous: null });
+            setTickerValue(target);
             return;
         }
-        const delay = hasBootedRef.current ? 0 : 220;
+        const delay = hasBootedRef.current ? 0 : 180;
         const timer = window.setTimeout(() => {
             hasBootedRef.current = true;
-            setSlideBadge((prev) =>
-                prev.current === target
-                    ? prev
-                    : { current: target, previous: prev.current },
-            );
+            setTickerValue(target);
         }, delay);
         return () => window.clearTimeout(timer);
     }, [activeSlide]);
 
     const formatSlideNum = (num: number) => String(num).padStart(2, '0');
+    const tickerDigits = Array.from(
+        { length: totalSlides + 1 },
+        (_, i) => totalSlides - i,
+    );
+    const tickerOffset = (totalSlides - tickerValue) * 100;
 
     const copy = (value: DualText) => pickText(value, mode, lang);
     const { hero, features, cta, footer, nav } = landingContent;
@@ -365,22 +363,16 @@ export function NormalLandingView({
                 </div>
             </main>
             <div className="folio-controls" aria-live="polite">
-                <span>
-                    {slideBadge.previous !== null && (
-                        <b
-                            key={`prev-${slideBadge.previous}-${slideBadge.current}`}
-                            className="folio-num-exit"
-                            aria-hidden="true"
-                        >
-                            {formatSlideNum(slideBadge.previous)}
-                        </b>
-                    )}
-                    <b
-                        key={`cur-${slideBadge.current}`}
-                        className={slideBadge.previous !== null ? 'folio-num-enter' : undefined}
+                <span className="sr-only">{formatSlideNum(activeSlide + 1)}</span>
+                <span className="folio-ticker" aria-hidden="true">
+                    <span
+                        className="folio-ticker-track"
+                        style={{ transform: `translate3d(-${tickerOffset}%, 0, 0)` }}
                     >
-                        {formatSlideNum(slideBadge.current)}
-                    </b>
+                        {tickerDigits.map((num) => (
+                            <b key={num}>{formatSlideNum(num)}</b>
+                        ))}
+                    </span>
                 </span>
             </div>
             <div className="folio-progress" style={{ transform: `scaleX(${(activeSlide + 1) / totalSlides})` }} />
