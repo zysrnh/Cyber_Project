@@ -1,13 +1,12 @@
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     Calendar,
     ChevronLeft,
     ChevronRight,
-    LogOut,
     X,
 } from 'lucide-react';
 import { NormalGuildLeaderDashboard } from '@/Components/GuildLeader/NormalGuildLeaderDashboard';
@@ -436,77 +435,151 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     }}
                 />
 
-                {/* Top Navigation Bar */}
-                <header className="fixed top-0 inset-x-0 z-40 flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5 bg-gradient-to-b from-[#0E0704]/85 via-[#0E0704]/45 to-transparent">
-                    <div className="flex items-center gap-3 min-w-0">
+                {/* Top Navigation Bar matching DashboardLayout & SceneLayout */}
+                <header className="pointer-events-none fixed top-0 inset-x-0 z-40 h-[64px] sm:h-[72px] px-3 sm:px-6 md:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(22,13,9,0.84)] to-transparent">
+                    <div className="pointer-events-auto flex items-center gap-3 min-w-0">
+                        <Link
+                            href="/"
+                            className="font-cinzel text-[13px] sm:text-[20px] font-bold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#FFF8F1] hover:text-[#F6E3B0] transition-colors shrink-0 drop-shadow-[0_2px_6px_rgba(12,6,4,0.75)]"
+                        >
+                            CyberTavern
+                        </Link>
                         {sceneView === 'table' && (
                             <button
                                 type="button"
                                 onClick={() => switchScene('room')}
-                                className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
+                                className="tavern-frame-btn !min-h-[30px] !px-2.5 !text-[10px] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
                             >
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                                <span>{isEn ? 'Back to Hall' : 'Kembali ke Ruang'}</span>
+                                <ArrowLeft className="h-3 w-3" />
+                                <span>{isEn ? 'Back to Hall' : 'Kembali ke Aula'}</span>
                             </button>
                         )}
-                        <div className="min-w-0">
-                            <p className="font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] truncate">
-                                {isEn ? 'Guild Leader' : 'Pembina Sekolah'} ·{' '}
-                                {guild?.name ?? userName}
-                            </p>
-                            <p className="font-sans text-xs text-[#FFF3DC]/85 truncate">
-                                {hudHint}
-                            </p>
-                        </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                        <div className="nav-thin-lang" role="group" aria-label="Language">
+                    <div className="pointer-events-auto flex items-center gap-2 sm:gap-4 md:gap-6 shrink-0">
+                        <nav
+                            aria-label={isEn ? 'Supervisor Navigation' : 'Navigasi Pembina'}
+                            className="hidden lg:flex items-center gap-5 xl:gap-7"
+                        >
+                            {dockItems.slice(0, 4).map((item) => (
+                                <button
+                                    key={item.key}
+                                    type="button"
+                                    onMouseEnter={() => setHoveredKey(item.highlightKey)}
+                                    onMouseLeave={() =>
+                                        setHoveredKey((prev) =>
+                                            prev === item.highlightKey ? null : prev,
+                                        )
+                                    }
+                                    onClick={item.onOpen}
+                                    className="font-cinzel text-[11px] xl:text-[12px] font-bold uppercase tracking-[0.12em] text-[#FFF8F1]/90 hover:text-[#F6E3B0] transition-colors cursor-pointer"
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                        </nav>
+
+                        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                            <div
+                                className="nav-thin-lang"
+                                role="group"
+                                aria-label="Language"
+                            >
+                                <img
+                                    src={
+                                        lang === 'en'
+                                            ? '/landing/ui/nav-lang-en.webp'
+                                            : '/landing/ui/nav-lang-id.webp'
+                                    }
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-full w-full object-contain pointer-events-none select-none"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label="Bahasa Indonesia"
+                                    aria-pressed={lang === 'id'}
+                                    onClick={() => setLang('id')}
+                                    className="nav-thin-lang__btn nav-thin-lang__btn--id"
+                                />
+                                <button
+                                    type="button"
+                                    aria-label="English"
+                                    aria-pressed={lang === 'en'}
+                                    onClick={() => setLang('en')}
+                                    className="nav-thin-lang__btn nav-thin-lang__btn--en"
+                                />
+                            </div>
+
                             <button
                                 type="button"
-                                aria-label="Bahasa Indonesia"
-                                aria-pressed={lang === 'id'}
-                                onClick={() => setLang('id')}
-                                className="nav-thin-lang__btn nav-thin-lang__btn--id"
-                            />
+                                onClick={handleToggleMode}
+                                aria-label={
+                                    isEn ? 'Normal Mode' : 'Mode Normal'
+                                }
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
+                            >
+                                <img
+                                    src="/landing/ui/nav-mode-rpg.webp"
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-full w-full object-contain pointer-events-none select-none"
+                                />
+                                <span role="tooltip" className="wood-tooltip hidden sm:block">
+                                    {isEn ? 'Normal Mode' : 'Mode Normal'}
+                                </span>
+                            </button>
+
+                            <Link
+                                href="/"
+                                aria-label={isEn ? 'Main Gate' : 'Gerbang Utama'}
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
+                            >
+                                <img
+                                    src="/landing/ui/nav-login.webp"
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-full w-full object-contain pointer-events-none select-none"
+                                />
+                                <span role="tooltip" className="wood-tooltip hidden sm:block">
+                                    {isEn ? 'Main Gate' : 'Gerbang Utama'}
+                                </span>
+                            </Link>
+
                             <button
                                 type="button"
-                                aria-label="English"
-                                aria-pressed={lang === 'en'}
-                                onClick={() => setLang('en')}
-                                className="nav-thin-lang__btn nav-thin-lang__btn--en"
-                            />
+                                onClick={handleLogout}
+                                aria-label={isEn ? 'Sign Out' : 'Keluar'}
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
+                            >
+                                <img
+                                    src="/landing/ui/nav-logout.webp"
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-full w-full object-contain pointer-events-none select-none"
+                                />
+                                <span role="tooltip" className="wood-tooltip hidden sm:block">
+                                    {isEn ? 'Sign Out' : 'Keluar'}
+                                </span>
+                            </button>
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={handleToggleMode}
-                            aria-label={
-                                isEn ? 'Switch to Normal Mode' : 'Beralih ke Mode Normal'
-                            }
-                            className="nav-thin-btn h-9 w-9 transition-transform duration-150 hover:scale-105"
-                        >
-                            <img
-                                src="/landing/ui/nav-mode-rpg.webp"
-                                alt=""
-                                aria-hidden="true"
-                                draggable={false}
-                                className="h-full w-full object-contain pointer-events-none"
-                            />
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
-                        >
-                            <LogOut className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">
-                                {isEn ? 'Sign Out' : 'Keluar'}
-                            </span>
-                        </button>
                     </div>
                 </header>
+
+                {/* Subtle Role & Hover HUD right below CYBERTAVERN logo (matching DashboardLayout) */}
+                <div className="pointer-events-none fixed top-[66px] sm:top-[74px] left-3 sm:left-6 md:left-12 z-30 max-w-md">
+                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F0BE6E] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                        {isEn ? 'Guild Leader' : 'Pembina Sekolah'} ·{' '}
+                        {guild?.name ?? userName}
+                    </p>
+                    <p className="font-sans text-[11.5px] text-[#FFF3DC]/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] truncate">
+                        {hudHint}
+                    </p>
+                </div>
 
                 {/* ROOM VIEW: 5 Pinned Overview Notes directly inside the empty wooden Quest Board + Front Desk Hitbox */}
                 {sceneView === 'room' ? (
