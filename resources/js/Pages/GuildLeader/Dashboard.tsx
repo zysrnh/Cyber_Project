@@ -4,22 +4,20 @@ import { flushSync } from 'react-dom';
 import { Head, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
-    BookOpen,
     Calendar,
     ChevronLeft,
     ChevronRight,
-    Compass,
     LogOut,
-    ScrollText,
-    Users,
     X,
 } from 'lucide-react';
 import { NormalGuildLeaderDashboard } from '@/Components/GuildLeader/NormalGuildLeaderDashboard';
+import { WoodButton } from '@/Components/Landing/WoodButton';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
 import type {
     GuildLeaderDashboardProps,
+    GuildLeaderReportItem,
     GuildLeaderStudent,
 } from '@/types/guildLeader';
 
@@ -72,6 +70,9 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const [activePanel, setActivePanel] = useState<ActivePanel>(null);
     const [selectedStudent, setSelectedStudent] =
         useState<GuildLeaderStudent | null>(null);
+    const [selectedReport, setSelectedReport] =
+        useState<GuildLeaderReportItem | null>(null);
+    const [focusedDockIndex, setFocusedDockIndex] = useState(0);
     const [divisionFilter, setDivisionFilter] = useState<string>('all');
     const [page, setPage] = useState(1);
 
@@ -113,6 +114,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
 
     const openPanel = (panel: ActivePanel) => {
         setSelectedStudent(null);
+        setSelectedReport(null);
         setPage(1);
         setActivePanel(panel);
     };
@@ -121,9 +123,12 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         if (next === sceneView || sceneFading) return;
         setHoveredKey(null);
         setActivePanel(null);
+        setSelectedStudent(null);
+        setSelectedReport(null);
         setSceneFading(true);
         window.setTimeout(() => {
             setSceneView(next);
+            setFocusedDockIndex(0);
             window.requestAnimationFrame(() => setSceneFading(false));
         }, 220);
     };
@@ -220,6 +225,58 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         () => periods.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
         [periods, currentPage],
     );
+
+    const dockItems = useMemo(
+        () => [
+            {
+                key: 'students',
+                highlightKey: sceneView === 'room' ? 'quest-board-empty' : 'prop-map',
+                label: isEn
+                    ? `Students (${summary.totalStudents})`
+                    : `Siswa (${summary.totalStudents})`,
+                onOpen: () => openPanel('students'),
+            },
+            {
+                key: 'reports',
+                highlightKey: sceneView === 'room' ? 'quest-board-empty' : 'prop-scroll',
+                label: isEn
+                    ? `Reports (${summary.totalReports})`
+                    : `Laporan (${summary.totalReports})`,
+                onOpen: () => openPanel('reports'),
+            },
+            {
+                key: 'periods',
+                highlightKey: sceneView === 'room' ? 'quest-board-empty' : 'prop-compass',
+                label: isEn ? 'PKL Periods' : 'Periode PKL',
+                onOpen: () => openPanel('periods'),
+            },
+            {
+                key: 'scene',
+                highlightKey: sceneView === 'room' ? 'front-table' : 'prop-pouch',
+                label:
+                    sceneView === 'room'
+                        ? isEn
+                            ? 'Top-Down Desk'
+                            : 'Meja Top-Down'
+                        : isEn
+                          ? 'Back to Hall'
+                          : 'Lihat Ruangan',
+                onOpen: () => switchScene(sceneView === 'room' ? 'table' : 'room'),
+            },
+        ],
+        [isEn, sceneView, summary.totalStudents, summary.totalReports],
+    );
+
+    const activeDockItem = dockItems[focusedDockIndex % dockItems.length] ?? dockItems[0];
+
+    const cycleDock = (delta: number) => {
+        const nextIdx = (focusedDockIndex + delta + dockItems.length) % dockItems.length;
+        setFocusedDockIndex(nextIdx);
+        const target = dockItems[nextIdx];
+        if (target) {
+            setHoveredKey(target.highlightKey);
+        }
+    };
 
     if (mode === 'normal') {
         return (
@@ -615,55 +672,52 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     </div>
                 )}
 
-                {/* Quick Bottom Dock */}
-                <div className="fixed bottom-4 inset-x-0 z-30 flex justify-center px-4 pointer-events-none">
-                    <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-[4px] border border-[#C89448]/70 bg-[#140B07]/90 px-3 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.85)]">
-                        <button
-                            type="button"
-                            onClick={() => openPanel('students')}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
+                {/* Bottom WoodButton Selector matching other RPG Dashboards (no dark box) */}
+                <div className="pointer-events-none fixed inset-x-0 bottom-4 sm:bottom-6 z-30 flex flex-col items-center justify-center gap-2.5 px-3 sm:px-4 pb-[env(safe-area-inset-bottom)]">
+                    <div className="lg:hidden pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-md">
+                        {dockItems.map((item, idx) => (
+                            <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => {
+                                    setFocusedDockIndex(idx);
+                                    item.onOpen();
+                                }}
+                                className={`tavern-frame-btn !min-h-[32px] !px-2.5 !text-[9.5px] ${
+                                    idx === focusedDockIndex
+                                        ? '!text-[#FFE8B0] brightness-115'
+                                        : 'opacity-90'
+                                }`}
+                            >
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="hidden lg:flex pointer-events-auto items-center gap-3">
+                        <WoodButton
+                            variant="icon"
+                            icon="prev"
+                            iconSize="sm"
+                            aria-label={isEn ? 'Previous feature' : 'Pilih fitur sebelumnya'}
+                            onClick={() => cycleDock(-1)}
+                        />
+
+                        <WoodButton
+                            variant="primary"
+                            pulse
+                            onClick={activeDockItem.onOpen}
                         >
-                            <Users className="h-3.5 w-3.5" />
-                            <span>
-                                {isEn ? 'Students' : 'Siswa'} ({summary.totalStudents})
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => openPanel('reports')}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
-                        >
-                            <ScrollText className="h-3.5 w-3.5" />
-                            <span>
-                                {isEn ? 'Reports' : 'Laporan'} ({summary.totalReports})
-                            </span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => openPanel('periods')}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
-                        >
-                            <Compass className="h-3.5 w-3.5" />
-                            <span>{isEn ? 'Periods' : 'Periode'}</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                switchScene(sceneView === 'room' ? 'table' : 'room')
-                            }
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
-                        >
-                            <BookOpen className="h-3.5 w-3.5" />
-                            <span>
-                                {sceneView === 'room'
-                                    ? isEn
-                                        ? 'Top-Down Desk'
-                                        : 'Meja Top-Down'
-                                    : isEn
-                                      ? 'Room View'
-                                      : 'Lihat Ruangan'}
-                            </span>
-                        </button>
+                            {activeDockItem.label}
+                        </WoodButton>
+
+                        <WoodButton
+                            variant="icon"
+                            icon="next"
+                            iconSize="sm"
+                            aria-label={isEn ? 'Next feature' : 'Pilih fitur berikutnya'}
+                            onClick={() => cycleDock(1)}
+                        />
                     </div>
                 </div>
 
@@ -675,6 +729,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                         onClick={() => {
                             setActivePanel(null);
                             setSelectedStudent(null);
+                            setSelectedReport(null);
                         }}
                         className="fixed inset-0 z-50 flex items-center justify-center bg-black/72 backdrop-blur-[2px] p-4 scene-fade-in"
                     >
@@ -694,23 +749,25 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                             (isEn ? 'School Guild' : 'Guild Sekolah')}
                                     </p>
                                     <h2 className="font-cinzel text-lg sm:text-xl font-bold text-[#24130A]">
-                                        {activePanel === 'students'
-                                            ? selectedStudent
-                                                ? selectedStudent.name
-                                                : isEn
-                                                  ? 'PKL Student Roster'
-                                                  : 'Daftar Siswa PKL'
-                                            : activePanel === 'reports'
-                                              ? isEn
-                                                  ? 'Recent Daily Reports'
-                                                  : 'Laporan Harian Terbaru'
-                                              : activePanel === 'periods'
+                                        {selectedReport
+                                            ? selectedReport.title
+                                            : activePanel === 'students'
+                                              ? selectedStudent
+                                                  ? selectedStudent.name
+                                                  : isEn
+                                                    ? 'PKL Student Roster'
+                                                    : 'Daftar Siswa PKL'
+                                              : activePanel === 'reports'
                                                 ? isEn
-                                                    ? 'Active PKL Periods'
-                                                    : 'Periode PKL'
-                                                : isEn
-                                                  ? 'Guild Summary'
-                                                  : 'Ringkasan Pembina'}
+                                                    ? 'Recent Daily Reports'
+                                                    : 'Laporan Harian Terbaru'
+                                                : activePanel === 'periods'
+                                                  ? isEn
+                                                      ? 'Active PKL Periods'
+                                                      : 'Periode PKL'
+                                                  : isEn
+                                                    ? 'Guild Summary'
+                                                    : 'Ringkasan Pembina'}
                                     </h2>
                                 </div>
                                 <button
@@ -718,6 +775,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     onClick={() => {
                                         setActivePanel(null);
                                         setSelectedStudent(null);
+                                        setSelectedReport(null);
                                     }}
                                     aria-label="Close"
                                     className="rounded-full p-1.5 text-[#5C3A21] hover:bg-[#5C3A21]/12 transition-colors cursor-pointer"
@@ -728,7 +786,45 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
 
                             {/* Paper Body (2-column left-to-right grid, zero scrollbar) */}
                             <div className="flex-1 py-3 flex flex-col justify-start overflow-hidden">
-                                {activePanel === 'students' && !selectedStudent && (
+                                {selectedReport ? (
+                                    <div className="space-y-3 text-xs text-[#24130A] scene-fade-in">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedReport(null)}
+                                                className="inline-flex items-center gap-1 font-cinzel text-[10.5px] font-bold uppercase text-[#7A351E] hover:underline cursor-pointer"
+                                            >
+                                                <ArrowLeft className="h-3.5 w-3.5" />
+                                                <span>
+                                                    {isEn ? 'Back to list' : 'Kembali ke daftar'}
+                                                </span>
+                                            </button>
+                                            <span className="font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#5C3A21]">
+                                                {selectedReport.student_name ??
+                                                    selectedStudent?.name ??
+                                                    ''}{' '}
+                                                · {selectedReport.report_date ?? '-'} ·{' '}
+                                                {selectedReport.type}
+                                            </span>
+                                        </div>
+
+                                        <div className="rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] p-4 space-y-2">
+                                            <div className="flex items-center justify-between gap-2 border-b border-[#6E4A2E]/20 pb-2">
+                                                <p className="font-cinzel text-sm font-bold text-[#24130A]">
+                                                    {selectedReport.title}
+                                                </p>
+                                                <span className="font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#6E2511]">
+                                                    {selectedReport.status}
+                                                </span>
+                                            </div>
+                                            <p className="text-[12.5px] leading-relaxed text-[#24130A] whitespace-pre-line">
+                                                {selectedReport.content}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        {activePanel === 'students' && !selectedStudent && (
                                     <div className="space-y-3">
                                         {/* Ink-style underline tabs blending naturally into parchment */}
                                         <div className="flex flex-wrap items-center gap-4 border-b border-[#6E4A2E]/25 pb-1.5">
@@ -847,20 +943,27 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                 className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in"
                                             >
                                                 {pagedStudentReports.map((r) => (
-                                                    <div
+                                                    <button
                                                         key={r.id}
-                                                        className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/65 p-3 space-y-1"
+                                                        type="button"
+                                                        onClick={() => setSelectedReport(r)}
+                                                        className="text-left rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.09] hover:border-[#7A351E]/55 p-3 space-y-1 transition-all duration-150 cursor-pointer flex flex-col justify-between"
                                                     >
-                                                        <div className="flex justify-between gap-2 font-bold">
-                                                            <span className="truncate">{r.title}</span>
-                                                            <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
-                                                                {r.report_date ?? '-'}
-                                                            </span>
+                                                        <div>
+                                                            <div className="flex justify-between gap-2 font-bold">
+                                                                <span className="truncate">{r.title}</span>
+                                                                <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
+                                                                    {r.report_date ?? '-'}
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-[#3B2112] leading-snug line-clamp-2 mt-0.5">
+                                                                {r.content}
+                                                            </p>
                                                         </div>
-                                                        <p className="text-[#3B2112] leading-snug line-clamp-2">
-                                                            {r.content}
-                                                        </p>
-                                                    </div>
+                                                        <span className="self-end font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45">
+                                                            {isEn ? 'Read Detail →' : 'Detail →'}
+                                                        </span>
+                                                    </button>
                                                 ))}
                                             </div>
                                         )}
@@ -880,25 +983,32 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                             </p>
                                         ) : (
                                             pagedReports.map((rep) => (
-                                                <div
+                                                <button
                                                     key={rep.id}
-                                                    className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 p-3 space-y-1"
+                                                    type="button"
+                                                    onClick={() => setSelectedReport(rep)}
+                                                    className="text-left rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.09] hover:border-[#7A351E]/55 hover:-translate-y-0.5 p-3 space-y-1 transition-all duration-150 cursor-pointer flex flex-col justify-between"
                                                 >
-                                                    <div className="flex justify-between gap-2 font-bold">
-                                                        <span className="truncate">
-                                                            {rep.student_name}
-                                                        </span>
-                                                        <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
-                                                            {rep.report_date ?? '-'}
-                                                        </span>
+                                                    <div>
+                                                        <div className="flex justify-between gap-2 font-bold">
+                                                            <span className="truncate">
+                                                                {rep.student_name}
+                                                            </span>
+                                                            <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
+                                                                {rep.report_date ?? '-'}
+                                                            </span>
+                                                        </div>
+                                                        <p className="font-semibold text-[#7A351E] truncate">
+                                                            {rep.title}
+                                                        </p>
+                                                        <p className="text-[#3B2112] leading-snug line-clamp-2 mt-0.5">
+                                                            {rep.content}
+                                                        </p>
                                                     </div>
-                                                    <p className="font-semibold text-[#7A351E] truncate">
-                                                        {rep.title}
-                                                    </p>
-                                                    <p className="text-[#3B2112] leading-snug line-clamp-2">
-                                                        {rep.content}
-                                                    </p>
-                                                </div>
+                                                    <span className="self-end font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45">
+                                                        {isEn ? 'Read Detail →' : 'Detail →'}
+                                                    </span>
+                                                </button>
                                             ))
                                         )}
                                     </div>
@@ -982,10 +1092,12 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         </div>
                                     </div>
                                 )}
+                                    </>
+                                )}
                             </div>
 
                             {/* Paper Footer: Clean Ink Pagination (no heavy boxes) */}
-                            {totalPages > 1 && (
+                            {!selectedReport && totalPages > 1 && (
                                 <div className="flex items-center justify-between border-t border-[#6E4A2E]/25 pt-2.5 shrink-0 text-xs text-[#3B2112]">
                                     <button
                                         type="button"
