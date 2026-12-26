@@ -7,14 +7,14 @@ interface BrandLogoProps {
 export function BrandLogo({
     variant = 'rpg',
     theme = 'dark',
-    className = 'h-7 sm:h-9 w-auto',
+    className = 'h-9 sm:h-10 w-auto',
 }: BrandLogoProps) {
     const src =
         variant === 'rpg'
-            ? '/images/logo/rpg-horizontal-white.webp'
+            ? '/images/logo/rpg-icon-white.webp'
             : theme === 'dark'
-              ? '/images/logo/normal-horizontal-white.svg'
-              : '/images/logo/normal-horizontal-dark.svg';
+              ? '/images/logo/normal-emblem-white.svg'
+              : '/images/logo/normal-emblem-dark.svg';
 
     return (
         <img
