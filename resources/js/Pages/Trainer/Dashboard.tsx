@@ -44,14 +44,6 @@ const ROOM_LAYERS: ParallaxLayer[] = [
 
 const PAGE_SIZE = 6;
 
-const WINDOW_VISTA_LAYERS = [
-    { key: 'sky', src: '/landing/dashboard/window-vista-sky.webp' },
-    { key: 'far-peaks', src: '/landing/dashboard/window-vista-far-peaks.webp' },
-    { key: 'mid-peaks', src: '/landing/dashboard/window-vista-mid-peaks.webp' },
-    { key: 'valley', src: '/landing/dashboard/window-vista-valley.webp' },
-    { key: 'cliffs', src: '/landing/dashboard/window-vista-cliffs.webp' },
-];
-
 export default function TrainerDashboard(props: TrainerDashboardProps) {
     const { auth } = usePage<SharedPageProps>().props;
     const { students, themes, recentLogs, recentReports, summary } = props;
@@ -68,7 +60,6 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
         if (typeof window === 'undefined') return 'night';
         return window.localStorage.getItem('landing_time') === 'sunset' ? 'sunset' : 'night';
     });
-    const [isWindowOpen, setIsWindowOpen] = useState(true);
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const [activePanel, setActivePanel] = useState<ActivePanel>(null);
     const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
@@ -103,6 +94,8 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
             const img = new Image();
             img.src = layer.src;
         });
+        const dayBg = new Image();
+        dayBg.src = '/landing/trainer/room-bg-day.webp';
         const paper = new Image();
         paper.src = '/landing/login/register-parchment.webp';
     }, []);
@@ -262,15 +255,6 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                 ? 'Field Reports · Read student project & WordPress reports'
                 : 'Laporan Siswa · Baca laporan & link WordPress siswa';
         }
-        if (hoveredKey === 'window-left' || hoveredKey === 'window-right') {
-            return isWindowOpen
-                ? isEn
-                    ? 'Window Shutters · Click to close shutters'
-                    : 'Daun Jendela · Klik untuk menutup jendela'
-                : isEn
-                  ? 'Window Shutters · Click to open shutters'
-                  : 'Daun Jendela · Klik untuk membuka jendela';
-        }
         return isEn
             ? 'Click any pinned note on the board or desk papers to inspect Main Quests'
             : 'Klik kertas di papan atau catatan di meja untuk pantau Main Quest & kirim feedback';
@@ -286,75 +270,11 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
             <Head title={isEn ? 'Mentor Quarters — CyberTavern' : 'Ruang Mentor — CyberTavern'} />
 
             <div className="landing-theme relative h-[100dvh] w-full overflow-hidden bg-[#120A07] text-[#FFF3DC] select-none">
-                {/* LAYER 0: Outdoor Mountain Valley Vista inside arched right window (Day without moon vs Night with moon) */}
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none fixed inset-0 z-0"
-                >
-                    <div
-                        className="absolute overflow-hidden"
-                        style={{
-                            left: '82%',
-                            top: '16.5%',
-                            width: '15%',
-                            height: '54%',
-                        }}
-                    >
-                        {WINDOW_VISTA_LAYERS.map((vista) => (
-                            <img
-                                key={vista.key}
-                                src={vista.src}
-                                alt=""
-                                draggable={false}
-                                className={`absolute inset-0 h-full w-full object-cover object-center transition-[filter] duration-700 ${
-                                    isNight ? 'brightness-[0.42] saturate-[0.75]' : 'brightness-[1.06] saturate-[1.08]'
-                                }`}
-                            />
-                        ))}
-                        <div
-                            className={`absolute inset-0 transition-opacity duration-700 ${
-                                isNight ? 'opacity-100' : 'opacity-0'
-                            }`}
-                        >
-                            <div
-                                className="absolute inset-0"
-                                style={{
-                                    background:
-                                        'linear-gradient(to bottom, rgba(10, 14, 34, 0.62) 0%, rgba(14, 18, 42, 0.35) 55%, rgba(8, 10, 24, 0.45) 100%)',
-                                    mixBlendMode: 'multiply',
-                                }}
-                            />
-                            <span
-                                className="absolute left-[48%] top-[16%] h-5 w-5 rounded-full"
-                                style={{
-                                    boxShadow: 'inset -5px -2px 0 0 #F9EAC3',
-                                    filter: 'drop-shadow(0 0 8px rgba(246,227,176,0.75))',
-                                }}
-                            />
-                        </div>
-                        {/* Wood backing seal when shutters close so zero sky leaks at arch edges */}
-                        <div
-                            className={`absolute inset-0 bg-[#2C180E] transition-opacity duration-500 ${
-                                isWindowOpen ? 'opacity-0' : 'opacity-95'
-                            }`}
-                        />
-                    </div>
-                </div>
-
                 {/* 9-Layer Parallax Room */}
                 <div className="fixed inset-0 z-0 pointer-events-none">
                     {ROOM_LAYERS.map((layer, index) => {
                         const isHighlighted = hoveredKey === layer.key;
-                        const isLeftShutter = layer.key === 'window-left';
-                        const isRightShutter = layer.key === 'window-right';
-                        const shutterTransform =
-                            isLeftShutter && !isWindowOpen
-                                ? 'perspective(1400px) rotateY(152deg) scaleX(0.68) skewY(-3deg) translateY(2.6%)'
-                                : isRightShutter && !isWindowOpen
-                                  ? 'perspective(1400px) rotateY(-150deg) scaleX(1.2) skewY(2deg) translateY(1%)'
-                                  : isHighlighted
-                                    ? 'scale(1.012)'
-                                    : undefined;
+                        const isRoomBg = layer.key === 'room-bg';
 
                         return (
                             <div
@@ -368,33 +288,43 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                     src={layer.src}
                                     alt=""
                                     draggable={false}
-                                    className="block h-full w-full object-cover object-center transition-[filter,transform] duration-500 ease-out"
+                                    className="block h-full w-full object-cover object-center transition-[filter,transform] duration-500"
                                     style={{
-                                        transformOrigin: isLeftShutter
-                                            ? '84.1% 43%'
-                                            : isRightShutter
-                                              ? '95.0% 42%'
-                                              : undefined,
                                         filter: isHighlighted
                                             ? 'drop-shadow(0 0 14px rgba(255, 224, 130, 0.96)) brightness(1.16) saturate(1.08)'
-                                            : layer.key === 'desk-candle' && (isNight || !isWindowOpen)
+                                            : layer.key === 'desk-candle' && isNight
                                               ? 'drop-shadow(0 0 22px rgba(255, 190, 95, 0.72)) brightness(1.08)'
-                                              : !isNight && isWindowOpen
+                                              : !isNight
                                                 ? 'brightness(1.08) saturate(1.06)'
-                                                : 'brightness(0.9) saturate(0.95)',
-                                        transform: shutterTransform,
+                                                : 'brightness(0.92) saturate(0.96)',
+                                        transform: isHighlighted ? 'scale(1.012)' : undefined,
                                     }}
                                 />
+                                {isRoomBg && (
+                                    <img
+                                        src="/landing/trainer/room-bg-day.webp"
+                                        alt=""
+                                        draggable={false}
+                                        className={`absolute inset-0 block h-full w-full object-cover object-center transition-[opacity,filter] duration-700 ${
+                                            isNight ? 'opacity-0' : 'opacity-100'
+                                        }`}
+                                        style={{
+                                            filter: !isNight
+                                                ? 'brightness(1.08) saturate(1.06)'
+                                                : 'brightness(0.92) saturate(0.96)',
+                                        }}
+                                    />
+                                )}
                             </div>
                         );
                     })}
                 </div>
 
-                {/* Day/Sunset Window Sunbeam & Ambient Lighting (only when window is open) */}
+                {/* Day/Sunset Window Sunbeam & Ambient Lighting */}
                 <div
                     aria-hidden="true"
                     className={`pointer-events-none fixed inset-0 z-10 transition-opacity duration-700 ${
-                        !isNight && isWindowOpen ? 'opacity-100' : 'opacity-0'
+                        isNight ? 'opacity-0' : 'opacity-100'
                     }`}
                     style={{
                         background:
@@ -408,10 +338,9 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                     aria-hidden="true"
                     className="pointer-events-none fixed inset-0 z-10 transition-all duration-700"
                     style={{
-                        background:
-                            isNight || !isWindowOpen
-                                ? 'radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0,0,0,0.06) 0%, rgba(8,10,22,0.54) 100%)'
-                                : 'radial-gradient(ellipse 80% 78% at 50% 50%, rgba(255,210,130,0.04) 0%, rgba(16,10,6,0.34) 100%)',
+                        background: isNight
+                            ? 'radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0,0,0,0.06) 0%, rgba(8,10,22,0.52) 100%)'
+                            : 'radial-gradient(ellipse 80% 78% at 50% 50%, rgba(255,210,130,0.04) 0%, rgba(16,10,6,0.34) 100%)',
                     }}
                 />
 
@@ -763,18 +692,6 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                         onClick={() => openPanel('reports')}
                         aria-label="Student Reports"
                         className="pointer-events-auto fixed left-[75%] top-[80%] w-[16%] h-[14%] cursor-pointer focus:outline-none"
-                    />
-
-                    {/* Window Shutters Hitbox -> Click to open/close window shutters */}
-                    <button
-                        type="button"
-                        onMouseEnter={() => setHoveredKey('window-left')}
-                        onMouseLeave={() =>
-                            setHoveredKey((p) => (p === 'window-left' ? null : p))
-                        }
-                        onClick={() => setIsWindowOpen((o) => !o)}
-                        aria-label={isWindowOpen ? 'Close window shutters' : 'Open window shutters'}
-                        className="pointer-events-auto fixed left-[77%] top-[18%] w-[23%] h-[55%] cursor-pointer focus:outline-none"
                     />
                 </div>
 
