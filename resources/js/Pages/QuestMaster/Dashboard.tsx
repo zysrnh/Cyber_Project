@@ -5,6 +5,7 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     Check,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     Copy,
@@ -50,6 +51,78 @@ const ROOM_LAYERS: ParallaxLayer[] = [
 ];
 
 const PAGE_SIZE = 6;
+
+interface ParchmentSelectOption {
+    value: string;
+    label: string;
+}
+
+function ParchmentSelect({
+    value,
+    onChange,
+    options,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+    options: ParchmentSelectOption[];
+}) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!open) return;
+        const onDocClick = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', onDocClick);
+        return () => document.removeEventListener('mousedown', onDocClick);
+    }, [open]);
+
+    const current = options.find((o) => o.value === value) ?? options[0];
+
+    return (
+        <div ref={ref} className="relative">
+            <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 border-0 border-b-2 border-[#6E4A2E]/60 bg-transparent px-1 py-1.5 text-left text-xs font-semibold text-[#24130A] hover:border-[#7A2A14] focus:outline-none cursor-pointer"
+            >
+                <span className="truncate">{current?.label ?? '-'}</span>
+                <ChevronDown
+                    className={`h-3.5 w-3.5 text-[#5C3A21] shrink-0 transition-transform duration-150 ${
+                        open ? 'rotate-180' : ''
+                    }`}
+                />
+            </button>
+            {open && (
+                <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-[3px] border border-[#6E4A2E]/65 bg-[#F2DFB6] py-1 shadow-[0_12px_26px_rgba(20,10,4,0.45)] scene-fade-in max-h-44 overflow-y-auto">
+                    {options.map((opt) => {
+                        const active = opt.value === value;
+                        return (
+                            <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                    onChange(opt.value);
+                                    setOpen(false);
+                                }}
+                                className={`w-full px-3 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                                    active
+                                        ? 'bg-[#6E2511] text-[#FFF3DC] font-semibold'
+                                        : 'text-[#24130A] hover:bg-[#6E4A2E]/15'
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
 
 export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
     const { auth } = usePage<SharedPageProps>().props;
@@ -819,36 +892,37 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                 required
                                                 value={questForm.data.title}
                                                 onChange={(e) => questForm.setData('title', e.target.value)}
-                                                className="w-full rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2.5 py-1.5 text-xs focus:outline-none"
+                                                placeholder={isEn ? 'e.g. Daily Standup & Commit' : 'misal: Laporan Progress & Push Git'}
+                                                className="w-full border-0 border-b-2 border-[#6E4A2E]/60 bg-transparent px-1 py-1.5 text-xs font-semibold text-[#24130A] placeholder:text-[#6E4A2E]/60 focus:border-[#7A2A14] focus:outline-none"
                                             />
                                         </div>
                                         <div>
                                             <label className="block font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
                                                 {isEn ? 'Frequency' : 'Frekuensi'}
                                             </label>
-                                            <select
+                                            <ParchmentSelect
                                                 value={questForm.data.frequency}
-                                                onChange={(e) => questForm.setData('frequency', e.target.value as 'daily' | 'weekly')}
-                                                className="w-full rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2.5 py-1.5 text-xs"
-                                            >
-                                                <option value="daily">{isEn ? 'Daily' : 'Harian'}</option>
-                                                <option value="weekly">{isEn ? 'Weekly' : 'Mingguan'}</option>
-                                            </select>
+                                                onChange={(v) => questForm.setData('frequency', v as 'daily' | 'weekly')}
+                                                options={[
+                                                    { value: 'daily', label: isEn ? 'Daily' : 'Harian' },
+                                                    { value: 'weekly', label: isEn ? 'Weekly' : 'Mingguan' },
+                                                ]}
+                                            />
                                         </div>
                                         <div>
                                             <label className="block font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
                                                 {isEn ? 'Division' : 'Divisi'}
                                             </label>
-                                            <select
+                                            <ParchmentSelect
                                                 value={questForm.data.division}
-                                                onChange={(e) => questForm.setData('division', e.target.value)}
-                                                className="w-full rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/80 px-2.5 py-1.5 text-xs"
-                                            >
-                                                <option value="">{isEn ? 'All Divisions' : 'Semua Divisi'}</option>
-                                                <option value="dkv">DKV</option>
-                                                <option value="digital_marketer">Digital Marketing</option>
-                                                <option value="programmer">Programmer</option>
-                                            </select>
+                                                onChange={(v) => questForm.setData('division', v)}
+                                                options={[
+                                                    { value: '', label: isEn ? 'All Divisions' : 'Semua Divisi' },
+                                                    { value: 'dkv', label: 'DKV' },
+                                                    { value: 'digital_marketer', label: 'Digital Marketing' },
+                                                    { value: 'programmer', label: 'Programmer' },
+                                                ]}
+                                            />
                                         </div>
                                         <div className="sm:col-span-2 flex justify-end pt-1">
                                             <WoodButton
@@ -911,64 +985,66 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                 value={tokenForm.data.label}
                                                 onChange={(e) => tokenForm.setData('label', e.target.value)}
                                                 placeholder={isEn ? 'e.g. SMKN 2 Bandung Batch 1' : 'misal: SMKN 2 Bandung Gelombang 1'}
-                                                className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2.5 py-1.5 text-xs font-medium text-[#24130A] placeholder:text-[#6E4A2E]/65 focus:border-[#7A2A14] focus:outline-none"
+                                                className="w-full border-0 border-b-2 border-[#6E4A2E]/60 bg-transparent px-1 py-1.5 text-xs font-semibold text-[#24130A] placeholder:text-[#6E4A2E]/60 focus:border-[#7A2A14] focus:outline-none"
                                             />
                                         </div>
                                         <div>
                                             <label className="block font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
                                                 {isEn ? 'School / Guild' : 'Sekolah / Guild'}
                                             </label>
-                                            <select
+                                            <ParchmentSelect
                                                 value={schoolMode === 'new' ? '__new__' : tokenForm.data.guild_id}
-                                                onChange={(e) => {
-                                                    if (e.target.value === '__new__') {
+                                                onChange={(val) => {
+                                                    if (val === '__new__') {
                                                         setSchoolMode('new');
                                                         tokenForm.setData('guild_id', '');
                                                     } else {
                                                         setSchoolMode('existing');
                                                         tokenForm.setData({
                                                             ...tokenForm.data,
-                                                            guild_id: e.target.value,
+                                                            guild_id: val,
                                                             new_guild_name: '',
                                                             new_guild_city: '',
                                                         });
                                                     }
                                                 }}
-                                                className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/65 px-2.5 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none cursor-pointer"
-                                            >
-                                                <option value="">{isEn ? 'All Schools (General)' : 'Semua Sekolah (Umum)'}</option>
-                                                {guilds.map((g) => (
-                                                    <option key={g.id} value={String(g.id)}>
-                                                        {g.name}
-                                                    </option>
-                                                ))}
-                                                <option value="__new__">
-                                                    {isEn ? '+ Other / New School...' : '+ Sekolah Lain (Ketik Nama)...'}
-                                                </option>
-                                            </select>
+                                                options={[
+                                                    { value: '', label: isEn ? 'All Schools (General)' : 'Semua Sekolah (Umum)' },
+                                                    ...guilds.map((g) => ({ value: String(g.id), label: g.name })),
+                                                    {
+                                                        value: '__new__',
+                                                        label: isEn ? '+ Other / New School...' : '+ Sekolah Lain (Ketik Nama)...',
+                                                    },
+                                                ]}
+                                            />
                                         </div>
                                         <div>
                                             <label className="block font-cinzel text-[10px] font-bold uppercase text-[#5C3A21] mb-1">
                                                 {isEn ? 'Target Role & Quota' : 'Peran & Kuota'}
                                             </label>
-                                            <div className="flex gap-2">
-                                                <select
-                                                    value={tokenForm.data.target_role}
-                                                    onChange={(e) =>
-                                                        tokenForm.setData('target_role', e.target.value as 'traveler' | 'guild_leader')
-                                                    }
-                                                    className="flex-1 border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/65 px-2 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none cursor-pointer"
-                                                >
-                                                    <option value="traveler">{isEn ? 'PKL Student' : 'Siswa PKL'}</option>
-                                                    <option value="guild_leader">{isEn ? 'School Supervisor' : 'Pembina Sekolah'}</option>
-                                                </select>
+                                            <div className="flex items-end gap-2.5">
+                                                <div className="flex-1">
+                                                    <ParchmentSelect
+                                                        value={tokenForm.data.target_role}
+                                                        onChange={(val) =>
+                                                            tokenForm.setData('target_role', val as 'traveler' | 'guild_leader')
+                                                        }
+                                                        options={[
+                                                            { value: 'traveler', label: isEn ? 'PKL Student' : 'Siswa PKL' },
+                                                            {
+                                                                value: 'guild_leader',
+                                                                label: isEn ? 'School Supervisor' : 'Pembina Sekolah',
+                                                            },
+                                                        ]}
+                                                    />
+                                                </div>
                                                 <input
                                                     type="number"
                                                     min={1}
                                                     max={500}
                                                     value={tokenForm.data.max_uses}
                                                     onChange={(e) => tokenForm.setData('max_uses', Number(e.target.value) || 1)}
-                                                    className="w-16 border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2 py-1.5 text-xs font-semibold text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
+                                                    className="w-16 border-0 border-b-2 border-[#6E4A2E]/60 bg-transparent px-1 py-1.5 text-center text-xs font-bold text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
                                                 />
                                             </div>
                                         </div>
@@ -984,7 +1060,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                         value={tokenForm.data.new_guild_name}
                                                         onChange={(e) => tokenForm.setData('new_guild_name', e.target.value)}
                                                         placeholder={isEn ? 'e.g. SMKN 4 Bandung' : 'misal: SMKN 4 Bandung'}
-                                                        className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2.5 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
+                                                        className="w-full border-0 border-b-2 border-[#6E4A2E]/60 bg-transparent px-1 py-1.5 text-xs font-semibold text-[#24130A] placeholder:text-[#6E4A2E]/60 focus:border-[#7A2A14] focus:outline-none"
                                                     />
                                                 </div>
                                                 <div>
@@ -996,7 +1072,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                                         value={tokenForm.data.new_guild_city}
                                                         onChange={(e) => tokenForm.setData('new_guild_city', e.target.value)}
                                                         placeholder={isEn ? 'e.g. Bandung' : 'misal: Bandung'}
-                                                        className="w-full border-0 border-b-2 border-[#6E4A2E]/55 bg-[#F6E4BE]/45 px-2.5 py-1.5 text-xs font-medium text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
+                                                        className="w-full border-0 border-b-2 border-[#6E4A2E]/60 bg-transparent px-1 py-1.5 text-xs font-semibold text-[#24130A] placeholder:text-[#6E4A2E]/60 focus:border-[#7A2A14] focus:outline-none"
                                                     />
                                                 </div>
                                             </>
