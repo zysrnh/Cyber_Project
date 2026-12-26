@@ -830,6 +830,25 @@ export const landingContent = {
             normalEn: 'Sign in with your school advisor’s invite link, log daily progress without WhatsApp, and track growth directly.',
         },
         button: { rpg: 'Mulai', normal: 'Mulai', rpgEn: 'Start', normalEn: 'Start' },
+        bento: {
+            heading: { id: 'Mulai Program PKL', en: 'Start Your Internship' },
+            description: {
+                id: 'Daftar menggunakan undangan resmi pembina sekolah dan ikuti seluruh tahapan proyek secara terarah.',
+                en: 'Join with your school advisor invitation and follow every project milestone in one structured workspace.',
+            },
+            button: { id: 'MULAI', en: 'START' },
+            dashboardButton: { id: 'DASHBOARD', en: 'DASHBOARD' },
+            tileC: {
+                id: 'Masuk dengan tautan undangan dari pembina sekolah.',
+                en: 'Sign in with an invitation link from your school advisor.',
+            },
+            tileDFrom: { id: 'Lapor harian', en: 'Daily log' },
+            tileDTo: { id: 'Ulasan mentor & pembina', en: 'Mentor & advisor review' },
+            tileE: {
+                id: 'Catat progres tanpa WhatsApp.',
+                en: 'Track progress without WhatsApp.',
+            },
+        },
     },
     footer: {
         copyright: '© 2026 CyberTavern',

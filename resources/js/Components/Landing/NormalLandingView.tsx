@@ -2,12 +2,10 @@ import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
-    ArrowRight,
     LogIn,
     LogOut,
     Menu,
     Moon,
-    RotateCcw,
     Sun,
     Swords,
     X,
@@ -25,6 +23,7 @@ import {
     type DualText,
 } from '@/Pages/Landing/landingContent';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
+import { NormalBentoCta } from '@/Components/Landing/NormalBentoCta';
 import { NormalProgressJourney } from '@/Components/Landing/NormalProgressJourney';
 import type { SharedPageProps } from '@/types/auth';
 
@@ -245,7 +244,7 @@ export function NormalLandingView({
     const reelShiftPct = (digitValue * 100) / (totalSlides + 1);
 
     const copy = (value: DualText) => pickText(value, mode, lang);
-    const { hero, cta, footer, nav } = landingContent;
+    const { hero, nav } = landingContent;
     const themeLabel = dark
         ? (isEn ? 'Light mode' : 'Mode terang')
         : (isEn ? 'Dark mode' : 'Mode gelap');
@@ -434,24 +433,12 @@ export function NormalLandingView({
                     <section {...slideProps(2)} className="folio-classes landing-theme">
                         {carousel}
                     </section>
-                    <section {...slideProps(3)}>
-                        <div className="folio-page folio-end">
-                            <div className="folio-intro">
-                                <p className="folio-kicker">{copy(cta.eyebrow)}</p>
-                                <h2>{copy(cta.heading)}</h2>
-                                <p>{copy(cta.body)}</p>
-                                <Link className="folio-action" href={destination}>
-                                    {auth?.user ? 'Dashboard' : copy(cta.button)}<ArrowRight />
-                                </Link>
-                            </div>
-                            <footer>
-                                <button onClick={() => goToSlide(0)}><RotateCcw size={15} /> REWIND</button>
-                                <strong>{hero.title}</strong>
-                                <p>{copy(hero.subtitle)} — {copy(hero.caption)}</p>
-                                <span>{footer.copyright}</span>
-                                {switchModeButton}
-                            </footer>
-                        </div>
+                    <section {...slideProps(3)} className="folio-bento-slide">
+                        <NormalBentoCta
+                            lang={lang}
+                            isAuthenticated={Boolean(auth?.user)}
+                            isActiveSlide={activeSlide === 3}
+                        />
                     </section>
                 </div>
             </main>
