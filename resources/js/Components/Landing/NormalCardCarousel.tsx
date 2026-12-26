@@ -16,93 +16,11 @@ export interface NormalCardCarouselProps {
 
 const HERO_STAR_D = 'M 0 -36 Q 3 -3 36 0 Q 3 3 0 36 Q -3 3 -36 0 Q -3 -3 0 -36 Z';
 
-function MiniProjectPreview({ variant }: { variant: number }) {
-    const type = variant % 4;
-
-    if (type === 0) {
-        return (
-            <div className="ncc-preview" aria-hidden="true">
-                <div className="ncc-preview-bar">
-                    <i />
-                    <i />
-                    <i />
-                </div>
-                <div className="ncc-preview-cols">
-                    <span className="ncc-preview-side" />
-                    <span className="ncc-preview-main">
-                        <b className="ncc-preview-line ncc-preview-line--lg" />
-                        <b className="ncc-preview-line" />
-                        <b className="ncc-preview-grid">
-                            <em />
-                            <em />
-                        </b>
-                    </span>
-                </div>
-            </div>
-        );
-    }
-
-    if (type === 1) {
-        return (
-            <div className="ncc-preview" aria-hidden="true">
-                <div className="ncc-preview-bar">
-                    <i />
-                    <i />
-                    <i />
-                </div>
-                <div className="ncc-preview-flow">
-                    <span className="ncc-preview-pill" />
-                    <span className="ncc-preview-wire" />
-                    <span className="ncc-preview-pill ncc-preview-pill--accent" />
-                    <span className="ncc-preview-wire" />
-                    <span className="ncc-preview-pill" />
-                </div>
-                <div className="ncc-preview-rows">
-                    <b className="ncc-preview-line ncc-preview-line--lg" />
-                    <b className="ncc-preview-line" />
-                </div>
-            </div>
-        );
-    }
-
-    if (type === 2) {
-        return (
-            <div className="ncc-preview" aria-hidden="true">
-                <div className="ncc-preview-bar">
-                    <i />
-                    <i />
-                    <i />
-                </div>
-                <div className="ncc-preview-rows">
-                    <span className="ncc-preview-input">
-                        <b className="ncc-preview-line" />
-                        <em className="ncc-preview-dot" />
-                    </span>
-                    <span className="ncc-preview-input">
-                        <b className="ncc-preview-line ncc-preview-line--lg" />
-                        <em className="ncc-preview-dot ncc-preview-dot--ok" />
-                    </span>
-                    <span className="ncc-preview-cta" />
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <div className="ncc-preview" aria-hidden="true">
-            <div className="ncc-preview-bar">
-                <i />
-                <i />
-                <i />
-            </div>
-            <div className="ncc-preview-cards">
-                <span className="ncc-preview-tile ncc-preview-tile--accent" />
-                <span className="ncc-preview-tile" />
-                <span className="ncc-preview-tile" />
-                <span className="ncc-preview-tile" />
-            </div>
-        </div>
-    );
+function formatCardTitle(raw: string): string {
+    const cleaned = raw.replace(/\s*·\s*BASIC$/i, '').trim();
+    return cleaned
+        .toLowerCase()
+        .replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 }
 
 export function NormalCardCarousel({
@@ -195,8 +113,8 @@ export function NormalCardCarousel({
         const rect = el.getBoundingClientRect();
         const px = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
         const py = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-        const ry = (px - 0.5) * 16; // max +-8deg
-        const rx = (0.5 - py) * 16; // max +-8deg
+        const ry = (px - 0.5) * 14; // max +-7deg
+        const rx = (0.5 - py) * 14; // max +-7deg
         el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
         el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
@@ -216,6 +134,10 @@ export function NormalCardCarousel({
     const openLabel = pickText(landingContent.classes.revealCta, 'normal', lang);
     const closeLabel = pickText(landingContent.classes.closeCta, 'normal', lang);
     const headingText = pickText(landingContent.classes.heading, 'normal', lang);
+    const subtitleText = landingContent.classes.subtitle[lang];
+
+    const currentNumber = String(activeIndex + 1).padStart(2, '0');
+    const totalNumber = String(cards.length).padStart(2, '0');
 
     return (
         <div
@@ -234,8 +156,32 @@ export function NormalCardCarousel({
                 touchStartX.current = null;
             }}
         >
+            {/* Subtle background orbit echoing Slide 01 & 02 */}
+            <svg className="ncc-bg-orbit" viewBox="0 0 320 320" aria-hidden="true">
+                <circle
+                    cx="160"
+                    cy="160"
+                    r="132"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeDasharray="3 8"
+                />
+                <ellipse
+                    cx="160"
+                    cy="160"
+                    rx="148"
+                    ry="54"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="0.9"
+                    transform="rotate(-14 160 160)"
+                />
+            </svg>
+
             <header className="ncc-header">
                 <h2>{headingText}</h2>
+                <p className="ncc-subtitle">{subtitleText}</p>
             </header>
 
             <div className="ncc-stage">
@@ -253,8 +199,11 @@ export function NormalCardCarousel({
                             : 'hidden';
 
                     const tierText = pickText(card.tier, 'normal', lang);
-                    const nameText = pickText(card.name, 'normal', lang);
+                    const rawName = pickText(card.name, 'normal', lang);
+                    const displayName = formatCardTitle(rawName);
                     const summaryText = pickText(card.summary, 'normal', lang);
+                    const cardIndexLabel = String(index + 1).padStart(2, '0');
+                    const isLocked = Boolean(card.locked);
 
                     return (
                         <div
@@ -274,8 +223,8 @@ export function NormalCardCarousel({
                                     aria-pressed={isCenter ? flipped : undefined}
                                     aria-label={
                                         isCenter
-                                            ? `${nameText} — ${flipped ? closeLabel : openLabel}`
-                                            : nameText
+                                            ? `${displayName} — ${flipped ? closeLabel : openLabel}`
+                                            : displayName
                                     }
                                     onClick={() => {
                                         if (isCenter) {
@@ -286,19 +235,48 @@ export function NormalCardCarousel({
                                     }}
                                 >
                                     <div className="ncc-card-inner">
-                                        {/* Back Face (closed): Periwinkle gradient + holographic cursor foil + Hero navy 4-point star */}
+                                        {/* Back Face (closed): Periwinkle gradient + holographic cursor foil + hairline frame + orbit & 4-point star */}
                                         <div className="ncc-face ncc-face--back">
                                             <div className="ncc-holo" aria-hidden="true" />
-                                            <svg
-                                                className="ncc-back-star"
-                                                viewBox="-44 -44 88 88"
-                                                aria-hidden="true"
-                                            >
-                                                <path d={HERO_STAR_D} fill="currentColor" />
-                                            </svg>
+                                            <div className="ncc-back-frame" aria-hidden="true" />
+                                            <div className="ncc-back-emblem" aria-hidden="true">
+                                                <svg
+                                                    className="ncc-back-ring"
+                                                    viewBox="0 0 160 160"
+                                                >
+                                                    <circle
+                                                        cx="80"
+                                                        cy="80"
+                                                        r="62"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1"
+                                                        strokeDasharray="3 6"
+                                                    />
+                                                    <ellipse
+                                                        cx="80"
+                                                        cy="80"
+                                                        rx="70"
+                                                        ry="26"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="0.9"
+                                                        transform="rotate(-22 80 80)"
+                                                    />
+                                                </svg>
+                                                <svg
+                                                    className="ncc-back-star"
+                                                    viewBox="-44 -44 88 88"
+                                                >
+                                                    <path d={HERO_STAR_D} fill="currentColor" />
+                                                </svg>
+                                            </div>
+                                            <span className="ncc-back-index" aria-hidden="true">
+                                                {cardIndexLabel}
+                                            </span>
                                         </div>
 
-                                        {/* Front Face (open): Glossy white + tier badge + mini UI preview + name & summary */}
+                                        {/* Front Face (open): Character cutout without RPG frame + clean CyberLabs card layout */}
                                         <div className="ncc-face ncc-face--front">
                                             {flipped && (
                                                 <span
@@ -307,14 +285,61 @@ export function NormalCardCarousel({
                                                     aria-hidden="true"
                                                 />
                                             )}
-                                            <span className="ncc-tier-badge ncc-reveal ncc-reveal--1">
-                                                {tierText}
-                                            </span>
-                                            <div className="ncc-reveal ncc-reveal--2">
-                                                <MiniProjectPreview variant={index} />
+
+                                            <div className="ncc-art-stage">
+                                                <span className="ncc-tier-badge ncc-reveal ncc-reveal--1">
+                                                    {tierText}
+                                                </span>
+
+                                                <svg
+                                                    className="ncc-art-orbit"
+                                                    viewBox="0 0 220 220"
+                                                    aria-hidden="true"
+                                                >
+                                                    <circle
+                                                        cx="110"
+                                                        cy="112"
+                                                        r="82"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1"
+                                                        strokeDasharray="3 6"
+                                                    />
+                                                    <ellipse
+                                                        cx="110"
+                                                        cy="112"
+                                                        rx="96"
+                                                        ry="34"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="0.9"
+                                                        transform="rotate(-14 110 112)"
+                                                    />
+                                                </svg>
+
+                                                {card.imageChar && !isLocked ? (
+                                                    <img
+                                                        src={card.imageChar}
+                                                        alt={displayName}
+                                                        className="ncc-char-img ncc-reveal ncc-reveal--2"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        draggable={false}
+                                                    />
+                                                ) : (
+                                                    <div
+                                                        className="ncc-locked-emblem ncc-reveal ncc-reveal--2"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <span className="ncc-locked-q">?</span>
+                                                    </div>
+                                                )}
+
+                                                <div className="ncc-art-fade" aria-hidden="true" />
                                             </div>
+
                                             <div className="ncc-front-copy ncc-reveal ncc-reveal--3">
-                                                <h3>{nameText}</h3>
+                                                <h3>{displayName}</h3>
                                                 <p>{summaryText}</p>
                                             </div>
                                         </div>
@@ -326,33 +351,38 @@ export function NormalCardCarousel({
                 })}
             </div>
 
-            <div className="ncc-controls">
-                <button
-                    type="button"
-                    className="ncc-nav-btn"
-                    onClick={() => goTo(activeIndex - 1)}
-                    aria-label={prevLabel}
-                    title={prevLabel}
-                >
-                    <ArrowLeft size={18} />
-                </button>
-                <button
-                    type="button"
-                    className="ncc-flip-btn"
-                    onClick={toggleFlip}
-                    aria-pressed={isFlipped}
-                >
-                    {isFlipped ? closeLabel : openLabel}
-                </button>
-                <button
-                    type="button"
-                    className="ncc-nav-btn"
-                    onClick={() => goTo(activeIndex + 1)}
-                    aria-label={nextLabel}
-                    title={nextLabel}
-                >
-                    <ArrowRight size={18} />
-                </button>
+            <div className="ncc-footer-bar">
+                <div className="ncc-controls">
+                    <button
+                        type="button"
+                        className="ncc-nav-btn"
+                        onClick={() => goTo(activeIndex - 1)}
+                        aria-label={prevLabel}
+                        title={prevLabel}
+                    >
+                        <ArrowLeft size={18} strokeWidth={2} />
+                    </button>
+                    <button
+                        type="button"
+                        className="ncc-flip-btn"
+                        onClick={toggleFlip}
+                        aria-pressed={isFlipped}
+                    >
+                        {isFlipped ? closeLabel : openLabel}
+                    </button>
+                    <button
+                        type="button"
+                        className="ncc-nav-btn"
+                        onClick={() => goTo(activeIndex + 1)}
+                        aria-label={nextLabel}
+                        title={nextLabel}
+                    >
+                        <ArrowRight size={18} strokeWidth={2} />
+                    </button>
+                </div>
+                <span className="ncc-counter" aria-live="polite">
+                    {currentNumber} / {totalNumber}
+                </span>
             </div>
         </div>
     );

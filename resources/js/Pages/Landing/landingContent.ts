@@ -432,15 +432,19 @@ export const landingContent = {
     classes: {
         eyebrow: {
             rpg: 'Jalur Evolusi',
-            normal: 'Tingkatan Proyek',
+            normal: 'Jalur Kelas',
             rpgEn: 'Evolution Path',
-            normalEn: 'Project Tiers',
+            normalEn: 'Class Paths',
         },
         heading: {
             rpg: 'PILIH KELAS PERJALANANMU',
-            normal: 'TINGKATAN PROYEK PKL',
+            normal: 'Jalur Kelas PKL',
             rpgEn: 'CHOOSE YOUR CLASS PATH',
-            normalEn: 'INTERNSHIP PROJECT TIERS',
+            normalEn: 'Internship Class Paths',
+        },
+        subtitle: {
+            id: 'Kenali karakter kelas dasar sebelum membuka tingkatan lanjutan.',
+            en: 'Explore foundational class characters before unlocking advanced tiers.',
         },
         prev: { rpg: 'SEBELUMNYA', normal: 'SEBELUMNYA', rpgEn: 'PREVIOUS', normalEn: 'PREVIOUS' },
         next: { rpg: 'BERIKUTNYA', normal: 'BERIKUTNYA', rpgEn: 'NEXT', normalEn: 'NEXT' },
