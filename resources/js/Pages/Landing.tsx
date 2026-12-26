@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { Navbar } from '@/Components/Landing/Navbar';
+import { NormalCardCarousel } from '@/Components/Landing/NormalCardCarousel';
 import { NormalLandingView } from '@/Components/Landing/NormalLandingView';
 import { CloudEntranceOverlay } from '@/Components/Landing/CloudEntranceOverlay';
 import { Hero } from '@/Components/Landing/Hero';
@@ -260,7 +261,7 @@ export default function Landing() {
                     onToggleTheme={toggleNormalTheme}
                     activeSlide={activeSlide}
                     setActiveSlide={setActiveSlide}
-                    carousel={<CardCarousel mode={mode} lang={lang} selection={selection} active={SECTION_IDS[activeSlide] === 'classes'} />}
+                    carousel={<NormalCardCarousel lang={lang} selection={selection} active={SECTION_IDS[activeSlide] === 'classes'} />}
                 />
             ) : (
                 <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>

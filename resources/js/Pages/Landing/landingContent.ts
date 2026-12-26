@@ -202,7 +202,7 @@ export const landingContent = {
             },
             recurring: {
                 from: { id: 'Lapor harian', en: 'Daily log' },
-                to: { id: 'Ulasan mentor & pembina', en: 'Mentor & supervisor review' },
+                to: { id: 'Ulasan mentor', en: 'Mentor review' },
             },
             stages: [
                 {
@@ -446,9 +446,15 @@ export const landingContent = {
         next: { rpg: 'BERIKUTNYA', normal: 'BERIKUTNYA', rpgEn: 'NEXT', normalEn: 'NEXT' },
         revealCta: {
             rpg: 'BUKA SEGEL KELAS',
-            normal: 'BUKA KARTU TINGKATAN',
+            normal: 'Buka Kartu',
             rpgEn: 'BREAK CLASS SEAL',
-            normalEn: 'REVEAL TIER CARD',
+            normalEn: 'Open Card',
+        },
+        closeCta: {
+            rpg: 'TUTUP KARTU',
+            normal: 'Tutup Kartu',
+            rpgEn: 'CLOSE CARD',
+            normalEn: 'Close Card',
         },
         revealingCta: {
             rpg: 'MEMBUKA SEGEL...',

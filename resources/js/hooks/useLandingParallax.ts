@@ -43,8 +43,8 @@ export function useLandingParallax() {
             layers.set(section, []);
             saved.set(section, section.getAttribute('style'));
             add(section, '.folio-signals, .folio-reticle, .npj-bg-orbit', 0.2, 'ornament');
-            add(section, '.folio-art, .folio-dotfield, .folio-satellite, .folio-seal, .folio-ruler, .folio-radar, .npj-bg-dots', 0.5, 'ornament');
-            add(section, '.folio-cross, .folio-spark, .folio-node, .folio-code-chip, .npj-bg-icon', 1.4, 'near');
+            add(section, '.folio-art, .folio-dotfield, .folio-satellite, .folio-seal, .folio-ruler, .folio-radar, .npj-header', 0.5, 'ornament');
+            add(section, '.folio-cross, .folio-spark, .folio-node, .folio-code-chip', 1.4, 'near');
             add(section, '.folio-wordmark-stage h1', 1, 'title');
             add(section, '.folio-features .folio-intro', 1);
             add(section, '.folio-features article', 1, 'feature');
