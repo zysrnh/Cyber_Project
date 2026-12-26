@@ -155,7 +155,7 @@ export default function Enter() {
     })();
 
     const getSpotlightCoords = (zone: FocusedZone): { x: string; y: string; rx: string; ry: string } | null => {
-        if (zone === 'keeper') return { x: '81%', y: '56%', rx: '34%', ry: '50%' };
+        if (zone === 'keeper') return { x: '85%', y: '56%', rx: '34%', ry: '50%' };
         const npc = DIVISION_NPCS.find((n) => n.id === zone);
         if (npc) {
             return {
@@ -351,7 +351,7 @@ export default function Enter() {
                             ? 'Tavern Keeper — Login or Register'
                             : 'Tavern Keeper — Masuk atau Daftar'
                     }
-                    className={`fixed left-[74.5%] top-[35%] w-[14%] h-[31%] cursor-pointer focus:outline-none ${
+                    className={`fixed left-[75%] top-[35%] w-[23%] h-[46%] cursor-pointer focus:outline-none ${
                         focusedZone ? 'pointer-events-none z-10' : 'z-30'
                     }`}
                 />
