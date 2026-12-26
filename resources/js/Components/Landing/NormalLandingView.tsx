@@ -157,7 +157,6 @@ export function NormalLandingView({
             <Swords size={19} />
         </button>
     );
-    const modeLabel = isEn ? 'Normal Mode' : 'Mode Normal';
     const destination = auth?.user ? '/dashboard' : '/login';
     const slideProps = (index: number) => ({
         id: navLinks[index].id,
@@ -249,15 +248,11 @@ export function NormalLandingView({
                     >
                         <button type="button" className="folio-seal" onClick={onToggleTheme}
                             aria-label={themeLabel} title={themeLabel}>
-                            <svg viewBox="0 0 120 120" aria-hidden="true">
-                                <defs><path id="folio-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0"/></defs>
-                                <text><textPath href="#folio-ring" textLength="286">{hero.title} • {modeLabel} • </textPath></text>
-                            </svg>
                             <span className="folio-seal-core" aria-hidden="true">
-                                {dark ? <Moon size={40} strokeWidth={1.7} fill="currentColor" />
-                                    : <Sun size={40} strokeWidth={1.7} />}
+                                {dark ? <Moon size={36} strokeWidth={1.75} fill="currentColor" />
+                                    : <Sun size={36} strokeWidth={1.75} />}
                             </span>
-                            <span className="sr-only">{modeLabel}</span>
+                            <span className="sr-only">{themeLabel}</span>
                         </button>
                         <div className="folio-title">
                             <div className="folio-wordmark-stage">

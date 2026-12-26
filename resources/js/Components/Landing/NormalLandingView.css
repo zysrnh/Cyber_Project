@@ -258,34 +258,23 @@
     position: absolute;
     right: var(--edge);
     top: 15%;
-    width: clamp(72px, 7.2vw, 134px);
+    width: clamp(56px, 5.2vw, 82px);
+    aspect-ratio: 1;
     display: grid;
     place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .25s;
 }
-.folio-seal > svg { position: absolute; inset: 5%; width: 90%; height: 90%; animation: folio-spin 26s linear infinite; fill: currentColor; font: 600 10px Inter; text-transform: uppercase; letter-spacing: .17em; }
-.folio .folio-seal {
-    aspect-ratio: 1;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: 0 8px 30px #3c153512;
-    padding: 5px;
-    transition: box-shadow .35s, scale .35s;
-}
-.folio .folio-seal:hover { opacity: 1; scale: 1.07; box-shadow: 0 10px 40px #b375b433; }
+.folio .folio-seal:hover { opacity: 1; transform: scale(1.1) rotate(16deg); }
 .folio-seal-core {
-    position: absolute;
-    width: 65%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--wash);
     display: grid;
     place-items: center;
+    width: 100%;
+    height: 100%;
 }
-.folio-seal-core svg { width: 65%; height: 65%; transition: rotate .8s cubic-bezier(.2,.8,.2,1); }
-.folio-seal:hover .folio-seal-core svg { rotate: 20deg; }
-.folio-seal:hover > svg { animation-play-state: paused; }
-@keyframes folio-spin { to { transform: rotate(360deg); } }
+.folio-seal-core svg { width: 66%; height: 66%; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
 
 .folio-page {
     min-height: 100%;
