@@ -6,13 +6,14 @@ import {
     ArrowLeft,
     BookOpen,
     Calendar,
+    ChevronLeft,
+    ChevronRight,
     Compass,
     LogOut,
     ScrollText,
     Users,
     X,
 } from 'lucide-react';
-import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
 import { NormalGuildLeaderDashboard } from '@/Components/GuildLeader/NormalGuildLeaderDashboard';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
@@ -34,7 +35,7 @@ interface ParallaxLayer {
 
 const ROOM_LAYERS: ParallaxLayer[] = [
     { key: 'room-bg', src: '/landing/guild-leader/room-bg.webp', depth: 4, zClass: 'z-[1]' },
-    { key: 'quest-board', src: '/landing/guild-leader/quest-board.webp', depth: 10, zClass: 'z-[2]' },
+    { key: 'quest-board-empty', src: '/landing/guild-leader/quest-board-empty.webp', depth: 10, zClass: 'z-[2]' },
     { key: 'left-rack', src: '/landing/guild-leader/left-rack.webp', depth: 14, zClass: 'z-[3]' },
     { key: 'right-rack', src: '/landing/guild-leader/right-rack.webp', depth: 14, zClass: 'z-[4]' },
     { key: 'front-table', src: '/landing/guild-leader/front-table.webp', depth: 20, zClass: 'z-[5]' },
@@ -48,6 +49,8 @@ const TABLE_LAYERS: ParallaxLayer[] = [
     { key: 'prop-pouch', src: '/landing/guild-leader/prop-pouch.webp', depth: 18, zClass: 'z-[5]' },
     { key: 'prop-coins', src: '/landing/guild-leader/prop-coins.webp', depth: 20, zClass: 'z-[6]' },
 ];
+
+const PAGE_SIZE = 4;
 
 export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const { auth } = usePage<SharedPageProps>().props;
@@ -69,6 +72,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const [selectedStudent, setSelectedStudent] =
         useState<GuildLeaderStudent | null>(null);
     const [divisionFilter, setDivisionFilter] = useState<string>('all');
+    const [page, setPage] = useState(1);
 
     const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -81,15 +85,15 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
 
-    // Preload all room & table layers
     useEffect(() => {
         [...ROOM_LAYERS, ...TABLE_LAYERS].forEach((layer) => {
             const img = new Image();
             img.src = layer.src;
         });
+        const paper = new Image();
+        paper.src = '/landing/login/register-parchment.webp';
     }, []);
 
-    // Subtle pointer parallax
     useEffect(() => {
         if (mode !== 'rpg') return;
         const onMove = (e: PointerEvent) => {
@@ -105,6 +109,12 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         window.addEventListener('pointermove', onMove, { passive: true });
         return () => window.removeEventListener('pointermove', onMove);
     }, [mode, sceneView]);
+
+    const openPanel = (panel: ActivePanel) => {
+        setSelectedStudent(null);
+        setPage(1);
+        setActivePanel(panel);
+    };
 
     const handleToggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
         const reducedMotion =
@@ -130,10 +140,74 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const isEn = lang === 'en';
     const userName = auth.user?.name ?? (isEn ? 'Guild Leader' : 'Pembina Sekolah');
 
+    const divisionCounts = useMemo(() => {
+        return {
+            dkv: students.filter((s) => s.division === 'dkv').length,
+            dm: students.filter((s) => s.division === 'digital_marketer').length,
+            prog: students.filter((s) => s.division === 'programmer').length,
+        };
+    }, [students]);
+
+    const activePeriod = useMemo(
+        () => periods.find((p) => p.is_active) ?? periods[0] ?? null,
+        [periods],
+    );
+
+    const questTotals = useMemo(() => {
+        const done = students.reduce((acc, s) => acc + s.quests_done, 0);
+        const total = students.reduce((acc, s) => acc + s.quests_total, 0);
+        return { done, total };
+    }, [students]);
+
     const filteredStudents = useMemo(() => {
         if (divisionFilter === 'all') return students;
         return students.filter((s) => s.division === divisionFilter);
     }, [students, divisionFilter]);
+
+    // Paginated items per active view so paper modal NEVER overflows or shows a scrollbar
+    const totalPages = useMemo(() => {
+        if (activePanel === 'students' && !selectedStudent) {
+            return Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
+        }
+        if (activePanel === 'students' && selectedStudent) {
+            return Math.max(1, Math.ceil(selectedStudent.recent_reports.length / PAGE_SIZE));
+        }
+        if (activePanel === 'reports') {
+            return Math.max(1, Math.ceil(recentReports.length / PAGE_SIZE));
+        }
+        if (activePanel === 'periods') {
+            return Math.max(1, Math.ceil(periods.length / PAGE_SIZE));
+        }
+        return 1;
+    }, [activePanel, selectedStudent, filteredStudents.length, recentReports.length, periods.length]);
+
+    const currentPage = Math.min(page, totalPages);
+
+    const pagedStudents = useMemo(
+        () => filteredStudents.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+        [filteredStudents, currentPage],
+    );
+
+    const pagedStudentReports = useMemo(
+        () =>
+            selectedStudent
+                ? selectedStudent.recent_reports.slice(
+                      (currentPage - 1) * PAGE_SIZE,
+                      currentPage * PAGE_SIZE,
+                  )
+                : [],
+        [selectedStudent, currentPage],
+    );
+
+    const pagedReports = useMemo(
+        () => recentReports.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+        [recentReports, currentPage],
+    );
+
+    const pagedPeriods = useMemo(
+        () => periods.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+        [periods, currentPage],
+    );
 
     if (mode === 'normal') {
         return (
@@ -160,30 +234,25 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     const activeLayers = sceneView === 'room' ? ROOM_LAYERS : TABLE_LAYERS;
 
     const hudHint = (() => {
-        if (hoveredKey === 'quest-board') {
-            return isEn
-                ? 'Quest Board · Click to inspect student roster & quest progress'
-                : 'Papan Quest · Klik untuk melihat daftar siswa & progres quest';
-        }
         if (hoveredKey === 'front-table') {
             return isEn
-                ? 'Supervisor Desk · Click to inspect the top-down ledger & reports'
-                : 'Meja Pembina · Klik untuk masuk ke meja top-down & laporan';
+                ? 'Supervisor Desk · Click to inspect the top-down desk'
+                : 'Meja Pembina · Klik untuk masuk ke tampilan meja top-down';
         }
         if (hoveredKey === 'prop-map') {
             return isEn
-                ? 'Guild Map · View PKL student roster & divisions'
-                : 'Peta Guild · Lihat daftar siswa PKL & divisi';
+                ? 'Guild Map · Open student roster & divisions'
+                : 'Peta Guild · Buka daftar siswa PKL & divisi';
         }
         if (hoveredKey === 'prop-scroll') {
             return isEn
-                ? 'Field Scrolls · Read latest daily student reports'
-                : 'Gulungan Laporan · Baca laporan harian siswa terbaru';
+                ? 'Field Scrolls · Open latest daily student reports'
+                : 'Gulungan Laporan · Buka laporan harian siswa terbaru';
         }
         if (hoveredKey === 'prop-compass') {
             return isEn
-                ? 'Brass Compass · Check active PKL periods & timeline'
-                : 'Kompas · Cek periode PKL & jadwal aktif';
+                ? 'Brass Compass · Check active PKL periods'
+                : 'Kompas · Cek periode PKL aktif';
         }
         if (hoveredKey === 'prop-pouch' || hoveredKey === 'prop-coins') {
             return isEn
@@ -192,8 +261,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         }
         return sceneView === 'room'
             ? isEn
-                ? 'Click the Quest Board for student progress, or the Front Desk for top-down view'
-                : 'Klik Papan Quest untuk progres siswa, atau Meja Depan untuk tampilan top-down'
+                ? 'Click any pinned note on the Quest Board, or click the Front Desk'
+                : 'Klik kertas di Papan Quest untuk detail, atau klik Meja Depan'
             : isEn
               ? 'Click the Map, Scroll, Compass, or Coin Pouch on the desk'
               : 'Klik Peta, Gulungan, Kompas, atau Kantong Koin di atas meja';
@@ -209,7 +278,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                 }
             />
 
-            <div className="landing-theme relative min-h-[100dvh] w-full overflow-hidden bg-[#120A07] text-[#FFF3DC] select-none">
+            <div className="landing-theme relative h-[100dvh] w-full overflow-hidden bg-[#120A07] text-[#FFF3DC] select-none">
                 {/* Parallax Background & Interactive Layers */}
                 <div className="fixed inset-0 z-0 pointer-events-none">
                     {activeLayers.map((layer, index) => {
@@ -226,10 +295,10 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     src={layer.src}
                                     alt=""
                                     draggable={false}
-                                    className="block h-full w-full object-cover object-center transition-[filter] duration-300"
+                                    className="block h-full w-full object-cover object-center transition-[filter,opacity] duration-300"
                                     style={{
                                         filter: isHighlighted
-                                            ? 'drop-shadow(0 0 12px rgba(255, 224, 130, 0.95)) brightness(1.16) saturate(1.08)'
+                                            ? 'drop-shadow(0 0 14px rgba(255, 224, 130, 0.96)) brightness(1.16) saturate(1.08)'
                                             : undefined,
                                     }}
                                 />
@@ -244,7 +313,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     className="pointer-events-none fixed inset-0 z-10"
                     style={{
                         background:
-                            'radial-gradient(ellipse 80% 78% at 50% 50%, rgba(0,0,0,0.04) 0%, rgba(12,7,4,0.45) 100%)',
+                            'radial-gradient(ellipse 80% 78% at 50% 50%, rgba(0,0,0,0.04) 0%, rgba(12,7,4,0.42) 100%)',
                     }}
                 />
 
@@ -259,7 +328,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     setHoveredKey(null);
                                     setSceneView('room');
                                 }}
-                                className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px]"
+                                className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
                             >
                                 <ArrowLeft className="h-3.5 w-3.5" />
                                 <span>{isEn ? 'Back to Hall' : 'Kembali ke Ruang'}</span>
@@ -277,7 +346,6 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                        {/* Language Switch */}
                         <div className="nav-thin-lang" role="group" aria-label="Language">
                             <button
                                 type="button"
@@ -295,14 +363,13 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                             />
                         </div>
 
-                        {/* Mode Toggle (RPG <-> Normal with Ink Transition) */}
                         <button
                             type="button"
                             onClick={handleToggleMode}
                             aria-label={
                                 isEn ? 'Switch to Normal Mode' : 'Beralih ke Mode Normal'
                             }
-                            className="nav-thin-btn h-9 w-9"
+                            className="nav-thin-btn h-9 w-9 transition-transform duration-150 hover:scale-105"
                         >
                             <img
                                 src="/landing/ui/nav-mode-rpg.webp"
@@ -316,7 +383,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px]"
+                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
                         >
                             <LogOut className="h-3.5 w-3.5" />
                             <span className="hidden sm:inline">
@@ -326,22 +393,142 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     </div>
                 </header>
 
-                {/* Interactive Hitboxes */}
+                {/* ROOM VIEW: 5 Pinned Overview Notes directly inside the empty wooden Quest Board + Front Desk Hitbox */}
                 {sceneView === 'room' ? (
-                    <div className="fixed inset-0 z-20">
-                        {/* Quest Board Hitbox */}
-                        <button
-                            type="button"
-                            onMouseEnter={() => setHoveredKey('quest-board')}
-                            onMouseLeave={() =>
-                                setHoveredKey((prev) =>
-                                    prev === 'quest-board' ? null : prev,
-                                )
-                            }
-                            onClick={() => setActivePanel('students')}
-                            aria-label="Quest Board"
-                            className="fixed left-[23%] top-[16%] w-[54%] h-[46%] cursor-pointer focus:outline-none"
-                        />
+                    <div className="fixed inset-0 z-20 pointer-events-none">
+                        {/* Pinned Overview Notes inside Board area */}
+                        <div className="pointer-events-auto fixed left-[25%] top-[19.5%] w-[50%] h-[39%] flex flex-col justify-center gap-2.5 sm:gap-3.5 px-2 sm:px-4">
+                            {/* Top Row: 3 Pinned Notes */}
+                            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                                {/* Note 1: Students */}
+                                <button
+                                    type="button"
+                                    onClick={() => openPanel('students')}
+                                    className="group relative -rotate-[1.5deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#EAD3A6] px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
+                                    />
+                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
+                                        {isEn ? 'PKL Students' : 'Siswa PKL'}
+                                    </p>
+                                    <p className="mt-0.5 font-cinzel text-lg sm:text-2xl font-bold text-[#24130A] leading-none">
+                                        {summary.totalStudents}
+                                    </p>
+                                    <p className="mt-1 text-[9.5px] sm:text-[11px] font-medium text-[#4A2E1B] truncate">
+                                        {summary.activeStudents}{' '}
+                                        {isEn ? 'active' : 'aktif'} ·{' '}
+                                        {summary.onboardedStudents}{' '}
+                                        {isEn ? 'placed' : 'berdivisi'}
+                                    </p>
+                                </button>
+
+                                {/* Note 2: Divisions */}
+                                <button
+                                    type="button"
+                                    onClick={() => openPanel('students')}
+                                    className="group relative rotate-[0.8deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#EBD5AA] px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
+                                    />
+                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
+                                        {isEn ? 'Divisions' : 'Sebaran Divisi'}
+                                    </p>
+                                    <div className="mt-1 space-y-0.5 text-[9.5px] sm:text-[11px] font-semibold text-[#24130A]">
+                                        <p className="flex justify-between">
+                                            <span>Programmer</span>
+                                            <span>{divisionCounts.prog}</span>
+                                        </p>
+                                        <p className="flex justify-between">
+                                            <span>DKV / Digital</span>
+                                            <span>
+                                                {divisionCounts.dkv} / {divisionCounts.dm}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </button>
+
+                                {/* Note 3: Daily Reports */}
+                                <button
+                                    type="button"
+                                    onClick={() => openPanel('reports')}
+                                    className="group relative rotate-[1.4deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#E8CF9F] px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
+                                    />
+                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
+                                        {isEn ? 'Daily Reports' : 'Laporan Harian'}
+                                    </p>
+                                    <p className="mt-0.5 font-cinzel text-lg sm:text-2xl font-bold text-[#24130A] leading-none">
+                                        {summary.totalReports}
+                                    </p>
+                                    <p className="mt-1 text-[9.5px] sm:text-[11px] font-medium text-[#4A2E1B] truncate">
+                                        {summary.todayReports}{' '}
+                                        {isEn ? 'submitted today' : 'masuk hari ini'}
+                                    </p>
+                                </button>
+                            </div>
+
+                            {/* Bottom Row: 2 Pinned Notes */}
+                            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-4 sm:px-10">
+                                {/* Note 4: Active Period */}
+                                <button
+                                    type="button"
+                                    onClick={() => openPanel('periods')}
+                                    className="group relative rotate-[1deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#EBD5AA] px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
+                                    />
+                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
+                                        {isEn ? 'Active Period' : 'Periode PKL Aktif'}
+                                    </p>
+                                    <p className="mt-0.5 font-cinzel text-xs sm:text-sm font-bold text-[#24130A] truncate">
+                                        {activePeriod?.name ??
+                                            (isEn ? 'No active period' : 'Belum ada periode')}
+                                    </p>
+                                    <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] text-[#4A2E1B] truncate">
+                                        {activePeriod
+                                            ? `${activePeriod.starts_at ?? '-'} — ${activePeriod.ends_at ?? '-'}`
+                                            : isEn
+                                              ? 'Click to inspect periods'
+                                              : 'Klik untuk lihat daftar periode'}
+                                    </p>
+                                </button>
+
+                                {/* Note 5: Quest Progress */}
+                                <button
+                                    type="button"
+                                    onClick={() => openPanel('students')}
+                                    className="group relative -rotate-[1.1deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#E7CE9D] px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
+                                    />
+                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
+                                        {isEn ? 'Quest Completion' : 'Progres Quest Siswa'}
+                                    </p>
+                                    <p className="mt-0.5 font-cinzel text-xs sm:text-sm font-bold text-[#24130A]">
+                                        {questTotals.done} / {questTotals.total}{' '}
+                                        <span className="font-sans text-[10px] font-medium text-[#4A2E1B]">
+                                            {isEn ? 'quests cleared' : 'quest selesai'}
+                                        </span>
+                                    </p>
+                                    <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] text-[#7A351E] font-semibold">
+                                        {isEn
+                                            ? 'Click to open student roster →'
+                                            : 'Klik untuk buka daftar siswa →'}
+                                    </p>
+                                </button>
+                            </div>
+                        </div>
 
                         {/* Front Desk Hitbox -> switches to Top-Down Table */}
                         <button
@@ -357,12 +544,11 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 setSceneView('table');
                             }}
                             aria-label="Supervisor Desk"
-                            className="fixed left-[5%] top-[74%] w-[90%] h-[24%] cursor-pointer focus:outline-none"
+                            className="pointer-events-auto fixed left-[5%] top-[74%] w-[90%] h-[24%] cursor-pointer focus:outline-none"
                         />
                     </div>
                 ) : (
                     <div className="fixed inset-0 z-20">
-                        {/* Map Hitbox -> Students */}
                         <button
                             type="button"
                             onMouseEnter={() => setHoveredKey('prop-map')}
@@ -371,12 +557,11 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     prev === 'prop-map' ? null : prev,
                                 )
                             }
-                            onClick={() => setActivePanel('students')}
+                            onClick={() => openPanel('students')}
                             aria-label="Guild Map"
                             className="fixed left-[2%] top-[27%] w-[39%] h-[55%] cursor-pointer focus:outline-none"
                         />
 
-                        {/* Scroll Hitbox -> Reports */}
                         <button
                             type="button"
                             onMouseEnter={() => setHoveredKey('prop-scroll')}
@@ -385,12 +570,11 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     prev === 'prop-scroll' ? null : prev,
                                 )
                             }
-                            onClick={() => setActivePanel('reports')}
+                            onClick={() => openPanel('reports')}
                             aria-label="Field Scrolls"
                             className="fixed left-[28%] top-[57%] w-[15%] h-[32%] cursor-pointer focus:outline-none"
                         />
 
-                        {/* Compass Hitbox -> Periods */}
                         <button
                             type="button"
                             onMouseEnter={() => setHoveredKey('prop-compass')}
@@ -399,12 +583,11 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     prev === 'prop-compass' ? null : prev,
                                 )
                             }
-                            onClick={() => setActivePanel('periods')}
+                            onClick={() => openPanel('periods')}
                             aria-label="Brass Compass"
                             className="fixed left-[72%] top-[41%] w-[15%] h-[42%] cursor-pointer focus:outline-none"
                         />
 
-                        {/* Coin Pouch Hitbox -> Summary */}
                         <button
                             type="button"
                             onMouseEnter={() => setHoveredKey('prop-pouch')}
@@ -413,7 +596,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     prev === 'prop-pouch' ? null : prev,
                                 )
                             }
-                            onClick={() => setActivePanel('summary')}
+                            onClick={() => openPanel('summary')}
                             aria-label="Guild Treasury"
                             className="fixed left-[83%] top-[57%] w-[15%] h-[30%] cursor-pointer focus:outline-none"
                         />
@@ -425,8 +608,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-[4px] border border-[#C89448]/70 bg-[#140B07]/90 px-3 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.85)]">
                         <button
                             type="button"
-                            onClick={() => setActivePanel('students')}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px]"
+                            onClick={() => openPanel('students')}
+                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
                         >
                             <Users className="h-3.5 w-3.5" />
                             <span>
@@ -435,8 +618,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                         </button>
                         <button
                             type="button"
-                            onClick={() => setActivePanel('reports')}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px]"
+                            onClick={() => openPanel('reports')}
+                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
                         >
                             <ScrollText className="h-3.5 w-3.5" />
                             <span>
@@ -445,8 +628,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                         </button>
                         <button
                             type="button"
-                            onClick={() => setActivePanel('periods')}
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px]"
+                            onClick={() => openPanel('periods')}
+                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
                         >
                             <Compass className="h-3.5 w-3.5" />
                             <span>{isEn ? 'Periods' : 'Periode'}</span>
@@ -456,7 +639,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                             onClick={() =>
                                 setSceneView((v) => (v === 'room' ? 'table' : 'room'))
                             }
-                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px]"
+                            className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
                         >
                             <BookOpen className="h-3.5 w-3.5" />
                             <span>
@@ -472,7 +655,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                     </div>
                 </div>
 
-                {/* Parchment Modal Panel */}
+                {/* Horizontal Parchment Sheet Modal (Left-to-Right, ZERO scrollbars) */}
                 {activePanel && (
                     <div
                         role="dialog"
@@ -481,108 +664,130 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                             setActivePanel(null);
                             setSelectedStudent(null);
                         }}
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/72 backdrop-blur-[2px] p-4 scene-fade-in"
                     >
                         <div
-                            className="w-full max-w-3xl max-h-[86dvh] overflow-y-auto"
                             onClick={(e) => e.stopPropagation()}
+                            className="relative w-[min(94vw,860px)] aspect-[1200/826] max-h-[88dvh] flex flex-col justify-between bg-no-repeat bg-center bg-[length:100%_100%] px-10 sm:px-16 py-9 sm:py-12 drop-shadow-[0_24px_48px_rgba(0,0,0,0.9)] desk-paper-enter overflow-hidden"
+                            style={{
+                                backgroundImage:
+                                    "url('/landing/login/register-parchment.webp')",
+                            }}
                         >
-                            <FantasyScrollPanel className="w-full">
-                                <div className="flex items-center justify-between gap-3 border-b border-[#6E4A2E]/35 pb-2.5 mb-3">
-                                    <div>
-                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
-                                            {guild?.name ??
-                                                (isEn ? 'School Guild' : 'Guild Sekolah')}
-                                        </p>
-                                        <h2 className="font-cinzel text-lg font-bold text-[#24130A]">
-                                            {activePanel === 'students'
+                            {/* Paper Header */}
+                            <div className="flex items-start justify-between gap-3 border-b border-[#6E4A2E]/35 pb-2.5 shrink-0">
+                                <div>
+                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#7A351E]">
+                                        {guild?.name ??
+                                            (isEn ? 'School Guild' : 'Guild Sekolah')}
+                                    </p>
+                                    <h2 className="font-cinzel text-lg sm:text-xl font-bold text-[#24130A]">
+                                        {activePanel === 'students'
+                                            ? selectedStudent
+                                                ? selectedStudent.name
+                                                : isEn
+                                                  ? 'PKL Student Roster'
+                                                  : 'Daftar Siswa PKL'
+                                            : activePanel === 'reports'
+                                              ? isEn
+                                                  ? 'Recent Daily Reports'
+                                                  : 'Laporan Harian Terbaru'
+                                              : activePanel === 'periods'
                                                 ? isEn
-                                                    ? 'PKL Student Roster'
-                                                    : 'Daftar Siswa PKL'
-                                                : activePanel === 'reports'
-                                                  ? isEn
-                                                      ? 'Recent Daily Reports'
-                                                      : 'Laporan Harian Terbaru'
-                                                  : activePanel === 'periods'
-                                                    ? isEn
-                                                        ? 'Active PKL Periods'
-                                                        : 'Periode PKL'
-                                                    : isEn
-                                                      ? 'Guild Summary'
-                                                      : 'Ringkasan Pembina'}
-                                        </h2>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setActivePanel(null);
-                                            setSelectedStudent(null);
-                                        }}
-                                        aria-label="Close"
-                                        className="rounded-full p-1.5 text-[#5C3A21] hover:bg-[#5C3A21]/10 cursor-pointer"
-                                    >
-                                        <X className="h-4 w-4" />
-                                    </button>
+                                                    ? 'Active PKL Periods'
+                                                    : 'Periode PKL'
+                                                : isEn
+                                                  ? 'Guild Summary'
+                                                  : 'Ringkasan Pembina'}
+                                    </h2>
                                 </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActivePanel(null);
+                                        setSelectedStudent(null);
+                                    }}
+                                    aria-label="Close"
+                                    className="rounded-full p-1.5 text-[#5C3A21] hover:bg-[#5C3A21]/12 transition-colors cursor-pointer"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
 
+                            {/* Paper Body (2-column left-to-right grid, zero scrollbar) */}
+                            <div className="flex-1 py-3 flex flex-col justify-start overflow-hidden">
                                 {activePanel === 'students' && !selectedStudent && (
                                     <div className="space-y-3">
                                         <div className="flex flex-wrap items-center gap-1.5">
-                                            {(['all', 'dkv', 'digital_marketer', 'programmer'] as const).map(
-                                                (div) => (
-                                                    <button
-                                                        key={div}
-                                                        type="button"
-                                                        onClick={() => setDivisionFilter(div)}
-                                                        className={`rounded-[3px] border px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase tracking-wider cursor-pointer ${
-                                                            divisionFilter === div
-                                                                ? 'border-[#6E2511] bg-[#6E2511] text-[#FFF3DC]'
-                                                                : 'border-[#6E4A2E]/40 text-[#3B2112] hover:bg-[#6E4A2E]/10'
-                                                        }`}
-                                                    >
-                                                        {div === 'all'
-                                                            ? isEn
-                                                                ? 'All'
-                                                                : 'Semua'
-                                                            : div.replace('_', ' ')}
-                                                    </button>
-                                                ),
-                                            )}
+                                            {(
+                                                [
+                                                    'all',
+                                                    'dkv',
+                                                    'digital_marketer',
+                                                    'programmer',
+                                                ] as const
+                                            ).map((div) => (
+                                                <button
+                                                    key={div}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setDivisionFilter(div);
+                                                        setPage(1);
+                                                    }}
+                                                    className={`rounded-[3px] border px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                                        divisionFilter === div
+                                                            ? 'border-[#6E2511] bg-[#6E2511] text-[#FFF3DC]'
+                                                            : 'border-[#6E4A2E]/40 text-[#3B2112] hover:bg-[#6E4A2E]/10'
+                                                    }`}
+                                                >
+                                                    {div === 'all'
+                                                        ? isEn
+                                                            ? 'All'
+                                                            : 'Semua'
+                                                        : div.replace('_', ' ')}
+                                                </button>
+                                            ))}
                                         </div>
 
-                                        {filteredStudents.length === 0 ? (
-                                            <p className="py-6 text-center text-xs text-[#5C3A21]">
+                                        {pagedStudents.length === 0 ? (
+                                            <p className="py-10 text-center text-xs text-[#5C3A21]">
                                                 {isEn
                                                     ? 'No students found for this filter.'
                                                     : 'Belum ada siswa pada filter ini.'}
                                             </p>
                                         ) : (
-                                            <div className="space-y-2 max-h-[52vh] overflow-y-auto pr-1">
-                                                {filteredStudents.map((s) => (
+                                            <div
+                                                key={`students-${currentPage}-${divisionFilter}`}
+                                                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in"
+                                            >
+                                                {pagedStudents.map((s) => (
                                                     <div
                                                         key={s.id}
-                                                        className="flex flex-wrap items-center justify-between gap-2 rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 px-3 py-2.5 text-xs text-[#24130A]"
+                                                        className="flex flex-col justify-between gap-2 rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 px-3.5 py-2.5 text-xs text-[#24130A] hover:border-[#7A351E] hover:-translate-y-0.5 transition-all duration-150"
                                                     >
                                                         <div>
-                                                            <p className="font-bold">
-                                                                {s.name}{' '}
-                                                                <span className="font-normal text-[#5C3A21]">
-                                                                    · {s.division_label ?? '-'}
-                                                                </span>
+                                                            <p className="font-bold truncate">
+                                                                {s.name}
                                                             </p>
-                                                            <p className="text-[11px] text-[#5C3A21]">
-                                                                {s.class_name ?? '-'} ·{' '}
+                                                            <p className="text-[11px] text-[#5C3A21] truncate">
+                                                                {s.division_label ?? '-'} ·{' '}
+                                                                {s.class_name ?? '-'}
+                                                            </p>
+                                                            <p className="text-[11px] text-[#5C3A21] truncate">
                                                                 {s.project_title ?? '-'}
                                                             </p>
                                                         </div>
-                                                        <div className="flex items-center gap-3">
+                                                        <div className="flex items-center justify-between pt-1 border-t border-[#6E4A2E]/20">
                                                             <span className="text-[11px] font-semibold">
                                                                 Quest: {s.quests_done}/{s.quests_total}
                                                             </span>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => setSelectedStudent(s)}
-                                                                className="rounded-[3px] border border-[#6E2511] px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase text-[#6E2511] hover:bg-[#6E2511] hover:text-[#FFF3DC] cursor-pointer"
+                                                                onClick={() => {
+                                                                    setSelectedStudent(s);
+                                                                    setPage(1);
+                                                                }}
+                                                                className="rounded-[3px] border border-[#6E2511] px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase text-[#6E2511] hover:bg-[#6E2511] hover:text-[#FFF3DC] transition-colors cursor-pointer"
                                                             >
                                                                 {isEn ? 'Reports' : 'Laporan'} ({s.reports_count})
                                                             </button>
@@ -596,78 +801,88 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
 
                                 {activePanel === 'students' && selectedStudent && (
                                     <div className="space-y-3 text-xs text-[#24130A]">
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedStudent(null)}
-                                            className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase text-[#7A351E] hover:underline cursor-pointer"
-                                        >
-                                            <ArrowLeft className="h-3.5 w-3.5" />
-                                            <span>
-                                                {isEn ? 'Back to roster' : 'Kembali ke daftar'}
-                                            </span>
-                                        </button>
-
-                                        <div className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 p-3">
-                                            <p className="font-bold text-sm">{selectedStudent.name}</p>
-                                            <p className="text-[#5C3A21]">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSelectedStudent(null);
+                                                    setPage(1);
+                                                }}
+                                                className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase text-[#7A351E] hover:underline cursor-pointer"
+                                            >
+                                                <ArrowLeft className="h-3.5 w-3.5" />
+                                                <span>
+                                                    {isEn ? 'Back to roster' : 'Kembali ke daftar'}
+                                                </span>
+                                            </button>
+                                            <span className="text-[11px] text-[#5C3A21]">
                                                 {selectedStudent.division_label ?? '-'} ·{' '}
                                                 {selectedStudent.class_name ?? '-'} ·{' '}
                                                 {selectedStudent.project_title ?? '-'}
-                                            </p>
+                                            </span>
                                         </div>
 
-                                        <div className="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
-                                            {selectedStudent.recent_reports.length === 0 ? (
-                                                <p className="text-[#5C3A21]">
-                                                    {isEn
-                                                        ? 'No reports submitted yet.'
-                                                        : 'Belum ada laporan yang dikirim.'}
-                                                </p>
-                                            ) : (
-                                                selectedStudent.recent_reports.map((r) => (
+                                        {pagedStudentReports.length === 0 ? (
+                                            <p className="py-10 text-center text-[#5C3A21]">
+                                                {isEn
+                                                    ? 'No reports submitted yet.'
+                                                    : 'Belum ada laporan yang dikirim.'}
+                                            </p>
+                                        ) : (
+                                            <div
+                                                key={`student-reps-${currentPage}`}
+                                                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in"
+                                            >
+                                                {pagedStudentReports.map((r) => (
                                                     <div
                                                         key={r.id}
-                                                        className="rounded-[3px] border border-[#6E4A2E]/25 bg-white/60 p-2.5 space-y-1"
+                                                        className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/65 p-3 space-y-1"
                                                     >
-                                                        <div className="flex justify-between gap-2 font-semibold">
-                                                            <span>{r.title}</span>
-                                                            <span className="text-[11px] text-[#5C3A21]">
+                                                        <div className="flex justify-between gap-2 font-bold">
+                                                            <span className="truncate">{r.title}</span>
+                                                            <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
                                                                 {r.report_date ?? '-'}
                                                             </span>
                                                         </div>
-                                                        <p className="text-[#3B2112] leading-relaxed">
+                                                        <p className="text-[#3B2112] leading-relaxed line-clamp-4">
                                                             {r.content}
                                                         </p>
                                                     </div>
-                                                ))
-                                            )}
-                                        </div>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                 )}
 
                                 {activePanel === 'reports' && (
-                                    <div className="space-y-2 max-h-[56vh] overflow-y-auto pr-1 text-xs text-[#24130A]">
-                                        {recentReports.length === 0 ? (
-                                            <p className="py-6 text-center text-[#5C3A21]">
+                                    <div
+                                        key={`reports-${currentPage}`}
+                                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#24130A] scene-fade-in"
+                                    >
+                                        {pagedReports.length === 0 ? (
+                                            <p className="col-span-2 py-10 text-center text-[#5C3A21]">
                                                 {isEn
                                                     ? 'No daily reports yet.'
                                                     : 'Belum ada laporan harian masuk.'}
                                             </p>
                                         ) : (
-                                            recentReports.map((rep) => (
+                                            pagedReports.map((rep) => (
                                                 <div
                                                     key={rep.id}
-                                                    className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 p-3 space-y-1"
+                                                    className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 p-3 space-y-1"
                                                 >
-                                                    <div className="flex flex-wrap justify-between gap-2 font-bold">
-                                                        <span>
-                                                            {rep.student_name} · {rep.title}
+                                                    <div className="flex justify-between gap-2 font-bold">
+                                                        <span className="truncate">
+                                                            {rep.student_name}
                                                         </span>
-                                                        <span className="text-[11px] font-normal text-[#5C3A21]">
-                                                            {rep.report_date ?? '-'} · {rep.type}
+                                                        <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
+                                                            {rep.report_date ?? '-'}
                                                         </span>
                                                     </div>
-                                                    <p className="text-[#3B2112] leading-relaxed">
+                                                    <p className="font-semibold text-[#7A351E] truncate">
+                                                        {rep.title}
+                                                    </p>
+                                                    <p className="text-[#3B2112] leading-relaxed line-clamp-3">
                                                         {rep.content}
                                                     </p>
                                                 </div>
@@ -677,21 +892,24 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 )}
 
                                 {activePanel === 'periods' && (
-                                    <div className="space-y-2 text-xs text-[#24130A]">
-                                        {periods.length === 0 ? (
-                                            <p className="py-6 text-center text-[#5C3A21]">
+                                    <div
+                                        key={`periods-${currentPage}`}
+                                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#24130A] scene-fade-in"
+                                    >
+                                        {pagedPeriods.length === 0 ? (
+                                            <p className="col-span-2 py-10 text-center text-[#5C3A21]">
                                                 {isEn
                                                     ? 'No PKL periods configured.'
                                                     : 'Belum ada periode PKL terdaftar.'}
                                             </p>
                                         ) : (
-                                            periods.map((p) => (
+                                            pagedPeriods.map((p) => (
                                                 <div
                                                     key={p.id}
-                                                    className="flex items-center justify-between gap-2 rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 px-3 py-2.5"
+                                                    className="flex items-center justify-between gap-2 rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 px-3.5 py-3"
                                                 >
-                                                    <div className="flex items-center gap-2">
-                                                        <Calendar className="h-4 w-4 text-[#7A351E]" />
+                                                    <div className="flex items-center gap-2.5">
+                                                        <Calendar className="h-4 w-4 text-[#7A351E] shrink-0" />
                                                         <div>
                                                             <p className="font-bold">{p.name}</p>
                                                             <p className="text-[11px] text-[#5C3A21]">
@@ -716,8 +934,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 )}
 
                                 {activePanel === 'summary' && (
-                                    <div className="grid grid-cols-2 gap-3 text-xs text-[#24130A]">
-                                        <div className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 p-3">
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-[#24130A] scene-fade-in">
+                                        <div className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 p-3.5">
                                             <p className="text-[#5C3A21]">
                                                 {isEn ? 'Total Students' : 'Total Siswa PKL'}
                                             </p>
@@ -725,7 +943,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                 {summary.totalStudents}
                                             </p>
                                         </div>
-                                        <div className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 p-3">
+                                        <div className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 p-3.5">
                                             <p className="text-[#5C3A21]">
                                                 {isEn ? 'Division Placed' : 'Sudah Pilih Divisi'}
                                             </p>
@@ -733,7 +951,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                 {summary.onboardedStudents}
                                             </p>
                                         </div>
-                                        <div className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 p-3">
+                                        <div className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 p-3.5">
                                             <p className="text-[#5C3A21]">
                                                 {isEn ? 'Total Reports' : 'Total Laporan'}
                                             </p>
@@ -741,7 +959,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                 {summary.totalReports}
                                             </p>
                                         </div>
-                                        <div className="rounded-[3px] border border-[#6E4A2E]/30 bg-[#FFF9ED]/70 p-3">
+                                        <div className="rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 p-3.5">
                                             <p className="text-[#5C3A21]">
                                                 {isEn ? 'Reports Today' : 'Laporan Hari Ini'}
                                             </p>
@@ -751,7 +969,36 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         </div>
                                     </div>
                                 )}
-                            </FantasyScrollPanel>
+                            </div>
+
+                            {/* Paper Footer: Clean Left-Right Pagination (no scrollbar) */}
+                            {totalPages > 1 && (
+                                <div className="flex items-center justify-between border-t border-[#6E4A2E]/30 pt-2.5 shrink-0 text-xs text-[#3B2112]">
+                                    <button
+                                        type="button"
+                                        disabled={currentPage <= 1}
+                                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                        className="inline-flex items-center gap-1 rounded-[3px] border border-[#6E4A2E]/45 px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase disabled:opacity-35 hover:bg-[#6E4A2E]/10 transition-colors cursor-pointer disabled:cursor-default"
+                                    >
+                                        <ChevronLeft className="h-3.5 w-3.5" />
+                                        <span>{isEn ? 'Prev' : 'Sebelumnya'}</span>
+                                    </button>
+                                    <span className="font-cinzel text-[10.5px] font-bold uppercase tracking-wider">
+                                        {isEn ? 'Page' : 'Hal'} {currentPage} / {totalPages}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        disabled={currentPage >= totalPages}
+                                        onClick={() =>
+                                            setPage((p) => Math.min(totalPages, p + 1))
+                                        }
+                                        className="inline-flex items-center gap-1 rounded-[3px] border border-[#6E4A2E]/45 px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase disabled:opacity-35 hover:bg-[#6E4A2E]/10 transition-colors cursor-pointer disabled:cursor-default"
+                                    >
+                                        <span>{isEn ? 'Next' : 'Berikutnya'}</span>
+                                        <ChevronRight className="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
