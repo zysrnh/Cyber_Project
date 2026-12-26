@@ -343,13 +343,13 @@ export function NormalLandingView({
                             <svg className="folio-signals" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
                                 <path
                                     className="folio-signal-path"
-                                    d="M110 210 Q 340 120, 560 250 T 1060 205 T 1440 315"
+                                    d="M -20 261 Q 45 235.5, 110 210 Q 340 120, 560 250 T 1060 205 T 1460 325"
                                     stroke="currentColor"
                                     strokeWidth="1"
                                 />
                                 <path
                                     className="folio-signal-path folio-signal-path--slow"
-                                    d="M150 690 Q 420 770, 720 650 T 1260 660"
+                                    d="M -20 640 Q 65 665, 150 690 Q 420 770, 720 650 T 1460 720"
                                     stroke="currentColor"
                                     strokeWidth="1"
                                 />
