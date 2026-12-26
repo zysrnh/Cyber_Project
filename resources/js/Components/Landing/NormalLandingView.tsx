@@ -334,13 +334,8 @@ export function NormalLandingView({
                     </section>
                 </div>
             </main>
-            <div className="folio-controls">
-                <div className="folio-step-caption"><small>{isEn ? 'Explore' : 'Jelajahi'}</small><span>{copy(navLinks[activeSlide].label)}</span></div>
-                <span className="folio-step-number" aria-live="polite"><b key={activeSlide}>0{activeSlide + 1}</b><small>/ 0{totalSlides}</small></span>
-                <button onClick={() => goToSlide((activeSlide + 1) % totalSlides)}
-                    aria-label={activeSlide === totalSlides - 1 ? (isEn ? 'Back to home' : 'Kembali ke beranda') : (isEn ? 'Next slide' : 'Slide berikutnya')}>
-                    {activeSlide === totalSlides - 1 ? <RotateCcw size={18} /> : <ArrowRight size={18} />}
-                </button>
+            <div className="folio-controls" aria-live="polite">
+                <span><b key={activeSlide}>0{activeSlide + 1}</b></span>
             </div>
             <div className="folio-progress" style={{ transform: `scaleX(${(activeSlide + 1) / totalSlides})` }} />
         </div>

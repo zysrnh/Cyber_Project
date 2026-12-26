@@ -56,7 +56,6 @@
     min-height: 40px;
     transition: opacity .2s, transform .25s;
 }
-.folio-controls button:disabled { opacity: .25; cursor: default; }
 .folio :is(button:enabled,a):not(:where(.folio-classes *)):hover { opacity: .62; }
 .folio > header, .folio-menu, .folio nav, .folio-language, .folio-controls {
     display: flex;
@@ -384,26 +383,15 @@
 .folio-controls {
     position: absolute;
     right: var(--edge);
-    bottom: 0;
+    bottom: 18px;
     z-index: 2;
-    font-size: clamp(32px,3.9vw,76px);
+    font-size: clamp(32px, 3.9vw, 68px);
     line-height: 1;
+    pointer-events: none;
+    user-select: none;
 }
-.folio-controls button {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    margin-left: 6px;
-}
-.folio-controls button:enabled:hover { background: var(--wash); }
-.folio-controls { height: 76px; }
-.folio-controls button svg { width: 20px; }
-.folio-controls > svg { width: .75em; height: .75em; margin-left: .55em; }
-.folio-controls span { display: flex; align-items: baseline; gap: .23em; overflow: hidden; }
-.folio-controls b { letter-spacing: -.08em; font-weight: 900; padding-right: .08em; animation: folio-rise .65s var(--ease); }
-.folio-controls small { font-size: 12px; }
+.folio-controls span { display: flex; align-items: baseline; overflow: hidden; }
+.folio-controls b { letter-spacing: -.08em; font-weight: 900; font-variant-numeric: tabular-nums; padding-right: .08em; animation: folio-rise .65s var(--ease); }
 @keyframes folio-rise { from { transform: translateY(100%); opacity: 0; } }
 .folio-progress { position: absolute; inset: auto 0 0; height: 5px; background: linear-gradient(90deg,var(--accent),var(--sky)); transform-origin: left; transition: transform 1s var(--ease); }
 
@@ -450,14 +438,12 @@
     .folio-art { width: min(56vw, 280px); height: min(56vw, 280px); }
     .folio-caption { bottom: 4%; width: min(46%, calc(100% - 170px)); font-size: 11px; }
     .folio-caption::before { display: none; }
-    .folio-controls { height: 10dvh; min-height: 64px; }
 }
 @media (max-width: 620px) {
     .folio-list { grid-template-columns: 100%; }
 }
 @media (max-width: 370px) {
     .folio-menu[data-open=false] .folio-theme { display: none; }
-    .folio-controls button { width: 36px; height: 36px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
     .folio { --top: 54px; --bottom: 52px; }
@@ -468,27 +454,6 @@
 @media (prefers-reduced-motion: reduce) {
     .folio * { animation: none !important; transition: none !important; }
 }
-.folio .folio-controls {
-    bottom: 20px;
-    height: auto;
-    min-height: 0;
-    gap: 18px;
-    padding: 10px 12px 10px 22px;
-    border: 1px solid var(--line);
-    border-radius: 50px;
-    background: var(--surface);
-    box-shadow: 0 8px 24px var(--shadow);
-    font-size: 14px;
-}
-.folio-controls .folio-step-caption { display: grid; gap: 5px; border-right: 1px solid var(--line); padding-right: 18px; }
-.folio-step-caption small { font-size: 9px; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); }
-.folio-step-caption span { font-size: 12px; font-weight: 600; }
-.folio-controls .folio-step-number { display: flex; align-items: baseline; gap: 5px; }
-.folio-controls .folio-step-number b { font-size: 26px; line-height: 1; }
-.folio-controls .folio-step-number small { font-size: 11px; color: var(--muted); }
-.folio .folio-controls button { width: 40px; height: 40px; background: var(--ink); color: var(--paper); margin: 0; }
-.folio-controls button:hover svg { transform: translateX(3px); }
-.folio-controls button svg { transition: transform .25s; }
 .folio-details { position: absolute; inset: 0; pointer-events: none; color: var(--accent); }
 .folio-dotfield { position: absolute; right: 12%; top: 30%; width: 65px; height: 49px; background: radial-gradient(circle,var(--accent) 1px,transparent 1.5px) 0 0/12px 12px; opacity: .5; }
 .folio-satellite { position: absolute; left: 12%; bottom: 19%; width: clamp(65px,8vw,120px); animation: folio-satellite-drift 10s ease-in-out infinite alternate; }
@@ -498,7 +463,7 @@
 .folio-ruler i:nth-child(4n+1) { height: 14px; }
 @keyframes folio-satellite-drift { to { transform: translateY(-10px) rotate(12deg); } }
 @media (max-width: 640px) {
-    .folio .folio-controls { bottom: 14px; gap: 12px; padding: 8px 10px 8px 16px; }
+    .folio-controls { bottom: 14px; font-size: 32px; }
     .folio-dotfield { top: 26%; right: 8%; width: 29px; height: 29px; }
     .folio-satellite { left: 7%; bottom: 18%; width: 64px; }
     .folio-cross { right: 12%; bottom: 22%; font-size: 26px; }
