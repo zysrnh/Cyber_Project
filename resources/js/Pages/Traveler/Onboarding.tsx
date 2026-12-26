@@ -173,14 +173,14 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
     useEffect(() => {
         const preloadUrls = [
-            '/landing/login/bard-bar-bg.webp',
+            '/landing/login/dm-strategist-bg.webp',
             '/landing/login/prog-balcony-bg.webp',
-            '/landing/login/dkv-frieren-bg.webp',
+            '/landing/login/dkv-scholar-bg.webp',
             '/landing/login/npc/tavern-keeper.webp',
-            '/landing/login/npc/prog-kirito.webp',
-            '/landing/login/npc/prog-eugeo.webp',
-            '/landing/login/npc/dkv-frieren.webp',
-            '/landing/login/npc/dm-gen.webp',
+            '/landing/login/npc/prog-artificer.webp',
+            '/landing/login/npc/prog-architect.webp',
+            '/landing/login/npc/dkv-scholar.webp',
+            '/landing/login/npc/dm-strategist.webp',
             '/landing/tavern/table-clean.webp',
             ...classLines.map((c) => `/landing/cards/${c.slug}.webp`),
         ];

@@ -35,7 +35,7 @@ export const DIVISION_NPCS: NpcSpotlightMeta[] = [
         spotY: '73%',
         hitboxClass: 'left-[3%] top-[58%] w-[15%] h-[36%]',
         labelPositionClass: '-top-8 left-1/2 -translate-x-1/2',
-        portraits: [{ src: '/landing/login/npc/dkv-frieren.webp', alt: 'Senior DKV Illusionist' }],
+        portraits: [{ src: '/landing/login/npc/dkv-scholar.webp', alt: 'Senior DKV Illusionist' }],
         eyebrow: {
             id: { rpg: 'Divisi DKV · Mage & Illusionist', normal: 'Divisi Desain Komunikasi Visual' },
             en: { rpg: 'DKV Division · Mage & Illusionist', normal: 'Visual Communication Design' },
@@ -101,7 +101,7 @@ export const DIVISION_NPCS: NpcSpotlightMeta[] = [
         spotY: '72%',
         hitboxClass: 'left-[53%] top-[53%] w-[14%] h-[44%]',
         labelPositionClass: '-top-8 left-1/2 -translate-x-1/2',
-        portraits: [{ src: '/landing/login/npc/dm-gen.webp', alt: 'Senior Digital Marketer Strategist' }],
+        portraits: [{ src: '/landing/login/npc/dm-strategist.webp', alt: 'Senior Digital Marketer Strategist' }],
         eyebrow: {
             id: { rpg: 'Divisi Digital Marketer · Bard & Strategist', normal: 'Divisi Digital Marketing' },
             en: { rpg: 'Digital Marketer Division · Bard & Strategist', normal: 'Digital Marketing Division' },
@@ -168,8 +168,8 @@ export const DIVISION_NPCS: NpcSpotlightMeta[] = [
         hitboxClass: 'left-[34%] top-[8%] w-[24%] h-[23%]',
         labelPositionClass: 'top-full mt-1 left-1/2 -translate-x-1/2',
         portraits: [
-            { src: '/landing/login/npc/prog-kirito.webp', alt: 'Senior Programmer Artificer' },
-            { src: '/landing/login/npc/prog-eugeo.webp', alt: 'Senior Programmer Architect' },
+            { src: '/landing/login/npc/prog-artificer.webp', alt: 'Senior Programmer Artificer' },
+            { src: '/landing/login/npc/prog-architect.webp', alt: 'Senior Programmer Architect' },
         ],
         eyebrow: {
             id: { rpg: 'Divisi Programmer · Artificer & Architect', normal: 'Divisi Pemrograman & Rekayasa' },

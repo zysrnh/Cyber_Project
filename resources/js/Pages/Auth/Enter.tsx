@@ -42,13 +42,13 @@ export default function Enter() {
         const preloadUrls = [
             '/landing/login/register-bar-bg.webp',
             '/landing/login/register-parchment.webp',
-            '/landing/login/bard-bar-bg.webp',
+            '/landing/login/dm-strategist-bg.webp',
             '/landing/login/prog-balcony-bg.webp',
-            '/landing/login/dkv-frieren-bg.webp',
-            '/landing/login/npc/prog-kirito.webp',
-            '/landing/login/npc/prog-eugeo.webp',
-            '/landing/login/npc/dkv-frieren.webp',
-            '/landing/login/npc/dm-gen.webp',
+            '/landing/login/dkv-scholar-bg.webp',
+            '/landing/login/npc/prog-artificer.webp',
+            '/landing/login/npc/prog-architect.webp',
+            '/landing/login/npc/dkv-scholar.webp',
+            '/landing/login/npc/dm-strategist.webp',
         ];
         preloadUrls.forEach((src) => {
             const img = new Image();
