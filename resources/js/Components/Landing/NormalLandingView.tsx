@@ -3,9 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
-    Asterisk,
-    ChevronLeft,
-    ChevronRight,
     LogIn,
     LogOut,
     Menu,
@@ -253,6 +250,20 @@ export function NormalLandingView({
                             </span>
                             <span className="sr-only">{themeLabel}</span>
                         </button>
+                        <div className="folio-details" aria-hidden="true">
+                            <div className="folio-coordinate">+ <i />01 — 04</div>
+                            <div className="folio-dotfield" />
+                            <svg className="folio-satellite" viewBox="0 0 140 140" fill="none">
+                                <circle cx="70" cy="70" r="31" stroke="currentColor" />
+                                <ellipse cx="70" cy="70" rx="61" ry="22" stroke="currentColor" transform="rotate(-35 70 70)" />
+                                <circle cx="117" cy="41" r="6" fill="currentColor" />
+                                <path d="M70 59v22M59 70h22" stroke="currentColor" />
+                            </svg>
+                            <div className="folio-cross">+</div>
+                            <div className="folio-ruler">{Array.from({ length: 17 }, (_, i) => <i key={i} />)}</div>
+                        </div>
+                        <p className="folio-cover-eyebrow">{copy(hero.subtitle)}</p>
+                        <p className="folio-cover-note">{copy(hero.caption)} <span aria-hidden="true">↗</span></p>
                         <div className="folio-title">
                             <div className="folio-wordmark-stage">
                                 <div className="folio-art" aria-hidden="true">
@@ -336,10 +347,12 @@ export function NormalLandingView({
                 </div>
             </main>
             <div className="folio-controls">
-                <button disabled={!activeSlide} onClick={() => stepSlide(-1)} aria-label={isEn ? 'Previous slide' : 'Slide sebelumnya'}><ChevronLeft /></button>
-                <button disabled={activeSlide === totalSlides - 1} onClick={() => stepSlide(1)} aria-label={isEn ? 'Next slide' : 'Slide berikutnya'}><ChevronRight /></button>
-                <Asterisk strokeWidth={3.4} />
-                <span aria-live="polite"><b key={activeSlide}>0{activeSlide + 1}</b><small>/ 0{totalSlides}</small></span>
+                <div className="folio-step-caption"><small>{isEn ? 'Explore' : 'Jelajahi'}</small><span>{copy(navLinks[activeSlide].label)}</span></div>
+                <span className="folio-step-number" aria-live="polite"><b key={activeSlide}>0{activeSlide + 1}</b><small>/ 0{totalSlides}</small></span>
+                <button onClick={() => goToSlide((activeSlide + 1) % totalSlides)}
+                    aria-label={activeSlide === totalSlides - 1 ? (isEn ? 'Back to home' : 'Kembali ke beranda') : (isEn ? 'Next slide' : 'Slide berikutnya')}>
+                    {activeSlide === totalSlides - 1 ? <RotateCcw size={18} /> : <ArrowRight size={18} />}
+                </button>
             </div>
             <div className="folio-progress" style={{ transform: `scaleX(${(activeSlide + 1) / totalSlides})` }} />
         </div>
