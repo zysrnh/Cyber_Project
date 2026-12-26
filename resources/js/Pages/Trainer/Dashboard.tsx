@@ -490,7 +490,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
 
                 {/* 5 Pinned Papers inside Empty Wooden Board + Desk Paper Hitboxes */}
                 <div className="fixed inset-0 z-20 pointer-events-none">
-                    <div className="pointer-events-auto fixed left-[17%] top-[16%] w-[60%] h-[56%] flex flex-col justify-center gap-3 sm:gap-5 px-2 sm:px-4">
+                    <div className="pointer-events-auto fixed left-[31%] top-[26.5%] w-[38%] h-[36%] flex flex-col justify-center gap-2 sm:gap-3 px-2 sm:px-3">
                         {/* Top Row: 3 Papers */}
                         <div className="grid grid-cols-3 gap-2 sm:gap-3.5 items-center">
                             {[
