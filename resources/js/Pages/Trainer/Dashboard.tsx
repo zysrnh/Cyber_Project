@@ -13,7 +13,7 @@ import { WoodButton } from '@/Components/Landing/WoodButton';
 import { NormalTrainerDashboard } from '@/Components/Trainer/NormalTrainerDashboard';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import { renderTextWithLinks } from '@/lib/linkifyText';
-import type { LandingLang, LandingMode } from '@/Pages/Landing/landingContent';
+import type { LandingLang, LandingMode, LandingTime } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps } from '@/types/auth';
 import type {
     TrainerDashboardProps,
@@ -56,6 +56,10 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
+    const [timeMode, setTimeMode] = useState<LandingTime>(() => {
+        if (typeof window === 'undefined') return 'night';
+        return window.localStorage.getItem('landing_time') === 'sunset' ? 'sunset' : 'night';
+    });
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const [activePanel, setActivePanel] = useState<ActivePanel>(null);
     const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
@@ -80,6 +84,10 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
     useEffect(() => {
         window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
+
+    useEffect(() => {
+        window.localStorage.setItem('landing_time', timeMode);
+    }, [timeMode]);
 
     useEffect(() => {
         ROOM_LAYERS.forEach((layer) => {
@@ -135,6 +143,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
     };
 
     const isEn = lang === 'en';
+    const isNight = timeMode === 'night';
     const userName = auth.user?.name ?? (isEn ? 'Trainer' : 'Mentor Teknis');
 
     const dockItems = useMemo(
@@ -275,11 +284,15 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                     src={layer.src}
                                     alt=""
                                     draggable={false}
-                                    className="block h-full w-full object-cover object-center transition-[filter,transform] duration-300"
+                                    className="block h-full w-full object-cover object-center transition-[filter,transform] duration-500"
                                     style={{
                                         filter: isHighlighted
                                             ? 'drop-shadow(0 0 14px rgba(255, 224, 130, 0.96)) brightness(1.16) saturate(1.08)'
-                                            : undefined,
+                                            : layer.key === 'desk-candle' && isNight
+                                              ? 'drop-shadow(0 0 22px rgba(255, 190, 95, 0.72)) brightness(1.08)'
+                                              : !isNight
+                                                ? 'brightness(1.08) saturate(1.06)'
+                                                : 'brightness(0.92) saturate(0.96)',
                                         transform: isHighlighted ? 'scale(1.012)' : undefined,
                                     }}
                                 />
@@ -288,13 +301,27 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                     })}
                 </div>
 
+                {/* Day/Sunset Window Sunbeam & Ambient Lighting */}
+                <div
+                    aria-hidden="true"
+                    className={`pointer-events-none fixed inset-0 z-10 transition-opacity duration-700 ${
+                        isNight ? 'opacity-0' : 'opacity-100'
+                    }`}
+                    style={{
+                        background:
+                            'radial-gradient(ellipse 32% 52% at 92% 45%, rgba(255, 214, 135, 0.36) 0%, rgba(255, 178, 86, 0.16) 45%, transparent 78%), linear-gradient(245deg, rgba(255, 215, 140, 0.14) 0%, transparent 52%)',
+                        mixBlendMode: 'screen',
+                    }}
+                />
+
                 {/* Ambient vignette */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none fixed inset-0 z-10"
+                    className="pointer-events-none fixed inset-0 z-10 transition-all duration-700"
                     style={{
-                        background:
-                            'radial-gradient(ellipse 80% 78% at 50% 50%, rgba(0,0,0,0.04) 0%, rgba(12,7,4,0.42) 100%)',
+                        background: isNight
+                            ? 'radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0,0,0,0.06) 0%, rgba(8,10,22,0.52) 100%)'
+                            : 'radial-gradient(ellipse 80% 78% at 50% 50%, rgba(255,210,130,0.04) 0%, rgba(16,10,6,0.34) 100%)',
                     }}
                 />
 
@@ -358,6 +385,42 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
                                     className="nav-thin-lang__btn nav-thin-lang__btn--en"
                                 />
                             </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setTimeMode((t) => (t === 'night' ? 'sunset' : 'night'))}
+                                aria-label={
+                                    isNight
+                                        ? isEn
+                                            ? 'Daylight Mode'
+                                            : 'Mode Siang'
+                                        : isEn
+                                          ? 'Night Mode'
+                                          : 'Mode Malam'
+                                }
+                                className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
+                            >
+                                <img
+                                    src={
+                                        isNight
+                                            ? '/landing/ui/nav-time-moon.webp'
+                                            : '/landing/ui/nav-time-sun.webp'
+                                    }
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-full w-full object-contain pointer-events-none select-none"
+                                />
+                                <span role="tooltip" className="wood-tooltip hidden sm:block">
+                                    {isNight
+                                        ? isEn
+                                            ? 'Daylight Mode'
+                                            : 'Mode Siang'
+                                        : isEn
+                                          ? 'Night Mode'
+                                          : 'Mode Malam'}
+                                </span>
+                            </button>
 
                             <button
                                 type="button"
