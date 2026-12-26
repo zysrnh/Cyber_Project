@@ -9,17 +9,17 @@ export interface NormalProgressJourneyProps {
     onSelectStage: (index: number) => void;
 }
 
-// Horizontal tangents at (0, 90) and (1200, 90) align seamlessly at exact 50% slide height
+// Full-canvas 1440x900 matching Hero's viewBox; enters at (0, 223) with matching tangent (+1.21)
 const JOURNEY_PATH_D =
-    'M 0 90 C 120 90, 190 44, 300 44 C 410 44, 490 132, 600 132 C 710 132, 790 46, 900 46 C 1010 46, 1080 90, 1200 90';
-const NODE_FRACTIONS = [0.10, 0.26, 0.42, 0.58, 0.74, 0.90];
+    'M 0 223 C 140 392, 230 475, 420 462 C 610 448, 720 558, 920 518 C 1100 482, 1240 432, 1440 450';
+const NODE_FRACTIONS = [0.12, 0.28, 0.44, 0.60, 0.76, 0.91];
 const FALLBACK_NODES = [
-    { x: 120, y: 74 },
-    { x: 312, y: 44 },
-    { x: 504, y: 108 },
-    { x: 696, y: 112 },
-    { x: 888, y: 46 },
-    { x: 1080, y: 78 },
+    { x: 150, y: 385 },
+    { x: 370, y: 462 },
+    { x: 600, y: 482 },
+    { x: 835, y: 528 },
+    { x: 1070, y: 486 },
+    { x: 1300, y: 444 },
 ];
 const STAR_PATH_D = 'M 0 -13 Q 1 -1 13 0 Q 1 1 0 13 Q -1 1 -13 0 Q -1 -1 0 -13 Z';
 
@@ -272,7 +272,7 @@ export function NormalProgressJourney({
                     <div className="npj-track-wrap">
                         <svg
                             className="npj-svg"
-                            viewBox="0 0 1200 180"
+                            viewBox="0 0 1440 900"
                             preserveAspectRatio="none"
                             aria-hidden="true"
                         >
@@ -335,8 +335,8 @@ export function NormalProgressJourney({
                                             isPassed ? 'is-passed' : ''
                                         } ${isUpcoming ? 'is-upcoming' : ''}`}
                                         style={{
-                                            left: `${(coord.x / 1200) * 100}%`,
-                                            top: `${(coord.y / 180) * 100}%`,
+                                            left: `${(coord.x / 1440) * 100}%`,
+                                            top: `${(coord.y / 900) * 100}%`,
                                         }}
                                         onClick={() => onSelectStage(idx)}
                                         onKeyDown={(e) => handleNodeKeyDown(e, idx)}
