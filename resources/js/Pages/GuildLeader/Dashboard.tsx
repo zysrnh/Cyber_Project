@@ -396,137 +396,139 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                 {/* ROOM VIEW: 5 Pinned Overview Notes directly inside the empty wooden Quest Board + Front Desk Hitbox */}
                 {sceneView === 'room' ? (
                     <div className="fixed inset-0 z-20 pointer-events-none">
-                        {/* Pinned Overview Notes inside Board area */}
-                        <div className="pointer-events-auto fixed left-[25%] top-[19.5%] w-[50%] h-[39%] flex flex-col justify-center gap-2.5 sm:gap-3.5 px-2 sm:px-4">
-                            {/* Top Row: 3 Pinned Notes */}
-                            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                                {/* Note 1: Students */}
-                                <button
-                                    type="button"
-                                    onClick={() => openPanel('students')}
-                                    className="group relative -rotate-[1.5deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#EAD3A6] px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
-                                    />
-                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
-                                        {isEn ? 'PKL Students' : 'Siswa PKL'}
-                                    </p>
-                                    <p className="mt-0.5 font-cinzel text-lg sm:text-2xl font-bold text-[#24130A] leading-none">
-                                        {summary.totalStudents}
-                                    </p>
-                                    <p className="mt-1 text-[9.5px] sm:text-[11px] font-medium text-[#4A2E1B] truncate">
-                                        {summary.activeStudents}{' '}
-                                        {isEn ? 'active' : 'aktif'} ·{' '}
-                                        {summary.onboardedStudents}{' '}
-                                        {isEn ? 'placed' : 'berdivisi'}
-                                    </p>
-                                </button>
-
-                                {/* Note 2: Divisions */}
-                                <button
-                                    type="button"
-                                    onClick={() => openPanel('students')}
-                                    className="group relative rotate-[0.8deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#EBD5AA] px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
-                                    />
-                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
-                                        {isEn ? 'Divisions' : 'Sebaran Divisi'}
-                                    </p>
-                                    <div className="mt-1 space-y-0.5 text-[9.5px] sm:text-[11px] font-semibold text-[#24130A]">
-                                        <p className="flex justify-between">
-                                            <span>Programmer</span>
-                                            <span>{divisionCounts.prog}</span>
-                                        </p>
-                                        <p className="flex justify-between">
-                                            <span>DKV / Digital</span>
-                                            <span>
-                                                {divisionCounts.dkv} / {divisionCounts.dm}
-                                            </span>
-                                        </p>
-                                    </div>
-                                </button>
-
-                                {/* Note 3: Daily Reports */}
-                                <button
-                                    type="button"
-                                    onClick={() => openPanel('reports')}
-                                    className="group relative rotate-[1.4deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#E8CF9F] px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
-                                    />
-                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
-                                        {isEn ? 'Daily Reports' : 'Laporan Harian'}
-                                    </p>
-                                    <p className="mt-0.5 font-cinzel text-lg sm:text-2xl font-bold text-[#24130A] leading-none">
-                                        {summary.totalReports}
-                                    </p>
-                                    <p className="mt-1 text-[9.5px] sm:text-[11px] font-medium text-[#4A2E1B] truncate">
-                                        {summary.todayReports}{' '}
-                                        {isEn ? 'submitted today' : 'masuk hari ini'}
-                                    </p>
-                                </button>
+                        {/* Pinned Overview Papers using real /landing/board/paper-*.webp assets */}
+                        <div className="pointer-events-auto fixed left-[23.5%] top-[18%] w-[53%] h-[42%] flex flex-col justify-center gap-2 sm:gap-3 px-2 sm:px-4">
+                            {/* Top Row: 3 Pinned Papers */}
+                            <div className="grid grid-cols-3 gap-2.5 sm:gap-4 items-center">
+                                {[
+                                    {
+                                        key: 'students',
+                                        src: '/landing/board/paper-1.webp',
+                                        rotate: '-2deg',
+                                        eyebrow: isEn ? 'PKL Students' : 'Siswa PKL',
+                                        value: String(summary.totalStudents),
+                                        sub: `${summary.activeStudents} ${isEn ? 'active' : 'aktif'} · ${summary.onboardedStudents} ${isEn ? 'placed' : 'berdivisi'}`,
+                                        onClick: () => openPanel('students'),
+                                    },
+                                    {
+                                        key: 'divisions',
+                                        src: '/landing/board/paper-2.webp',
+                                        rotate: '1.2deg',
+                                        eyebrow: isEn ? 'Divisions' : 'Sebaran Divisi',
+                                        value: `P:${divisionCounts.prog} D:${divisionCounts.dkv} M:${divisionCounts.dm}`,
+                                        sub: isEn
+                                            ? 'Prog · DKV · Digital'
+                                            : 'Prog · DKV · Digital',
+                                        onClick: () => openPanel('students'),
+                                    },
+                                    {
+                                        key: 'reports',
+                                        src: '/landing/board/paper-3.webp',
+                                        rotate: '1.8deg',
+                                        eyebrow: isEn ? 'Daily Reports' : 'Laporan Harian',
+                                        value: String(summary.totalReports),
+                                        sub: `${summary.todayReports} ${isEn ? 'today' : 'hari ini'}`,
+                                        onClick: () => openPanel('reports'),
+                                    },
+                                ].map((item) => (
+                                    <button
+                                        key={item.key}
+                                        type="button"
+                                        onClick={item.onClick}
+                                        style={{
+                                            transform: `rotate(${item.rotate})`,
+                                            containerType: 'inline-size',
+                                        }}
+                                        className="group relative w-full aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 hover:!rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 focus:outline-none drop-shadow-[0_8px_14px_rgba(10,5,3,0.68)] hover:drop-shadow-[0_14px_24px_rgba(10,5,3,0.82)]"
+                                    >
+                                        <img
+                                            src={item.src}
+                                            alt=""
+                                            draggable={false}
+                                            className="h-full w-full object-contain select-none pointer-events-none"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute top-[5%] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#5C411C] bg-[#D8B165] group-hover:bg-[#872408] group-hover:border-[#241814] shadow-sm transition-colors"
+                                        />
+                                        <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
+                                            <p className="font-cinzel text-[5.2cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
+                                                {item.eyebrow}
+                                            </p>
+                                            <p className="font-cinzel text-[12cqw] font-extrabold text-[#241814] leading-none truncate">
+                                                {item.value}
+                                            </p>
+                                            <p className="font-sans text-[5.4cqw] font-semibold text-[#4A2E1B] truncate">
+                                                {item.sub}
+                                            </p>
+                                        </div>
+                                    </button>
+                                ))}
                             </div>
 
-                            {/* Bottom Row: 2 Pinned Notes */}
-                            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-4 sm:px-10">
-                                {/* Note 4: Active Period */}
-                                <button
-                                    type="button"
-                                    onClick={() => openPanel('periods')}
-                                    className="group relative rotate-[1deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#EBD5AA] px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
-                                    />
-                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
-                                        {isEn ? 'Active Period' : 'Periode PKL Aktif'}
-                                    </p>
-                                    <p className="mt-0.5 font-cinzel text-xs sm:text-sm font-bold text-[#24130A] truncate">
-                                        {activePeriod?.name ??
-                                            (isEn ? 'No active period' : 'Belum ada periode')}
-                                    </p>
-                                    <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] text-[#4A2E1B] truncate">
-                                        {activePeriod
+                            {/* Bottom Row: 2 Pinned Papers */}
+                            <div className="grid grid-cols-2 gap-4 sm:gap-8 px-6 sm:px-14 items-center">
+                                {[
+                                    {
+                                        key: 'periods',
+                                        src: '/landing/board/paper-4.webp',
+                                        rotate: '1.4deg',
+                                        eyebrow: isEn ? 'Active Period' : 'Periode PKL Aktif',
+                                        value:
+                                            activePeriod?.name ??
+                                            (isEn ? 'No Period' : 'Belum Ada'),
+                                        sub: activePeriod
                                             ? `${activePeriod.starts_at ?? '-'} — ${activePeriod.ends_at ?? '-'}`
                                             : isEn
-                                              ? 'Click to inspect periods'
-                                              : 'Klik untuk lihat daftar periode'}
-                                    </p>
-                                </button>
-
-                                {/* Note 5: Quest Progress */}
-                                <button
-                                    type="button"
-                                    onClick={() => openPanel('students')}
-                                    className="group relative -rotate-[1.1deg] hover:rotate-0 hover:-translate-y-1.5 transition-all duration-200 cursor-pointer text-left rounded-[2px] border border-[#8E6239]/75 bg-[#E7CE9D] px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_6px_14px_rgba(0,0,0,0.55)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.72)] focus:outline-none"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#3B1D0E] bg-[#8B3A1E] shadow-sm"
-                                    />
-                                    <p className="font-cinzel text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A351E]">
-                                        {isEn ? 'Quest Completion' : 'Progres Quest Siswa'}
-                                    </p>
-                                    <p className="mt-0.5 font-cinzel text-xs sm:text-sm font-bold text-[#24130A]">
-                                        {questTotals.done} / {questTotals.total}{' '}
-                                        <span className="font-sans text-[10px] font-medium text-[#4A2E1B]">
-                                            {isEn ? 'quests cleared' : 'quest selesai'}
-                                        </span>
-                                    </p>
-                                    <p className="mt-0.5 text-[9.5px] sm:text-[10.5px] text-[#7A351E] font-semibold">
-                                        {isEn
-                                            ? 'Click to open student roster →'
-                                            : 'Klik untuk buka daftar siswa →'}
-                                    </p>
-                                </button>
+                                              ? 'Inspect periods'
+                                              : 'Lihat periode',
+                                        onClick: () => openPanel('periods'),
+                                    },
+                                    {
+                                        key: 'quests',
+                                        src: '/landing/board/paper-5.webp',
+                                        rotate: '-1.6deg',
+                                        eyebrow: isEn ? 'Quest Progress' : 'Progres Quest',
+                                        value: `${questTotals.done} / ${questTotals.total}`,
+                                        sub: isEn
+                                            ? 'Quests cleared · Click roster'
+                                            : 'Quest selesai · Buka daftar',
+                                        onClick: () => openPanel('students'),
+                                    },
+                                ].map((item) => (
+                                    <button
+                                        key={item.key}
+                                        type="button"
+                                        onClick={item.onClick}
+                                        style={{
+                                            transform: `rotate(${item.rotate})`,
+                                            containerType: 'inline-size',
+                                        }}
+                                        className="group relative w-full max-w-[235px] mx-auto aspect-[720/493] text-left cursor-pointer transition-[transform,filter] duration-200 hover:!rotate-0 hover:-translate-y-1.5 hover:scale-[1.04] hover:z-30 focus:outline-none drop-shadow-[0_8px_14px_rgba(10,5,3,0.68)] hover:drop-shadow-[0_14px_24px_rgba(10,5,3,0.82)]"
+                                    >
+                                        <img
+                                            src={item.src}
+                                            alt=""
+                                            draggable={false}
+                                            className="h-full w-full object-contain select-none pointer-events-none"
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute top-[5%] left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-[#5C411C] bg-[#D8B165] group-hover:bg-[#872408] group-hover:border-[#241814] shadow-sm transition-colors"
+                                        />
+                                        <div className="absolute inset-x-[13%] inset-y-[16%] flex flex-col justify-between text-[#241814] overflow-hidden">
+                                            <p className="font-cinzel text-[4.8cqw] font-bold uppercase tracking-[0.12em] text-[#7A2A14] truncate">
+                                                {item.eyebrow}
+                                            </p>
+                                            <p className="font-cinzel text-[9.2cqw] font-extrabold text-[#241814] leading-tight truncate">
+                                                {item.value}
+                                            </p>
+                                            <p className="font-sans text-[4.8cqw] font-semibold text-[#4A2E1B] truncate">
+                                                {item.sub}
+                                            </p>
+                                        </div>
+                                    </button>
+                                ))}
                             </div>
                         </div>
 
