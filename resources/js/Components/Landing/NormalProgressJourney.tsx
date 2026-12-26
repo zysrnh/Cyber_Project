@@ -1,15 +1,6 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import {
-    CheckCircleLinear,
-    CompassLinear,
-    LockKeyholeMinimalisticLinear,
-    LockKeyholeMinimalisticUnlockedLinear,
-    MedalRibbonStarLinear,
-    NotebookMinimalisticLinear,
-    VerifiedCheckLinear,
-} from '@icons-d2/react';
 import { landingContent, pickText, type LandingLang } from '@/Pages/Landing/landingContent';
 
 export interface NormalProgressJourneyProps {
@@ -32,44 +23,6 @@ const FALLBACK_NODES = [
 ];
 const STAR_PATH_D = 'M 0 -13 Q 1 -1 13 0 Q 1 1 0 13 Q -1 1 -13 0 Q -1 -1 0 -13 Z';
 
-const STAGE_VISUAL_COPY = {
-    daily: {
-        id: ['Log pagi · Struktur halaman', 'Log siang · Integrasi data', 'Terkirim ke sistem'],
-        en: ['Morning log · Page structure', 'Midday log · Data integration', 'Synced to workspace'],
-    },
-    foundation: {
-        id: ['Komponen antarmuka responsif', 'Pengolahan data CRUD', 'Ulasan praktik bersama mentor'],
-        en: ['Responsive UI components', 'CRUD data-handling flow', 'Hands-on mentor review'],
-    },
-    project: {
-        choices: {
-            id: ['Antarmuka Web', 'Sistem Data', 'Automasi'],
-            en: ['Web Interface', 'Data System', 'Automation'],
-        },
-        title: { id: 'Aplikasi Web Personal', en: 'Personal Web App' },
-        meta: { id: 'Dipilih dari hasil kuesioner', en: 'Matched from interest survey' },
-    },
-    basic: {
-        label: { id: 'Target tahap Basic', en: 'Basic stage targets' },
-        locked: { id: 'Tahap lanjutan', en: 'Next tier' },
-        unlocked: { id: 'Siap lanjut tahap berikutnya', en: 'Ready for next tier' },
-    },
-    review: {
-        id: [
-            { role: 'Mentor', note: 'Progres modul terverifikasi' },
-            { role: 'Pembina Sekolah', note: 'Capaian PKL terpantau rutin' },
-        ],
-        en: [
-            { role: 'Mentor', note: 'Module progress verified' },
-            { role: 'School Advisor', note: 'Internship milestones tracked' },
-        ],
-    },
-    evaluation: {
-        title: { id: 'Kelulusan Unggulan', en: 'Honors Graduation' },
-        meta: { id: 'Rekomendasi kerja prioritas', en: 'Priority career recommendation' },
-    },
-} as const;
-
 function usePrefersReducedMotion(): boolean {
     const [reduced, setReduced] = useState(false);
 
@@ -83,213 +36,6 @@ function usePrefersReducedMotion(): boolean {
     }, []);
 
     return reduced;
-}
-
-function StageVisual({
-    stageIndex,
-    lang,
-    reducedMotion,
-}: {
-    stageIndex: number;
-    lang: LandingLang;
-    reducedMotion: boolean;
-}) {
-    const rootRef = useRef<HTMLDivElement>(null);
-    const [pct, setPct] = useState(reducedMotion ? 100 : 0);
-    const [unlocked, setUnlocked] = useState(reducedMotion);
-
-    useEffect(() => {
-        const root = rootRef.current;
-        if (!root) return;
-
-        if (reducedMotion) {
-            if (stageIndex === 3) {
-                setPct(100);
-                setUnlocked(true);
-            }
-            return;
-        }
-
-        const ctx = gsap.context(() => {
-            if (stageIndex === 0 || stageIndex === 1 || stageIndex === 4) {
-                const rows = root.querySelectorAll('.npj-vis-row');
-                gsap.fromTo(
-                    rows,
-                    { opacity: 0, x: 10 },
-                    {
-                        opacity: 1,
-                        x: 0,
-                        duration: 0.34,
-                        stagger: 0.1,
-                        ease: 'power2.out',
-                        clearProps: 'transform',
-                    },
-                );
-            } else if (stageIndex === 2) {
-                const pills = root.querySelectorAll('.npj-vis-pill');
-                const target = root.querySelector('.npj-vis-target');
-                gsap.fromTo(
-                    pills,
-                    { opacity: 0, y: 6 },
-                    { opacity: 1, y: 0, duration: 0.28, stagger: 0.06, ease: 'power2.out' },
-                );
-                if (target) {
-                    gsap.fromTo(
-                        target,
-                        { opacity: 0, y: 10 },
-                        { opacity: 1, y: 0, duration: 0.36, delay: 0.16, ease: 'power3.out' },
-                    );
-                }
-            } else if (stageIndex === 3) {
-                setPct(0);
-                setUnlocked(false);
-                const fill = root.querySelector('.npj-vis-bar-fill');
-                const counter = { val: 0 };
-                if (fill) {
-                    gsap.fromTo(
-                        fill,
-                        { scaleX: 0 },
-                        { scaleX: 1, duration: 0.85, ease: 'power2.inOut', delay: 0.08 },
-                    );
-                }
-                gsap.to(counter, {
-                    val: 100,
-                    duration: 0.85,
-                    delay: 0.08,
-                    ease: 'power2.inOut',
-                    onUpdate: () => setPct(Math.round(counter.val)),
-                    onComplete: () => {
-                        setPct(100);
-                        setUnlocked(true);
-                    },
-                });
-            } else if (stageIndex === 5) {
-                const emblem = root.querySelector('.npj-vis-emblem');
-                if (emblem) {
-                    gsap.fromTo(
-                        emblem,
-                        { opacity: 0, scale: 0.88 },
-                        { opacity: 1, scale: 1, duration: 0.42, ease: 'back.out(1.6)' },
-                    );
-                }
-            }
-        }, root);
-
-        return () => ctx.revert();
-    }, [stageIndex, reducedMotion]);
-
-    if (stageIndex === 0) {
-        return (
-            <div ref={rootRef} className="npj-vis npj-vis--list">
-                {STAGE_VISUAL_COPY.daily[lang].map((line, i) => (
-                    <div key={i} className="npj-vis-row">
-                        <span className={`npj-vis-dot ${i === 2 ? 'is-live' : ''}`} />
-                        <NotebookMinimalisticLinear size={15} className="npj-vis-ico" />
-                        <span>{line}</span>
-                    </div>
-                ))}
-            </div>
-        );
-    }
-
-    if (stageIndex === 1) {
-        return (
-            <div ref={rootRef} className="npj-vis npj-vis--list">
-                {STAGE_VISUAL_COPY.foundation[lang].map((line, i) => (
-                    <div key={i} className="npj-vis-row">
-                        <CheckCircleLinear size={16} className="npj-vis-ico" />
-                        <span>{line}</span>
-                    </div>
-                ))}
-            </div>
-        );
-    }
-
-    if (stageIndex === 2) {
-        return (
-            <div ref={rootRef} className="npj-vis npj-vis--project">
-                <div className="npj-vis-pills">
-                    {STAGE_VISUAL_COPY.project.choices[lang].map((choice, i) => (
-                        <span
-                            key={i}
-                            className={`npj-vis-pill ${i === 0 ? 'is-selected' : ''}`}
-                        >
-                            {choice}
-                        </span>
-                    ))}
-                </div>
-                <div className="npj-vis-target">
-                    <CompassLinear size={18} className="npj-vis-ico" />
-                    <div>
-                        <strong>{STAGE_VISUAL_COPY.project.title[lang]}</strong>
-                        <small>{STAGE_VISUAL_COPY.project.meta[lang]}</small>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (stageIndex === 3) {
-        return (
-            <div ref={rootRef} className="npj-vis npj-vis--basic">
-                <div className="npj-vis-bar-head">
-                    <span>{STAGE_VISUAL_COPY.basic.label[lang]}</span>
-                    <strong>{pct}%</strong>
-                </div>
-                <div className="npj-vis-bar-track">
-                    <div
-                        className="npj-vis-bar-fill"
-                        style={reducedMotion ? { transform: 'scaleX(1)' } : undefined}
-                    />
-                </div>
-                <div className={`npj-vis-lock ${unlocked ? 'is-unlocked' : ''}`}>
-                    {unlocked ? (
-                        <LockKeyholeMinimalisticUnlockedLinear size={16} className="npj-vis-ico" />
-                    ) : (
-                        <LockKeyholeMinimalisticLinear size={16} className="npj-vis-ico" />
-                    )}
-                    <span>
-                        {unlocked
-                            ? STAGE_VISUAL_COPY.basic.unlocked[lang]
-                            : STAGE_VISUAL_COPY.basic.locked[lang]}
-                    </span>
-                </div>
-            </div>
-        );
-    }
-
-    if (stageIndex === 4) {
-        return (
-            <div ref={rootRef} className="npj-vis npj-vis--list">
-                {STAGE_VISUAL_COPY.review[lang].map((entry, i) => (
-                    <div key={i} className="npj-vis-row npj-vis-row--review">
-                        <VerifiedCheckLinear size={16} className="npj-vis-ico" />
-                        <div>
-                            <strong>{entry.role}</strong>
-                            <small>{entry.note}</small>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        );
-    }
-
-    return (
-        <div ref={rootRef} className="npj-vis npj-vis--eval">
-            <div className="npj-vis-emblem">
-                <span className="npj-vis-medal">
-                    <MedalRibbonStarLinear size={26} />
-                </span>
-                <div>
-                    <strong>{STAGE_VISUAL_COPY.evaluation.title[lang]}</strong>
-                    <small>{STAGE_VISUAL_COPY.evaluation.meta[lang]}</small>
-                </div>
-                <svg className="npj-vis-star" viewBox="-16 -16 32 32" aria-hidden="true">
-                    <path d={STAR_PATH_D} fill="currentColor" />
-                </svg>
-            </div>
-        </div>
-    );
 }
 
 export function NormalProgressJourney({
@@ -437,7 +183,7 @@ export function NormalProgressJourney({
         };
     }, [displayedStage, reducedMotion]);
 
-    // Smooth cursor tilt (max 4 deg) on the active stage block
+    // Smooth cursor tilt (max 3 deg) on the active stage block
     useEffect(() => {
         const panel = panelRef.current;
         if (!panel || reducedMotion) return;
@@ -610,7 +356,7 @@ export function NormalProgressJourney({
                         </div>
                     </div>
 
-                    {/* Open editorial 2-column row: stage copy (left) + lightweight live visual (right) */}
+                    {/* Open editorial active stage copy directly on canvas */}
                     <div className="npj-panel-stage">
                         <div
                             ref={panelRef}
@@ -620,18 +366,9 @@ export function NormalProgressJourney({
                             onMouseMove={handlePanelMove}
                             onMouseLeave={handlePanelLeave}
                         >
-                            <div ref={panelContentRef} className="npj-panel-row">
-                                <div className="npj-panel-copy npj-panel-copy--open">
-                                    <h3>{pickText(currentItem.title, 'normal', lang)}</h3>
-                                    <p>{pickText(currentItem.summary, 'normal', lang)}</p>
-                                </div>
-                                <div className="npj-panel-visual">
-                                    <StageVisual
-                                        stageIndex={displayedStage}
-                                        lang={lang}
-                                        reducedMotion={reducedMotion}
-                                    />
-                                </div>
+                            <div ref={panelContentRef} className="npj-panel-copy npj-panel-copy--open">
+                                <h3>{pickText(currentItem.title, 'normal', lang)}</h3>
+                                <p>{pickText(currentItem.summary, 'normal', lang)}</p>
                             </div>
                         </div>
                     </div>
@@ -640,17 +377,12 @@ export function NormalProgressJourney({
                 {/* Mobile (<768px): vertical path on left + 6 stacked items */}
                 <div className="npj-mobile">
                     <div className="npj-mobile-timeline">
-                        {stages.map((item, idx) => (
+                        {stages.map((item) => (
                             <article key={item.id} className="npj-mobile-card">
                                 <span className="npj-mobile-dot" aria-hidden="true" />
                                 <div className="npj-mobile-body">
                                     <h3>{pickText(item.title, 'normal', lang)}</h3>
                                     <p>{pickText(item.summary, 'normal', lang)}</p>
-                                    <StageVisual
-                                        stageIndex={idx}
-                                        lang={lang}
-                                        reducedMotion={reducedMotion}
-                                    />
                                 </div>
                             </article>
                         ))}
