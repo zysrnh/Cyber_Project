@@ -67,6 +67,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
     const [sceneView, setSceneView] = useState<SceneView>('room');
+    const [sceneFading, setSceneFading] = useState(false);
     const [hoveredKey, setHoveredKey] = useState<string | null>(null);
     const [activePanel, setActivePanel] = useState<ActivePanel>(null);
     const [selectedStudent, setSelectedStudent] =
@@ -114,6 +115,17 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         setSelectedStudent(null);
         setPage(1);
         setActivePanel(panel);
+    };
+
+    const switchScene = (next: SceneView) => {
+        if (next === sceneView || sceneFading) return;
+        setHoveredKey(null);
+        setActivePanel(null);
+        setSceneFading(true);
+        window.setTimeout(() => {
+            setSceneView(next);
+            window.requestAnimationFrame(() => setSceneFading(false));
+        }, 220);
     };
 
     const handleToggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
@@ -279,8 +291,12 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
             />
 
             <div className="landing-theme relative h-[100dvh] w-full overflow-hidden bg-[#120A07] text-[#FFF3DC] select-none">
-                {/* Parallax Background & Interactive Layers */}
-                <div className="fixed inset-0 z-0 pointer-events-none">
+                {/* Parallax Background & Interactive Layers with smooth zoom/cross-fade transition */}
+                <div
+                    className={`fixed inset-0 z-0 pointer-events-none transition-[opacity,transform] duration-300 ease-out ${
+                        sceneFading ? 'opacity-0 scale-[1.06]' : 'opacity-100 scale-100'
+                    }`}
+                >
                     {activeLayers.map((layer, index) => {
                         const isHighlighted = hoveredKey === layer.key;
                         return (
@@ -289,17 +305,18 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 ref={(el) => {
                                     layerRefs.current[index] = el;
                                 }}
-                                className={`absolute inset-0 scale-[1.05] will-change-transform ${layer.zClass}`}
+                                className={`absolute inset-0 scale-[1.05] will-change-transform transition-transform duration-300 ${layer.zClass}`}
                             >
                                 <img
                                     src={layer.src}
                                     alt=""
                                     draggable={false}
-                                    className="block h-full w-full object-cover object-center transition-[filter,opacity] duration-300"
+                                    className="block h-full w-full object-cover object-center transition-[filter,opacity,transform] duration-300"
                                     style={{
                                         filter: isHighlighted
                                             ? 'drop-shadow(0 0 14px rgba(255, 224, 130, 0.96)) brightness(1.16) saturate(1.08)'
                                             : undefined,
+                                        transform: isHighlighted ? 'scale(1.012)' : undefined,
                                     }}
                                 />
                             </div>
@@ -323,11 +340,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                         {sceneView === 'table' && (
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setActivePanel(null);
-                                    setHoveredKey(null);
-                                    setSceneView('room');
-                                }}
+                                onClick={() => switchScene('room')}
                                 className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
                             >
                                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -541,10 +554,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                     prev === 'front-table' ? null : prev,
                                 )
                             }
-                            onClick={() => {
-                                setHoveredKey(null);
-                                setSceneView('table');
-                            }}
+                            onClick={() => switchScene('table')}
                             aria-label="Supervisor Desk"
                             className="pointer-events-auto fixed left-[5%] top-[74%] w-[90%] h-[24%] cursor-pointer focus:outline-none"
                         />
@@ -639,7 +649,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                         <button
                             type="button"
                             onClick={() =>
-                                setSceneView((v) => (v === 'room' ? 'table' : 'room'))
+                                switchScene(sceneView === 'room' ? 'table' : 'room')
                             }
                             className="tavern-frame-btn !min-h-[34px] !px-3 !text-[10.5px] transition-transform duration-150 hover:scale-[1.03]"
                         >
@@ -720,7 +730,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                             <div className="flex-1 py-3 flex flex-col justify-start overflow-hidden">
                                 {activePanel === 'students' && !selectedStudent && (
                                     <div className="space-y-3">
-                                        <div className="flex flex-wrap items-center gap-1.5">
+                                        {/* Ink-style underline tabs blending naturally into parchment */}
+                                        <div className="flex flex-wrap items-center gap-4 border-b border-[#6E4A2E]/25 pb-1.5">
                                             {(
                                                 [
                                                     'all',
@@ -736,10 +747,10 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                         setDivisionFilter(div);
                                                         setPage(1);
                                                     }}
-                                                    className={`rounded-[3px] border px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                                    className={`relative pb-1 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                                                         divisionFilter === div
-                                                            ? 'border-[#6E2511] bg-[#6E2511] text-[#FFF3DC]'
-                                                            : 'border-[#6E4A2E]/40 text-[#3B2112] hover:bg-[#6E4A2E]/10'
+                                                            ? 'text-[#6E2511] after:absolute after:inset-x-0 after:-bottom-[7px] after:h-[2px] after:bg-[#6E2511]'
+                                                            : 'text-[#5C3A21]/70 hover:text-[#24130A]'
                                                     }`}
                                                 >
                                                     {div === 'all'
@@ -765,22 +776,22 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                 {pagedStudents.map((s) => (
                                                     <div
                                                         key={s.id}
-                                                        className="flex flex-col justify-between gap-2 rounded-[3px] border border-[#6E4A2E]/35 bg-[#FFF9ED]/65 px-3.5 py-2.5 text-xs text-[#24130A] hover:border-[#7A351E] hover:-translate-y-0.5 transition-all duration-150"
+                                                        className="flex flex-col justify-between gap-1.5 rounded-[3px] border border-[#6E4A2E]/22 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.085] px-3.5 py-2.5 text-xs text-[#24130A] hover:border-[#7A351E]/55 hover:-translate-y-0.5 transition-all duration-150"
                                                     >
                                                         <div>
-                                                            <p className="font-bold truncate">
+                                                            <p className="font-cinzel font-bold text-[12.5px] truncate">
                                                                 {s.name}
                                                             </p>
                                                             <p className="text-[11px] text-[#5C3A21] truncate">
                                                                 {s.division_label ?? '-'} ·{' '}
                                                                 {s.class_name ?? '-'}
                                                             </p>
-                                                            <p className="text-[11px] text-[#5C3A21] truncate">
+                                                            <p className="text-[10.5px] text-[#5C3A21]/80 truncate">
                                                                 {s.project_title ?? '-'}
                                                             </p>
                                                         </div>
-                                                        <div className="flex items-center justify-between pt-1 border-t border-[#6E4A2E]/20">
-                                                            <span className="text-[11px] font-semibold">
+                                                        <div className="flex items-center justify-between pt-1.5 border-t border-[#6E4A2E]/18">
+                                                            <span className="text-[11px] font-semibold text-[#3B2112]">
                                                                 Quest: {s.quests_done}/{s.quests_total}
                                                             </span>
                                                             <button
@@ -789,9 +800,9 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                                                     setSelectedStudent(s);
                                                                     setPage(1);
                                                                 }}
-                                                                className="rounded-[3px] border border-[#6E2511] px-2.5 py-0.5 font-cinzel text-[10px] font-bold uppercase text-[#6E2511] hover:bg-[#6E2511] hover:text-[#FFF3DC] transition-colors cursor-pointer"
+                                                                className="font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45 hover:border-[#7A2A14] hover:text-[#4F1809] transition-colors cursor-pointer"
                                                             >
-                                                                {isEn ? 'Reports' : 'Laporan'} ({s.reports_count})
+                                                                {isEn ? 'Reports' : 'Laporan'} ({s.reports_count}) →
                                                             </button>
                                                         </div>
                                                     </div>
@@ -973,19 +984,19 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 )}
                             </div>
 
-                            {/* Paper Footer: Clean Left-Right Pagination (no scrollbar) */}
+                            {/* Paper Footer: Clean Ink Pagination (no heavy boxes) */}
                             {totalPages > 1 && (
-                                <div className="flex items-center justify-between border-t border-[#6E4A2E]/30 pt-2.5 shrink-0 text-xs text-[#3B2112]">
+                                <div className="flex items-center justify-between border-t border-[#6E4A2E]/25 pt-2.5 shrink-0 text-xs text-[#3B2112]">
                                     <button
                                         type="button"
                                         disabled={currentPage <= 1}
                                         onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                        className="inline-flex items-center gap-1 rounded-[3px] border border-[#6E4A2E]/45 px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase disabled:opacity-35 hover:bg-[#6E4A2E]/10 transition-colors cursor-pointer disabled:cursor-default"
+                                        className="inline-flex items-center gap-1 font-cinzel text-[10.5px] font-bold uppercase tracking-wider text-[#6E2511] disabled:opacity-30 hover:-translate-x-0.5 transition-all cursor-pointer disabled:cursor-default"
                                     >
                                         <ChevronLeft className="h-3.5 w-3.5" />
                                         <span>{isEn ? 'Prev' : 'Sebelumnya'}</span>
                                     </button>
-                                    <span className="font-cinzel text-[10.5px] font-bold uppercase tracking-wider">
+                                    <span className="font-cinzel text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#4A2E1B]">
                                         {isEn ? 'Page' : 'Hal'} {currentPage} / {totalPages}
                                     </span>
                                     <button
@@ -994,7 +1005,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                         onClick={() =>
                                             setPage((p) => Math.min(totalPages, p + 1))
                                         }
-                                        className="inline-flex items-center gap-1 rounded-[3px] border border-[#6E4A2E]/45 px-2.5 py-1 font-cinzel text-[10px] font-bold uppercase disabled:opacity-35 hover:bg-[#6E4A2E]/10 transition-colors cursor-pointer disabled:cursor-default"
+                                        className="inline-flex items-center gap-1 font-cinzel text-[10.5px] font-bold uppercase tracking-wider text-[#6E2511] disabled:opacity-30 hover:translate-x-0.5 transition-all cursor-pointer disabled:cursor-default"
                                     >
                                         <span>{isEn ? 'Next' : 'Berikutnya'}</span>
                                         <ChevronRight className="h-3.5 w-3.5" />
