@@ -718,7 +718,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                         <button
                                             type="button"
                                             onClick={() => setShowCreateToken((v) => !v)}
-                                            className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/50 hover:border-[#6E2511] cursor-pointer"
+                                            className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/50 hover:border-[#6E2511] cursor-pointer"
                                         >
                                             {showCreateToken ? (
                                                 <>
@@ -737,7 +737,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                                         <button
                                             type="button"
                                             onClick={() => setShowCreateQuest((v) => !v)}
-                                            className="inline-flex items-center gap-1 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/50 hover:border-[#6E2511] cursor-pointer"
+                                            className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#6E2511] border-b border-[#6E2511]/50 hover:border-[#6E2511] cursor-pointer"
                                         >
                                             {showCreateQuest ? (
                                                 <>
@@ -767,7 +767,7 @@ export default function QuestMasterDashboard(props: QuestMasterDashboardProps) {
                             </div>
 
                             {/* Body */}
-                            <div className="flex-1 py-3 flex flex-col justify-start overflow-hidden text-xs text-[#24130A]">
+                            <div className="flex-1 py-3 flex flex-col justify-start overflow-visible text-xs text-[#24130A]">
                                 {selectedReport ? (
                                     <div className="space-y-3 scene-fade-in">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
