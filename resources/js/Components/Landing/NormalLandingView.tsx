@@ -251,7 +251,6 @@ export function NormalLandingView({
                             <span className="sr-only">{themeLabel}</span>
                         </button>
                         <div className="folio-details" aria-hidden="true">
-                            <div className="folio-coordinate">+ <i />01 — 04</div>
                             <div className="folio-dotfield" />
                             <svg className="folio-satellite" viewBox="0 0 140 140" fill="none">
                                 <circle cx="70" cy="70" r="31" stroke="currentColor" />
@@ -262,8 +261,6 @@ export function NormalLandingView({
                             <div className="folio-cross">+</div>
                             <div className="folio-ruler">{Array.from({ length: 17 }, (_, i) => <i key={i} />)}</div>
                         </div>
-                        <p className="folio-cover-eyebrow">{copy(hero.subtitle)}</p>
-                        <p className="folio-cover-note">{copy(hero.caption)} <span aria-hidden="true">↗</span></p>
                         <div className="folio-title">
                             <div className="folio-wordmark-stage">
                                 <div className="folio-art" aria-hidden="true">
