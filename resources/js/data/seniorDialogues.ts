@@ -8,19 +8,19 @@ export interface SeniorDialogueLine {
 
 const KIRITO_SPEAKER = { id: 'Artificer', en: 'Artificer' };
 const KIRITO_ROLE = { id: 'Balkon · Programmer', en: 'Balcony · Programmer' };
-const KIRITO_PORTRAIT = '/landing/login/npc/prog-kirito.webp';
+const KIRITO_PORTRAIT = '/landing/login/npc/prog-artificer.webp';
 
 const EUGEO_SPEAKER = { id: 'Architect', en: 'Architect' };
 const EUGEO_ROLE = { id: 'Balkon · Programmer', en: 'Balcony · Programmer' };
-const EUGEO_PORTRAIT = '/landing/login/npc/prog-eugeo.webp';
+const EUGEO_PORTRAIT = '/landing/login/npc/prog-architect.webp';
 
 const FRIEREN_SPEAKER = { id: 'Illusionist', en: 'Illusionist' };
 const FRIEREN_ROLE = { id: 'Meja Pojok · DKV', en: 'Corner Table · DKV' };
-const FRIEREN_PORTRAIT = '/landing/login/npc/dkv-frieren.webp';
+const FRIEREN_PORTRAIT = '/landing/login/npc/dkv-scholar.webp';
 
 const GEN_SPEAKER = { id: 'Bard', en: 'Bard' };
 const GEN_ROLE = { id: 'Meja Bar · Digital Marketer', en: 'Main Bar · Digital Marketer' };
-const GEN_PORTRAIT = '/landing/login/npc/dm-gen.webp';
+const GEN_PORTRAIT = '/landing/login/npc/dm-strategist.webp';
 
 export const SENIOR_CLASS_DIALOGUES: Record<string, SeniorDialogueLine[]> = {
     // ── PROGRAMMER DIVISION (Artificer / Kirito & Architect / Eugeo banter) ──

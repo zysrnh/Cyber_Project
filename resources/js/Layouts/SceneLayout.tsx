@@ -43,28 +43,10 @@ const INTAVERN_PARALLAX_LAYERS: IntavernLayerConfig[] = [
         zClass: 'z-[1]',
     },
     {
-        key: 'balcony-table',
-        src: '/landing/login/newtar/02-balcony-table.webp',
+        key: 'balcony-combined',
+        src: '/landing/login/newtar/02-balcony-combined.webp',
         factor: 0.26,
         zClass: 'z-[2]',
-    },
-    {
-        key: 'kirito',
-        src: '/landing/login/newtar/03-kirito.webp',
-        factor: 0.26,
-        zClass: 'z-[3]',
-    },
-    {
-        key: 'balcony-rail',
-        src: '/landing/login/newtar/04-balcony-rail.webp',
-        factor: 0.26,
-        zClass: 'z-[4]',
-    },
-    {
-        key: 'eugeo',
-        src: '/landing/login/newtar/05-eugeo.webp',
-        factor: 0.26,
-        zClass: 'z-[5]',
     },
     {
         key: 'barrels-backtable',
@@ -79,28 +61,16 @@ const INTAVERN_PARALLAX_LAYERS: IntavernLayerConfig[] = [
         zClass: 'z-[7]',
     },
     {
-        key: 'bar-counter',
-        src: '/landing/login/newtar/08-bar-counter.webp',
-        factor: 0.64,
-        zClass: 'z-[8]',
-    },
-    {
-        key: 'gen',
-        src: '/landing/login/newtar/09-gen.webp',
+        key: 'strategist',
+        src: '/landing/login/newtar/09-strategist.webp',
         factor: 0.64,
         zClass: 'z-[9]',
     },
     {
-        key: 'frieren-table',
-        src: '/landing/login/newtar/10-frieren-table.webp',
+        key: 'scholar-table',
+        src: '/landing/login/newtar/10-scholar-table.webp',
         factor: 0.9,
         zClass: 'z-[10]',
-    },
-    {
-        key: 'lanterns',
-        src: '/landing/login/newtar/11-lanterns.webp',
-        factor: 1.06,
-        zClass: 'z-[11]',
     },
 ];
 
