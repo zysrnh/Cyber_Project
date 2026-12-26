@@ -50,6 +50,7 @@ enum UserRole: string
             self::SUPER_ADMIN => 'admin.dashboard',
             self::GUILD_LEADER => 'guild-leader.dashboard',
             self::QUEST_MASTER => 'quest-master.dashboard',
+            self::TRAINER => 'trainer.dashboard',
             default => 'dashboard',
         };
     }

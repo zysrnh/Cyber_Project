@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\GuildLeader\GuildLeaderController;
 use App\Http\Controllers\QuestMaster\QuestMasterController;
+use App\Http\Controllers\Trainer\TrainerController;
 use App\Http\Controllers\Traveler\TravelerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,10 @@ Route::middleware('auth')->group(function (): void {
 
         if ($user?->role === UserRole::QUEST_MASTER) {
             return redirect()->route('quest-master.dashboard');
+        }
+
+        if ($user?->role === UserRole::TRAINER) {
+            return redirect()->route('trainer.dashboard');
         }
 
         if ($user?->role === UserRole::TRAVELER) {
@@ -85,6 +90,14 @@ Route::middleware(['auth', 'role:quest_master'])
         Route::patch('/tokens/{inviteToken}/toggle', [QuestMasterController::class, 'toggleToken'])->name('tokens.toggle');
         Route::post('/quests', [QuestMasterController::class, 'storeQuest'])->name('quests.store');
         Route::patch('/quests/{quest}/toggle', [QuestMasterController::class, 'toggleQuest'])->name('quests.toggle');
+    });
+
+Route::middleware(['auth', 'role:trainer'])
+    ->prefix('trainer')
+    ->name('trainer.')
+    ->group(function (): void {
+        Route::get('/dashboard', [TrainerController::class, 'index'])->name('dashboard');
+        Route::post('/students/{student}/feedback', [TrainerController::class, 'storeFeedback'])->name('feedback.store');
     });
 
 Route::middleware(['auth', 'role:super_admin'])
