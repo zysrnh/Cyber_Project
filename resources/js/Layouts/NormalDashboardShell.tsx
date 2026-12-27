@@ -7,6 +7,8 @@ import {
     LogOut,
     Menu,
     Moon,
+    PanelLeftClose,
+    PanelLeftOpen,
     Search,
     Sun,
     Swords,
@@ -69,9 +71,23 @@ export function NormalDashboardShell<TKey extends string = string>({
 }: NormalDashboardShellProps<TKey>) {
     const [dark, toggleDark] = useIndonesiaNormalDark();
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [collapsed, setCollapsed] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        return window.localStorage.getItem('nd_sidebar_collapsed') === '1';
+    });
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const userMenuRef = useRef<HTMLDivElement>(null);
     const isEn = lang === 'en';
+
+    const toggleCollapsed = () => {
+        setCollapsed((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem('nd_sidebar_collapsed', next ? '1' : '0');
+            }
+            return next;
+        });
+    };
 
     useEffect(() => {
         if (!userMenuOpen) return;
@@ -112,7 +128,11 @@ export function NormalDashboardShell<TKey extends string = string>({
     };
 
     return (
-        <div className="nd-root" data-theme={dark ? 'dark' : 'light'}>
+        <div
+            className="nd-root"
+            data-theme={dark ? 'dark' : 'light'}
+            data-collapsed={collapsed ? 'true' : 'false'}
+        >
             {drawerOpen && (
                 <div
                     className="nd-drawer-backdrop"
@@ -125,9 +145,10 @@ export function NormalDashboardShell<TKey extends string = string>({
             <aside
                 className="nd-sidebar"
                 data-open={drawerOpen ? 'true' : 'false'}
+                data-collapsed={collapsed ? 'true' : 'false'}
                 aria-label={isEn ? 'Dashboard navigation' : 'Navigasi dashboard'}
             >
-                <div className="flex items-center justify-between gap-2">
+                <div className="nd-sidebar-head">
                     <Link href="/" className="nd-brand" aria-label="CyberTavern">
                         <BrandLogo variant="normal" theme={dark ? 'dark' : 'light'} size="sm" />
                         <span className="nd-brand-text">
@@ -135,6 +156,32 @@ export function NormalDashboardShell<TKey extends string = string>({
                             <span className="nd-brand-role">{roleLabel}</span>
                         </span>
                     </Link>
+
+                    <button
+                        type="button"
+                        onClick={toggleCollapsed}
+                        aria-label={
+                            collapsed
+                                ? isEn
+                                    ? 'Expand sidebar'
+                                    : 'Buka sidebar'
+                                : isEn
+                                  ? 'Collapse sidebar'
+                                  : 'Tutup sidebar'
+                        }
+                        title={
+                            collapsed
+                                ? isEn
+                                    ? 'Expand sidebar'
+                                    : 'Buka sidebar'
+                                : isEn
+                                  ? 'Collapse sidebar'
+                                  : 'Tutup sidebar'
+                        }
+                        className="nd-collapse-btn"
+                    >
+                        {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+                    </button>
 
                     <button
                         type="button"
@@ -156,12 +203,14 @@ export function NormalDashboardShell<TKey extends string = string>({
                                 type="button"
                                 data-active={active ? 'true' : 'false'}
                                 onClick={() => handleSelectNav(item.key)}
+                                title={collapsed ? item.label : undefined}
+                                aria-label={item.label}
                                 className="nd-nav-item"
                             >
                                 <span className="nd-nav-item-icon">
                                     <Icon size={16} />
                                 </span>
-                                <span className="truncate">{item.label}</span>
+                                <span className="nd-nav-label truncate">{item.label}</span>
                                 {item.badge !== undefined && (
                                     <span className="nd-nav-badge">{item.badge}</span>
                                 )}
@@ -170,10 +219,67 @@ export function NormalDashboardShell<TKey extends string = string>({
                     })}
                 </nav>
 
+                {/* Subtle CyberLabs ambient emblem in sidebar empty space */}
+                <div className="nd-sidebar-art" aria-hidden="true">
+                    <svg viewBox="0 0 212 160" fill="none">
+                        <circle
+                            cx="106"
+                            cy="92"
+                            r="58"
+                            stroke="currentColor"
+                            strokeOpacity="0.22"
+                            strokeWidth="1.2"
+                            strokeDasharray="4 6"
+                        />
+                        <g className="nd-sidebar-orbit">
+                            <ellipse
+                                cx="106"
+                                cy="92"
+                                rx="74"
+                                ry="26"
+                                transform="rotate(-22 106 92)"
+                                stroke="currentColor"
+                                strokeOpacity="0.34"
+                                strokeWidth="1.2"
+                            />
+                            <ellipse
+                                cx="106"
+                                cy="92"
+                                rx="74"
+                                ry="26"
+                                transform="rotate(28 106 92)"
+                                stroke="currentColor"
+                                strokeOpacity="0.22"
+                                strokeWidth="1"
+                            />
+                            <circle cx="172" cy="64" r="3.5" fill="currentColor" fillOpacity="0.5" />
+                            <circle cx="42" cy="118" r="2.5" fill="currentColor" fillOpacity="0.38" />
+                        </g>
+                        <path
+                            className="nd-sidebar-star"
+                            d="M106 72 L110.5 87.5 L126 92 L110.5 96.5 L106 112 L101.5 96.5 L86 92 L101.5 87.5 Z"
+                            fill="currentColor"
+                            fillOpacity="0.32"
+                        />
+                        <path
+                            d="M28 42 h10 M33 37 v10 M174 134 h8 M178 130 v8"
+                            stroke="currentColor"
+                            strokeOpacity="0.32"
+                            strokeWidth="1.2"
+                        />
+                    </svg>
+                </div>
+
                 <div className="nd-sidebar-footer">
-                    <button type="button" onClick={onLogout} className="nd-logout-btn">
+                    <button
+                        type="button"
+                        onClick={onLogout}
+                        title={collapsed ? (isEn ? 'Sign Out' : 'Keluar') : undefined}
+                        aria-label={isEn ? 'Sign Out' : 'Keluar'}
+                        className="nd-logout-btn"
+                    >
                         <LogOut size={14} />
-                        <span>{isEn ? 'Sign Out' : 'Keluar'}</span>
+                        <span className="nd-logout-label">{isEn ? 'Sign Out' : 'Keluar'}</span>
                     </button>
                 </div>
             </aside>
