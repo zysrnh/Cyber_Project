@@ -195,16 +195,16 @@ export function NormalDashboardShell<TKey extends string = string>({
                         <path
                             d="M-80 180 C 260 40, 620 260, 1020 110 C 1220 35, 1360 95, 1520 190"
                             stroke="currentColor"
-                            strokeOpacity="0.16"
-                            strokeWidth="1.2"
-                            strokeDasharray="5 8"
+                            strokeOpacity="0.32"
+                            strokeWidth="1.5"
+                            strokeDasharray="6 8"
                         />
                         <path
                             d="M-60 760 C 310 640, 740 860, 1140 700 C 1290 640, 1400 680, 1520 740"
                             stroke="currentColor"
-                            strokeOpacity="0.14"
-                            strokeWidth="1.1"
-                            strokeDasharray="4 8"
+                            strokeOpacity="0.3"
+                            strokeWidth="1.4"
+                            strokeDasharray="5 8"
                         />
 
                         {/* Top-right floating orbital rings */}
@@ -214,8 +214,9 @@ export function NormalDashboardShell<TKey extends string = string>({
                                 cy="145"
                                 r="126"
                                 stroke="currentColor"
-                                strokeOpacity="0.13"
-                                strokeDasharray="3 7"
+                                strokeOpacity="0.28"
+                                strokeWidth="1.3"
+                                strokeDasharray="4 7"
                             />
                             <ellipse
                                 cx="1290"
@@ -224,59 +225,100 @@ export function NormalDashboardShell<TKey extends string = string>({
                                 ry="56"
                                 transform="rotate(-24 1290 145)"
                                 stroke="currentColor"
-                                strokeOpacity="0.16"
-                                strokeWidth="1.1"
+                                strokeOpacity="0.34"
+                                strokeWidth="1.4"
                             />
-                            <circle cx="1418" cy="96" r="4" fill="currentColor" fillOpacity="0.28" />
+                            <circle cx="1418" cy="96" r="4.5" fill="currentColor" fillOpacity="0.52" />
                         </g>
 
-                        {/* Bottom-left subtle ring cluster */}
+                        {/* Bottom-left orbital cluster */}
                         <g className="nd-bg-orbit-bl">
                             <circle
-                                cx="115"
-                                cy="790"
-                                r="105"
+                                cx="130"
+                                cy="775"
+                                r="118"
                                 stroke="currentColor"
-                                strokeOpacity="0.12"
+                                strokeOpacity="0.28"
+                                strokeWidth="1.3"
+                                strokeDasharray="5 7"
+                            />
+                            <circle
+                                cx="130"
+                                cy="775"
+                                r="72"
+                                stroke="currentColor"
+                                strokeOpacity="0.34"
+                                strokeWidth="1.3"
+                            />
+                            <ellipse
+                                cx="130"
+                                cy="775"
+                                rx="146"
+                                ry="46"
+                                transform="rotate(18 130 775)"
+                                stroke="currentColor"
+                                strokeOpacity="0.24"
+                                strokeWidth="1.2"
+                            />
+                            <circle cx="244" cy="752" r="4" fill="currentColor" fillOpacity="0.5" />
+                        </g>
+
+                        {/* Bottom-right geometric compass emblem */}
+                        <g className="nd-bg-orbit-br">
+                            <circle
+                                cx="1270"
+                                cy="770"
+                                r="84"
+                                stroke="currentColor"
+                                strokeOpacity="0.26"
+                                strokeWidth="1.3"
                                 strokeDasharray="4 7"
                             />
                             <circle
-                                cx="115"
-                                cy="790"
-                                r="64"
+                                cx="1270"
+                                cy="770"
+                                r="48"
                                 stroke="currentColor"
-                                strokeOpacity="0.15"
+                                strokeOpacity="0.32"
+                                strokeWidth="1.2"
                             />
-                            <circle cx="218" cy="770" r="3.5" fill="currentColor" fillOpacity="0.24" />
+                            <circle cx="1354" cy="770" r="3.5" fill="currentColor" fillOpacity="0.48" />
                         </g>
 
                         {/* 4-point CyberLabs stars */}
                         <path
                             className="nd-bg-float"
-                            d="M1140 240 L1144 252 L1156 256 L1144 260 L1140 272 L1136 260 L1124 256 L1136 252 Z"
+                            d="M1140 236 L1145 251 L1160 256 L1145 261 L1140 276 L1135 261 L1120 256 L1135 251 Z"
                             fill="currentColor"
-                            fillOpacity="0.22"
+                            fillOpacity="0.44"
                         />
                         <path
                             className="nd-bg-float-alt"
-                            d="M280 650 L283 659 L292 662 L283 665 L280 674 L277 665 L268 662 L277 659 Z"
+                            d="M340 695 L344 707 L356 711 L344 715 L340 727 L336 715 L324 711 L336 707 Z"
                             fill="currentColor"
-                            fillOpacity="0.2"
+                            fillOpacity="0.46"
                         />
                         <path
                             className="nd-bg-float"
-                            d="M780 120 L782.5 127.5 L790 130 L782.5 132.5 L780 140 L777.5 132.5 L770 130 L777.5 127.5 Z"
+                            d="M1270 754 L1274 766 L1286 770 L1274 774 L1270 786 L1266 774 L1254 770 L1266 766 Z"
                             fill="currentColor"
-                            fillOpacity="0.18"
+                            fillOpacity="0.42"
+                        />
+                        <path
+                            className="nd-bg-float-alt"
+                            d="M780 116 L783 125 L792 128 L783 131 L780 140 L777 131 L768 128 L777 125 Z"
+                            fill="currentColor"
+                            fillOpacity="0.36"
                         />
 
                         {/* Crosshairs & blueprint nodes */}
-                        <g stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2">
-                            <path d="M92 140 h12 M98 134 v12" />
-                            <path d="M1352 540 h12 M1358 534 v12" />
-                            <path d="M640 826 h10 M645 821 v10" />
-                            <circle cx="490" cy="118" r="3.5" />
-                            <circle cx="1010" cy="756" r="4" />
+                        <g stroke="currentColor" strokeOpacity="0.44" strokeWidth="1.4">
+                            <path d="M92 140 h14 M99 133 v14" />
+                            <path d="M1346 530 h14 M1353 523 v14" />
+                            <path d="M640 818 h14 M647 811 v14" />
+                            <circle cx="490" cy="118" r="4" />
+                            <circle cx="965" cy="762" r="4.5" />
+                            <circle cx="545" cy="755" r="3.5" />
                         </g>
                     </svg>
                     <span className="nd-bg-reticle nd-bg-reticle--tl" />

@@ -246,7 +246,7 @@
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
-    color: var(--nd-periwinkle);
+    color: var(--nd-accent);
     contain: strict;
 }
 .nd-bg-dots {
@@ -254,40 +254,40 @@
     inset: 0;
     background-image: radial-gradient(
         circle,
-        color-mix(in srgb, var(--nd-periwinkle) 30%, transparent) 1px,
-        transparent 1.25px
+        color-mix(in srgb, var(--nd-accent) 26%, transparent) 1.3px,
+        transparent 1.6px
     );
     background-size: 26px 26px;
-    mask-image: radial-gradient(ellipse 85% 80% at 52% 45%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 75%, transparent);
-    opacity: 0.75;
+    mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.45) 78%, transparent);
+    opacity: 0.9;
 }
 .nd-root[data-theme="dark"] .nd-bg-dots {
-    opacity: 0.45;
+    opacity: 0.65;
 }
 .nd-bg-glow {
     position: absolute;
     border-radius: 50%;
-    filter: blur(64px);
+    filter: blur(68px);
 }
 .nd-bg-glow--tr {
-    top: -120px;
-    right: -90px;
-    width: 440px;
-    height: 440px;
-    background: radial-gradient(circle, rgba(112, 150, 209, 0.24) 0%, transparent 70%);
+    top: -110px;
+    right: -80px;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(112, 150, 209, 0.34) 0%, transparent 70%);
 }
 .nd-bg-glow--bl {
-    bottom: -140px;
-    left: -100px;
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(circle, rgba(51, 78, 172, 0.14) 0%, transparent 72%);
+    bottom: -130px;
+    left: -90px;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(51, 78, 172, 0.2) 0%, transparent 72%);
 }
 .nd-root[data-theme="dark"] .nd-bg-glow--tr {
-    background: radial-gradient(circle, rgba(51, 78, 172, 0.32) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(51, 78, 172, 0.4) 0%, transparent 70%);
 }
 .nd-root[data-theme="dark"] .nd-bg-glow--bl {
-    background: radial-gradient(circle, rgba(112, 150, 209, 0.16) 0%, transparent 72%);
+    background: radial-gradient(circle, rgba(112, 150, 209, 0.22) 0%, transparent 72%);
 }
 .nd-bg-svg {
     position: absolute;
@@ -300,8 +300,12 @@
     animation: nd-spin-slow 64s linear infinite;
 }
 .nd-bg-orbit-bl {
-    transform-origin: 115px 790px;
+    transform-origin: 130px 775px;
     animation: nd-spin-slow 78s linear infinite reverse;
+}
+.nd-bg-orbit-br {
+    transform-origin: 1270px 770px;
+    animation: nd-spin-slow 52s linear infinite;
 }
 .nd-bg-float {
     animation: nd-float-soft 7s ease-in-out infinite;
@@ -315,9 +319,9 @@
 }
 .nd-bg-reticle {
     position: absolute;
-    width: 16px;
-    height: 16px;
-    opacity: 0.3;
+    width: 18px;
+    height: 18px;
+    opacity: 0.55;
 }
 .nd-bg-reticle--tl {
     top: 86px;
