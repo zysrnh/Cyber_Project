@@ -111,7 +111,7 @@ export function NormalBentoCta({
         };
     }, [isActiveSlide, reducedMotion]);
 
-    const destination = isAuthenticated ? '/dashboard' : '/register';
+    const destination = isAuthenticated ? '/dashboard' : '/enter';
 
     const handleStartClick = () => {
         if (launching) return;

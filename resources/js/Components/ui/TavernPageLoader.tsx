@@ -292,7 +292,12 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         };
     }, [initialComponent]);
 
-    const showNormalLoader = component === 'Landing' && isNormalLanding();
+    const isNormalPublicPage =
+        component === 'Landing' ||
+        component === 'Auth/Enter' ||
+        component === 'Auth/Login' ||
+        component === 'Auth/Register';
+    const showNormalLoader = isNormalPublicPage && isNormalLanding();
     const darkNormal = isNightMode();
 
     return (

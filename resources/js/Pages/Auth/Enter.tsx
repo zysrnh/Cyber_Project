@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, MessageSquareText, Sparkles, X } from 'lucide-react';
 import { FantasyScrollPanel } from '@/Components/Admin/FantasyScrollPanel';
+import { NormalEnterView } from '@/Components/Auth/NormalEnterView';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { ClassPosterPicker } from '@/Components/Traveler/ClassPosterPicker';
 import { DIVISION_NPCS } from '@/data/divisionNpcs';
@@ -21,7 +22,10 @@ import type { OnboardingClassLineItem } from '@/Pages/Traveler/Onboarding';
 type FocusedZone = 'keeper' | 'npc-dkv' | 'npc-dm' | 'npc-prog' | null;
 
 export default function Enter() {
-    const [mode, setMode] = useState<LandingMode>('rpg');
+    const [mode, setMode] = useState<LandingMode>(() => {
+        if (typeof window === 'undefined') return 'rpg';
+        return window.localStorage.getItem('landing_mode') === 'normal' ? 'normal' : 'rpg';
+    });
     const [lang, setLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
@@ -39,6 +43,10 @@ export default function Enter() {
         document.documentElement.lang = lang;
         window.localStorage.setItem('lang', lang);
     }, [lang]);
+
+    useEffect(() => {
+        window.localStorage.setItem('landing_mode', mode);
+    }, [mode]);
 
     // Preload close-up NPC & Register scene images so switching scenes has zero flash or pop-in
     useEffect(() => {
@@ -237,6 +245,25 @@ export default function Enter() {
                 : `Klik untuk melihat info ${npc.badge.id}`,
         };
     })();
+
+    if (!isRpg) {
+        return (
+            <>
+                <Head
+                    title={
+                        isEn
+                            ? 'Internship Divisions — CyberTavern'
+                            : 'Lobi Divisi PKL — CyberTavern'
+                    }
+                />
+                <NormalEnterView
+                    lang={lang}
+                    onChangeLang={setLang}
+                    onRequestModeSwitch={toggleMode}
+                />
+            </>
+        );
+    }
 
     return (
         <>
