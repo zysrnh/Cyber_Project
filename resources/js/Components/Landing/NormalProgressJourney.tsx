@@ -87,6 +87,8 @@ export function NormalProgressJourney({
     }, []);
 
     // Animate solid path stroke reveal + traveling 4-point star & under-node loop along the curve
+    // Note: Do NOT use ctx.revert() here — reverting snaps strokeDashoffset & starLenRef back to
+    // the previous tween's start value, which cuts off backward transitions.
     useEffect(() => {
         const path = pathRef.current;
         const star = starRef.current;
@@ -95,6 +97,9 @@ export function NormalProgressJourney({
 
         const len = totalLenRef.current || path.getTotalLength();
         const targetLen = NODE_FRACTIONS[activeStage] * len;
+
+        gsap.killTweensOf(path);
+        gsap.killTweensOf(starLenRef.current);
 
         if (reducedMotion) {
             path.style.strokeDasharray = `${len}`;
@@ -107,33 +112,48 @@ export function NormalProgressJourney({
             return;
         }
 
-        const ctx = gsap.context(() => {
-            gsap.to(path, {
-                strokeDashoffset: len - targetLen,
-                duration: 0.42,
-                ease: 'power2.out',
-            });
-            gsap.to(starLenRef.current, {
-                value: targetLen,
-                duration: 0.42,
-                ease: 'power2.out',
-                onUpdate: () => {
-                    const pt = path.getPointAtLength(starLenRef.current.value);
-                    const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
-                    star.setAttribute('transform', tr);
-                    loop?.setAttribute('transform', tr);
-                },
-            });
+        const pathTween = gsap.to(path, {
+            strokeDashoffset: len - targetLen,
+            duration: 0.48,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+        });
+        const starTween = gsap.to(starLenRef.current, {
+            value: targetLen,
+            duration: 0.48,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+            onUpdate: () => {
+                const pt = path.getPointAtLength(starLenRef.current.value);
+                const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
+                star.setAttribute('transform', tr);
+                loop?.setAttribute('transform', tr);
+            },
         });
 
-        return () => ctx.revert();
+        return () => {
+            pathTween.kill();
+            starTween.kill();
+        };
     }, [activeStage, reducedMotion]);
 
     // Phase 1: Exit old content in motion direction when activeStage changes
     useEffect(() => {
-        if (activeStage === displayedStage) return;
-        directionRef.current = activeStage > displayedStage ? 1 : -1;
         const el = panelContentRef.current;
+        if (activeStage === displayedStage) {
+            if (el && hasAnimatedStageRef.current) {
+                gsap.killTweensOf(el);
+                gsap.to(el, {
+                    opacity: 1,
+                    x: 0,
+                    duration: 0.2,
+                    ease: 'power2.out',
+                    clearProps: 'transform',
+                });
+            }
+            return;
+        }
+        directionRef.current = activeStage > displayedStage ? 1 : -1;
         if (!el) {
             setDisplayedStage(activeStage);
             return;
