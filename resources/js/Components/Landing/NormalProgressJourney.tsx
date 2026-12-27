@@ -22,7 +22,6 @@ const FALLBACK_NODES = [
     { x: 1070, y: 486 },
     { x: 1300, y: 444 },
 ];
-const STAR_PATH_D = 'M 0 -13 Q 1 -1 13 0 Q 1 1 0 13 Q -1 1 -13 0 Q -1 -1 0 -13 Z';
 
 function usePrefersReducedMotion(): boolean {
     const [reduced, setReduced] = useState(false);
@@ -50,11 +49,8 @@ export function NormalProgressJourney({
     const reducedMotion = usePrefersReducedMotion();
 
     const pathRef = useRef<SVGPathElement>(null);
-    const starRef = useRef<SVGGElement>(null);
-    const loopRef = useRef<SVGGElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const panelContentRef = useRef<HTMLDivElement>(null);
-    const starLenRef = useRef({ value: 0 });
     const totalLenRef = useRef(1260);
     const tiltXRef = useRef<gsap.QuickToFunc | null>(null);
     const tiltYRef = useRef<gsap.QuickToFunc | null>(null);
@@ -80,38 +76,24 @@ export function NormalProgressJourney({
         const initialLen = NODE_FRACTIONS[activeStage] * len;
         path.style.strokeDasharray = `${len}`;
         path.style.strokeDashoffset = `${len - initialLen}`;
-        starLenRef.current.value = initialLen;
-        const pt = path.getPointAtLength(initialLen);
-        const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
-        starRef.current?.setAttribute('transform', tr);
-        loopRef.current?.setAttribute('transform', tr);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Animate solid path stroke reveal + traveling 4-point star & under-node loop along the curve
-    // Note: Do NOT use ctx.revert() here — reverting snaps strokeDashoffset & starLenRef back to
+    // Animate solid path stroke reveal along the curve
+    // Note: Do NOT use ctx.revert() here — reverting snaps strokeDashoffset back to
     // the previous tween's start value, which cuts off backward transitions.
     useEffect(() => {
         const path = pathRef.current;
-        const star = starRef.current;
-        const loop = loopRef.current;
-        if (!path || !star) return;
+        if (!path) return;
 
         const len = totalLenRef.current || path.getTotalLength();
         const targetLen = completed ? len : NODE_FRACTIONS[activeStage] * len;
-        const starTargetLen = NODE_FRACTIONS[activeStage] * len;
 
         gsap.killTweensOf(path);
-        gsap.killTweensOf(starLenRef.current);
 
         if (reducedMotion) {
             path.style.strokeDasharray = `${len}`;
             path.style.strokeDashoffset = `${len - targetLen}`;
-            starLenRef.current.value = starTargetLen;
-            const pt = path.getPointAtLength(starTargetLen);
-            const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
-            star.setAttribute('transform', tr);
-            loop?.setAttribute('transform', tr);
             return;
         }
 
@@ -121,22 +103,9 @@ export function NormalProgressJourney({
             ease: 'power2.inOut',
             overwrite: 'auto',
         });
-        const starTween = gsap.to(starLenRef.current, {
-            value: starTargetLen,
-            duration: 0.48,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-            onUpdate: () => {
-                const pt = path.getPointAtLength(starLenRef.current.value);
-                const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
-                star.setAttribute('transform', tr);
-                loop?.setAttribute('transform', tr);
-            },
-        });
 
         return () => {
             pathTween.kill();
-            starTween.kill();
         };
     }, [activeStage, completed, reducedMotion]);
 
@@ -263,7 +232,6 @@ export function NormalProgressJourney({
     };
 
     const currentItem = stages[displayedStage];
-    const relativeLoopD = 'M -16 10 C -58 54, 58 54, 16 10';
     const stageIndexLabel = String(displayedStage + 1).padStart(2, '0');
 
     return (
@@ -319,28 +287,6 @@ export function NormalProgressJourney({
                                 strokeWidth="2.2"
                                 strokeLinecap="round"
                             />
-                            <g ref={loopRef}>
-                                <path
-                                    className="npj-node-loop-track"
-                                    d={relativeLoopD}
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.2"
-                                    strokeDasharray="3 5"
-                                />
-                                <path
-                                    className="npj-node-loop-orb"
-                                    d={relativeLoopD}
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="3"
-                                    strokeLinecap="round"
-                                    pathLength={100}
-                                />
-                            </g>
-                            <g ref={starRef} className="npj-star-marker">
-                                <path d={STAR_PATH_D} fill="currentColor" />
-                            </g>
                         </svg>
 
                         {/* 6 interactive stage nodes matching RPG questBoard points */}
