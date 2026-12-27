@@ -16,6 +16,23 @@ export interface NormalCardCarouselProps {
 
 const HERO_STAR_D = 'M 0 -36 Q 3 -3 36 0 Q 3 3 0 36 Q -3 3 -36 0 Q -3 -3 0 -36 Z';
 
+const CLASS_DIVISION: Record<string, string> = {
+    warrior: 'PROGRAMMER',
+    swordsman: 'PROGRAMMER',
+    squire: 'PROGRAMMER',
+    guard: 'PROGRAMMER',
+    thief: 'PROGRAMMER',
+    lancer: 'PROGRAMMER',
+    apprentice: 'DKV',
+    scholar: 'DKV',
+    acolyte: 'DKV',
+    conjurer: 'DKV',
+    archer: 'DIGITAL MARKETER',
+    scout: 'DIGITAL MARKETER',
+    rogue: 'DIGITAL MARKETER',
+    brawler: 'DIGITAL MARKETER',
+};
+
 function formatCardUpperTitle(raw: string): string {
     return raw.replace(/\s*·\s*BASIC$/i, '').trim().toUpperCase();
 }
@@ -222,14 +239,15 @@ export function NormalCardCarousel({
 
                     const rawName = pickText(card.name, 'normal', lang);
                     const displayName = formatCardUpperTitle(rawName);
-                    const summaryText = pickText(card.summary, 'normal', lang);
                     const cardIndexLabel = String(index + 1).padStart(2, '0');
                     const isLocked = Boolean(card.locked);
-                    const codeTag = `CT-${cardIndexLabel}`;
+                    const divisionTag = isLocked
+                        ? (lang === 'en' ? 'ALL DIVISIONS' : 'SEMUA DIVISI')
+                        : (CLASS_DIVISION[card.id] ?? 'PROGRAMMER');
                     const rankTag = isLocked
                         ? 'RANK: B–S'
                         : `RANK: ${card.rank ?? 'C'}`;
-                    const ratioBadge = isLocked ? '?/?' : `${index + 1}/${cards.length}`;
+                    const numberBadge = isLocked ? '?' : String(index + 1);
 
                     return (
                         <div
@@ -375,18 +393,23 @@ export function NormalCardCarousel({
                                                         </div>
                                                     )}
 
-                                                    {/* CT & RANK badges seated on top edge of description panel */}
+                                                    {/* Division & RANK badges seated on top edge of bottom HUD */}
                                                     <div className="ncc-tcg-tags ncc-reveal ncc-reveal--2">
-                                                        <span className="ncc-tcg-code">{codeTag}</span>
+                                                        <span className="ncc-tcg-code">{divisionTag}</span>
                                                         <span className="ncc-tcg-type">{rankTag}</span>
                                                     </div>
                                                 </div>
 
-                                                {/* Fixed-height navy HUD panel inside inner frame */}
+                                                {/* Sleek navy bottom HUD bar (no description text) */}
                                                 <div className="ncc-tcg-hud ncc-reveal ncc-reveal--3">
-                                                    <p className="ncc-tcg-desc">{summaryText}</p>
+                                                    <div className="ncc-tcg-bars" aria-hidden="true">
+                                                        <span />
+                                                        <span />
+                                                        <span />
+                                                        <span />
+                                                    </div>
                                                     <div className="ncc-tcg-stat" aria-hidden="true">
-                                                        <span>{ratioBadge}</span>
+                                                        <span>{numberBadge}</span>
                                                     </div>
                                                 </div>
                                             </div>
