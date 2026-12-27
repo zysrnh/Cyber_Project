@@ -1,8 +1,9 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Camera,
     ChevronDown,
     LogOut,
     Menu,
@@ -12,12 +13,16 @@ import {
     Search,
     Sun,
     Swords,
+    Trash2,
+    Upload,
+    User,
     X,
 } from 'lucide-react';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import { useIndonesiaNormalDark } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
+import type { SharedPageProps } from '@/types/auth';
 import './NormalDashboardShell.css';
 
 export interface NormalDashboardNavItem<TKey extends string = string> {
@@ -71,6 +76,10 @@ export function NormalDashboardShell<TKey extends string = string>({
     modals,
     children,
 }: NormalDashboardShellProps<TKey>) {
+    const authUser = usePage<SharedPageProps>().props.auth?.user;
+    const avatarUrl = authUser?.avatar_url ?? null;
+    const userEmail = authUser?.email ?? '';
+
     const [dark, toggleDark] = useIndonesiaNormalDark();
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -78,8 +87,76 @@ export function NormalDashboardShell<TKey extends string = string>({
         return window.localStorage.getItem('nd_sidebar_collapsed') === '1';
     });
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [profileModalOpen, setProfileModalOpen] = useState(false);
+    const [avatarFile, setAvatarFile] = useState<File | null>(null);
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const [avatarSaving, setAvatarSaving] = useState(false);
+    const [avatarError, setAvatarError] = useState<string | null>(null);
+    const avatarInputRef = useRef<HTMLInputElement | null>(null);
     const userMenuRef = useRef<HTMLDivElement>(null);
     const isEn = lang === 'en';
+
+    useEffect(() => {
+        return () => {
+            if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+        };
+    }, [avatarPreview]);
+
+    const openProfileModal = () => {
+        setUserMenuOpen(false);
+        setAvatarError(null);
+        setProfileModalOpen(true);
+    };
+
+    const closeProfileModal = () => {
+        if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+        setAvatarPreview(null);
+        setAvatarFile(null);
+        setAvatarError(null);
+        if (avatarInputRef.current) avatarInputRef.current.value = '';
+        setProfileModalOpen(false);
+    };
+
+    const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] ?? null;
+        if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+        setAvatarError(null);
+        setAvatarFile(file);
+        setAvatarPreview(file ? URL.createObjectURL(file) : null);
+    };
+
+    const handleSaveAvatar = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!avatarFile || avatarSaving) return;
+        setAvatarSaving(true);
+        setAvatarError(null);
+        router.post(
+            '/profile/avatar',
+            { avatar: avatarFile },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => closeProfileModal(),
+                onError: (errors) => {
+                    setAvatarError(
+                        errors.avatar ??
+                            (isEn ? 'Failed to upload photo.' : 'Gagal mengunggah foto.'),
+                    );
+                },
+                onFinish: () => setAvatarSaving(false),
+            },
+        );
+    };
+
+    const handleRemoveAvatar = () => {
+        if (avatarSaving || !avatarUrl) return;
+        setAvatarSaving(true);
+        router.delete('/profile/avatar', {
+            preserveScroll: true,
+            onSuccess: () => closeProfileModal(),
+            onFinish: () => setAvatarSaving(false),
+        });
+    };
 
     const toggleCollapsed = () => {
         setCollapsed((prev) => {
@@ -527,7 +604,11 @@ export function NormalDashboardShell<TKey extends string = string>({
                                 title={`${userName} · ${roleLabel}`}
                             >
                                 <span className="nd-avatar" aria-hidden="true">
-                                    {getInitials(userName)}
+                                    {avatarUrl ? (
+                                        <img src={avatarUrl} alt={userName} className="nd-avatar-img" />
+                                    ) : (
+                                        getInitials(userName)
+                                    )}
                                 </span>
                                 <span className="nd-user-name">{userName}</span>
                                 <ChevronDown size={13} className="nd-user-chevron" />
@@ -539,6 +620,15 @@ export function NormalDashboardShell<TKey extends string = string>({
                                         <p className="nd-user-popover-name">{userName}</p>
                                         <p className="nd-user-popover-role">{roleLabel}</p>
                                     </div>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={openProfileModal}
+                                        className="nd-user-popover-item"
+                                    >
+                                        <User size={14} />
+                                        <span>{isEn ? 'Profile & Photo' : 'Profil & Foto'}</span>
+                                    </button>
                                     <button
                                         type="button"
                                         role="menuitem"
@@ -581,6 +671,131 @@ export function NormalDashboardShell<TKey extends string = string>({
                 </div>
             </div>
             {modals}
+            {profileModalOpen && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#050C1F]/60 backdrop-blur-[2px] p-4"
+                    onClick={closeProfileModal}
+                >
+                    <div
+                        className="nd-card w-full max-w-md space-y-5 shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <h3 className="nd-card-title">
+                                    {isEn ? 'Profile & Photo' : 'Profil & Foto'}
+                                </h3>
+                                <p className="nd-card-sub">
+                                    {isEn
+                                        ? 'Customize your account avatar (JPG, PNG, WEBP max 2MB).'
+                                        : 'Atur foto profil akunmu (JPG, PNG, WEBP maks 2MB).'}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closeProfileModal}
+                                aria-label="Close"
+                                className="nd-icon-btn"
+                            >
+                                <X size={15} />
+                            </button>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                            <div className="nd-avatar nd-avatar--lg">
+                                {avatarPreview || avatarUrl ? (
+                                    <img
+                                        src={avatarPreview ?? avatarUrl ?? ''}
+                                        alt={userName}
+                                        className="nd-avatar-img"
+                                    />
+                                ) : (
+                                    getInitials(userName)
+                                )}
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-extrabold text-[var(--nd-ink)] truncate">
+                                    {userName}
+                                </p>
+                                {userEmail && (
+                                    <p className="text-xs text-[var(--nd-muted)] truncate">
+                                        {userEmail}
+                                    </p>
+                                )}
+                                <span className="nd-badge nd-badge--accent mt-1.5">{roleLabel}</span>
+                            </div>
+                        </div>
+
+                        <form onSubmit={handleSaveAvatar} className="space-y-3">
+                            <input
+                                ref={avatarInputRef}
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                onChange={handleAvatarFileChange}
+                                className="hidden"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => avatarInputRef.current?.click()}
+                                className="nd-btn-ghost w-full justify-center h-10"
+                            >
+                                <Camera size={15} />
+                                {avatarFile
+                                    ? avatarFile.name
+                                    : isEn
+                                      ? 'Choose photo'
+                                      : 'Pilih foto baru'}
+                            </button>
+
+                            {avatarError && (
+                                <p className="text-xs font-semibold text-[var(--nd-danger)]">
+                                    {avatarError}
+                                </p>
+                            )}
+
+                            <div className="flex items-center justify-between gap-2 pt-1">
+                                {avatarUrl ? (
+                                    <button
+                                        type="button"
+                                        disabled={avatarSaving}
+                                        onClick={handleRemoveAvatar}
+                                        className="nd-btn-ghost h-10 px-3.5 text-[var(--nd-danger)]"
+                                    >
+                                        <Trash2 size={14} />
+                                        {isEn ? 'Remove' : 'Hapus'}
+                                    </button>
+                                ) : (
+                                    <span />
+                                )}
+
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={closeProfileModal}
+                                        className="nd-btn-ghost h-10 px-4"
+                                    >
+                                        {isEn ? 'Cancel' : 'Batal'}
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={!avatarFile || avatarSaving}
+                                        className="nd-btn-primary"
+                                    >
+                                        <Upload size={14} />
+                                        {avatarSaving
+                                            ? isEn
+                                                ? 'Saving...'
+                                                : 'Menyimpan...'
+                                            : isEn
+                                              ? 'Save Photo'
+                                              : 'Simpan Foto'}
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -679,6 +679,19 @@ html.ink-mode-transition .nd-topbar {
     display: grid;
     place-items: center;
     flex-shrink: 0;
+    overflow: hidden;
+}
+.nd-avatar--lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    font-size: 20px;
+}
+.nd-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 .nd-root[data-theme="dark"] .nd-avatar { color: #050C1F; }
 .nd-user-name {

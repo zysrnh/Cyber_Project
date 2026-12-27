@@ -36,6 +36,7 @@ class HandleInertiaRequests extends Middleware
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'avatar_url' => $user->avatarUrl(),
                     'role' => $user->role->value,
                     'role_label_rpg' => $user->role->rpgLabel(),
                     'role_label_normal' => $user->role->normalLabel(),

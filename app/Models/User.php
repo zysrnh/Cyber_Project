@@ -15,8 +15,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password', 'role', 'division', 'rpg_class_line_id', 'class_rank', 'project_theme_id', 'main_quest_title', 'guild_id', 'pkl_period_id', 'is_active'])]
+#[Fillable(['name', 'email', 'avatar_path', 'password', 'role', 'division', 'rpg_class_line_id', 'class_rank', 'project_theme_id', 'main_quest_title', 'guild_id', 'pkl_period_id', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -37,6 +38,11 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->role === UserRole::SUPER_ADMIN;
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? Storage::disk('public')->url($this->avatar_path) : null;
     }
 
     /**
