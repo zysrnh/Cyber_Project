@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     LogIn,
@@ -183,6 +184,8 @@ export function NormalLandingView({
 
     const hasBootedRef = useRef(false);
     const [digitValue, setDigitValue] = useState(0);
+    const heroSolidPathRef = useRef<SVGPathElement>(null);
+    const heroSolidLenRef = useRef(0);
 
     useEffect(() => {
         const target = activeSlide + 1;
@@ -240,6 +243,41 @@ export function NormalLandingView({
             if (safetyTimer !== null) window.clearTimeout(safetyTimer);
         };
     }, [activeSlide]);
+
+    // Animate solid blue journey line sweeping across Slide 01 right after loader opens
+    useEffect(() => {
+        const path = heroSolidPathRef.current;
+        if (!path) return;
+        const len = heroSolidLenRef.current || path.getTotalLength();
+        heroSolidLenRef.current = len;
+        if (!path.style.strokeDasharray) {
+            path.style.strokeDasharray = `${len}`;
+            path.style.strokeDashoffset = `${len}`;
+        }
+
+        if (digitValue === 0) return;
+
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        gsap.killTweensOf(path);
+        if (prefersReduced) {
+            path.style.strokeDashoffset = '0';
+            return;
+        }
+
+        const tween = gsap.to(path, {
+            strokeDashoffset: 0,
+            duration: 1.15,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+        });
+
+        return () => {
+            tween.kill();
+        };
+    }, [digitValue > 0]);
 
     const reelShiftPct = (digitValue * 100) / (totalSlides + 1);
 
@@ -346,6 +384,13 @@ export function NormalLandingView({
                                     d="M -20 198 Q 45 178, 110 160 Q 340 98, 560 170 T 1060 155 T 1460 250"
                                     stroke="currentColor"
                                     strokeWidth="1"
+                                />
+                                <path
+                                    ref={heroSolidPathRef}
+                                    d="M -20 198 Q 45 178, 110 160 Q 340 98, 560 170 T 1060 155 T 1460 250"
+                                    stroke="currentColor"
+                                    strokeWidth="2.1"
+                                    strokeLinecap="round"
                                 />
                                 <path
                                     className="folio-signal-path folio-signal-path--slow"
