@@ -2766,3 +2766,13 @@ html.landing-scroll-root,
 html.landing-scroll-root body { scrollbar-width: none; }
 html.landing-scroll-root::-webkit-scrollbar,
 html.landing-scroll-root body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* RPG Landing GPU/layout isolation & off-screen animation pause */
+.rpg-section {
+  contain: layout style paint;
+}
+.rpg-offscreen *,
+.rpg-offscreen *::before,
+.rpg-offscreen *::after {
+  animation-play-state: paused !important;
+}

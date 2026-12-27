@@ -41,9 +41,24 @@ const MASK_STYLE = {
 } as const;
 
 export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
+    const sectionRef = useRef<HTMLElement | null>(null);
     const timerRef = useRef<number | null>(null);
     const [hovered, setHovered] = useState(false);
     const [open, setOpen] = useState(false);
+    const [inView, setInView] = useState(false);
+
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const obs = new IntersectionObserver(
+            ([entry]) => {
+                if (entry) setInView(entry.isIntersecting);
+            },
+            { threshold: 0.01 },
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+    }, []);
 
     useEffect(() => {
         return () => {
@@ -91,7 +106,8 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
     return (
         <section
             id="cta"
-            className="relative flex-1 w-full snap-start flex flex-col justify-center pt-[64px] sm:pt-[72px]"
+            ref={sectionRef}
+            className={`rpg-section relative flex-1 w-full snap-start flex flex-col justify-center pt-[64px] sm:pt-[72px] ${inView ? '' : 'rpg-offscreen'}`}
             style={{ backgroundColor: SCENE.topFadeColor }}
         >
             <h2 className="sr-only">{pickText(landingContent.cta.heading, mode, lang)}</h2>

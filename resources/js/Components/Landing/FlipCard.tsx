@@ -20,6 +20,7 @@ export interface FlipCardProps {
     mode: LandingMode;
     lang?: LandingLang;
     isCenter: boolean;
+    isVisible?: boolean;
     flipped: boolean;
     revealed: boolean;
     isRevealing?: boolean;
@@ -225,6 +226,7 @@ export function FlipCard({
     mode,
     lang = 'id',
     isCenter,
+    isVisible = true,
     flipped,
     revealed,
     isRevealing = false,
@@ -348,10 +350,10 @@ export function FlipCard({
         if (!idleEl) return;
 
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced || isRevealing) {
+        if (reduced || isRevealing || !isVisible) {
             gsap.killTweensOf(idleEl);
             gsap.set(idleEl, { transformPerspective: 1200, y: 0, rotationX: 0, rotationY: 0 });
-            if (reduced && auraEl) gsap.set(auraEl, { opacity: 0, scale: 0.9 });
+            if ((reduced || !isVisible) && auraEl) gsap.set(auraEl, { opacity: 0, scale: 0.9 });
             return;
         }
 
@@ -423,7 +425,7 @@ export function FlipCard({
             rotXTween.kill();
             auraTween?.kill();
         };
-    }, [isCenter, revealed, isLocked, isRevealing, card.id]);
+    }, [isCenter, isVisible, revealed, isLocked, isRevealing, card.id]);
 
     // Steady flip angle via GSAP when toggling or leaving center (skipped during active gacha spin)
     useEffect(() => {

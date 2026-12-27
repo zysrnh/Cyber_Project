@@ -78,6 +78,15 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
                 frameLayerRef.current.style.transform = `translate3d(${fx.toFixed(2)}px, ${fy.toFixed(2)}px, 0)`;
             }
 
+            const settled =
+                Math.abs(targetMouseX - curMouseX) < 0.001 &&
+                Math.abs(targetMouseY - curMouseY) < 0.001 &&
+                Math.abs(targetScroll - curScroll) < 0.001;
+            if (settled) {
+                rafId = 0;
+                return;
+            }
+
             rafId = window.requestAnimationFrame(tick);
         };
 
@@ -103,11 +112,13 @@ export function Features({ mode, lang = 'id' }: FeaturesProps) {
             if (!isVisible || reducedMotionMq.matches || !desktopMq.matches) return;
             targetMouseX = (event.clientX / (window.innerWidth || 1) - 0.5) * 2;
             targetMouseY = (event.clientY / (window.innerHeight || 1) - 0.5) * 2;
+            if (!rafId) rafId = window.requestAnimationFrame(tick);
         };
 
         const handleScroll = () => {
             if (!isVisible || reducedMotionMq.matches || !desktopMq.matches) return;
             updateScrollTarget();
+            if (!rafId) rafId = window.requestAnimationFrame(tick);
         };
 
         const handleEnvChange = () => {

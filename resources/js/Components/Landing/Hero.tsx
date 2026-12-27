@@ -515,11 +515,26 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
         };
     }, [reducedMotion]);
 
+    // Pause Hero's off-screen CSS particle/glow animations when scrolled past Hero
+    const [heroInView, setHeroInView] = useState(true);
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const obs = new IntersectionObserver(
+            ([entry]) => {
+                if (entry) setHeroInView(entry.isIntersecting);
+            },
+            { threshold: 0.01 },
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+    }, []);
+
     return (
         <section
             id="hero"
             ref={sectionRef}
-            className="relative min-h-[100svh] w-full overflow-hidden snap-start flex items-center"
+            className={`rpg-section relative min-h-[100svh] w-full overflow-hidden snap-start flex items-center ${heroInView ? '' : 'rpg-offscreen'}`}
             style={{
                 background:
                     'linear-gradient(180deg, var(--l-sky-top) 0%, var(--l-sky-mid) 48%, var(--l-sky-low) 100%)',

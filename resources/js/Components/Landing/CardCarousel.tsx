@@ -229,6 +229,7 @@ export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarou
                     >
                         {cards.map((card, index) => {
                             const offset = getCircularOffset(index);
+                            if (Math.abs(offset) > 2) return null;
                             const isCenter = offset === 0;
                             const isAdjacent = Math.abs(offset) <= 1;
                             const isCardRevealed = Boolean(revealedMap[card.id]);
@@ -259,6 +260,7 @@ export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarou
                                         mode={mode}
                                         lang={lang}
                                         isCenter={isCenter}
+                                        isVisible={active}
                                         revealed={Boolean(card.locked) || isCardRevealed}
                                         flipped={Boolean(card.locked) || (isCenter ? Boolean(flippedMap[card.id]) : false)}
                                         isRevealing={revealingId === card.id}
