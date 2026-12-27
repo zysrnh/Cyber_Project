@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { flushSync } from 'react-dom';
+import { Link, router } from '@inertiajs/react';
 import {
     ArrowLeft, ArrowRight, Box, Cloud, Database, Layers, LayoutTemplate, LogIn,
     Megaphone, Moon, PanelsTopLeft, PenTool, ShieldCheck, ShoppingBag, Smartphone,
@@ -8,6 +9,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import { DIVISION_NPCS } from '@/data/divisionNpcs';
+import { runInkViewTransition } from '@/lib/inkTransition';
 import { useIndonesiaNormalDark } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import { PanelVisual, type PanelId } from './PanelVisual';
@@ -164,6 +166,21 @@ export function NormalEnterView({
     const cancelPreview = () => window.clearTimeout(previewTimer.current);
     useEffect(() => cancelPreview, []);
 
+    const handleToggleDark = (event: React.MouseEvent<HTMLButtonElement>) => {
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        void runInkViewTransition(
+            event,
+            () => {
+                flushSync(() => toggleDark());
+            },
+            850,
+            'circle',
+            reducedMotion,
+        );
+    };
+
     const previewPanel = (id: PanelId) => {
         cancelPreview();
         if (!selectedId && previewId !== id) {
@@ -220,13 +237,15 @@ export function NormalEnterView({
             {/* Top Navbar matching Normal Mode Landing */}
             <header className="nev-header">
                 <div className="nev-header-left">
-                    <Link href="/" className="nev-brand" aria-label="CyberTavern">
+                    <button
+                        type="button"
+                        className="nev-brand"
+                        onClick={() => router.visit('/')}
+                        aria-label={isEn ? 'Back to Home' : 'Kembali ke Beranda'}
+                        title={isEn ? 'Back to Home' : 'Kembali ke Beranda'}
+                    >
                         <BrandLogo variant="normal" theme={dark ? 'dark' : 'light'} className="h-9 w-auto" />
-                    </Link>
-                    <Link href="/" className="nev-back-link">
-                        <ArrowLeft size={15} />
-                        <span>{isEn ? 'Home' : 'Beranda'}</span>
-                    </Link>
+                    </button>
                 </div>
 
                 <div className="nev-header-actions">
@@ -249,7 +268,7 @@ export function NormalEnterView({
                     <button
                         type="button"
                         className="nev-icon-btn"
-                        onClick={toggleDark}
+                        onClick={handleToggleDark}
                         aria-label={dark ? (isEn ? 'Light mode' : 'Mode terang') : (isEn ? 'Dark mode' : 'Mode gelap')}
                         title={dark ? (isEn ? 'Light mode' : 'Mode terang') : (isEn ? 'Dark mode' : 'Mode gelap')}
                     >
@@ -370,6 +389,10 @@ export function NormalEnterView({
                                     key={panel.id}
                                     type="button"
                                     className={`nev-slice ${isExpanded ? 'is-expanded' : ''}`}
+                                    onPointerEnter={(event) => {
+                                        if (event.pointerType === 'mouse') previewPanel(panel.id);
+                                    }}
+                                    onPointerLeave={cancelPreview}
                                     onFocus={(event) => { if (!selectedPanel && event.target.matches(':focus-visible')) setPreviewId(panel.id); }}
                                     onClick={() => selectedId === panel.id ? setSelectedId(null) : openPanel(panel.id)}
                                     style={{ '--following': PANELS.length - 1 - index } as React.CSSProperties}

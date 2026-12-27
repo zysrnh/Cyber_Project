@@ -66,6 +66,18 @@
     align-items: center;
     gap: 18px;
 }
+.nev-brand {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 200ms ease;
+}
+.nev-brand:hover {
+    transform: translateY(-1px);
+}
 .nev-brand img {
     filter: drop-shadow(0 3px 10px rgba(8, 31, 92, .18));
 }

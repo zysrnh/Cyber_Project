@@ -75,6 +75,12 @@ export default function Landing() {
         const sectionId = mode === 'rpg' ? rpgActiveSectionRef.current : SECTION_IDS[activeSlide];
         const switchingToRpg = mode === 'normal';
 
+        // Capture button reference BEFORE any await (React clears event.currentTarget after handler yields)
+        const buttonEl = event?.currentTarget ?? null;
+        const syntheticSnapshot = buttonEl
+            ? ({ currentTarget: buttonEl, clientX: event?.clientX ?? 0, clientY: event?.clientY ?? 0 } as React.MouseEvent<HTMLButtonElement>)
+            : undefined;
+
         // Preload RPG chunk before flushSync + ViewTransition so React.lazy never suspends mid-transition
         if (switchingToRpg) {
             try {
@@ -100,7 +106,7 @@ export default function Landing() {
                 }, 40);
             }
         };
-        void runLandingTransition(event, applySwitch, 1550);
+        void runLandingTransition(syntheticSnapshot, applySwitch, 1550);
     };
 
     const toggleNormalTheme = (event: React.MouseEvent<HTMLButtonElement>) => {

@@ -52,9 +52,9 @@ export async function runInkViewTransition(
         return;
     }
 
-    const rect = event?.currentTarget.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 64;
-    const y = rect ? rect.top + rect.height / 2 : 36;
+    const rect = event?.currentTarget?.getBoundingClientRect?.();
+    const x = rect ? rect.left + rect.width / 2 : event?.clientX || window.innerWidth - 64;
+    const y = rect ? rect.top + rect.height / 2 : event?.clientY || 36;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4;
     const frames =
         shape === 'ink'
