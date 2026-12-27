@@ -1122,28 +1122,28 @@
     pointer-events: none;
     transform: translate3d(var(--sx), var(--sy), -28px);
     box-shadow:
-        0 24px 48px rgba(8, 31, 92, .26),
-        0 10px 22px rgba(51, 78, 172, .16);
+        0 24px 48px rgba(8, 31, 92, .25),
+        0 8px 18px rgba(51, 78, 172, .14);
     transition: transform 240ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms ease;
     will-change: transform;
 }
 .folio[data-theme=dark] .ncc-shadow {
     box-shadow:
-        0 26px 54px rgba(0, 0, 0, .62),
-        0 10px 26px rgba(112, 150, 209, .18);
+        0 24px 48px rgba(0, 0, 0, .58),
+        0 8px 20px rgba(112, 150, 209, .16);
 }
 @media (hover: hover) and (pointer: fine) {
     .ncc-tilt.is-center:hover .ncc-shadow {
         box-shadow:
-            0 30px 58px rgba(8, 31, 92, .3),
-            0 0 28px rgba(148, 226, 255, .36),
-            0 0 42px rgba(196, 178, 255, .24);
+            0 28px 54px rgba(8, 31, 92, .28),
+            0 0 26px rgba(148, 226, 255, .36),
+            0 0 38px rgba(196, 178, 255, .24);
     }
     .folio[data-theme=dark] .ncc-tilt.is-center:hover .ncc-shadow {
         box-shadow:
-            0 32px 62px rgba(0, 0, 0, .7),
-            0 0 30px rgba(148, 226, 255, .32),
-            0 0 44px rgba(196, 178, 255, .24);
+            0 28px 56px rgba(0, 0, 0, .68),
+            0 0 28px rgba(148, 226, 255, .3),
+            0 0 40px rgba(196, 178, 255, .22);
     }
 }
 
@@ -1179,6 +1179,7 @@
     transform: rotateY(180deg);
 }
 
+/* Shared outer card shell (identical front & back) */
 .ncc-face {
     position: absolute;
     inset: 0;
@@ -1189,28 +1190,59 @@
     overflow: hidden;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, .82),
-        0 0 0 1px rgba(8, 31, 92, .22);
+        0 0 0 1px rgba(8, 31, 92, .18);
     transition: border-color 240ms ease, box-shadow 260ms ease;
 }
 .folio[data-theme=dark] .ncc-face {
-    border-color: rgba(208, 227, 255, .54);
+    border-color: rgba(208, 227, 255, .48);
     box-shadow:
-        inset 0 1px 0 rgba(242, 247, 255, .32),
-        0 0 0 1px rgba(112, 150, 209, .38);
+        inset 0 1px 0 rgba(242, 247, 255, .28),
+        0 0 0 1px rgba(112, 150, 209, .32);
 }
 @media (hover: hover) and (pointer: fine) {
     .ncc-tilt.is-center:hover .ncc-face {
         border-color: rgba(255, 255, 255, .98);
         box-shadow:
-            inset 0 0 18px rgba(196, 226, 255, .34),
-            0 0 0 1px rgba(148, 226, 255, .58);
+            inset 0 0 16px rgba(196, 226, 255, .32),
+            0 0 0 1px rgba(148, 226, 255, .52);
     }
     .folio[data-theme=dark] .ncc-tilt.is-center:hover .ncc-face {
-        border-color: rgba(224, 240, 255, .86);
+        border-color: rgba(224, 240, 255, .84);
         box-shadow:
-            inset 0 0 18px rgba(148, 226, 255, .26),
-            0 0 0 1px rgba(196, 178, 255, .52);
+            inset 0 0 16px rgba(148, 226, 255, .24),
+            0 0 0 1px rgba(196, 178, 255, .48);
     }
+}
+
+/* Unified 12px inset inner frame (14px radius) for BOTH front and back */
+.ncc-inner {
+    position: absolute;
+    inset: 12px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 255, 255, .64);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 0 0 1px rgba(8, 31, 92, .16);
+}
+.folio[data-theme=dark] .ncc-inner {
+    border-color: rgba(208, 227, 255, .42);
+    box-shadow: inset 0 0 0 1px rgba(112, 150, 209, .24);
+}
+.ncc-corner-accents {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 6;
+    color: rgba(8, 31, 92, .45);
+}
+.ncc-inner--back .ncc-corner-accents {
+    color: rgba(255, 255, 255, .72);
+}
+.folio[data-theme=dark] .ncc-corner-accents {
+    color: rgba(208, 227, 255, .62);
 }
 
 /* Shared holographic rainbow pastel layer (cyan, lavender, pale pink) on BOTH faces */
@@ -1219,51 +1251,45 @@
     inset: 0;
     pointer-events: none;
     z-index: 7;
-    opacity: .2;
+    opacity: .24;
     background:
-        radial-gradient(circle 210px at var(--mx) var(--my), rgba(255, 255, 255, .52) 0%, transparent 62%),
+        radial-gradient(circle 210px at var(--mx) var(--my), rgba(255, 255, 255, .58) 0%, transparent 62%),
         linear-gradient(
             125deg,
-            rgba(148, 226, 255, .62) 0%,
-            rgba(196, 178, 255, .56) 36%,
-            rgba(255, 186, 232, .56) 68%,
-            rgba(148, 226, 255, .62) 100%
+            rgba(128, 232, 255, .82) 0%,
+            rgba(190, 168, 255, .78) 36%,
+            rgba(255, 178, 230, .78) 68%,
+            rgba(128, 232, 255, .82) 100%
         );
     background-size: 100% 100%, 220% 220%;
     background-position: center, var(--mx) var(--my);
-    mix-blend-mode: screen;
+    mix-blend-mode: overlay;
     transition: opacity 260ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
     .ncc-tilt.is-center:hover .ncc-holo {
-        opacity: .26;
+        opacity: .3;
+    }
+}
+@media (hover: none), (pointer: coarse) {
+    .ncc-holo {
+        opacity: .22;
+        background-position: center, 50% 50%;
     }
 }
 
-/* Diagonal sheen sweep: once on mount/flip (.ncc-sheen) and on hover (.ncc-sheen-hover) */
-.ncc-sheen,
-.ncc-sheen-hover {
+/* Single diagonal sheen sweep on flip */
+.ncc-sheen {
     position: absolute;
     inset: -20% -65%;
     pointer-events: none;
     background: linear-gradient(108deg, transparent 36%, rgba(255, 255, 255, .68) 50%, transparent 64%);
     transform: translateX(-115%);
+    animation: ncc-sheen-sweep 700ms 120ms cubic-bezier(.22, 1, .36, 1) forwards;
     z-index: 8;
 }
-.folio[data-theme=dark] .ncc-sheen,
-.folio[data-theme=dark] .ncc-sheen-hover {
-    background: linear-gradient(108deg, transparent 36%, rgba(208, 227, 255, .36) 50%, transparent 64%);
-}
-.ncc-sheen {
-    animation: ncc-sheen-sweep 720ms 140ms cubic-bezier(.22, 1, .36, 1) forwards;
-}
-.ncc-sheen-hover {
-    opacity: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-    .ncc-tilt.is-center:hover .ncc-sheen-hover {
-        animation: ncc-sheen-sweep 680ms cubic-bezier(.22, 1, .36, 1) forwards;
-    }
+.folio[data-theme=dark] .ncc-sheen {
+    background: linear-gradient(108deg, transparent 36%, rgba(208, 227, 255, .38) 50%, transparent 64%);
 }
 @keyframes ncc-sheen-sweep {
     0% { transform: translateX(-115%); opacity: 0; }
@@ -1271,58 +1297,44 @@
     100% { transform: translateX(115%); opacity: 0; }
 }
 
-/* Shared tech inner frame SVG on BOTH faces */
-.ncc-tcg-frame {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 5;
-    color: rgba(8, 31, 92, .72);
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, .42));
-}
-.folio[data-theme=dark] .ncc-tcg-frame {
-    color: rgba(208, 227, 255, .64);
-    filter: drop-shadow(0 0 8px rgba(148, 226, 255, .28));
-}
-
-/* Back face (closed): unified frame + subtle dot/coord grid + 1.4x orbit & star + holo */
+/* Back face (closed): same outer shell + 12px inner frame + contained dot grid + 1.25x centered emblem */
 .ncc-face--back {
-    background: radial-gradient(circle 185px at 50% 48%, #B2CEF9 0%, #7FA4E0 52%, #4E72C4 100%);
-    display: grid;
-    place-items: center;
+    background: linear-gradient(164deg, #DCEBFF 0%, #B8D4F8 54%, #95B8EC 100%);
 }
 .folio[data-theme=dark] .ncc-face--back {
-    background: radial-gradient(circle 185px at 50% 48%, #345AB0 0%, #1F3C85 52%, #0F2256 100%);
+    background: linear-gradient(164deg, #1E3A82 0%, #14285E 54%, #0C1A42 100%);
 }
-.ncc-face--back .ncc-tcg-frame {
-    color: rgba(255, 255, 255, .58);
+.ncc-inner--back {
+    background: radial-gradient(circle 165px at 50% 45%, #B8D4FA 0%, #7FA4E0 52%, #4E72C4 100%);
+}
+.folio[data-theme=dark] .ncc-inner--back {
+    background: radial-gradient(circle 165px at 50% 45%, #345AB0 0%, #1F3C85 52%, #0F2256 100%);
 }
 .ncc-back-grid {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 1;
-    background-image:
-        radial-gradient(rgba(255, 255, 255, .36) 1px, transparent 1px),
-        linear-gradient(to right, rgba(255, 255, 255, .11) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, .11) 1px, transparent 1px);
-    background-size: 16px 16px, 50% 100%, 100% 50%;
-    background-position: 8px 8px, center, center;
-    opacity: .68;
+    background-image: radial-gradient(rgba(255, 255, 255, .38) 1px, transparent 1px);
+    background-size: 14px 14px;
+    background-position: 7px 7px;
+    opacity: .62;
 }
 .folio[data-theme=dark] .ncc-back-grid {
-    background-image:
-        radial-gradient(rgba(208, 227, 255, .28) 1px, transparent 1px),
-        linear-gradient(to right, rgba(208, 227, 255, .09) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(208, 227, 255, .09) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(208, 227, 255, .28) 1px, transparent 1px);
+}
+.ncc-back-center {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+    padding-top: 12px;
 }
 .ncc-back-emblem {
     position: relative;
-    z-index: 2;
-    width: 208px;
-    height: 208px;
+    width: 186px;
+    height: 186px;
     display: grid;
     place-items: center;
 }
@@ -1331,104 +1343,114 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    color: rgba(255, 255, 255, .64);
+    color: rgba(255, 255, 255, .68);
     animation: ncc-orbit-spin 28s linear infinite;
 }
 .ncc-back-star {
     position: relative;
     z-index: 2;
-    width: 90px;
-    height: 90px;
+    width: 80px;
+    height: 80px;
     color: #081F5C;
-    filter: drop-shadow(0 8px 18px rgba(8, 31, 92, .28)) drop-shadow(0 0 12px rgba(255, 255, 255, .38));
+    filter: drop-shadow(0 8px 16px rgba(8, 31, 92, .26)) drop-shadow(0 0 10px rgba(255, 255, 255, .36));
 }
 .folio[data-theme=dark] .ncc-back-star {
     color: #F2F7FF;
-    filter: drop-shadow(0 0 18px rgba(148, 226, 255, .48));
+    filter: drop-shadow(0 0 16px rgba(148, 226, 255, .46));
+}
+.ncc-back-foot {
+    position: relative;
+    z-index: 2;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
 }
 .ncc-back-index {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
     font: 800 12px/1 Inter, sans-serif;
     letter-spacing: .18em;
-    color: rgba(8, 31, 92, .72);
-    text-shadow: 0 1px 6px rgba(255, 255, 255, .45);
+    color: rgba(8, 31, 92, .74);
+    text-shadow: 0 1px 6px rgba(255, 255, 255, .42);
 }
 .folio[data-theme=dark] .ncc-back-index {
-    color: rgba(242, 247, 255, .78);
+    color: rgba(242, 247, 255, .8);
     text-shadow: 0 0 8px rgba(148, 226, 255, .36);
 }
 
-/* Front face (open): Holographic CyberLabs TCG Card */
+/* Front face (open): identical outer shell & 12px inner frame */
 .ncc-face--front {
     transform: rotateY(180deg);
-    background: linear-gradient(164deg, #E8F2FF 0%, #D5E7FF 52%, #B9D4F8 100%);
-    display: flex;
-    flex-direction: column;
+    background: linear-gradient(164deg, #DCEBFF 0%, #B8D4F8 54%, #95B8EC 100%);
     color: #081F5C;
 }
 .folio[data-theme=dark] .ncc-face--front {
-    background: linear-gradient(164deg, #1B3475 0%, #13265A 54%, #0C1A42 100%);
+    background: linear-gradient(164deg, #1E3A82 0%, #14285E 54%, #0C1A42 100%);
     color: #D0E3FF;
 }
+.ncc-inner--front {
+    background: #DCEBFF;
+}
+.folio[data-theme=dark] .ncc-inner--front {
+    background: #13265A;
+}
 
-/* Top centered bold class title */
+/* Top header sharing exact inner frame width */
 .ncc-tcg-head {
     position: relative;
-    z-index: 6;
-    height: 40px;
-    padding: 0 24px;
+    z-index: 4;
+    height: 36px;
+    padding: 0 18px;
+    background: linear-gradient(180deg, #F0F6FF 0%, #DCEBFF 100%);
+    border-bottom: 1px solid rgba(8, 31, 92, .18);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
+.folio[data-theme=dark] .ncc-tcg-head {
+    background: linear-gradient(180deg, #1D377D 0%, #152A63 100%);
+    border-bottom-color: rgba(208, 227, 255, .28);
+}
 .ncc-tcg-head h3 {
     margin: 0;
-    font: 900 18px/1 Inter, sans-serif;
-    letter-spacing: .08em;
+    font: 900 16px/1 Inter, sans-serif;
+    letter-spacing: .09em;
     color: #081F5C;
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, .82), 0 0 12px rgba(148, 226, 255, .42);
 }
 .folio[data-theme=dark] .ncc-tcg-head h3 {
     color: #F2F7FF;
-    text-shadow: 0 0 14px rgba(148, 226, 255, .38);
 }
 
-/* Full-bleed character art stage */
+/* Character art stage bounded cleanly above fixed-height HUD panel */
 .ncc-tcg-art {
     position: relative;
     flex: 1 1 auto;
     min-height: 0;
-    margin: 0 16px;
+    width: 100%;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     background:
-        radial-gradient(circle 140px at 50% 46%, rgba(236, 246, 255, .94) 0%, rgba(162, 198, 248, .82) 38%, rgba(102, 144, 214, .92) 72%, rgba(65, 102, 186, .98) 100%);
-    border-radius: 6px 6px 0 0;
+        radial-gradient(circle 135px at 50% 44%, rgba(242, 249, 255, .96) 0%, rgba(164, 200, 250, .86) 40%, rgba(102, 144, 214, .94) 74%, rgba(65, 102, 186, .98) 100%);
 }
 .folio[data-theme=dark] .ncc-tcg-art {
     background:
-        radial-gradient(circle 140px at 50% 46%, rgba(92, 138, 228, .66) 0%, rgba(36, 68, 148, .88) 46%, rgba(14, 30, 74, .98) 100%);
+        radial-gradient(circle 135px at 50% 44%, rgba(104, 152, 240, .72) 0%, rgba(38, 72, 156, .9) 46%, rgba(14, 30, 74, .98) 100%);
 }
 .ncc-art-orbit {
     position: absolute;
     left: 50%;
-    top: 48%;
-    width: 228px;
-    height: 228px;
+    top: 46%;
+    width: 214px;
+    height: 214px;
     transform: translate(-50%, -50%);
-    color: rgba(255, 255, 255, .74);
-    opacity: .52;
+    color: rgba(255, 255, 255, .86);
+    opacity: .64;
     pointer-events: none;
     z-index: 1;
     animation: ncc-orbit-spin-centered 28s linear infinite;
@@ -1446,91 +1468,90 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 38%;
-    transform: scale(1.24) translateY(10%);
-    transform-origin: 50% 45%;
-    filter: drop-shadow(0 12px 22px rgba(8, 31, 92, .34));
+    object-position: 50% 46%;
+    transform: scale(1.08);
+    transform-origin: 50% 50%;
+    filter: drop-shadow(0 10px 20px rgba(8, 31, 92, .28));
     user-select: none;
     pointer-events: none;
 }
 .folio[data-theme=dark] .ncc-tcg-char {
-    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .62));
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .58));
 }
 .ncc-locked-emblem {
     position: relative;
     z-index: 2;
-    width: 122px;
-    height: 122px;
-    margin-bottom: 18px;
+    width: 114px;
+    height: 114px;
+    margin-bottom: 14px;
     border-radius: 50%;
-    border: 1.5px dashed rgba(255, 255, 255, .72);
-    background: rgba(249, 252, 255, .76);
+    border: 1.5px dashed rgba(255, 255, 255, .78);
+    background: rgba(249, 252, 255, .78);
     display: grid;
     place-items: center;
-    box-shadow: 0 12px 28px rgba(8, 31, 92, .18), 0 0 18px rgba(148, 226, 255, .36);
+    box-shadow: 0 12px 26px rgba(8, 31, 92, .16);
 }
 .folio[data-theme=dark] .ncc-locked-emblem {
-    background: rgba(11, 25, 66, .78);
+    background: rgba(11, 25, 66, .8);
     border-color: rgba(208, 227, 255, .64);
 }
 .ncc-locked-q {
-    font: 900 48px/1 Inter, sans-serif;
+    font: 900 46px/1 Inter, sans-serif;
     color: var(--ink);
     letter-spacing: -.04em;
 }
 
-/* Left stacked chamfered tag tab anchored to bottom-left of art window */
+/* CT & RANK badges seated on top edge of description panel */
 .ncc-tcg-tags {
     position: absolute;
     left: 0;
     bottom: 0;
-    z-index: 6;
+    z-index: 5;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     pointer-events: none;
-    filter: drop-shadow(0 0 8px rgba(148, 226, 255, .32));
 }
 .ncc-tcg-code {
-    padding: 3px 11px 2px 9px;
-    background: rgba(232, 242, 255, .96);
+    padding: 3px 10px 2px 8px;
+    background: rgba(238, 246, 255, .96);
     border-top: 1px solid rgba(255, 255, 255, .92);
     border-right: 1px solid rgba(255, 255, 255, .92);
-    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 100%, 0 100%);
-    font: 700 9.5px/1.1 Inter, sans-serif;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 0 100%);
+    font: 700 9px/1.1 Inter, sans-serif;
     letter-spacing: .08em;
     color: #334EAC;
 }
 .ncc-tcg-type {
-    padding: 4px 16px 4px 9px;
-    background: rgba(232, 242, 255, .96);
+    padding: 4px 14px 3px 8px;
+    background: rgba(238, 246, 255, .96);
     border-top: 1px solid rgba(255, 255, 255, .92);
     border-right: 1px solid rgba(255, 255, 255, .92);
-    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 100%, 0 100%);
-    font: 800 10.5px/1.1 Inter, sans-serif;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
+    font: 800 10px/1.1 Inter, sans-serif;
     letter-spacing: .07em;
     color: #081F5C;
 }
 .folio[data-theme=dark] .ncc-tcg-code {
-    background: rgba(27, 54, 124, .94);
+    background: rgba(27, 54, 124, .95);
     border-color: rgba(208, 227, 255, .64);
     color: #A8C2EA;
 }
 .folio[data-theme=dark] .ncc-tcg-type {
-    background: rgba(27, 54, 124, .94);
+    background: rgba(27, 54, 124, .95);
     border-color: rgba(208, 227, 255, .64);
     color: #F2F7FF;
 }
 
-/* Dark navy bottom HUD panel with subtle white border & holo glow */
+/* Fixed-height dark navy HUD panel inside inner frame */
 .ncc-tcg-hud {
     position: relative;
-    z-index: 6;
-    min-height: 98px;
-    padding: 12px 14px 14px 16px;
+    z-index: 4;
+    height: 94px;
+    flex-shrink: 0;
+    padding: 10px 12px 10px 13px;
     background: linear-gradient(180deg, #0A2366 0%, #081F5C 100%);
     border-top: 1px solid rgba(255, 255, 255, .52);
-    box-shadow: inset 0 1px 12px rgba(148, 226, 255, .18);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1539,12 +1560,11 @@
 .folio[data-theme=dark] .ncc-tcg-hud {
     background: linear-gradient(180deg, #071333 0%, #050C1F 100%);
     border-top-color: rgba(208, 227, 255, .44);
-    box-shadow: inset 0 1px 12px rgba(148, 226, 255, .16);
 }
 .ncc-tcg-desc {
     margin: 0;
     flex: 1;
-    font: 600 11.5px/1.44 Inter, sans-serif;
+    font: 600 11px/1.42 Inter, sans-serif;
     color: #EEF5FF;
     display: -webkit-box;
     -webkit-line-clamp: 4;
@@ -1553,30 +1573,26 @@
 }
 .ncc-tcg-stat {
     flex-shrink: 0;
-    min-width: 68px;
-    height: 54px;
-    padding: 0 10px;
+    min-width: 62px;
+    height: 48px;
+    padding: 0 9px;
     background: linear-gradient(155deg, #F2F8FF 0%, #D8E9FF 100%);
     color: #081F5C;
     border-radius: 6px;
-    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
     display: grid;
     place-items: center;
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, .9),
-        0 0 14px rgba(148, 226, 255, .32);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9);
 }
 .ncc-tcg-stat span {
-    font: 900 18px/1 Inter, sans-serif;
+    font: 900 16.5px/1 Inter, sans-serif;
     letter-spacing: -.03em;
     font-variant-numeric: tabular-nums;
 }
 .folio[data-theme=dark] .ncc-tcg-stat {
     background: linear-gradient(155deg, #24469C 0%, #193275 100%);
     color: #F2F7FF;
-    box-shadow:
-        inset 0 0 0 1px rgba(208, 227, 255, .58),
-        0 0 14px rgba(148, 226, 255, .28);
+    box-shadow: inset 0 0 0 1px rgba(208, 227, 255, .58);
 }
 
 /* Staggered reveal on front face when flipped */
@@ -1590,7 +1606,7 @@
     transform: translateY(0);
 }
 .ncc-card.is-flipped .ncc-tcg-char.ncc-reveal {
-    transform: scale(1.24) translateY(10%);
+    transform: scale(1.08);
 }
 .ncc-card.is-flipped .ncc-reveal--1 { transition-delay: 200ms; }
 .ncc-card.is-flipped .ncc-reveal--2 { transition-delay: 270ms; }
@@ -1690,10 +1706,10 @@
     }
     .ncc-card.is-flipped .ncc-face--back { opacity: 0; pointer-events: none; }
     .ncc-card.is-flipped .ncc-face--front { opacity: 1; pointer-events: auto; }
-    .ncc-holo, .ncc-sheen, .ncc-sheen-hover { display: none !important; }
+    .ncc-holo, .ncc-sheen { display: none !important; }
     .ncc-back-ring, .ncc-art-orbit { animation: none !important; }
     .ncc-reveal { opacity: 1 !important; transform: none !important; transition-delay: 0ms !important; }
-    .ncc-tcg-char.ncc-reveal { transform: scale(1.24) translateY(10%) !important; }
+    .ncc-tcg-char.ncc-reveal { transform: scale(1.08) !important; }
 }
 
 /* ============================================================================

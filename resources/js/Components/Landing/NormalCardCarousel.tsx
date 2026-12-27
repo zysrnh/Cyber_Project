@@ -20,25 +20,21 @@ function formatCardUpperTitle(raw: string): string {
     return raw.replace(/\s*·\s*BASIC$/i, '').trim().toUpperCase();
 }
 
-function CardTechFrame() {
+/** Shared corner chamfer ticks inside the 12px inset inner frame (identical front & back) */
+function InnerCornerAccents() {
     return (
         <svg
-            className="ncc-tcg-frame"
-            viewBox="0 0 300 430"
+            className="ncc-corner-accents"
+            viewBox="0 0 276 406"
             preserveAspectRatio="none"
             aria-hidden="true"
         >
-            <path
-                d="M 16 32 L 26 22 L 56 22 L 66 38 L 234 38 L 244 22 L 274 22 L 284 32 L 284 62 L 272 74 L 272 132 L 284 144 L 284 322 L 16 322 L 16 144 L 28 132 L 28 74 L 16 62 Z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-            />
-            <rect x="8" y="82" width="5" height="44" rx="1.5" fill="currentColor" opacity="0.82" />
-            <rect x="287" y="82" width="5" height="44" rx="1.5" fill="currentColor" opacity="0.82" />
-            <rect x="288" y="34" width="4" height="4" rx="0.8" fill="currentColor" opacity="0.72" />
-            <rect x="288" y="41" width="4" height="4" rx="0.8" fill="currentColor" opacity="0.52" />
-            <rect x="288" y="48" width="4" height="4" rx="0.8" fill="currentColor" opacity="0.32" />
+            {/* Top-left & top-right subtle chamfer notches */}
+            <path d="M 1 22 L 1 12 L 12 1 L 24 1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M 252 1 L 264 1 L 275 12 L 275 22" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            {/* Bottom-left & bottom-right subtle chamfer notches */}
+            <path d="M 1 384 L 1 394 L 12 405 L 24 405" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M 252 405 L 264 405 L 275 394 L 275 384" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
     );
 }
@@ -53,7 +49,6 @@ export function NormalCardCarousel({
     const [isFlipped, setIsFlipped] = useState(false);
     const [sweepTick, setSweepTick] = useState(0);
     const touchStartX = useRef<number | null>(null);
-    const activeTiltRef = useRef<HTMLDivElement | null>(null);
     const finePointerRef = useRef(false);
     const reducedMotionRef = useRef(false);
 
@@ -74,42 +69,16 @@ export function NormalCardCarousel({
         };
     }, []);
 
-    // Trigger initial diagonal sheen sweep when section 03 enters view; close card when leaving
+    // Close card whenever leaving section 03
     useEffect(() => {
-        if (active) {
-            setSweepTick((n) => n + 1);
-        } else {
-            setIsFlipped(false);
-        }
+        if (!active) setIsFlipped(false);
     }, [active]);
-
-    // Mobile gyroscope holographic shift (no tilt on touch devices; static fallback if unsupported)
-    useEffect(() => {
-        if (typeof window === 'undefined' || !active) return;
-        if (finePointerRef.current || reducedMotionRef.current) return;
-        if (!('DeviceOrientationEvent' in window)) return;
-
-        const onOrientation = (event: DeviceOrientationEvent) => {
-            const el = activeTiltRef.current;
-            if (!el) return;
-            const gamma = typeof event.gamma === 'number' ? event.gamma : 0; // -90..90
-            const beta = typeof event.beta === 'number' ? event.beta : 45; // -180..180
-            const mx = Math.max(0, Math.min(100, 50 + (gamma / 45) * 45));
-            const my = Math.max(0, Math.min(100, 50 + ((beta - 45) / 45) * 45));
-            el.style.setProperty('--mx', `${mx.toFixed(1)}%`);
-            el.style.setProperty('--my', `${my.toFixed(1)}%`);
-        };
-
-        window.addEventListener('deviceorientation', onOrientation, { passive: true });
-        return () => window.removeEventListener('deviceorientation', onOrientation);
-    }, [active, activeIndex]);
 
     const goTo = useCallback(
         (nextIndex: number) => {
             const normalized = ((nextIndex % cards.length) + cards.length) % cards.length;
             setIsFlipped(false);
             setActiveIndex(normalized);
-            setSweepTick((n) => n + 1);
         },
         [cards.length, setActiveIndex],
     );
@@ -162,8 +131,8 @@ export function NormalCardCarousel({
         const ny = py - 0.5;
         const ry = nx * 16; // max +-8deg
         const rx = -ny * 16; // max +-8deg
-        const sx = -nx * 26; // shadow shifts opposite to cursor
-        const sy = -ny * 22;
+        const sx = -nx * 24; // shadow shifts opposite to tilt
+        const sy = -ny * 20;
         el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
         el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
@@ -269,7 +238,6 @@ export function NormalCardCarousel({
                             aria-hidden={!isAdjacent}
                         >
                             <div
-                                ref={isCenter ? activeTiltRef : undefined}
                                 className={`ncc-tilt ${isCenter ? 'is-center' : ''}`}
                                 onMouseMove={isCenter ? handleCardPointerMove : undefined}
                                 onMouseLeave={isCenter ? handleCardPointerLeave : undefined}
@@ -296,136 +264,141 @@ export function NormalCardCarousel({
                                     }}
                                 >
                                     <div className="ncc-card-inner">
-                                        {/* Back Face (closed): Unified frame + dot/coordinate grid + 1.4x orbit & star + holo */}
+                                        {/* Back Face (closed): 12px inset inner frame (14px radius) + dot grid + 1.25x emblem + holo */}
                                         <div className="ncc-face ncc-face--back">
-                                            <div className="ncc-back-grid" aria-hidden="true" />
-                                            <CardTechFrame />
-                                            <div className="ncc-back-emblem" aria-hidden="true">
-                                                <svg
-                                                    className="ncc-back-ring"
-                                                    viewBox="0 0 220 220"
-                                                >
-                                                    <circle
-                                                        cx="110"
-                                                        cy="110"
-                                                        r="88"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1.2"
-                                                        strokeDasharray="3 6"
-                                                    />
-                                                    <ellipse
-                                                        cx="110"
-                                                        cy="110"
-                                                        rx="100"
-                                                        ry="38"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1.1"
-                                                        transform="rotate(-22 110 110)"
-                                                    />
-                                                </svg>
-                                                <svg
-                                                    className="ncc-back-star"
-                                                    viewBox="-44 -44 88 88"
-                                                >
-                                                    <path d={HERO_STAR_D} fill="currentColor" />
-                                                </svg>
+                                            <div className="ncc-inner ncc-inner--back">
+                                                <div className="ncc-back-grid" aria-hidden="true" />
+                                                <InnerCornerAccents />
+                                                <div className="ncc-back-center" aria-hidden="true">
+                                                    <div className="ncc-back-emblem">
+                                                        <svg
+                                                            className="ncc-back-ring"
+                                                            viewBox="0 0 220 220"
+                                                        >
+                                                            <circle
+                                                                cx="110"
+                                                                cy="110"
+                                                                r="88"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="1.2"
+                                                                strokeDasharray="3 6"
+                                                            />
+                                                            <ellipse
+                                                                cx="110"
+                                                                cy="110"
+                                                                rx="100"
+                                                                ry="38"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="1.1"
+                                                                transform="rotate(-22 110 110)"
+                                                            />
+                                                        </svg>
+                                                        <svg
+                                                            className="ncc-back-star"
+                                                            viewBox="-44 -44 88 88"
+                                                        >
+                                                            <path d={HERO_STAR_D} fill="currentColor" />
+                                                        </svg>
+                                                    </div>
+                                                </div>
+                                                <div className="ncc-back-foot" aria-hidden="true">
+                                                    <span className="ncc-back-index">
+                                                        {cardIndexLabel}
+                                                    </span>
+                                                </div>
                                             </div>
-                                            <span className="ncc-back-index" aria-hidden="true">
-                                                {cardIndexLabel}
-                                            </span>
                                             <div className="ncc-holo" aria-hidden="true" />
-                                            {isCenter && (
+                                            {isCenter && sweepTick > 0 && (
                                                 <span
                                                     key={`back-${sweepTick}`}
                                                     className="ncc-sheen"
                                                     aria-hidden="true"
                                                 />
                                             )}
-                                            <span className="ncc-sheen-hover" aria-hidden="true" />
                                         </div>
 
-                                        {/* Front Face (open): Holographic CyberLabs TCG Card */}
+                                        {/* Front Face (open): Same 12px inset inner frame (14px radius), unified width for header/art/HUD */}
                                         <div className="ncc-face ncc-face--front">
-                                            <CardTechFrame />
+                                            <div className="ncc-inner ncc-inner--front">
+                                                <InnerCornerAccents />
 
-                                            {/* Top centered bold class title */}
-                                            <div className="ncc-tcg-head ncc-reveal ncc-reveal--1">
-                                                <h3>{displayName}</h3>
-                                            </div>
+                                                {/* Top header sharing exact inner frame width */}
+                                                <div className="ncc-tcg-head ncc-reveal ncc-reveal--1">
+                                                    <h3>{displayName}</h3>
+                                                </div>
 
-                                            {/* Full-bleed character art stage with periwinkle glow, spinning orbit & holo overlay */}
-                                            <div className="ncc-tcg-art">
-                                                <svg
-                                                    className="ncc-art-orbit"
-                                                    viewBox="0 0 220 220"
-                                                    aria-hidden="true"
-                                                >
-                                                    <circle
-                                                        cx="110"
-                                                        cy="110"
-                                                        r="86"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1.25"
-                                                        strokeDasharray="3 6"
-                                                    />
-                                                    <ellipse
-                                                        cx="110"
-                                                        cy="110"
-                                                        rx="100"
-                                                        ry="38"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="1.1"
-                                                        transform="rotate(-16 110 110)"
-                                                    />
-                                                </svg>
-
-                                                {card.imageChar && !isLocked ? (
-                                                    <img
-                                                        src={card.imageChar}
-                                                        alt={displayName}
-                                                        className="ncc-tcg-char ncc-reveal ncc-reveal--2"
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                        draggable={false}
-                                                    />
-                                                ) : (
-                                                    <div
-                                                        className="ncc-locked-emblem ncc-reveal ncc-reveal--2"
+                                                {/* Character stage bounded cleanly above fixed-height HUD panel */}
+                                                <div className="ncc-tcg-art">
+                                                    <svg
+                                                        className="ncc-art-orbit"
+                                                        viewBox="0 0 220 220"
                                                         aria-hidden="true"
                                                     >
-                                                        <span className="ncc-locked-q">?</span>
+                                                        <circle
+                                                            cx="110"
+                                                            cy="110"
+                                                            r="84"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="1.25"
+                                                            strokeDasharray="3 6"
+                                                        />
+                                                        <ellipse
+                                                            cx="110"
+                                                            cy="110"
+                                                            rx="98"
+                                                            ry="36"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="1.15"
+                                                            transform="rotate(-16 110 110)"
+                                                        />
+                                                    </svg>
+
+                                                    {card.imageChar && !isLocked ? (
+                                                        <img
+                                                            src={card.imageChar}
+                                                            alt={displayName}
+                                                            className="ncc-tcg-char ncc-reveal ncc-reveal--2"
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                            draggable={false}
+                                                        />
+                                                    ) : (
+                                                        <div
+                                                            className="ncc-locked-emblem ncc-reveal ncc-reveal--2"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <span className="ncc-locked-q">?</span>
+                                                        </div>
+                                                    )}
+
+                                                    {/* CT & RANK badges seated on top edge of description panel */}
+                                                    <div className="ncc-tcg-tags ncc-reveal ncc-reveal--2">
+                                                        <span className="ncc-tcg-code">{codeTag}</span>
+                                                        <span className="ncc-tcg-type">{rankTag}</span>
                                                     </div>
-                                                )}
+                                                </div>
 
-                                                {/* Left stacked chamfered tag tab */}
-                                                <div className="ncc-tcg-tags ncc-reveal ncc-reveal--2">
-                                                    <span className="ncc-tcg-code">{codeTag}</span>
-                                                    <span className="ncc-tcg-type">{rankTag}</span>
+                                                {/* Fixed-height navy HUD panel inside inner frame */}
+                                                <div className="ncc-tcg-hud ncc-reveal ncc-reveal--3">
+                                                    <p className="ncc-tcg-desc">{summaryText}</p>
+                                                    <div className="ncc-tcg-stat" aria-hidden="true">
+                                                        <span>{ratioBadge}</span>
+                                                    </div>
                                                 </div>
                                             </div>
 
-                                            {/* Dark navy bottom HUD panel with summary + right chamfered score box */}
-                                            <div className="ncc-tcg-hud ncc-reveal ncc-reveal--3">
-                                                <p className="ncc-tcg-desc">{summaryText}</p>
-                                                <div className="ncc-tcg-stat" aria-hidden="true">
-                                                    <span>{ratioBadge}</span>
-                                                </div>
-                                            </div>
-
-                                            {/* Shared holographic foil & diagonal sheen overlays */}
                                             <div className="ncc-holo" aria-hidden="true" />
-                                            {isCenter && (
+                                            {isCenter && sweepTick > 0 && (
                                                 <span
                                                     key={`front-${sweepTick}`}
                                                     className="ncc-sheen"
                                                     aria-hidden="true"
                                                 />
                                             )}
-                                            <span className="ncc-sheen-hover" aria-hidden="true" />
                                         </div>
                                     </div>
                                 </button>
