@@ -48,8 +48,9 @@ export default function Enter() {
         window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
 
-    // Preload close-up NPC & Register scene images so switching scenes has zero flash or pop-in
+    // Preload close-up RPG NPC & Register scene images ONLY when in RPG mode (saves ~2 MB in Normal mode)
     useEffect(() => {
+        if (mode !== 'rpg') return;
         const preloadUrls = [
             '/landing/login/register-bar-bg.webp',
             '/landing/login/register-parchment.webp',
@@ -65,7 +66,7 @@ export default function Enter() {
             const img = new Image();
             img.src = src;
         });
-    }, []);
+    }, [mode]);
 
     const transitionToZone = (nextZone: FocusedZone) => {
         if (nextZone === focusedZone) return;
