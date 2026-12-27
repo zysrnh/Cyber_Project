@@ -393,10 +393,10 @@ export function NormalCardCarousel({
                                                         </div>
                                                     )}
 
-                                                    {/* Division & RANK badges seated on top edge of bottom HUD */}
+                                                    {/* Short RANK tab on top, wider Division tab below (clean pyramid silhouette) */}
                                                     <div className="ncc-tcg-tags ncc-reveal ncc-reveal--2">
-                                                        <span className="ncc-tcg-code">{divisionTag}</span>
-                                                        <span className="ncc-tcg-type">{rankTag}</span>
+                                                        <span className="ncc-tcg-code">{rankTag}</span>
+                                                        <span className="ncc-tcg-type">{divisionTag}</span>
                                                     </div>
                                                 </div>
 
