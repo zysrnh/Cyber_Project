@@ -128,7 +128,7 @@ export function NormalBentoCta({
                 rotation: '+=240',
                 duration: 0.42,
                 ease: 'power2.in',
-                transformOrigin: '130px 130px',
+                svgOrigin: '130 130',
             });
         }
 
@@ -242,36 +242,38 @@ export function NormalBentoCta({
                                 strokeOpacity="0.3"
                                 strokeWidth="1.2"
                             />
-                            <g ref={orbitRef} className="nbc-gate-orbit">
-                                <circle
-                                    cx="130"
-                                    cy="130"
-                                    r="78"
-                                    stroke="currentColor"
-                                    strokeOpacity="0.62"
-                                    strokeWidth="1.2"
-                                    strokeDasharray="4 7"
-                                />
-                                <ellipse
-                                    cx="130"
-                                    cy="130"
-                                    rx="106"
-                                    ry="40"
-                                    stroke="currentColor"
-                                    strokeOpacity="0.6"
-                                    strokeWidth="1.15"
-                                    transform="rotate(-32 130 130)"
-                                />
-                                <ellipse
-                                    cx="130"
-                                    cy="130"
-                                    rx="106"
-                                    ry="40"
-                                    stroke="currentColor"
-                                    strokeOpacity="0.34"
-                                    strokeWidth="1"
-                                    transform="rotate(28 130 130)"
-                                />
+                            <g ref={orbitRef}>
+                                <g className="nbc-gate-orbit">
+                                    <circle
+                                        cx="130"
+                                        cy="130"
+                                        r="78"
+                                        stroke="currentColor"
+                                        strokeOpacity="0.62"
+                                        strokeWidth="1.2"
+                                        strokeDasharray="4 7"
+                                    />
+                                    <ellipse
+                                        cx="130"
+                                        cy="130"
+                                        rx="106"
+                                        ry="40"
+                                        stroke="currentColor"
+                                        strokeOpacity="0.6"
+                                        strokeWidth="1.15"
+                                        transform="rotate(-32 130 130)"
+                                    />
+                                    <ellipse
+                                        cx="130"
+                                        cy="130"
+                                        rx="106"
+                                        ry="40"
+                                        stroke="currentColor"
+                                        strokeOpacity="0.34"
+                                        strokeWidth="1"
+                                        transform="rotate(28 130 130)"
+                                    />
+                                </g>
                             </g>
                             <g className="nbc-gate-star" transform="translate(130, 130)">
                                 <path d={HERO_STAR_D} fill="currentColor" />
