@@ -261,7 +261,14 @@ export default function Landing() {
                     onToggleTheme={toggleNormalTheme}
                     activeSlide={activeSlide}
                     setActiveSlide={setActiveSlide}
-                    carousel={<NormalCardCarousel lang={lang} selection={selection} active={SECTION_IDS[activeSlide] === 'classes'} />}
+                    carousel={
+                        <NormalCardCarousel
+                            lang={lang}
+                            selection={selection}
+                            active={SECTION_IDS[activeSlide] === 'classes'}
+                            passed={activeSlide >= 2}
+                        />
+                    }
                 />
             ) : (
                 <div className={`landing-theme ${timeMode === 'night' ? 'landing-night' : ''} min-h-screen w-full overflow-x-hidden font-sans`}>

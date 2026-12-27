@@ -7,6 +7,7 @@ export interface NormalProgressJourneyProps {
     lang: LandingLang;
     activeStage: number;
     onSelectStage: (index: number) => void;
+    completed?: boolean;
 }
 
 // Full-canvas 1440x900 matching Hero's viewBox; enters at (0, 223) with matching tangent (+1.21)
@@ -42,6 +43,7 @@ export function NormalProgressJourney({
     lang,
     activeStage,
     onSelectStage,
+    completed = false,
 }: NormalProgressJourneyProps) {
     const journey = landingContent.features.journey;
     const stages = landingContent.features.questBoard.items;
@@ -96,7 +98,8 @@ export function NormalProgressJourney({
         if (!path || !star) return;
 
         const len = totalLenRef.current || path.getTotalLength();
-        const targetLen = NODE_FRACTIONS[activeStage] * len;
+        const targetLen = completed ? len : NODE_FRACTIONS[activeStage] * len;
+        const starTargetLen = NODE_FRACTIONS[activeStage] * len;
 
         gsap.killTweensOf(path);
         gsap.killTweensOf(starLenRef.current);
@@ -104,8 +107,8 @@ export function NormalProgressJourney({
         if (reducedMotion) {
             path.style.strokeDasharray = `${len}`;
             path.style.strokeDashoffset = `${len - targetLen}`;
-            starLenRef.current.value = targetLen;
-            const pt = path.getPointAtLength(targetLen);
+            starLenRef.current.value = starTargetLen;
+            const pt = path.getPointAtLength(starTargetLen);
             const tr = `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`;
             star.setAttribute('transform', tr);
             loop?.setAttribute('transform', tr);
@@ -119,7 +122,7 @@ export function NormalProgressJourney({
             overwrite: 'auto',
         });
         const starTween = gsap.to(starLenRef.current, {
-            value: targetLen,
+            value: starTargetLen,
             duration: 0.48,
             ease: 'power2.inOut',
             overwrite: 'auto',
@@ -135,7 +138,7 @@ export function NormalProgressJourney({
             pathTween.kill();
             starTween.kill();
         };
-    }, [activeStage, reducedMotion]);
+    }, [activeStage, completed, reducedMotion]);
 
     // Phase 1: Exit old content in motion direction when activeStage changes
     useEffect(() => {

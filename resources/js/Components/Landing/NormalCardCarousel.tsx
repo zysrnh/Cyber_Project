@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
     landingContent,
@@ -12,6 +13,7 @@ export interface NormalCardCarouselProps {
     lang: LandingLang;
     selection: ReturnType<typeof useCardSelection>;
     active: boolean;
+    passed?: boolean;
 }
 
 const HERO_STAR_D = 'M 0 -36 Q 3 -3 36 0 Q 3 3 0 36 Q -3 3 -36 0 Q -3 -3 0 -36 Z';
@@ -60,12 +62,15 @@ export function NormalCardCarousel({
     lang,
     selection,
     active,
+    passed = false,
 }: NormalCardCarouselProps) {
     const cards = landingContent.classes.items;
     const { activeIndex, setActiveIndex } = selection;
     const [isFlipped, setIsFlipped] = useState(false);
     const [sweepTick, setSweepTick] = useState(0);
     const touchStartX = useRef<number | null>(null);
+    const solidPathRef = useRef<SVGPathElement>(null);
+    const solidLenRef = useRef(0);
     const finePointerRef = useRef(false);
     const reducedMotionRef = useRef(false);
 
@@ -90,6 +95,38 @@ export function NormalCardCarousel({
     useEffect(() => {
         if (!active) setIsFlipped(false);
     }, [active]);
+
+    // Animate solid blue progress line filling continuously from Slide 02 -> Slide 03 -> Slide 04
+    useEffect(() => {
+        const path = solidPathRef.current;
+        if (!path) return;
+        const len = solidLenRef.current || path.getTotalLength();
+        solidLenRef.current = len;
+        if (!path.style.strokeDasharray) {
+            path.style.strokeDasharray = `${len}`;
+            path.style.strokeDashoffset = `${passed ? 0 : len}`;
+        }
+
+        gsap.killTweensOf(path);
+        const targetOffset = passed ? 0 : len;
+
+        if (reducedMotionRef.current) {
+            path.style.strokeDashoffset = `${targetOffset}`;
+            return;
+        }
+
+        const tween = gsap.to(path, {
+            strokeDashoffset: targetOffset,
+            duration: passed ? 0.85 : 0.45,
+            delay: passed ? 0.12 : 0,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+        });
+
+        return () => {
+            tween.kill();
+        };
+    }, [passed]);
 
     const goTo = useCallback(
         (nextIndex: number) => {
@@ -208,6 +245,15 @@ export function NormalCardCarousel({
                     stroke="currentColor"
                     strokeWidth="1.4"
                     strokeDasharray="4 9"
+                    opacity="0.6"
+                />
+                <path
+                    ref={solidPathRef}
+                    d="M 0 450 C 180 466, 360 610, 620 560 C 900 506, 1140 318, 1440 342"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
                 />
                 <circle cx="212" cy="512" r="3.2" fill="currentColor" />
                 <circle cx="1195" cy="355" r="3.2" fill="currentColor" />

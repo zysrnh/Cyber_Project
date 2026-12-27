@@ -427,6 +427,7 @@ export function NormalLandingView({
                             lang={lang}
                             activeStage={journeyStage}
                             onSelectStage={setJourneyStage}
+                            completed={activeSlide > 1}
                         />
                     </section>
                     <section {...slideProps(2)} className="folio-classes landing-theme">

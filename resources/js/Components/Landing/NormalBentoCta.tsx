@@ -20,6 +20,7 @@ export function NormalBentoCta({
     const bento = landingContent.cta.bento;
     const rootRef = useRef<HTMLDivElement>(null);
     const leadPathRef = useRef<SVGPathElement>(null);
+    const leadLenRef = useRef(0);
     const orbitRef = useRef<SVGGElement>(null);
     const navTimerRef = useRef<number | null>(null);
     const [launching, setLaunching] = useState(false);
@@ -43,10 +44,9 @@ export function NormalBentoCta({
         };
     }, []);
 
-    // Entrance stagger (80ms) + incoming progress line stroke-dashoffset when section enters
+    // Entrance stagger (80ms) for Bento tiles
     useEffect(() => {
         const root = rootRef.current;
-        const leadPath = leadPathRef.current;
         if (!root) return;
 
         const tiles = root.querySelectorAll<HTMLElement>('[data-bento-tile]');
@@ -56,9 +56,6 @@ export function NormalBentoCta({
                 tile.style.opacity = '1';
                 tile.style.transform = 'none';
             });
-            if (leadPath) {
-                leadPath.style.strokeDashoffset = '0';
-            }
             return;
         }
 
@@ -77,22 +74,41 @@ export function NormalBentoCta({
                     clearProps: 'transform',
                 },
             );
-
-            if (leadPath) {
-                gsap.fromTo(
-                    leadPath,
-                    { strokeDashoffset: 90, opacity: 0 },
-                    {
-                        strokeDashoffset: 0,
-                        opacity: 1,
-                        duration: 0.75,
-                        ease: 'power3.out',
-                    },
-                );
-            }
         }, root);
 
         return () => ctx.revert();
+    }, [isActiveSlide, reducedMotion]);
+
+    // Continuous solid progress line fill along upper arc when entering/leaving Slide 04
+    useEffect(() => {
+        const path = leadPathRef.current;
+        if (!path) return;
+        const len = leadLenRef.current || path.getTotalLength();
+        leadLenRef.current = len;
+        if (!path.style.strokeDasharray) {
+            path.style.strokeDasharray = `${len}`;
+            path.style.strokeDashoffset = `${isActiveSlide ? 0 : len}`;
+        }
+
+        gsap.killTweensOf(path);
+        const targetOffset = isActiveSlide ? 0 : len;
+
+        if (reducedMotion) {
+            path.style.strokeDashoffset = `${targetOffset}`;
+            return;
+        }
+
+        const tween = gsap.to(path, {
+            strokeDashoffset: targetOffset,
+            duration: isActiveSlide ? 0.95 : 0.45,
+            delay: isActiveSlide ? 0.12 : 0,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+        });
+
+        return () => {
+            tween.kill();
+        };
     }, [isActiveSlide, reducedMotion]);
 
     const destination = isAuthenticated ? '/dashboard' : '/register';
@@ -134,15 +150,23 @@ export function NormalBentoCta({
                 preserveAspectRatio="none"
                 aria-hidden="true"
             >
-                {/* Upper sweep: enters at (0, 342) matching Slide 03, rises cleanly above the Bento grid */}
+                {/* Upper sweep: dashed track + solid progress overlay entering at (0, 342) matching Slide 03 */}
+                <path
+                    d="M 0 342 C 95 342, 115 162, 260 132 C 520 78, 920 158, 1220 122 C 1345 106, 1405 170, 1440 218"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeDasharray="4 9"
+                    opacity="0.55"
+                />
                 <path
                     ref={leadPathRef}
                     className="nbc-lead-path"
                     d="M 0 342 C 95 342, 115 162, 260 132 C 520 78, 920 158, 1220 122 C 1345 106, 1405 170, 1440 218"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 9"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
                 />
                 <circle cx="260" cy="132" r="3.4" fill="currentColor" />
                 <circle cx="1180" cy="126" r="3.4" fill="currentColor" />
