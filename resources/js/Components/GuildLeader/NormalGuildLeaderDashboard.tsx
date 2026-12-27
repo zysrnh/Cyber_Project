@@ -8,7 +8,6 @@ import {
     ExternalLink,
     FileText,
     LayoutDashboard,
-    Search,
     Users,
     X,
 } from 'lucide-react';
@@ -36,6 +35,8 @@ interface NormalGuildLeaderDashboardProps extends GuildLeaderDashboardProps {
     onLogout: () => void;
 }
 
+const STUDENTS_PER_PAGE = 6;
+
 const MONTHS_ID = [
     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
@@ -46,6 +47,20 @@ const MONTHS_EN = [
 ];
 const DAYS_ID = ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'];
 const DAYS_EN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'S';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function normalizeReportType(raw: string): 'daily' | 'weekly' | 'milestone' {
+    const v = raw.toLowerCase();
+    if (v.includes('minggu') || v === 'weekly') return 'weekly';
+    if (v.includes('milestone')) return 'milestone';
+    return 'daily';
+}
 
 function GuildLeaderMiniCalendar({
     lang,
@@ -154,8 +169,14 @@ export function NormalGuildLeaderDashboard({
     const [search, setSearch] = useState('');
     const [divisionFilter, setDivisionFilter] = useState<string>('all');
     const [periodFilter, setPeriodFilter] = useState<string>('all');
+    const [reportTypeFilter, setReportTypeFilter] = useState<
+        'all' | 'daily' | 'weekly' | 'milestone'
+    >('all');
+    const [studentPage, setStudentPage] = useState(1);
     const [selectedStudent, setSelectedStudent] =
         useState<GuildLeaderStudent | null>(null);
+    const [selectedReport, setSelectedReport] =
+        useState<GuildLeaderReportItem | null>(null);
     const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
     const navItems: NormalDashboardNavItem<NormalGuildLeaderTabKey>[] = useMemo(
@@ -167,7 +188,7 @@ export function NormalGuildLeaderDashboard({
             },
             {
                 key: 'students',
-                label: isEn ? 'Students & Progress' : 'Daftar Siswa',
+                label: isEn ? 'Students' : 'Daftar Siswa',
                 icon: Users,
                 badge: students.length,
             },
@@ -200,16 +221,37 @@ export function NormalGuildLeaderDashboard({
         });
     }, [students, search, divisionFilter, periodFilter]);
 
+    const totalStudentPages = Math.max(
+        1,
+        Math.ceil(filteredStudents.length / STUDENTS_PER_PAGE),
+    );
+    const safeStudentPage = Math.min(studentPage, totalStudentPages);
+    const pagedStudents = useMemo(
+        () =>
+            filteredStudents.slice(
+                (safeStudentPage - 1) * STUDENTS_PER_PAGE,
+                safeStudentPage * STUDENTS_PER_PAGE,
+            ),
+        [filteredStudents, safeStudentPage],
+    );
+
     const filteredReports = useMemo(() => {
         const q = search.trim().toLowerCase();
-        if (!q) return recentReports;
-        return recentReports.filter(
-            (rep) =>
+        return recentReports.filter((rep) => {
+            if (
+                reportTypeFilter !== 'all' &&
+                normalizeReportType(rep.type) !== reportTypeFilter
+            ) {
+                return false;
+            }
+            if (!q) return true;
+            return (
                 (rep.student_name ?? '').toLowerCase().includes(q) ||
                 rep.title.toLowerCase().includes(q) ||
-                rep.content.toLowerCase().includes(q),
-        );
-    }, [recentReports, search]);
+                rep.content.toLowerCase().includes(q)
+            );
+        });
+    }, [recentReports, search, reportTypeFilter]);
 
     const divisionCounts = useMemo(() => {
         const map = {
@@ -282,6 +324,7 @@ export function NormalGuildLeaderDashboard({
                                 type="button"
                                 onClick={() => {
                                     setPeriodFilter(String(period.id));
+                                    setStudentPage(1);
                                     setActiveTab('students');
                                 }}
                                 className="nd-rail-item"
@@ -321,24 +364,29 @@ export function NormalGuildLeaderDashboard({
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
-                                    {selectedStudent.division_label ?? '-'} · Rank{' '}
-                                    {selectedStudent.class_rank}
+                            <div className="flex items-center gap-3 min-w-0">
+                                <span className="nd-avatar h-10 w-10 rounded-xl text-xs">
+                                    {getInitials(selectedStudent.name)}
                                 </span>
-                                <h3 className="nd-card-title mt-0.5">{selectedStudent.name}</h3>
-                                <p className="nd-card-sub">
-                                    {selectedStudent.email}
-                                    {selectedStudent.class_name
-                                        ? ` · ${selectedStudent.class_name}`
-                                        : ''}
-                                </p>
+                                <div className="min-w-0">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                        {selectedStudent.division_label ?? '-'} · Rank{' '}
+                                        {selectedStudent.class_rank}
+                                    </span>
+                                    <h3 className="nd-card-title truncate">{selectedStudent.name}</h3>
+                                    <p className="nd-card-sub truncate">
+                                        {selectedStudent.email}
+                                        {selectedStudent.class_name
+                                            ? ` · ${selectedStudent.class_name}`
+                                            : ''}
+                                    </p>
+                                </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setSelectedStudent(null)}
                                 aria-label="Close"
-                                className="nd-icon-btn"
+                                className="nd-icon-btn shrink-0"
                             >
                                 <X size={15} />
                             </button>
@@ -423,6 +471,59 @@ export function NormalGuildLeaderDashboard({
                 </div>
             )}
 
+            {selectedReport && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#050C1F]/60 backdrop-blur-[2px] p-4"
+                    onClick={() => setSelectedReport(null)}
+                >
+                    <div
+                        className="nd-card w-full max-w-lg space-y-4 max-h-[88dvh] overflow-y-auto shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                    {selectedReport.student_name ?? '-'} ·{' '}
+                                    {selectedReport.report_date ?? '-'} · {selectedReport.type}
+                                </span>
+                                <h3 className="nd-card-title mt-0.5">{selectedReport.title}</h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedReport(null)}
+                                aria-label="Close"
+                                className="nd-icon-btn shrink-0"
+                            >
+                                <X size={15} />
+                            </button>
+                        </div>
+
+                        <p className="text-sm leading-relaxed text-[var(--nd-muted)] whitespace-pre-line">
+                            {renderTextWithLinks(
+                                selectedReport.content,
+                                'underline font-semibold text-[var(--nd-accent)] hover:opacity-75 break-all',
+                            )}
+                        </p>
+
+                        {selectedReport.image_url && (
+                            <button
+                                type="button"
+                                onClick={() => setLightboxUrl(selectedReport.image_url ?? null)}
+                                className="block w-full rounded-xl overflow-hidden border border-[var(--nd-border)] cursor-zoom-in"
+                            >
+                                <img
+                                    src={selectedReport.image_url}
+                                    alt={selectedReport.title}
+                                    className="w-full max-h-64 object-cover"
+                                />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
+
             {lightboxUrl && (
                 <div
                     className="fixed inset-0 z-[60] flex items-center justify-center bg-[#050C1F]/85 backdrop-blur-[3px] p-4"
@@ -462,7 +563,12 @@ export function NormalGuildLeaderDashboard({
             onLogout={onLogout}
             searchValue={activeTab === 'students' || activeTab === 'reports' ? search : undefined}
             onSearchChange={
-                activeTab === 'students' || activeTab === 'reports' ? setSearch : undefined
+                activeTab === 'students' || activeTab === 'reports'
+                    ? (val) => {
+                          setSearch(val);
+                          setStudentPage(1);
+                      }
+                    : undefined
             }
             searchPlaceholder={
                 activeTab === 'students'
@@ -684,46 +790,37 @@ export function NormalGuildLeaderDashboard({
 
             {/* ==================== TAB: STUDENTS ==================== */}
             {activeTab === 'students' && (
-                <section className="nd-card space-y-4">
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <div className="relative flex-1">
-                            <Search
-                                size={15}
-                                className="text-[var(--nd-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                            />
-                            <input
-                                type="text"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder={
-                                    isEn ? 'Search student name...' : 'Cari nama siswa...'
-                                }
-                                className="nd-input pl-10"
-                            />
-                        </div>
-
-                        <div className="sm:w-48">
-                            <NdSelect
-                                value={divisionFilter}
-                                onChange={setDivisionFilter}
-                                options={[
-                                    {
-                                        value: 'all',
-                                        label: isEn ? 'All Divisions' : 'Semua Divisi',
-                                    },
-                                    { value: 'dkv', label: 'DKV' },
-                                    { value: 'digital_marketer', label: 'Digital Marketing' },
-                                    { value: 'programmer', label: 'Programmer' },
-                                ]}
-                                ariaLabel={isEn ? 'Filter division' : 'Filter divisi'}
-                            />
+                <section className="nd-card space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="nd-segmented flex-wrap">
+                            {[
+                                { value: 'all', label: isEn ? 'All' : 'Semua' },
+                                { value: 'programmer', label: 'Programmer' },
+                                { value: 'dkv', label: 'DKV' },
+                                { value: 'digital_marketer', label: 'Digital Marketing' },
+                            ].map((opt) => (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-active={divisionFilter === opt.value ? 'true' : 'false'}
+                                    onClick={() => {
+                                        setDivisionFilter(opt.value);
+                                        setStudentPage(1);
+                                    }}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
                         </div>
 
                         {periods.length > 0 && (
-                            <div className="sm:w-48">
+                            <div className="sm:w-52">
                                 <NdSelect
                                     value={periodFilter}
-                                    onChange={setPeriodFilter}
+                                    onChange={(val) => {
+                                        setPeriodFilter(val);
+                                        setStudentPage(1);
+                                    }}
                                     options={[
                                         {
                                             value: 'all',
@@ -745,19 +842,19 @@ export function NormalGuildLeaderDashboard({
                             <thead>
                                 <tr>
                                     <th>{isEn ? 'Student' : 'Siswa'}</th>
-                                    <th>{isEn ? 'Division & Class' : 'Divisi & Kelas'}</th>
+                                    <th>{isEn ? 'Division' : 'Divisi'}</th>
                                     <th>{isEn ? 'Main Project' : 'Project Utama'}</th>
                                     <th>{isEn ? 'Tasks' : 'Tugas'}</th>
                                     <th>{isEn ? 'Reports' : 'Laporan'}</th>
-                                    <th className="text-right">{isEn ? 'Detail' : 'Detail'}</th>
+                                    <th className="text-right">{isEn ? 'Action' : 'Detail'}</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredStudents.length === 0 ? (
+                                {pagedStudents.length === 0 ? (
                                     <tr>
                                         <td
                                             colSpan={6}
-                                            className="py-8 text-center text-xs text-[var(--nd-muted)]"
+                                            className="py-10 text-center text-xs text-[var(--nd-muted)]"
                                         >
                                             {isEn
                                                 ? 'No matching students found.'
@@ -765,137 +862,212 @@ export function NormalGuildLeaderDashboard({
                                         </td>
                                     </tr>
                                 ) : (
-                                    filteredStudents.map((student) => (
-                                        <tr key={student.id}>
-                                            <td>
-                                                <p className="font-semibold text-[var(--nd-ink)]">
-                                                    {student.name}
-                                                </p>
-                                                <p className="text-xs text-[var(--nd-muted)]">
-                                                    {student.email}
-                                                </p>
-                                            </td>
-                                            <td>
-                                                <p className="font-semibold text-xs text-[var(--nd-ink)]">
-                                                    {student.division_label ?? '-'}
-                                                </p>
-                                                <p className="text-[11px] text-[var(--nd-muted)]">
-                                                    Rank {student.class_rank} ·{' '}
-                                                    {student.class_name ??
-                                                        (isEn ? 'Pending' : 'Belum pilih')}
-                                                </p>
-                                            </td>
-                                            <td className="max-w-[220px]">
-                                                <p className="truncate text-xs font-medium text-[var(--nd-ink)]">
-                                                    {student.project_title ?? '-'}
-                                                </p>
-                                                {student.boss_evaluation ? (
-                                                    <span className="nd-badge nd-badge--active mt-1">
-                                                        {student.boss_evaluation.decision_label} (
-                                                        {student.boss_evaluation.total_score})
+                                    pagedStudents.map((student) => {
+                                        const pct =
+                                            student.quests_total > 0
+                                                ? Math.round(
+                                                      (student.quests_done / student.quests_total) *
+                                                          100,
+                                                  )
+                                                : 0;
+                                        return (
+                                            <tr
+                                                key={student.id}
+                                                onClick={() => setSelectedStudent(student)}
+                                                className="cursor-pointer"
+                                            >
+                                                <td>
+                                                    <div className="flex items-center gap-3">
+                                                        <span className="nd-avatar shrink-0">
+                                                            {getInitials(student.name)}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <p className="font-semibold text-[var(--nd-ink)] truncate">
+                                                                {student.name}
+                                                            </p>
+                                                            <p className="text-xs text-[var(--nd-muted)] truncate">
+                                                                {student.email}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span className="nd-badge nd-badge--accent">
+                                                        {student.division_label ??
+                                                            (isEn ? 'Pending' : 'Belum pilih')}
                                                     </span>
-                                                ) : (
-                                                    student.period_name && (
+                                                </td>
+                                                <td className="max-w-[220px]">
+                                                    <p className="truncate text-xs font-semibold text-[var(--nd-ink)]">
+                                                        {student.project_title ?? '-'}
+                                                    </p>
+                                                    {student.period_name && (
                                                         <p className="text-[11px] text-[var(--nd-subtle)]">
                                                             {student.period_name}
                                                         </p>
-                                                    )
-                                                )}
-                                            </td>
-                                            <td className="text-xs font-bold text-[var(--nd-ink)]">
-                                                {student.quests_done}/{student.quests_total}
-                                            </td>
-                                            <td>
-                                                <span className="text-xs font-bold text-[var(--nd-ink)]">
-                                                    {student.reports_count}
-                                                </span>
-                                                {student.latest_report_date && (
-                                                    <p className="text-[11px] text-[var(--nd-subtle)]">
-                                                        {student.latest_report_date}
-                                                    </p>
-                                                )}
-                                            </td>
-                                            <td className="text-right">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setSelectedStudent(student)}
-                                                    className="nd-btn-ghost"
-                                                >
-                                                    <BookOpen size={13} />
-                                                    <span>{isEn ? 'Inspect' : 'Lihat'}</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))
+                                                    )}
+                                                </td>
+                                                <td className="min-w-[110px]">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="h-1.5 w-16 rounded-full bg-[var(--nd-sky)] overflow-hidden">
+                                                            <div
+                                                                className="h-full rounded-full bg-[var(--nd-accent)]"
+                                                                style={{ width: `${pct}%` }}
+                                                            />
+                                                        </div>
+                                                        <span className="text-xs font-bold text-[var(--nd-ink)]">
+                                                            {student.quests_done}/{student.quests_total}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span className="text-xs font-bold text-[var(--nd-ink)]">
+                                                        {student.reports_count}
+                                                    </span>
+                                                    {student.latest_report_date && (
+                                                        <p className="text-[11px] text-[var(--nd-subtle)]">
+                                                            {student.latest_report_date}
+                                                        </p>
+                                                    )}
+                                                </td>
+                                                <td className="text-right">
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setSelectedStudent(student);
+                                                        }}
+                                                        className="nd-btn-ghost"
+                                                    >
+                                                        <BookOpen size={13} />
+                                                        <span>{isEn ? 'Inspect' : 'Lihat'}</span>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
                         </table>
                     </div>
+
+                    {totalStudentPages > 1 && (
+                        <div className="flex items-center justify-between pt-2 border-t border-[var(--nd-border)] text-xs">
+                            <span className="text-[var(--nd-muted)]">
+                                {isEn ? 'Page' : 'Halaman'} {safeStudentPage} / {totalStudentPages}{' '}
+                                ({filteredStudents.length} {isEn ? 'students' : 'siswa'})
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    disabled={safeStudentPage <= 1}
+                                    onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
+                                    className="nd-btn-ghost disabled:opacity-40"
+                                >
+                                    <ChevronLeft size={14} />
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={safeStudentPage >= totalStudentPages}
+                                    onClick={() =>
+                                        setStudentPage((p) => Math.min(totalStudentPages, p + 1))
+                                    }
+                                    className="nd-btn-ghost disabled:opacity-40"
+                                >
+                                    <ChevronRight size={14} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </section>
             )}
 
             {/* ==================== TAB: DAILY REPORTS ==================== */}
             {activeTab === 'reports' && (
-                <section className="nd-card space-y-4">
-                    <div className="nd-card-head">
-                        <div>
-                            <h2 className="nd-card-title">
-                                {isEn ? 'Latest Daily Reports' : 'Laporan Harian Terbaru'} (
-                                {filteredReports.length})
-                            </h2>
-                            <p className="nd-card-sub">
-                                {isEn
-                                    ? 'Recent progress updates submitted by students.'
-                                    : 'Pembaruan progres terbaru yang dikirim siswa binaan.'}
-                            </p>
+                <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="nd-segmented">
+                            {[
+                                { value: 'all', label: isEn ? 'All' : 'Semua' },
+                                { value: 'daily', label: isEn ? 'Daily' : 'Harian' },
+                                { value: 'weekly', label: isEn ? 'Weekly' : 'Mingguan' },
+                                { value: 'milestone', label: 'Milestone' },
+                            ].map((opt) => (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-active={reportTypeFilter === opt.value ? 'true' : 'false'}
+                                    onClick={() =>
+                                        setReportTypeFilter(
+                                            opt.value as 'all' | 'daily' | 'weekly' | 'milestone',
+                                        )
+                                    }
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
                         </div>
+
+                        <span className="nd-badge nd-badge--accent">
+                            {filteredReports.length} {isEn ? 'Reports' : 'Laporan'}
+                        </span>
                     </div>
 
                     {filteredReports.length === 0 ? (
-                        <p className="py-8 text-center text-xs text-[var(--nd-muted)]">
+                        <div className="nd-card py-12 text-center text-xs text-[var(--nd-muted)]">
                             {isEn
-                                ? 'No reports submitted yet.'
-                                : 'Belum ada laporan harian masuk.'}
-                        </p>
+                                ? 'No matching reports found.'
+                                : 'Belum ada laporan yang cocok.'}
+                        </div>
                     ) : (
-                        <ul className="divide-y divide-[var(--nd-border)]">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {filteredReports.map((rep) => (
-                                <li key={rep.id} className="py-4 space-y-1.5">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <p className="text-xs font-bold text-[var(--nd-ink)]">
-                                            {rep.student_name} ·{' '}
-                                            <span className="font-semibold text-[var(--nd-muted)]">
-                                                {rep.title}
+                                <article
+                                    key={rep.id}
+                                    onClick={() => setSelectedReport(rep)}
+                                    className="nd-card cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between gap-3"
+                                >
+                                    <div className="space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <span className="nd-avatar shrink-0">
+                                                    {getInitials(rep.student_name ?? 'S')}
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-bold text-[var(--nd-ink)] truncate">
+                                                        {rep.student_name}
+                                                    </p>
+                                                    <p className="text-[11px] text-[var(--nd-subtle)]">
+                                                        {rep.report_date ?? '-'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <span className="nd-badge nd-badge--accent uppercase shrink-0">
+                                                {rep.type}
                                             </span>
+                                        </div>
+
+                                        <h3 className="text-sm font-extrabold text-[var(--nd-ink)] line-clamp-1">
+                                            {rep.title}
+                                        </h3>
+
+                                        <p className="text-xs leading-relaxed text-[var(--nd-muted)] line-clamp-3">
+                                            {rep.content}
                                         </p>
-                                        <span className="nd-badge nd-badge--accent uppercase">
-                                            {rep.report_date ?? '-'} · {rep.type}
-                                        </span>
                                     </div>
-                                    <p className="text-xs leading-relaxed text-[var(--nd-muted)]">
-                                        {renderTextWithLinks(
-                                            rep.content,
-                                            'underline font-semibold text-[var(--nd-accent)] hover:opacity-75 break-all',
-                                        )}
-                                    </p>
+
                                     {rep.image_url && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setLightboxUrl(rep.image_url ?? null)}
-                                            className="inline-block pt-1 cursor-zoom-in"
-                                        >
-                                            <img
-                                                src={rep.image_url}
-                                                alt={rep.title}
-                                                className="max-h-36 rounded-lg border border-[var(--nd-border)] object-contain"
-                                            />
-                                        </button>
+                                        <img
+                                            src={rep.image_url}
+                                            alt={rep.title}
+                                            className="w-full h-36 rounded-xl border border-[var(--nd-border)] object-cover"
+                                        />
                                     )}
-                                </li>
+                                </article>
                             ))}
-                        </ul>
+                        </div>
                     )}
-                </section>
+                </div>
             )}
         </NormalDashboardShell>
     );

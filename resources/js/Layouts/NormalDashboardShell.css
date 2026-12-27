@@ -947,6 +947,7 @@ html.ink-mode-transition .nd-topbar {
     transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 .nd-input::placeholder { color: var(--nd-subtle); }
+.nd-input--search { padding-left: 38px; }
 .nd-input:focus,
 .nd-select:focus {
     outline: none;
