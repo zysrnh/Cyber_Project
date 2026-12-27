@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 type Depth = 0.2 | 0.5 | 1 | 1.4;
-type Layer = { node: HTMLElement; depth: Depth; delay: number; kind: string; originX: string; originY: string; opacity: number };
+type Layer = { node: HTMLElement; depth: Depth; delay: number; kind: string; originX: string; originY: string };
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 /** One scheduler for the entire slide deck. Motion composes with card transforms. */
@@ -34,7 +34,6 @@ export function useLandingParallax() {
                     node, depth, kind,
                     originX: origin[0],
                     originY: origin[1] ?? '0px',
-                    opacity: node.classList.contains('folio-art') ? Number(computed.opacity) : 1,
                     delay: kind === 'feature' ? index * 100 : kind === 'cta' ? 550 : 0,
                 });
             });
@@ -107,7 +106,10 @@ export function useLandingParallax() {
                     }
                     node.style.translate = `calc(${layer.originX} + ${dx * intensity}px) calc(${layer.originY} + ${dy * intensity}px)`;
                     node.style.scale = String(1 + (scale - 1) * intensity);
-                    node.style.opacity = String(opacity * layer.opacity);
+                    // Keep theme and watermark opacity in CSS for layers that only move.
+                    if (kind === 'title' || kind === 'feature' || kind === 'gather' || kind === 'cta') {
+                        node.style.opacity = String(opacity);
+                    }
                     if (kind === 'feature') {
                         node.style.rotate = hovered === node && pointer.matches ? `${-y} ${x} 0 2deg` : '0deg';
                     }
