@@ -195,6 +195,42 @@ export function NormalCardCarousel({
                 touchStartX.current = null;
             }}
         >
+            {/* Continuous dashed journey path connecting Slide 02 (0,450) -> Slide 03 -> Slide 04 (1440,342) */}
+            <svg
+                className="ncc-journey-line"
+                viewBox="0 0 1440 900"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+            >
+                <path
+                    d="M 0 450 C 180 466, 360 610, 620 560 C 900 506, 1140 318, 1440 342"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeDasharray="4 9"
+                />
+                <circle cx="212" cy="512" r="3.2" fill="currentColor" />
+                <circle cx="1195" cy="355" r="3.2" fill="currentColor" />
+            </svg>
+
+            {/* Balanced CyberLabs editorial side ornaments (matching Slide 01 & 02) */}
+            <div className="ncc-ambient" aria-hidden="true">
+                <span className="ncc-reticle" />
+                <span className="ncc-dots" />
+                <span className="ncc-cross">+</span>
+                <svg className="ncc-radar" viewBox="0 0 80 80" fill="none">
+                    <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="1" strokeDasharray="3 6" />
+                    <circle cx="40" cy="40" r="16" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.65" />
+                    <path d="M 40 4 V 14 M 40 66 V 76 M 4 40 H 14 M 66 40 H 76" stroke="currentColor" strokeWidth="1" />
+                </svg>
+                <svg className="ncc-side-star" viewBox="-44 -44 88 88">
+                    <path d={HERO_STAR_D} fill="currentColor" />
+                </svg>
+                <div className="ncc-ruler">
+                    <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+                </div>
+            </div>
+
             {/* Subtle background orbit echoing Slide 01 & 02 */}
             <svg className="ncc-bg-orbit" viewBox="0 0 320 320" aria-hidden="true">
                 <circle
@@ -432,7 +468,7 @@ export function NormalCardCarousel({
             </div>
 
             <div className="ncc-footer-bar">
-                <div className="ncc-controls">
+                <div className="ncc-dock">
                     <button
                         type="button"
                         className="ncc-nav-btn"
@@ -440,7 +476,7 @@ export function NormalCardCarousel({
                         aria-label={prevLabel}
                         title={prevLabel}
                     >
-                        <ArrowLeft size={18} strokeWidth={2} />
+                        <ArrowLeft size={16} strokeWidth={2.1} />
                     </button>
                     <button
                         type="button"
@@ -457,12 +493,16 @@ export function NormalCardCarousel({
                         aria-label={nextLabel}
                         title={nextLabel}
                     >
-                        <ArrowRight size={18} strokeWidth={2} />
+                        <ArrowRight size={16} strokeWidth={2.1} />
                     </button>
                 </div>
-                <span className="ncc-counter" aria-live="polite">
-                    {currentNumber} / {totalNumber}
-                </span>
+                <div className="ncc-counter-row" aria-live="polite">
+                    <span className="ncc-counter-line" aria-hidden="true" />
+                    <span className="ncc-counter">
+                        {currentNumber} / {totalNumber}
+                    </span>
+                    <span className="ncc-counter-line" aria-hidden="true" />
+                </div>
             </div>
         </div>
     );

@@ -1007,6 +1007,96 @@
     gap: clamp(8px, 1.4dvh, 16px);
     overflow: hidden;
 }
+.ncc-journey-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--accent);
+    opacity: .56;
+    pointer-events: none;
+    z-index: 0;
+}
+.folio[data-theme=dark] .ncc-journey-line {
+    opacity: .5;
+}
+.ncc-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    color: var(--accent);
+}
+.ncc-reticle {
+    position: absolute;
+    left: clamp(26px, 4vw, 56px);
+    top: calc(var(--top) + 12px);
+    width: 16px;
+    height: 16px;
+    border-top: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
+    opacity: .55;
+}
+.ncc-dots {
+    position: absolute;
+    left: clamp(46px, 6.2vw, 96px);
+    top: 30%;
+    width: 58px;
+    height: 44px;
+    background-image: radial-gradient(currentColor 1.25px, transparent 1.25px);
+    background-size: 11px 11px;
+    opacity: .38;
+}
+.ncc-cross {
+    position: absolute;
+    left: clamp(76px, 8.8vw, 134px);
+    bottom: 24%;
+    font: 500 20px/1 Inter, sans-serif;
+    opacity: .52;
+}
+.ncc-radar {
+    position: absolute;
+    right: clamp(46px, 6vw, 94px);
+    top: 23%;
+    width: 64px;
+    height: 64px;
+    opacity: .42;
+    animation: ncc-orbit-spin 34s linear infinite;
+}
+.ncc-side-star {
+    position: absolute;
+    right: clamp(72px, 9vw, 138px);
+    bottom: 30%;
+    width: 24px;
+    height: 24px;
+    opacity: .45;
+}
+.ncc-ruler {
+    position: absolute;
+    left: clamp(28px, 4.2vw, 58px);
+    bottom: clamp(26px, 3.8dvh, 42px);
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 18px;
+    opacity: .42;
+}
+.ncc-ruler i {
+    display: block;
+    width: 1.2px;
+    height: 7px;
+    background: currentColor;
+}
+.ncc-ruler i:nth-child(1),
+.ncc-ruler i:nth-child(6),
+.ncc-ruler i:nth-child(11) { height: 16px; }
+.ncc-ruler i:nth-child(3),
+.ncc-ruler i:nth-child(8) { height: 11px; }
+
+@media (max-width: 900px) {
+    .ncc-ambient { display: none; }
+}
+
 .ncc-bg-orbit {
     position: absolute;
     left: 50%;
@@ -1019,7 +1109,97 @@
     pointer-events: none;
     z-index: 0;
 }
-.folio[data-theme=dark] .ncc-bg-orbit {
+.folio[data-theme=dark] .ncc-journey-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--accent);
+    opacity: .56;
+    pointer-events: none;
+    z-index: 0;
+}
+.folio[data-theme=dark] .ncc-journey-line {
+    opacity: .5;
+}
+.ncc-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    color: var(--accent);
+}
+.ncc-reticle {
+    position: absolute;
+    left: clamp(26px, 4vw, 56px);
+    top: calc(var(--top) + 12px);
+    width: 16px;
+    height: 16px;
+    border-top: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
+    opacity: .55;
+}
+.ncc-dots {
+    position: absolute;
+    left: clamp(46px, 6.2vw, 96px);
+    top: 30%;
+    width: 58px;
+    height: 44px;
+    background-image: radial-gradient(currentColor 1.25px, transparent 1.25px);
+    background-size: 11px 11px;
+    opacity: .38;
+}
+.ncc-cross {
+    position: absolute;
+    left: clamp(76px, 8.8vw, 134px);
+    bottom: 24%;
+    font: 500 20px/1 Inter, sans-serif;
+    opacity: .52;
+}
+.ncc-radar {
+    position: absolute;
+    right: clamp(46px, 6vw, 94px);
+    top: 23%;
+    width: 64px;
+    height: 64px;
+    opacity: .42;
+    animation: ncc-orbit-spin 34s linear infinite;
+}
+.ncc-side-star {
+    position: absolute;
+    right: clamp(72px, 9vw, 138px);
+    bottom: 30%;
+    width: 24px;
+    height: 24px;
+    opacity: .45;
+}
+.ncc-ruler {
+    position: absolute;
+    left: clamp(28px, 4.2vw, 58px);
+    bottom: clamp(26px, 3.8dvh, 42px);
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 18px;
+    opacity: .42;
+}
+.ncc-ruler i {
+    display: block;
+    width: 1.2px;
+    height: 7px;
+    background: currentColor;
+}
+.ncc-ruler i:nth-child(1),
+.ncc-ruler i:nth-child(6),
+.ncc-ruler i:nth-child(11) { height: 16px; }
+.ncc-ruler i:nth-child(3),
+.ncc-ruler i:nth-child(8) { height: 11px; }
+
+@media (max-width: 900px) {
+    .ncc-ambient { display: none; }
+}
+
+.ncc-bg-orbit {
     opacity: .22;
 }
 .ncc-header {
@@ -1617,67 +1797,87 @@
 .ncc-card.is-flipped .ncc-reveal--2 { transition-delay: 270ms; }
 .ncc-card.is-flipped .ncc-reveal--3 { transition-delay: 340ms; }
 
-/* Bottom controls: round prev/next icon buttons + central Open/Close button + subtle counter */
+/* Bottom controls: unified sleek semi-glass CyberLabs command dock + hairline counter */
 .ncc-footer-bar {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     z-index: 4;
     flex-shrink: 0;
 }
-.ncc-controls {
-    display: flex;
+.ncc-dock {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(112, 150, 209, .34);
+    background: rgba(255, 255, 255, .74);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(8, 31, 92, .09), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.folio[data-theme=dark] .ncc-dock {
+    border-color: rgba(112, 150, 209, .32);
+    background: rgba(10, 22, 51, .74);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .44), inset 0 1px 0 rgba(208, 227, 255, .14);
 }
 .folio .ncc-nav-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     border-radius: 50%;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--ink);
-    box-shadow: 0 6px 16px var(--shadow);
-    transition: transform 220ms ease, background-color 220ms ease, border-color 220ms ease;
+    transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
 }
 .folio .ncc-nav-btn:hover {
     opacity: 1;
-    background: var(--paper);
-    border-color: var(--accent);
-    transform: translateY(-2px);
+    background: color-mix(in srgb, var(--surface) 88%, var(--paper));
+    border-color: var(--line);
+    transform: translateY(-1px);
 }
 .folio .ncc-flip-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 44px;
-    min-width: 164px;
-    padding-inline: 26px;
+    height: 36px;
+    min-width: 142px;
+    padding-inline: 22px;
     border-radius: 999px;
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
-    letter-spacing: .02em;
-    box-shadow: 0 8px 20px var(--shadow);
-    transition: transform 220ms ease, background-color 220ms ease, border-color 220ms ease;
+    letter-spacing: .03em;
+    box-shadow: 0 4px 14px rgba(8, 31, 92, .18);
+    transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
 }
 .folio .ncc-flip-btn:hover {
     opacity: 1;
     background: var(--accent);
     border-color: var(--accent);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
+}
+.ncc-counter-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.ncc-counter-line {
+    width: 20px;
+    height: 1px;
+    background: var(--line);
 }
 .ncc-counter {
-    font: 600 11.5px/1 Inter, sans-serif;
-    letter-spacing: .12em;
+    font: 700 11px/1 Inter, sans-serif;
+    letter-spacing: .16em;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
 }
@@ -1712,7 +1912,7 @@
     .ncc-card.is-flipped .ncc-face--back { opacity: 0; pointer-events: none; }
     .ncc-card.is-flipped .ncc-face--front { opacity: 1; pointer-events: auto; }
     .ncc-holo, .ncc-sheen { display: none !important; }
-    .ncc-back-ring, .ncc-art-orbit { animation: none !important; }
+    .ncc-back-ring, .ncc-art-orbit, .ncc-radar { animation: none !important; }
     .ncc-reveal { opacity: 1 !important; transform: none !important; transition-delay: 0ms !important; }
     .ncc-tcg-char.ncc-reveal { transform: scale(1.32) translateY(8.5%) !important; }
 }
