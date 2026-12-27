@@ -7,7 +7,7 @@ import {
     pickText,
     type LandingLang,
 } from '@/Pages/Landing/landingContent';
-import type { useCardSelection } from '@/Components/Landing/CardCarousel';
+import type { useCardSelection } from '@/hooks/useCardSelection';
 
 export interface NormalCardCarouselProps {
     lang: LandingLang;
@@ -308,6 +308,8 @@ export function NormalCardCarousel({
             <div className="ncc-stage">
                 {cards.map((card, index) => {
                     const offset = getCircularOffset(index);
+                    // Windowed 3D render: mount center + 2 nearest cards per side (5 total) to avoid 10 off-screen GPU layers
+                    if (Math.abs(offset) > 2) return null;
                     const isCenter = offset === 0;
                     const isAdjacent = Math.abs(offset) <= 1;
                     const flipped = isCenter && isFlipped;

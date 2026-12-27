@@ -132,7 +132,13 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    contain: layout style paint;
     --offset: 0vw;
+}
+.folio-track > section:not([data-position="current"]) *,
+.folio-track > section:not([data-position="current"]) *::before,
+.folio-track > section:not([data-position="current"]) *::after {
+    animation-play-state: paused !important;
 }
 .folio-track > section::-webkit-scrollbar { display: none; }
 .folio [data-position=before] { --offset: -14vw; }
