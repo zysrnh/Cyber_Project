@@ -1,14 +1,25 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Clock3 } from 'lucide-react';
-import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
+import { Clock3, LogOut, Moon, Sun, Swords } from 'lucide-react';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
+import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
+import '@/Layouts/NormalDashboardShell.css';
+import { runInkViewTransition } from '@/lib/inkTransition';
+import { useIndonesiaNormalDark } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
 export default function PendingRole() {
     const { auth, flash } = usePage<SharedPageProps>().props;
-    const [mode, setMode] = useState<UiMode>('rpg');
+    const [mode, setMode] = useState<UiMode>(() => {
+        if (typeof window === 'undefined') return 'rpg';
+        const saved =
+            window.localStorage.getItem('landing_mode') ??
+            window.localStorage.getItem('cybertavern_ui_mode');
+        return saved === 'normal' ? 'normal' : 'rpg';
+    });
+    const [dark, toggleDark] = useIndonesiaNormalDark();
     const [exiting, setExiting] = useState(false);
     const [lang, setLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
@@ -19,6 +30,11 @@ export default function PendingRole() {
         document.documentElement.lang = lang;
         window.localStorage.setItem('lang', lang);
     }, [lang]);
+
+    useEffect(() => {
+        window.localStorage.setItem('landing_mode', mode);
+        window.localStorage.setItem('cybertavern_ui_mode', mode);
+    }, [mode]);
 
     const user = auth.user;
     const isEn = lang === 'en';
@@ -40,6 +56,155 @@ export default function PendingRole() {
         setExiting(true);
         window.setTimeout(() => router.visit('/'), 180);
     };
+
+    const handleToggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        void runInkViewTransition(
+            event,
+            () => {
+                flushSync(() => {
+                    setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+                });
+            },
+            1550,
+            'ink',
+            reducedMotion,
+        );
+    };
+
+    const handleToggleDark = (event: React.MouseEvent<HTMLButtonElement>) => {
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        void runInkViewTransition(
+            event,
+            () => {
+                flushSync(() => toggleDark());
+            },
+            850,
+            'circle',
+            reducedMotion,
+        );
+    };
+
+    if (mode === 'normal') {
+        return (
+            <>
+                <Head
+                    title={
+                        isEn
+                            ? 'Role Waiting Hall — Cyberlabs'
+                            : 'Ruang Tunggu Akun — Cyberlabs'
+                    }
+                />
+                <div className="nd-root" data-theme={dark ? 'dark' : 'light'}>
+                    <TavernFlashNotice
+                        success={flash.success}
+                        error={flash.error}
+                        mode={mode}
+                        lang={lang}
+                    />
+                    <div className="nd-body">
+                        <div className="nd-bg-stage" style={{ inset: 0 }} aria-hidden="true">
+                            <div className="nd-bg-dots" />
+                            <div className="nd-bg-glow nd-bg-glow--tr" />
+                            <div className="nd-bg-glow nd-bg-glow--bl" />
+                        </div>
+
+                        <header className="nd-topbar">
+                            <div className="nd-topbar-left">
+                                <a
+                                    href="/"
+                                    onClick={navigateToGate}
+                                    aria-label="CyberTavern"
+                                    className="inline-flex items-center"
+                                >
+                                    <BrandLogo
+                                        variant="normal"
+                                        theme={dark ? 'dark' : 'light'}
+                                        size="sm"
+                                    />
+                                </a>
+                            </div>
+
+                            <div className="nd-topbar-right">
+                                <div role="group" aria-label="Language" className="nd-lang-switch">
+                                    {(['id', 'en'] as const).map((code) => (
+                                        <button
+                                            key={code}
+                                            type="button"
+                                            aria-pressed={lang === code}
+                                            onClick={() => setLang(code)}
+                                        >
+                                            {code.toUpperCase()}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleToggleDark}
+                                    className="nd-icon-btn"
+                                    aria-label={dark ? 'Light mode' : 'Dark mode'}
+                                >
+                                    {dark ? <Sun size={16} /> : <Moon size={16} />}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleToggleMode}
+                                    className="nd-icon-btn"
+                                    aria-label={isEn ? 'RPG Mode' : 'Mode RPG'}
+                                >
+                                    <Swords size={16} />
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="nd-btn-ghost"
+                                >
+                                    <LogOut size={14} />
+                                    <span className="hidden sm:inline">
+                                        {isEn ? 'Sign Out' : 'Keluar'}
+                                    </span>
+                                </button>
+                            </div>
+                        </header>
+
+                        <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-12 nd-tab-enter">
+                            <div className="nd-card w-full max-w-lg space-y-4">
+                                <div className="flex items-center gap-3.5">
+                                    <span className="nd-rail-icon">
+                                        <Clock3 size={20} />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <h1 className="nd-card-title truncate">
+                                            {isEn ? 'Welcome' : 'Selamat datang'}, {user?.name}
+                                        </h1>
+                                        <p className="nd-card-sub">
+                                            {isEn ? 'Active role' : 'Peran aktif'}:{' '}
+                                            <strong className="text-[var(--nd-ink)]">
+                                                {roleName}
+                                            </strong>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <p className="text-xs leading-relaxed text-[var(--nd-muted)]">
+                                    {isEn
+                                        ? 'Your account is authenticated and currently awaiting role activation by the administrator.'
+                                        : 'Akun kamu sudah terautentikasi dan sedang menunggu penempatan atau aktivasi peran oleh administrator.'}
+                                </p>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            </>
+        );
+    }
 
     return (
         <>
@@ -106,7 +271,7 @@ export default function PendingRole() {
 
                         <button
                             type="button"
-                            onClick={() => setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'))}
+                            onClick={handleToggleMode}
                             aria-label={mode === 'rpg' ? 'Mode Normal' : 'Mode RPG'}
                             className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
                         >

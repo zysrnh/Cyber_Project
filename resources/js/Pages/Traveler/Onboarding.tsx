@@ -17,6 +17,7 @@ import { FlipCard } from '@/Components/Landing/FlipCard';
 import { TavernTableBackground } from '@/Components/Landing/TavernTableBackground';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { ClassPosterPicker } from '@/Components/Traveler/ClassPosterPicker';
+import { NormalOnboardingView } from '@/Components/Traveler/NormalOnboardingView';
 import { DIVISION_NPCS, DivisionKey, NpcSpotlightMeta } from '@/data/divisionNpcs';
 import { pickSeniorDialogue } from '@/data/seniorDialogues';
 import { SceneLayout } from '@/Layouts/SceneLayout';
@@ -117,11 +118,23 @@ const KEEPER_DIVISION_COMMENTS: Record<
 
 export default function Onboarding({ classLines, guildName, periodName }: OnboardingProps) {
     const { auth } = usePage<SharedPageProps>().props;
-    const [mode, setMode] = useState<LandingMode>('rpg');
+    const [mode, setMode] = useState<LandingMode>(() => {
+        if (typeof window === 'undefined') return 'rpg';
+        const saved =
+            window.localStorage.getItem('landing_mode') ??
+            window.localStorage.getItem('cybertavern_ui_mode');
+        return saved === 'normal' ? 'normal' : 'rpg';
+    });
     const [lang, setLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
         return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
     });
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        window.localStorage.setItem('landing_mode', mode);
+        window.localStorage.setItem('cybertavern_ui_mode', mode);
+    }, [mode]);
 
     const [selectedNpcId, setSelectedNpcId] = useState<NpcSpotlightMeta['id'] | null>(null);
     const [hoveredZone, setHoveredZone] = useState<NpcSpotlightMeta['id'] | 'keeper' | null>(null);
@@ -175,6 +188,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
     }, [lang]);
 
     useEffect(() => {
+        if (mode !== 'rpg') return;
         const preloadUrls = [
             '/landing/login/dm-strategist-bg.webp',
             '/landing/login/prog-balcony-bg.webp',
@@ -191,7 +205,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             const img = new Image();
             img.src = src;
         });
-    }, [classLines]);
+    }, [classLines, mode]);
 
     useEffect(() => clearGachaTimers, [clearGachaTimers]);
 
@@ -544,6 +558,47 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
 
     const isEn = lang === 'en';
     const isRpg = mode === 'rpg';
+
+    const handleToggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        void runInkViewTransition(
+            event,
+            () => {
+                flushSync(() => {
+                    setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+                });
+            },
+            1550,
+            'ink',
+            reducedMotion,
+        );
+    };
+
+    if (mode === 'normal') {
+        return (
+            <>
+                <Head
+                    title={
+                        isEn
+                            ? 'Internship Onboarding — Cyberlabs'
+                            : 'Penempatan Divisi PKL — Cyberlabs'
+                    }
+                />
+                <NormalOnboardingView
+                    userName={auth.user?.name ?? 'Siswa'}
+                    guildName={guildName}
+                    periodName={periodName}
+                    classLines={classLines}
+                    lang={lang}
+                    onChangeLang={setLang}
+                    onToggleMode={handleToggleMode}
+                    onLogout={handleLogout}
+                />
+            </>
+        );
+    }
     const activeSceneBg = activeNpc?.sceneBgSrc;
     const hoveredNpc =
         hoveredZone && hoveredZone !== 'keeper'
