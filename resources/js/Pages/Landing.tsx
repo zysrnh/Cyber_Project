@@ -9,7 +9,8 @@ import { landingContent, type LandingLang, type LandingMode } from '@/Pages/Land
 import { runInkViewTransition } from '@/lib/inkTransition';
 import { useIndonesiaNormalDark, useIndonesiaTimeMode } from '@/lib/timeOfDay';
 
-const RpgLandingView = lazy(() => import('@/Components/Landing/RpgLandingView'));
+const loadRpgLandingView = () => import('@/Components/Landing/RpgLandingView');
+const RpgLandingView = lazy(loadRpgLandingView);
 
 const SECTION_IDS: string[] = landingContent.nav.links.map((item) => item.id);
 
@@ -70,16 +71,30 @@ export default function Landing() {
         shape: 'ink' | 'circle' = 'ink',
     ) => runInkViewTransition(event, applySwitch, duration, shape, reducedMotion);
 
-    const requestModeToggle = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    const requestModeToggle = async (event?: React.MouseEvent<HTMLButtonElement>) => {
         const sectionId = mode === 'rpg' ? rpgActiveSectionRef.current : SECTION_IDS[activeSlide];
+        const switchingToRpg = mode === 'normal';
+
+        // Preload RPG chunk before flushSync + ViewTransition so React.lazy never suspends mid-transition
+        if (switchingToRpg) {
+            try {
+                await loadRpgLandingView();
+            } catch {
+                // If chunk hash changed after a fresh deploy/build, reload cleanly into RPG mode
+                window.localStorage.setItem('landing_mode', 'rpg');
+                window.location.reload();
+                return;
+            }
+        }
+
         const applySwitch = () => {
             flushSync(() => {
                 setActiveSlide(Math.max(0, SECTION_IDS.indexOf(sectionId)));
                 setShowIntro(false);
                 setPortalDone(true);
-                setMode(mode === 'rpg' ? 'normal' : 'rpg');
+                setMode(switchingToRpg ? 'rpg' : 'normal');
             });
-            if (mode === 'normal') {
+            if (switchingToRpg) {
                 window.setTimeout(() => {
                     document.getElementById(sectionId)?.scrollIntoView({ block: 'start', behavior: 'instant' });
                 }, 40);

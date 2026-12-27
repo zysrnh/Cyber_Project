@@ -182,6 +182,13 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         if (typeof window === 'undefined') return;
         (window as Window & { __tavernLoaderVisible?: boolean }).__tavernLoaderVisible = visible;
         window.dispatchEvent(new CustomEvent('tavern:loader-state', { detail: { visible } }));
+
+        // Hard failsafe: never allow the loader curtain to stay stuck indefinitely
+        if (!visible) return;
+        const guard = window.setTimeout(() => {
+            setVisible(false);
+        }, 2400);
+        return () => window.clearTimeout(guard);
     }, [visible]);
 
     useEffect(() => {
