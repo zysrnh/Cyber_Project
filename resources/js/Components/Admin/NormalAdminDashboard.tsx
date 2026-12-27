@@ -1,26 +1,24 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     Building2,
     CalendarDays,
     Check,
+    ChevronLeft,
+    ChevronRight,
     Copy,
     KeyRound,
     LayoutDashboard,
-    LogOut,
-    Menu,
+    Plus,
     Power,
     Search,
-    Swords,
     Trash2,
     UserPlus,
     Users,
-    X,
 } from 'lucide-react';
 import type { AccountRowItem } from '@/Components/Admin/AccountScrollPanel';
-import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import type {
     ProjectThemeItem,
     RpgClassLineItem,
@@ -32,13 +30,20 @@ import type {
     PklPeriodItem,
 } from '@/Components/Admin/GuildScrollPanel';
 import type { AdminTabKey } from '@/Layouts/DashboardLayout';
+import {
+    NormalDashboardShell,
+    type NormalDashboardNavItem,
+} from '@/Layouts/NormalDashboardShell';
 import type { RecentUserItem, RoleBreakdownItem } from '@/Pages/Admin/Dashboard';
+import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UserRoleValue } from '@/types/auth';
 
 export interface NormalAdminDashboardProps {
     activeTab: AdminTabKey;
     onSelectTab: (tab: AdminTabKey) => void;
-    onToggleMode: () => void;
+    lang: LandingLang;
+    onChangeLang: (lang: LandingLang) => void;
+    onToggleMode: (event?: React.MouseEvent<HTMLButtonElement>) => void;
     stats: {
         totalUsers: number;
         activeUsers: number;
@@ -56,55 +61,47 @@ export interface NormalAdminDashboardProps {
     accounts: AccountRowItem[];
 }
 
-const NAV_ITEMS: Array<{
-    key: AdminTabKey;
-    label: string;
-    icon: typeof LayoutDashboard;
-}> = [
-    { key: 'overview', label: 'Ringkasan', icon: LayoutDashboard },
-    { key: 'guilds', label: 'Sekolah & Periode', icon: Building2 },
-    { key: 'accounts', label: 'Akun', icon: Users },
-    { key: 'tokens', label: 'Token', icon: KeyRound },
-    { key: 'dataset', label: 'Dataset', icon: BookOpen },
+const ROLE_OPTIONS: Array<{ value: UserRoleValue; labelId: string; labelEn: string }> = [
+    { value: 'super_admin', labelId: 'Super Admin', labelEn: 'Super Admin' },
+    { value: 'guild_leader', labelId: 'Pembina Sekolah', labelEn: 'School Advisor' },
+    { value: 'quest_master', labelId: 'Pembina Cyberlabs', labelEn: 'Cyberlabs Lead' },
+    { value: 'trainer', labelId: 'Mentor', labelEn: 'Mentor' },
+    { value: 'main_boss', labelId: 'Penilai Utama', labelEn: 'Lead Evaluator' },
+    { value: 'traveler', labelId: 'Siswa PKL', labelEn: 'Intern Student' },
 ];
 
-const ROLE_OPTIONS: Array<{ value: UserRoleValue; label: string }> = [
-    { value: 'super_admin', label: 'Super Admin' },
-    { value: 'guild_leader', label: 'Pembina Sekolah' },
-    { value: 'quest_master', label: 'Pembina Cyberlabs' },
-    { value: 'trainer', label: 'Mentor' },
-    { value: 'main_boss', label: 'Penilai Utama' },
-    { value: 'traveler', label: 'Siswa PKL' },
+const TARGET_ROLE_OPTIONS: Array<{ value: UserRoleValue; labelId: string; labelEn: string }> = [
+    { value: 'traveler', labelId: 'Siswa PKL', labelEn: 'Intern Student' },
+    { value: 'guild_leader', labelId: 'Pembina Sekolah', labelEn: 'School Advisor' },
+    { value: 'quest_master', labelId: 'Pembina Cyberlabs', labelEn: 'Cyberlabs Lead' },
+    { value: 'trainer', labelId: 'Mentor Teknis', labelEn: 'Technical Mentor' },
+    { value: 'main_boss', labelId: 'Penilai Utama', labelEn: 'Lead Evaluator' },
 ];
 
-const TARGET_ROLE_OPTIONS: Array<{ value: UserRoleValue; label: string }> = [
-    { value: 'traveler', label: 'Siswa PKL' },
-    { value: 'guild_leader', label: 'Pembina Sekolah' },
-    { value: 'quest_master', label: 'Pembina Cyberlabs' },
-    { value: 'trainer', label: 'Mentor Teknis' },
-    { value: 'main_boss', label: 'Penilai Utama' },
-];
-
-const DURATION_LABELS: Record<DurationType, string> = {
+const DURATION_LABELS_ID: Record<DurationType, string> = {
     '1_month': '1 Bulan',
     '3_months': '3 Bulan',
     '6_months': '6 Bulan',
     custom: 'Custom',
 };
 
-const WASH_BG = 'linear-gradient(108deg, #fce1fd, #ffede0)';
+const DURATION_LABELS_EN: Record<DurationType, string> = {
+    '1_month': '1 Month',
+    '3_months': '3 Months',
+    '6_months': '6 Months',
+    custom: 'Custom',
+};
 
-const INPUT_CLASS =
-    'w-full h-10 rounded-xl border border-[#19151b]/20 bg-white px-3.5 font-sans text-sm text-[#19151b] placeholder:text-[#19151b]/40 transition-colors focus:outline-none focus:border-[#19151b] focus:ring-2 focus:ring-[#19151b]/10';
-
-const LABEL_CLASS =
-    'block font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#19151b]/65 mb-1.5';
-
-const PRIMARY_BTN =
-    'inline-flex items-center justify-center gap-2 rounded-full bg-[#19151b] px-5 h-10 font-sans text-xs font-semibold text-white hover:opacity-80 disabled:opacity-45 cursor-pointer transition-opacity';
-
-const ICON_BTN =
-    'inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#19151b]/20 text-[#19151b]/75 hover:bg-[linear-gradient(108deg,#fce1fd,#ffede0)] hover:border-[#19151b]/35 hover:text-[#19151b] cursor-pointer transition-colors';
+const MONTHS_ID = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+const MONTHS_EN = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+];
+const DAYS_ID = ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'];
+const DAYS_EN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
 function addMonthsIso(startIso: string, months: number): string {
     if (!startIso) return '';
@@ -114,9 +111,102 @@ function addMonthsIso(startIso: string, months: number): string {
     return d.toISOString().slice(0, 10);
 }
 
+function MiniCalendarCard({
+    lang,
+    periods,
+}: {
+    lang: LandingLang;
+    periods: PklPeriodItem[];
+}) {
+    const isEn = lang === 'en';
+    const today = useMemo(() => new Date(), []);
+    const [viewDate, setViewDate] = useState(
+        () => new Date(today.getFullYear(), today.getMonth(), 1),
+    );
+
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const markedDays = useMemo(() => {
+        const set = new Set<number>();
+        const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+        periods.forEach((p) => {
+            if (p.startDate?.startsWith(prefix)) {
+                const day = Number(p.startDate.slice(8, 10));
+                if (!Number.isNaN(day)) set.add(day);
+            }
+            if (p.endDate?.startsWith(prefix)) {
+                const day = Number(p.endDate.slice(8, 10));
+                if (!Number.isNaN(day)) set.add(day);
+            }
+        });
+        return set;
+    }, [periods, year, month]);
+
+    const isCurrentMonth =
+        today.getFullYear() === year && today.getMonth() === month;
+    const todayDay = today.getDate();
+
+    const cells: Array<number | null> = [];
+    for (let i = 0; i < firstDow; i += 1) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+
+    return (
+        <section className="nd-card">
+            <div className="nd-cal-head">
+                <span className="nd-cal-month">
+                    {(isEn ? MONTHS_EN : MONTHS_ID)[month]} {year}
+                </span>
+                <div className="nd-cal-nav">
+                    <button
+                        type="button"
+                        aria-label={isEn ? 'Previous month' : 'Bulan sebelumnya'}
+                        onClick={() => setViewDate(new Date(year, month - 1, 1))}
+                    >
+                        <ChevronLeft size={14} />
+                    </button>
+                    <button
+                        type="button"
+                        aria-label={isEn ? 'Next month' : 'Bulan berikutnya'}
+                        onClick={() => setViewDate(new Date(year, month + 1, 1))}
+                    >
+                        <ChevronRight size={14} />
+                    </button>
+                </div>
+            </div>
+
+            <div className="nd-cal-grid">
+                {(isEn ? DAYS_EN : DAYS_ID).map((dow) => (
+                    <span key={dow} className="nd-cal-dow">
+                        {dow}
+                    </span>
+                ))}
+                {cells.map((day, idx) =>
+                    day === null ? (
+                        <span key={`empty-${idx}`} />
+                    ) : (
+                        <span
+                            key={day}
+                            className={`nd-cal-day ${
+                                isCurrentMonth && day === todayDay ? 'nd-cal-day--today' : ''
+                            } ${markedDays.has(day) ? 'nd-cal-day--marked' : ''}`}
+                        >
+                            {day}
+                        </span>
+                    ),
+                )}
+            </div>
+        </section>
+    );
+}
+
 export function NormalAdminDashboard({
     activeTab,
     onSelectTab,
+    lang,
+    onChangeLang,
     onToggleMode,
     stats,
     roleBreakdown,
@@ -129,7 +219,8 @@ export function NormalAdminDashboard({
     accounts,
 }: NormalAdminDashboardProps) {
     const authUser = usePage<SharedPageProps>().props.auth.user;
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const isEn = lang === 'en';
+    const durationLabels = isEn ? DURATION_LABELS_EN : DURATION_LABELS_ID;
 
     // Guild & Period state
     const [guildName, setGuildName] = useState('');
@@ -170,6 +261,40 @@ export function NormalAdminDashboard({
     // Dataset state
     const [datasetTab, setDatasetTab] = useState<'themes' | 'classes'>('themes');
 
+    const navItems: NormalDashboardNavItem<AdminTabKey>[] = useMemo(
+        () => [
+            {
+                key: 'overview',
+                label: isEn ? 'Overview' : 'Ringkasan',
+                icon: LayoutDashboard,
+            },
+            {
+                key: 'guilds',
+                label: isEn ? 'Schools & Periods' : 'Sekolah & Periode',
+                icon: Building2,
+                badge: guilds.length,
+            },
+            {
+                key: 'accounts',
+                label: isEn ? 'Accounts' : 'Manajemen Akun',
+                icon: Users,
+                badge: accounts.length,
+            },
+            {
+                key: 'tokens',
+                label: isEn ? 'Invite Tokens' : 'Token Undangan',
+                icon: KeyRound,
+                badge: inviteTokens.length,
+            },
+            {
+                key: 'dataset',
+                label: isEn ? 'Dataset & Tracks' : 'Dataset & Jalur',
+                icon: BookOpen,
+            },
+        ],
+        [isEn, guilds.length, accounts.length, inviteTokens.length],
+    );
+
     const filteredAccounts = useMemo(() => {
         const q = accQuery.trim().toLowerCase();
         return accounts.filter((acc) => {
@@ -183,9 +308,31 @@ export function NormalAdminDashboard({
         });
     }, [accounts, roleFilter, accQuery]);
 
+    const filteredRecentUsers = useMemo(() => {
+        const q = accQuery.trim().toLowerCase();
+        if (!q) return recentUsers;
+        return recentUsers.filter(
+            (u) =>
+                u.name.toLowerCase().includes(q) ||
+                u.email.toLowerCase().includes(q) ||
+                u.normalLabel.toLowerCase().includes(q),
+        );
+    }, [recentUsers, accQuery]);
+
     const matchingPeriods = tokGuildId
         ? pklPeriods.filter((p) => String(p.guildId) === tokGuildId)
         : pklPeriods;
+
+    const activePeriods = useMemo(
+        () => pklPeriods.filter((p) => p.isActive).slice(0, 4),
+        [pklPeriods],
+    );
+
+    const activeRatio =
+        stats.totalUsers > 0
+            ? Math.round((stats.activeUsers / stats.totalUsers) * 100)
+            : 0;
+    const maxRoleCount = Math.max(1, ...roleBreakdown.map((r) => r.count));
 
     const handleDurationChange = (next: DurationType) => {
         setDurationType(next);
@@ -301,910 +448,594 @@ export function NormalAdminDashboard({
         }, 1600);
     };
 
-    const selectTab = (tab: AdminTabKey) => {
-        onSelectTab(tab);
-        setMobileMenuOpen(false);
-    };
+    const activeNavTitle =
+        navItems.find((item) => item.key === activeTab)?.label ??
+        (isEn ? 'Overview' : 'Ringkasan');
 
-    return (
-        <div className="min-h-screen w-full bg-white text-[#19151b] font-sans antialiased flex flex-col relative overflow-x-clip">
-            {/* Subtle pastel atmospheric wash mirroring NormalLandingView */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none fixed -top-32 -right-28 h-[420px] w-[420px] rounded-full opacity-55 blur-3xl z-0"
-                style={{ background: WASH_BG }}
-            />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none fixed bottom-0 -left-32 h-[360px] w-[360px] rounded-full opacity-40 blur-3xl z-0"
-                style={{ background: WASH_BG }}
-            />
+    // Right rail only on Overview tab (mirrors reference calendar + schedule panel)
+    const overviewRightRail = (
+        <>
+            <MiniCalendarCard lang={lang} periods={pklPeriods} />
 
-            {/* Minimal Folio Top Navbar */}
-            <header className="sticky top-0 z-30 h-[72px] border-b border-[#19151b]/12 bg-white/85 backdrop-blur-md">
-                <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-                    <div className="flex flex-col justify-center min-w-0">
-                        <Link
-                            href="/"
-                            aria-label="CyberTavern"
-                            className="inline-flex items-center hover:opacity-75 transition-opacity shrink-0"
-                        >
-                            <BrandLogo variant="normal" theme="light" size="sm" />
-                        </Link>
-                        {authUser && (
-                            <span className="inline-flex items-center gap-1.5 text-[10px] leading-tight text-[#19151b]/65 truncate max-w-[240px]">
-                                <span
-                                    className="h-1.5 w-1.5 rounded-full bg-[#19151b] shrink-0"
-                                    aria-hidden="true"
-                                />
-                                <span className="truncate">
-                                    Super Admin ·{' '}
-                                    <strong className="font-semibold text-[#19151b]">
-                                        {authUser.name}
-                                    </strong>
-                                </span>
-                            </span>
-                        )}
+            <section className="nd-card">
+                <div className="nd-card-head">
+                    <div>
+                        <h3 className="nd-card-title">
+                            {isEn ? 'Active Periods' : 'Periode PKL Aktif'}
+                        </h3>
+                        <p className="nd-card-sub">
+                            {isEn ? 'Ongoing school cohorts' : 'Gelombang sekolah berjalan'}
+                        </p>
                     </div>
-
-                    <div className="hidden lg:flex items-center gap-7">
-                        <nav aria-label="Navigasi Admin" className="flex items-center gap-7">
-                            {NAV_ITEMS.map((item) => {
-                                const isActive = activeTab === item.key;
-                                return (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={() => selectTab(item.key)}
-                                        className={`relative py-1.5 font-sans text-[13px] font-semibold cursor-pointer transition-opacity ${
-                                            isActive
-                                                ? 'text-[#19151b]'
-                                                : 'text-[#19151b]/60 hover:text-[#19151b]'
-                                        }`}
-                                    >
-                                        <span>{item.label}</span>
-                                        {isActive && (
-                                            <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#19151b]" />
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </nav>
-
-                        <div className="flex items-center gap-2 pl-2">
-                            <button
-                                type="button"
-                                onClick={onToggleMode}
-                                title="Mode RPG"
-                                aria-label="Mode RPG"
-                                className={ICON_BTN}
-                            >
-                                <Swords className="h-4 w-4" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => router.post('/logout')}
-                                title="Keluar"
-                                aria-label="Keluar"
-                                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#19151b] px-4 font-sans text-xs font-semibold text-white hover:opacity-80 cursor-pointer transition-opacity"
-                            >
-                                <LogOut className="h-3.5 w-3.5" />
-                                <span>Keluar</span>
-                            </button>
-                        </div>
-                    </div>
-
                     <button
                         type="button"
-                        onClick={() => setMobileMenuOpen((prev) => !prev)}
-                        aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
-                        className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#19151b]/20 text-[#19151b]"
+                        onClick={() => onSelectTab('guilds')}
+                        className="nd-btn-ghost"
                     >
-                        {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                        {isEn ? 'View all' : 'Semua'}
                     </button>
                 </div>
 
-                {mobileMenuOpen && (
-                    <div className="lg:hidden border-b border-[#19151b]/12 bg-white px-5 py-4 space-y-3 shadow-sm">
-                        <div className="grid grid-cols-2 gap-2">
-                            {NAV_ITEMS.map((item) => {
-                                const Icon = item.icon;
-                                const isActive = activeTab === item.key;
-                                return (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={() => selectTab(item.key)}
-                                        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 font-sans text-xs font-semibold ${
-                                            isActive
-                                                ? 'border-[#19151b] bg-[#19151b] text-white'
-                                                : 'border-[#19151b]/15 bg-white text-[#19151b]'
-                                        }`}
-                                    >
-                                        <Icon className="h-3.5 w-3.5 shrink-0" />
-                                        <span className="truncate">{item.label}</span>
-                                    </button>
-                                );
-                            })}
+                {activePeriods.length === 0 ? (
+                    <p className="text-xs text-[var(--nd-muted)] py-3 text-center">
+                        {isEn ? 'No active PKL periods yet.' : 'Belum ada periode PKL aktif.'}
+                    </p>
+                ) : (
+                    <div className="nd-rail-list">
+                        {activePeriods.map((period) => (
+                            <button
+                                key={period.id}
+                                type="button"
+                                onClick={() => onSelectTab('guilds')}
+                                className="nd-rail-item"
+                            >
+                                <span className="nd-rail-icon">
+                                    <CalendarDays size={17} />
+                                </span>
+                                <span className="nd-rail-text">
+                                    <p className="nd-rail-title">{period.name}</p>
+                                    <p className="nd-rail-meta">
+                                        {period.guildName} · {period.startDate}
+                                    </p>
+                                </span>
+                                <ChevronRight
+                                    size={15}
+                                    className="text-[var(--nd-subtle)] shrink-0"
+                                />
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </section>
+        </>
+    );
+
+    // Donut geometry for Active Users ratio
+    const donutRadius = 46;
+    const donutCirc = 2 * Math.PI * donutRadius;
+    const donutOffset = donutCirc - (activeRatio / 100) * donutCirc;
+
+    return (
+        <NormalDashboardShell
+            roleLabel="Super Admin"
+            userName={authUser?.name ?? 'Super Admin'}
+            pageTitle={activeNavTitle}
+            navItems={navItems}
+            activeKey={activeTab}
+            onSelectKey={onSelectTab}
+            lang={lang}
+            onChangeLang={onChangeLang}
+            onToggleMode={onToggleMode}
+            onLogout={() => router.post('/logout')}
+            searchValue={activeTab === 'overview' || activeTab === 'accounts' ? accQuery : undefined}
+            onSearchChange={
+                activeTab === 'overview' || activeTab === 'accounts'
+                    ? setAccQuery
+                    : undefined
+            }
+            searchPlaceholder={
+                isEn ? 'Search users by name or email...' : 'Cari pengguna berdasarkan nama atau email...'
+            }
+            rightRail={activeTab === 'overview' ? overviewRightRail : undefined}
+        >
+            {/* ==================== TAB: OVERVIEW ==================== */}
+            {activeTab === 'overview' && (
+                <>
+                    {/* Hero Welcome Banner */}
+                    <section className="nd-hero-banner">
+                        <div className="nd-hero-banner-content">
+                            <span className="nd-hero-kicker">
+                                {isEn ? 'CYBERLABS INTERNSHIP CONTROL' : 'KENDALI PROGRAM PKL CYBERLABS'}
+                            </span>
+                            <h2>
+                                {isEn
+                                    ? `Welcome back, ${authUser?.name?.split(' ')[0] ?? 'Admin'}!`
+                                    : `Selamat datang, ${authUser?.name?.split(' ')[0] ?? 'Admin'}!`}
+                            </h2>
+                            <p>
+                                {isEn
+                                    ? `Monitoring ${stats.totalUsers} registered accounts across ${guilds.length} partner schools and ${inviteTokens.length} invite tokens.`
+                                    : `Memantau ${stats.totalUsers} akun terdaftar di ${guilds.length} sekolah mitra dan ${inviteTokens.length} token undangan aktif.`}
+                            </p>
+                            <div className="nd-hero-actions">
+                                <button
+                                    type="button"
+                                    onClick={() => onSelectTab('tokens')}
+                                    className="nd-hero-btn"
+                                >
+                                    <Plus size={15} />
+                                    {isEn ? 'Generate Token' : 'Buat Token'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onSelectTab('accounts')}
+                                    className="nd-hero-btn nd-hero-btn--ghost"
+                                >
+                                    <Users size={15} />
+                                    {isEn ? 'Manage Accounts' : 'Kelola Akun'}
+                                </button>
+                            </div>
                         </div>
-                        <div className="pt-2 border-t border-[#19151b]/10 flex items-center gap-2">
+
+                        {/* Subtle CyberLabs Orbit + 4-Point Star Motif */}
+                        <svg
+                            className="nd-hero-art"
+                            viewBox="0 0 140 140"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <circle
+                                cx="70"
+                                cy="70"
+                                r="56"
+                                stroke="#D0E3FF"
+                                strokeOpacity="0.24"
+                                strokeDasharray="4 6"
+                            />
+                            <ellipse
+                                cx="70"
+                                cy="70"
+                                rx="60"
+                                ry="24"
+                                transform="rotate(-24 70 70)"
+                                stroke="#7096D1"
+                                strokeOpacity="0.55"
+                                strokeWidth="1.2"
+                            />
+                            <ellipse
+                                cx="70"
+                                cy="70"
+                                rx="60"
+                                ry="24"
+                                transform="rotate(34 70 70)"
+                                stroke="#D0E3FF"
+                                strokeOpacity="0.32"
+                                strokeWidth="1"
+                            />
+                            <path
+                                d="M70 40 L76 64 L100 70 L76 76 L70 100 L64 76 L40 70 L64 64 Z"
+                                fill="#F9FCFF"
+                            />
+                            <circle cx="116" cy="46" r="3.5" fill="#7096D1" />
+                            <circle cx="24" cy="92" r="2.5" fill="#D0E3FF" />
+                        </svg>
+                    </section>
+
+                    {/* 4 KPI Cards */}
+                    <div className="nd-kpi-grid">
+                        {[
+                            {
+                                label: isEn ? 'Total Users' : 'Total Pengguna',
+                                value: stats.totalUsers,
+                                hint: isEn
+                                    ? `${stats.activeUsers} active · ${stats.inactiveUsers} inactive`
+                                    : `${stats.activeUsers} aktif · ${stats.inactiveUsers} nonaktif`,
+                            },
+                            {
+                                label: isEn ? 'Active Accounts' : 'Pengguna Aktif',
+                                value: stats.activeUsers,
+                                hint: isEn ? 'Can sign in now' : 'Dapat masuk ke sistem',
+                            },
+                            {
+                                label: isEn ? 'Advisors & Mentors' : 'Pembina & Mentor',
+                                value: stats.managersCount,
+                                hint: isEn
+                                    ? 'Schools · Mentors · Evaluators'
+                                    : 'Sekolah · Mentor · Penilai',
+                            },
+                            {
+                                label: isEn ? 'Intern Students' : 'Siswa PKL',
+                                value: stats.travelersCount,
+                                hint:
+                                    stats.inactiveUsers > 0
+                                        ? isEn
+                                            ? `${stats.inactiveUsers} inactive`
+                                            : `${stats.inactiveUsers} nonaktif`
+                                        : isEn
+                                          ? 'All active'
+                                          : 'Semua aktif',
+                            },
+                        ].map((kpi) => (
+                            <div key={kpi.label} className="nd-kpi-card">
+                                <span className="nd-kpi-label">{kpi.label}</span>
+                                <span className="nd-kpi-value">{kpi.value}</span>
+                                <span className="nd-kpi-hint">{kpi.hint}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Analytics Row: Role Distribution + Active Account Progress Ring */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <section className="lg:col-span-7 nd-card">
+                            <div className="nd-card-head">
+                                <div>
+                                    <h3 className="nd-card-title">
+                                        {isEn ? 'Role Distribution' : 'Distribusi Peran'}
+                                    </h3>
+                                    <p className="nd-card-sub">
+                                        {isEn
+                                            ? 'Registered accounts grouped by system role.'
+                                            : 'Jumlah akun terdaftar berdasarkan peran aktif.'}
+                                    </p>
+                                </div>
+                                <span className="nd-badge nd-badge--accent">
+                                    {roleBreakdown.length} {isEn ? 'Roles' : 'Peran'}
+                                </span>
+                            </div>
+
+                            <div className="space-y-3.5">
+                                {roleBreakdown.map((item) => {
+                                    const widthPct = Math.max(
+                                        6,
+                                        Math.round((item.count / maxRoleCount) * 100),
+                                    );
+                                    return (
+                                        <div key={item.role} className="space-y-1.5">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-semibold text-[var(--nd-ink)]">
+                                                    {item.normalLabel}
+                                                </span>
+                                                <span className="font-bold text-[var(--nd-muted)]">
+                                                    {item.count}
+                                                </span>
+                                            </div>
+                                            <div className="h-2.5 w-full rounded-full bg-[var(--nd-sky)] overflow-hidden">
+                                                <div
+                                                    className="h-full rounded-full bg-[var(--nd-accent)] transition-all duration-300"
+                                                    style={{ width: `${widthPct}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+
+                        <section className="lg:col-span-5 nd-card flex flex-col justify-between">
+                            <div className="nd-card-head">
+                                <div>
+                                    <h3 className="nd-card-title">
+                                        {isEn ? 'Account Health' : 'Rasio Akun Aktif'}
+                                    </h3>
+                                    <p className="nd-card-sub">
+                                        {isEn ? 'Active vs inactive users' : 'Aktif dibanding nonaktif'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col items-center justify-center py-2">
+                                <div className="relative h-32 w-32 grid place-items-center">
+                                    <svg
+                                        className="h-32 w-32 -rotate-90"
+                                        viewBox="0 0 112 112"
+                                        aria-hidden="true"
+                                    >
+                                        <circle
+                                            cx="56"
+                                            cy="56"
+                                            r={donutRadius}
+                                            fill="none"
+                                            stroke="var(--nd-sky)"
+                                            strokeWidth="10"
+                                        />
+                                        <circle
+                                            cx="56"
+                                            cy="56"
+                                            r={donutRadius}
+                                            fill="none"
+                                            stroke="var(--nd-accent)"
+                                            strokeWidth="10"
+                                            strokeLinecap="round"
+                                            strokeDasharray={donutCirc}
+                                            strokeDashoffset={donutOffset}
+                                        />
+                                    </svg>
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span className="text-2xl font-extrabold tracking-tight text-[var(--nd-ink)]">
+                                            {activeRatio}%
+                                        </span>
+                                        <span className="text-[11px] font-semibold text-[var(--nd-muted)]">
+                                            {isEn ? 'Active' : 'Aktif'}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <p className="mt-3 text-center text-xs text-[var(--nd-muted)] max-w-[24ch]">
+                                    {isEn
+                                        ? `${stats.activeUsers} of ${stats.totalUsers} accounts currently have active portal access.`
+                                        : `${stats.activeUsers} dari ${stats.totalUsers} akun saat ini memiliki akses portal aktif.`}
+                                </p>
+                            </div>
+                        </section>
+                    </div>
+
+                    {/* Recent Users Table */}
+                    <section className="nd-card">
+                        <div className="nd-card-head">
+                            <div>
+                                <h3 className="nd-card-title">
+                                    {isEn ? 'Recent Users' : 'Pengguna Terbaru'}
+                                </h3>
+                                <p className="nd-card-sub">
+                                    {isEn
+                                        ? 'Latest accounts registered to the system.'
+                                        : 'Akun terakhir yang terdaftar ke sistem.'}
+                                </p>
+                            </div>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setMobileMenuOpen(false);
-                                    onToggleMode();
-                                }}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#19151b]/20 px-4 font-sans text-xs font-semibold text-[#19151b]"
+                                onClick={() => onSelectTab('accounts')}
+                                className="nd-btn-ghost"
                             >
-                                <Swords className="h-3.5 w-3.5" />
-                                <span>Mode RPG</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => router.post('/logout')}
-                                className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-[#19151b] px-4 font-sans text-xs font-semibold text-white"
-                            >
-                                <LogOut className="h-3.5 w-3.5" />
-                                <span>Keluar</span>
+                                {isEn ? 'View all' : 'Lihat semua'}
                             </button>
                         </div>
-                    </div>
-                )}
-            </header>
 
-            {/* Main Content */}
-            <main className="relative z-10 flex-1 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12 py-8 space-y-6">
-                {/* ==================== TAB: OVERVIEW ==================== */}
-                {activeTab === 'overview' && (
-                    <div className="space-y-6">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            {[
-                                {
-                                    label: 'Total Pengguna',
-                                    value: stats.totalUsers,
-                                    hint: `${stats.activeUsers} aktif · ${stats.inactiveUsers} nonaktif`,
-                                },
-                                {
-                                    label: 'Pengguna Aktif',
-                                    value: stats.activeUsers,
-                                    hint: 'Dapat masuk ke sistem',
-                                },
-                                {
-                                    label: 'Pembina & Mentor',
-                                    value: stats.managersCount,
-                                    hint: 'Sekolah · Mentor · Penilai',
-                                },
-                                {
-                                    label: 'Siswa PKL',
-                                    value: stats.travelersCount,
-                                    hint:
-                                        stats.inactiveUsers > 0
-                                            ? `${stats.inactiveUsers} nonaktif`
-                                            : 'Semua aktif',
-                                },
-                            ].map((kpi) => (
-                                <div
-                                    key={kpi.label}
-                                    className="rounded-2xl border border-[#19151b]/12 bg-white p-5 sm:p-6 space-y-2"
-                                >
-                                    <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[#19151b]/55">
-                                        {kpi.label}
-                                    </p>
-                                    <p className="font-sans text-4xl font-black tracking-[-0.04em] text-[#19151b] leading-none">
-                                        {kpi.value}
-                                    </p>
-                                    <p className="text-xs text-[#19151b]/60">{kpi.hint}</p>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                            {/* Role Breakdown */}
-                            <section className="lg:col-span-5 rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-4">
-                                <div>
-                                    <h2
-                                        className="font-sans text-lg font-extrabold tracking-[-0.02em] text-[#19151b] normal-case"
-                                        style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                    >
-                                        Distribusi Role
-                                    </h2>
-                                    <p className="text-xs text-[#19151b]/55">
-                                        Jumlah akun berdasarkan peran aktif.
-                                    </p>
-                                </div>
-                                <ul className="divide-y divide-[#19151b]/10">
-                                    {roleBreakdown.map((item) => (
-                                        <li
-                                            key={item.role}
-                                            className="py-3 flex items-center justify-between text-sm"
-                                        >
-                                            <span className="font-medium text-[#19151b]">
-                                                {item.normalLabel}
-                                            </span>
-                                            <span className="rounded-full bg-[#19151b]/6 px-3 py-0.5 font-sans text-xs font-bold text-[#19151b]">
-                                                {item.count}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-
-                            {/* Recent Users */}
-                            <section className="lg:col-span-7 rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-4">
-                                <div className="flex items-center justify-between gap-2">
-                                    <div>
-                                        <h2
-                                            className="font-sans text-lg font-extrabold tracking-[-0.02em] text-[#19151b] normal-case"
-                                            style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                        >
-                                            Pengguna Terbaru
-                                        </h2>
-                                        <p className="text-xs text-[#19151b]/55">
-                                            Akun terakhir yang terdaftar ke sistem.
-                                        </p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => selectTab('accounts')}
-                                        className="rounded-full border border-[#19151b]/20 px-3.5 py-1.5 font-sans text-xs font-semibold text-[#19151b] hover:bg-[#19151b] hover:text-white cursor-pointer transition-colors"
-                                    >
-                                        Lihat semua
-                                    </button>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-sm">
-                                        <thead>
-                                            <tr className="border-b border-[#19151b]/12 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#19151b]/50">
-                                                <th className="py-2.5 pr-4">Pengguna</th>
-                                                <th className="py-2.5 pr-4">Role</th>
-                                                <th className="py-2.5 pr-4">Status</th>
-                                                <th className="py-2.5 text-right">Tanggal</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-[#19151b]/8">
-                                            {recentUsers.length === 0 ? (
-                                                <tr>
-                                                    <td
-                                                        colSpan={4}
-                                                        className="py-8 text-center text-xs text-[#19151b]/50"
-                                                    >
-                                                        Belum ada pengguna terdaftar.
-                                                    </td>
-                                                </tr>
-                                            ) : (
-                                                recentUsers.map((user) => (
-                                                    <tr key={user.id}>
-                                                        <td className="py-3.5 pr-4">
-                                                            <p className="font-semibold text-[#19151b]">
-                                                                {user.name}
-                                                            </p>
-                                                            <p className="text-xs text-[#19151b]/55">
-                                                                {user.email}
-                                                            </p>
-                                                        </td>
-                                                        <td className="py-3.5 pr-4 text-xs text-[#19151b]/75 whitespace-nowrap">
-                                                            {user.normalLabel}
-                                                        </td>
-                                                        <td className="py-3.5 pr-4 whitespace-nowrap">
-                                                            <span
-                                                                className={`inline-block rounded-full px-2.5 py-0.5 font-sans text-[10.5px] font-semibold ${
-                                                                    user.isActive
-                                                                        ? 'bg-[#19151b] text-white'
-                                                                        : 'border border-[#19151b]/20 text-[#19151b]/55'
-                                                                }`}
-                                                            >
-                                                                {user.isActive ? 'Aktif' : 'Nonaktif'}
-                                                            </span>
-                                                        </td>
-                                                        <td className="py-3.5 text-right text-xs text-[#19151b]/50 whitespace-nowrap">
-                                                            {user.createdAt}
-                                                        </td>
-                                                    </tr>
-                                                ))
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </section>
-                        </div>
-                    </div>
-                )}
-
-                {/* ==================== TAB: GUILDS & PERIODS ==================== */}
-                {activeTab === 'guilds' && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                        {/* Schools / Guilds */}
-                        <section className="rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-5">
-                            <div className="flex items-center gap-2.5 text-[#19151b]">
-                                <Building2 className="h-4 w-4" />
-                                <h2
-                                    className="font-sans text-lg font-extrabold tracking-[-0.02em] normal-case"
-                                    style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                >
-                                    Daftar Sekolah
-                                </h2>
-                            </div>
-
-                            <form
-                                onSubmit={submitGuild}
-                                className="rounded-xl border border-[#19151b]/10 bg-[#f7f6f9] p-4 space-y-3"
-                            >
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label htmlFor="n-guild-name" className={LABEL_CLASS}>
-                                            Nama Sekolah
-                                        </label>
-                                        <input
-                                            id="n-guild-name"
-                                            required
-                                            value={guildName}
-                                            onChange={(e) => setGuildName(e.target.value)}
-                                            placeholder="SMK Negeri 1 Bandung"
-                                            className={INPUT_CLASS}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label htmlFor="n-guild-code" className={LABEL_CLASS}>
-                                            Kode Sekolah
-                                        </label>
-                                        <input
-                                            id="n-guild-code"
-                                            required
-                                            value={guildCode}
-                                            onChange={(e) => setGuildCode(e.target.value.toUpperCase())}
-                                            placeholder="SMKN1-BDG"
-                                            className={`${INPUT_CLASS} uppercase`}
-                                        />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label htmlFor="n-guild-city" className={LABEL_CLASS}>
-                                        Kota
-                                    </label>
-                                    <input
-                                        id="n-guild-city"
-                                        required
-                                        value={guildCity}
-                                        onChange={(e) => setGuildCity(e.target.value)}
-                                        placeholder="Bandung"
-                                        className={INPUT_CLASS}
-                                    />
-                                </div>
-                                <button type="submit" disabled={submittingGuild} className={PRIMARY_BTN}>
-                                    {submittingGuild ? 'Menyimpan...' : 'Tambah Sekolah'}
-                                </button>
-                            </form>
-
-                            <ul className="divide-y divide-[#19151b]/10">
-                                {guilds.length === 0 ? (
-                                    <li className="py-6 text-center text-xs text-[#19151b]/50">
-                                        Belum ada sekolah terdaftar.
-                                    </li>
-                                ) : (
-                                    guilds.map((guild) => (
-                                        <li
-                                            key={guild.id}
-                                            className="py-3.5 flex items-center justify-between gap-3"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="font-semibold text-sm text-[#19151b] truncate">
-                                                    {guild.name}
-                                                </p>
-                                                <p className="text-xs text-[#19151b]/55">
-                                                    {guild.code} · {guild.city} · {guild.periodsCount} periode
-                                                </p>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        router.patch(
-                                                            `/admin/guilds/${guild.id}/toggle`,
-                                                            {},
-                                                            { preserveScroll: true, preserveState: true },
-                                                        )
-                                                    }
-                                                    title={guild.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                                                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer transition-colors ${
-                                                        guild.isActive
-                                                            ? 'border-[#19151b] bg-[#19151b] text-white'
-                                                            : 'border-[#19151b]/20 text-[#19151b]/55'
-                                                    }`}
-                                                >
-                                                    <Power className="h-3.5 w-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (!window.confirm(`Hapus sekolah ${guild.name}?`))
-                                                            return;
-                                                        router.delete(`/admin/guilds/${guild.id}`, {
-                                                            preserveScroll: true,
-                                                            preserveState: true,
-                                                        });
-                                                    }}
-                                                    title="Hapus"
-                                                    className={ICON_BTN}
-                                                >
-                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-                                        </li>
-                                    ))
-                                )}
-                            </ul>
-                        </section>
-
-                        {/* PKL Periods */}
-                        <section className="rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-5">
-                            <div className="flex items-center gap-2.5 text-[#19151b]">
-                                <CalendarDays className="h-4 w-4" />
-                                <h2
-                                    className="font-sans text-lg font-extrabold tracking-[-0.02em] normal-case"
-                                    style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                >
-                                    Periode PKL
-                                </h2>
-                            </div>
-
-                            <form
-                                onSubmit={submitPeriod}
-                                className="rounded-xl border border-[#19151b]/10 bg-[#f7f6f9] p-4 space-y-3"
-                            >
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label htmlFor="n-period-guild" className={LABEL_CLASS}>
-                                            Sekolah
-                                        </label>
-                                        <select
-                                            id="n-period-guild"
-                                            value={periodGuildId}
-                                            onChange={(e) => setPeriodGuildId(e.target.value)}
-                                            className={INPUT_CLASS}
-                                        >
-                                            {guilds.map((g) => (
-                                                <option key={g.id} value={g.id}>
-                                                    {g.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label htmlFor="n-period-dur" className={LABEL_CLASS}>
-                                            Durasi
-                                        </label>
-                                        <select
-                                            id="n-period-dur"
-                                            value={durationType}
-                                            onChange={(e) =>
-                                                handleDurationChange(e.target.value as DurationType)
-                                            }
-                                            className={INPUT_CLASS}
-                                        >
-                                            {Object.entries(DURATION_LABELS).map(([k, v]) => (
-                                                <option key={k} value={k}>
-                                                    {v}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label htmlFor="n-period-name" className={LABEL_CLASS}>
-                                        Nama Periode
-                                    </label>
-                                    <input
-                                        id="n-period-name"
-                                        required
-                                        value={periodName}
-                                        onChange={(e) => setPeriodName(e.target.value)}
-                                        placeholder="Gelombang 1 - 2026"
-                                        className={INPUT_CLASS}
-                                    />
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label htmlFor="n-period-start" className={LABEL_CLASS}>
-                                            Mulai
-                                        </label>
-                                        <input
-                                            id="n-period-start"
-                                            type="date"
-                                            required
-                                            value={startDate}
-                                            onChange={(e) => handleStartDateChange(e.target.value)}
-                                            className={INPUT_CLASS}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label htmlFor="n-period-end" className={LABEL_CLASS}>
-                                            Selesai
-                                        </label>
-                                        <input
-                                            id="n-period-end"
-                                            type="date"
-                                            required
-                                            value={endDate}
-                                            onChange={(e) => setEndDate(e.target.value)}
-                                            className={INPUT_CLASS}
-                                        />
-                                    </div>
-                                </div>
-                                <button
-                                    type="submit"
-                                    disabled={submittingPeriod || guilds.length === 0}
-                                    className={PRIMARY_BTN}
-                                >
-                                    {submittingPeriod ? 'Menyimpan...' : 'Tambah Periode'}
-                                </button>
-                            </form>
-
-                            <ul className="divide-y divide-[#19151b]/10">
-                                {pklPeriods.length === 0 ? (
-                                    <li className="py-6 text-center text-xs text-[#19151b]/50">
-                                        Belum ada periode PKL.
-                                    </li>
-                                ) : (
-                                    pklPeriods.map((period) => (
-                                        <li
-                                            key={period.id}
-                                            className="py-3.5 flex items-center justify-between gap-3"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="font-semibold text-sm text-[#19151b] truncate">
-                                                    {period.name}
-                                                </p>
-                                                <p className="text-xs text-[#19151b]/55">
-                                                    {period.guildName} · {DURATION_LABELS[period.durationType]} ·{' '}
-                                                    {period.startDate} – {period.endDate}
-                                                </p>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        router.patch(
-                                                            `/admin/periods/${period.id}/toggle`,
-                                                            {},
-                                                            { preserveScroll: true, preserveState: true },
-                                                        )
-                                                    }
-                                                    title={period.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                                                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full border cursor-pointer transition-colors ${
-                                                        period.isActive
-                                                            ? 'border-[#19151b] bg-[#19151b] text-white'
-                                                            : 'border-[#19151b]/20 text-[#19151b]/55'
-                                                    }`}
-                                                >
-                                                    <Power className="h-3.5 w-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (!window.confirm(`Hapus periode ${period.name}?`))
-                                                            return;
-                                                        router.delete(
-                                                            `/admin/periods/${period.id}`,
-                                                            { preserveScroll: true, preserveState: true },
-                                                        );
-                                                    }}
-                                                    title="Hapus"
-                                                    className={ICON_BTN}
-                                                >
-                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-                                        </li>
-                                    ))
-                                )}
-                            </ul>
-                        </section>
-                    </div>
-                )}
-
-                {/* ==================== TAB: ACCOUNTS ==================== */}
-                {activeTab === 'accounts' && (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        <section className="lg:col-span-4 rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-4">
-                            <div className="flex items-center gap-2.5 text-[#19151b]">
-                                <UserPlus className="h-4 w-4" />
-                                <h2
-                                    className="font-sans text-lg font-extrabold tracking-[-0.02em] normal-case"
-                                    style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                >
-                                    Buat Akun
-                                </h2>
-                            </div>
-                            <form onSubmit={submitAccount} className="space-y-3">
-                                <div>
-                                    <label htmlFor="n-acc-name" className={LABEL_CLASS}>
-                                        Nama Lengkap
-                                    </label>
-                                    <input
-                                        id="n-acc-name"
-                                        required
-                                        value={accName}
-                                        onChange={(e) => setAccName(e.target.value)}
-                                        placeholder="Nama pengguna"
-                                        className={INPUT_CLASS}
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="n-acc-email" className={LABEL_CLASS}>
-                                        Email
-                                    </label>
-                                    <input
-                                        id="n-acc-email"
-                                        type="email"
-                                        required
-                                        value={accEmail}
-                                        onChange={(e) => setAccEmail(e.target.value)}
-                                        placeholder="nama@cyberlabs.test"
-                                        className={INPUT_CLASS}
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="n-acc-pass" className={LABEL_CLASS}>
-                                        Kata Sandi
-                                    </label>
-                                    <input
-                                        id="n-acc-pass"
-                                        type="password"
-                                        required
-                                        value={accPassword}
-                                        onChange={(e) => setAccPassword(e.target.value)}
-                                        placeholder="Minimal 8 karakter"
-                                        className={INPUT_CLASS}
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="n-acc-role" className={LABEL_CLASS}>
-                                        Role
-                                    </label>
-                                    <select
-                                        id="n-acc-role"
-                                        value={accRole}
-                                        onChange={(e) =>
-                                            setAccRole(e.target.value as UserRoleValue)
-                                        }
-                                        className={INPUT_CLASS}
-                                    >
-                                        {ROLE_OPTIONS.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <button
-                                    type="submit"
-                                    disabled={submittingAcc}
-                                    className={`${PRIMARY_BTN} w-full`}
-                                >
-                                    {submittingAcc ? 'Menyimpan...' : 'Simpan Akun'}
-                                </button>
-                            </form>
-                        </section>
-
-                        <section className="lg:col-span-8 rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-4">
-                            <div className="flex flex-col sm:flex-row gap-3">
-                                <div className="relative flex-1">
-                                    <Search className="h-4 w-4 text-[#19151b]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                                    <input
-                                        type="text"
-                                        value={accQuery}
-                                        onChange={(e) => setAccQuery(e.target.value)}
-                                        placeholder="Cari nama atau email..."
-                                        className={`${INPUT_CLASS} pl-10 rounded-full`}
-                                    />
-                                </div>
-                                <select
-                                    value={roleFilter}
-                                    onChange={(e) =>
-                                        setRoleFilter(e.target.value as 'all' | UserRoleValue)
-                                    }
-                                    className={`${INPUT_CLASS} rounded-full sm:w-48`}
-                                >
-                                    <option value="all">Semua Role</option>
-                                    {ROLE_OPTIONS.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
-                                            {opt.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm">
-                                    <thead>
-                                        <tr className="border-b border-[#19151b]/12 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-[#19151b]/50">
-                                            <th className="py-2.5 pr-4">Pengguna</th>
-                                            <th className="py-2.5 pr-4">Role</th>
-                                            <th className="py-2.5 pr-4">Status</th>
-                                            <th className="py-2.5 text-right">Aksi</th>
+                        <div className="nd-table-wrap">
+                            <table className="nd-table">
+                                <thead>
+                                    <tr>
+                                        <th>{isEn ? 'User' : 'Pengguna'}</th>
+                                        <th>{isEn ? 'Role' : 'Peran'}</th>
+                                        <th>Status</th>
+                                        <th className="text-right">
+                                            {isEn ? 'Registered' : 'Tanggal'}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredRecentUsers.length === 0 ? (
+                                        <tr>
+                                            <td
+                                                colSpan={4}
+                                                className="py-8 text-center text-xs text-[var(--nd-muted)]"
+                                            >
+                                                {isEn
+                                                    ? 'No matching users found.'
+                                                    : 'Belum ada pengguna yang cocok.'}
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-[#19151b]/8">
-                                        {filteredAccounts.length === 0 ? (
-                                            <tr>
-                                                <td
-                                                    colSpan={4}
-                                                    className="py-8 text-center text-xs text-[#19151b]/50"
-                                                >
-                                                    Tidak ada akun yang cocok.
+                                    ) : (
+                                        filteredRecentUsers.map((user) => (
+                                            <tr key={user.id}>
+                                                <td>
+                                                    <p className="font-semibold text-[var(--nd-ink)]">
+                                                        {user.name}
+                                                    </p>
+                                                    <p className="text-xs text-[var(--nd-muted)]">
+                                                        {user.email}
+                                                    </p>
+                                                </td>
+                                                <td className="text-xs font-medium text-[var(--nd-muted)] whitespace-nowrap">
+                                                    {user.normalLabel}
+                                                </td>
+                                                <td className="whitespace-nowrap">
+                                                    <span
+                                                        className={`nd-badge ${
+                                                            user.isActive
+                                                                ? 'nd-badge--active'
+                                                                : 'nd-badge--muted'
+                                                        }`}
+                                                    >
+                                                        {user.isActive
+                                                            ? isEn
+                                                                ? 'Active'
+                                                                : 'Aktif'
+                                                            : isEn
+                                                              ? 'Inactive'
+                                                              : 'Nonaktif'}
+                                                    </span>
+                                                </td>
+                                                <td className="text-right text-xs text-[var(--nd-subtle)] whitespace-nowrap">
+                                                    {user.createdAt}
                                                 </td>
                                             </tr>
-                                        ) : (
-                                            filteredAccounts.map((acc) => {
-                                                const isSelf = authUser?.id === acc.id;
-                                                return (
-                                                    <tr key={acc.id}>
-                                                        <td className="py-3.5 pr-4">
-                                                            <p className="font-semibold text-[#19151b]">
-                                                                {acc.name}
-                                                            </p>
-                                                            <p className="text-xs text-[#19151b]/55">
-                                                                {acc.email}
-                                                            </p>
-                                                        </td>
-                                                        <td className="py-3.5 pr-4">
-                                                            <select
-                                                                disabled={isSelf}
-                                                                value={acc.role}
-                                                                onChange={(e) =>
-                                                                    router.patch(
-                                                                        `/admin/accounts/${acc.id}/role`,
-                                                                        { role: e.target.value },
-                                                                        {
-                                                                            preserveScroll: true,
-                                                                            preserveState: true,
-                                                                        },
-                                                                    )
-                                                                }
-                                                                className="h-8 rounded-full border border-[#19151b]/20 bg-white px-3 text-xs font-medium text-[#19151b] disabled:opacity-50"
-                                                            >
-                                                                {ROLE_OPTIONS.map((opt) => (
-                                                                    <option
-                                                                        key={opt.value}
-                                                                        value={opt.value}
-                                                                    >
-                                                                        {opt.label}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        </td>
-                                                        <td className="py-3.5 pr-4">
-                                                            <span
-                                                                className={`inline-block rounded-full px-2.5 py-0.5 font-sans text-[10.5px] font-semibold ${
-                                                                    acc.isActive
-                                                                        ? 'bg-[#19151b] text-white'
-                                                                        : 'border border-[#19151b]/20 text-[#19151b]/55'
-                                                                }`}
-                                                            >
-                                                                {acc.isActive ? 'Aktif' : 'Nonaktif'}
-                                                            </span>
-                                                        </td>
-                                                        <td className="py-3.5 text-right whitespace-nowrap">
-                                                            {!isSelf && (
-                                                                <div className="inline-flex items-center gap-1.5">
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                            router.patch(
-                                                                                `/admin/accounts/${acc.id}/toggle`,
-                                                                                {},
-                                                                                {
-                                                                                    preserveScroll: true,
-                                                                                    preserveState: true,
-                                                                                },
-                                                                            )
-                                                                        }
-                                                                        title={
-                                                                            acc.isActive
-                                                                                ? 'Nonaktifkan'
-                                                                                : 'Aktifkan'
-                                                                        }
-                                                                        className={ICON_BTN}
-                                                                    >
-                                                                        <Power className="h-3.5 w-3.5" />
-                                                                    </button>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => {
-                                                                            if (
-                                                                                !window.confirm(
-                                                                                    `Hapus akun ${acc.email}?`,
-                                                                                )
-                                                                            )
-                                                                                return;
-                                                                            router.delete(
-                                                                                `/admin/accounts/${acc.id}`,
-                                                                                {
-                                                                                    preserveScroll: true,
-                                                                                    preserveState: true,
-                                                                                },
-                                                                            );
-                                                                        }}
-                                                                        title="Hapus"
-                                                                        className={ICON_BTN}
-                                                                    >
-                                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                                    </button>
-                                                                </div>
-                                                            )}
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
-                    </div>
-                )}
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </>
+            )}
 
-                {/* ==================== TAB: INVITE TOKENS ==================== */}
-                {activeTab === 'tokens' && (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        <section className="lg:col-span-4 rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-4">
-                            <div className="flex items-center gap-2.5 text-[#19151b]">
-                                <KeyRound className="h-4 w-4" />
-                                <h2
-                                    className="font-sans text-lg font-extrabold tracking-[-0.02em] normal-case"
-                                    style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                >
-                                    Buat Token
+            {/* ==================== TAB: GUILDS & PERIODS ==================== */}
+            {activeTab === 'guilds' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+                    {/* Schools / Guilds */}
+                    <section className="nd-card space-y-5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="nd-rail-icon">
+                                <Building2 size={17} />
+                            </span>
+                            <div>
+                                <h2 className="nd-card-title">
+                                    {isEn ? 'Partner Schools' : 'Daftar Sekolah'}
                                 </h2>
+                                <p className="nd-card-sub">
+                                    {guilds.length} {isEn ? 'registered schools' : 'sekolah terdaftar'}
+                                </p>
                             </div>
-                            <form onSubmit={submitToken} className="space-y-3">
+                        </div>
+
+                        <form onSubmit={submitGuild} className="nd-subbox space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label htmlFor="n-tok-label" className={LABEL_CLASS}>
-                                        Label Token
+                                    <label htmlFor="n-guild-name" className="nd-label">
+                                        {isEn ? 'School Name' : 'Nama Sekolah'}
                                     </label>
                                     <input
-                                        id="n-tok-label"
+                                        id="n-guild-name"
                                         required
-                                        value={tokLabel}
-                                        onChange={(e) => setTokLabel(e.target.value)}
-                                        placeholder="SMKN 1 Batch Januari"
-                                        className={INPUT_CLASS}
+                                        value={guildName}
+                                        onChange={(e) => setGuildName(e.target.value)}
+                                        placeholder="SMK Negeri 1 Bandung"
+                                        className="nd-input"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="n-tok-role" className={LABEL_CLASS}>
-                                        Role Tujuan
+                                    <label htmlFor="n-guild-code" className="nd-label">
+                                        {isEn ? 'School Code' : 'Kode Sekolah'}
                                     </label>
-                                    <select
-                                        id="n-tok-role"
-                                        value={tokRole}
-                                        onChange={(e) =>
-                                            setTokRole(e.target.value as UserRoleValue)
-                                        }
-                                        className={INPUT_CLASS}
-                                    >
-                                        {TARGET_ROLE_OPTIONS.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <input
+                                        id="n-guild-code"
+                                        required
+                                        value={guildCode}
+                                        onChange={(e) => setGuildCode(e.target.value.toUpperCase())}
+                                        placeholder="SMKN1-BDG"
+                                        className="nd-input uppercase"
+                                    />
                                 </div>
+                            </div>
+                            <div>
+                                <label htmlFor="n-guild-city" className="nd-label">
+                                    {isEn ? 'City' : 'Kota'}
+                                </label>
+                                <input
+                                    id="n-guild-city"
+                                    required
+                                    value={guildCity}
+                                    onChange={(e) => setGuildCity(e.target.value)}
+                                    placeholder="Bandung"
+                                    className="nd-input"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={submittingGuild}
+                                className="nd-btn-primary"
+                            >
+                                {submittingGuild
+                                    ? isEn
+                                        ? 'Saving...'
+                                        : 'Menyimpan...'
+                                    : isEn
+                                      ? 'Add School'
+                                      : 'Tambah Sekolah'}
+                            </button>
+                        </form>
+
+                        <ul className="divide-y divide-[var(--nd-border)]">
+                            {guilds.length === 0 ? (
+                                <li className="py-6 text-center text-xs text-[var(--nd-muted)]">
+                                    {isEn ? 'No schools registered yet.' : 'Belum ada sekolah terdaftar.'}
+                                </li>
+                            ) : (
+                                guilds.map((guild) => (
+                                    <li
+                                        key={guild.id}
+                                        className="py-3.5 flex items-center justify-between gap-3"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="font-semibold text-sm text-[var(--nd-ink)] truncate">
+                                                {guild.name}
+                                            </p>
+                                            <p className="text-xs text-[var(--nd-muted)]">
+                                                {guild.code} · {guild.city} · {guild.periodsCount}{' '}
+                                                {isEn ? 'periods' : 'periode'}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    router.patch(
+                                                        `/admin/guilds/${guild.id}/toggle`,
+                                                        {},
+                                                        { preserveScroll: true, preserveState: true },
+                                                    )
+                                                }
+                                                title={
+                                                    guild.isActive
+                                                        ? isEn
+                                                            ? 'Deactivate'
+                                                            : 'Nonaktifkan'
+                                                        : isEn
+                                                          ? 'Activate'
+                                                          : 'Aktifkan'
+                                                }
+                                                className={`nd-icon-btn ${
+                                                    guild.isActive ? 'nd-icon-btn--active' : ''
+                                                }`}
+                                            >
+                                                <Power size={14} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (
+                                                        !window.confirm(
+                                                            isEn
+                                                                ? `Delete school ${guild.name}?`
+                                                                : `Hapus sekolah ${guild.name}?`,
+                                                        )
+                                                    )
+                                                        return;
+                                                    router.delete(`/admin/guilds/${guild.id}`, {
+                                                        preserveScroll: true,
+                                                        preserveState: true,
+                                                    });
+                                                }}
+                                                title={isEn ? 'Delete' : 'Hapus'}
+                                                className="nd-icon-btn nd-icon-btn--danger"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))
+                            )}
+                        </ul>
+                    </section>
+
+                    {/* PKL Periods */}
+                    <section className="nd-card space-y-5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="nd-rail-icon">
+                                <CalendarDays size={17} />
+                            </span>
+                            <div>
+                                <h2 className="nd-card-title">
+                                    {isEn ? 'Internship Periods' : 'Periode PKL'}
+                                </h2>
+                                <p className="nd-card-sub">
+                                    {pklPeriods.length} {isEn ? 'scheduled periods' : 'periode terjadwal'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <form onSubmit={submitPeriod} className="nd-subbox space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label htmlFor="n-tok-guild" className={LABEL_CLASS}>
-                                        Sekolah (Opsional)
+                                    <label htmlFor="n-period-guild" className="nd-label">
+                                        {isEn ? 'School' : 'Sekolah'}
                                     </label>
                                     <select
-                                        id="n-tok-guild"
-                                        value={tokGuildId}
-                                        onChange={(e) => {
-                                            setTokGuildId(e.target.value);
-                                            setTokPeriodId('');
-                                        }}
-                                        className={INPUT_CLASS}
+                                        id="n-period-guild"
+                                        value={periodGuildId}
+                                        onChange={(e) => setPeriodGuildId(e.target.value)}
+                                        className="nd-select"
                                     >
-                                        <option value="">— Tanpa sekolah —</option>
                                         {guilds.map((g) => (
                                             <option key={g.id} value={g.id}>
                                                 {g.name}
@@ -1213,255 +1044,757 @@ export function NormalAdminDashboard({
                                     </select>
                                 </div>
                                 <div>
-                                    <label htmlFor="n-tok-period" className={LABEL_CLASS}>
-                                        Periode (Opsional)
+                                    <label htmlFor="n-period-dur" className="nd-label">
+                                        {isEn ? 'Duration' : 'Durasi'}
                                     </label>
                                     <select
-                                        id="n-tok-period"
-                                        value={tokPeriodId}
-                                        onChange={(e) => setTokPeriodId(e.target.value)}
-                                        className={INPUT_CLASS}
+                                        id="n-period-dur"
+                                        value={durationType}
+                                        onChange={(e) =>
+                                            handleDurationChange(e.target.value as DurationType)
+                                        }
+                                        className="nd-select"
                                     >
-                                        <option value="">— Tanpa periode —</option>
-                                        {matchingPeriods.map((p) => (
-                                            <option key={p.id} value={p.id}>
-                                                {p.name}
+                                        {Object.entries(durationLabels).map(([k, v]) => (
+                                            <option key={k} value={k}>
+                                                {v}
                                             </option>
                                         ))}
                                     </select>
                                 </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label htmlFor="n-tok-max" className={LABEL_CLASS}>
-                                            Kuota Pakai
-                                        </label>
-                                        <input
-                                            id="n-tok-max"
-                                            type="number"
-                                            min={1}
-                                            value={tokMaxUses}
-                                            onChange={(e) => setTokMaxUses(e.target.value)}
-                                            className={INPUT_CLASS}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label htmlFor="n-tok-exp" className={LABEL_CLASS}>
-                                            Berlaku Sampai
-                                        </label>
-                                        <input
-                                            id="n-tok-exp"
-                                            type="date"
-                                            value={tokExpiresAt}
-                                            onChange={(e) => setTokExpiresAt(e.target.value)}
-                                            className={INPUT_CLASS}
-                                        />
-                                    </div>
+                            </div>
+                            <div>
+                                <label htmlFor="n-period-name" className="nd-label">
+                                    {isEn ? 'Period Name' : 'Nama Periode'}
+                                </label>
+                                <input
+                                    id="n-period-name"
+                                    required
+                                    value={periodName}
+                                    onChange={(e) => setPeriodName(e.target.value)}
+                                    placeholder={isEn ? 'Batch 1 - 2026' : 'Gelombang 1 - 2026'}
+                                    className="nd-input"
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label htmlFor="n-period-start" className="nd-label">
+                                        {isEn ? 'Start' : 'Mulai'}
+                                    </label>
+                                    <input
+                                        id="n-period-start"
+                                        type="date"
+                                        required
+                                        value={startDate}
+                                        onChange={(e) => handleStartDateChange(e.target.value)}
+                                        className="nd-input"
+                                    />
                                 </div>
-                                <button
-                                    type="submit"
-                                    disabled={submittingTok}
-                                    className={`${PRIMARY_BTN} w-full`}
-                                >
-                                    {submittingTok ? 'Membuat...' : 'Generate Token'}
-                                </button>
-                            </form>
-                        </section>
-
-                        <section className="lg:col-span-8 rounded-2xl border border-[#19151b]/12 bg-white p-6 space-y-4">
-                            <h2
-                                className="font-sans text-lg font-extrabold tracking-[-0.02em] text-[#19151b] normal-case"
-                                style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
+                                <div>
+                                    <label htmlFor="n-period-end" className="nd-label">
+                                        {isEn ? 'End' : 'Selesai'}
+                                    </label>
+                                    <input
+                                        id="n-period-end"
+                                        type="date"
+                                        required
+                                        value={endDate}
+                                        onChange={(e) => setEndDate(e.target.value)}
+                                        className="nd-input"
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={submittingPeriod || guilds.length === 0}
+                                className="nd-btn-primary"
                             >
-                                Daftar Token ({inviteTokens.length})
-                            </h2>
-                            <ul className="divide-y divide-[#19151b]/10">
-                                {inviteTokens.length === 0 ? (
-                                    <li className="py-8 text-center text-xs text-[#19151b]/50">
-                                        Belum ada token undangan.
+                                {submittingPeriod
+                                    ? isEn
+                                        ? 'Saving...'
+                                        : 'Menyimpan...'
+                                    : isEn
+                                      ? 'Add Period'
+                                      : 'Tambah Periode'}
+                            </button>
+                        </form>
+
+                        <ul className="divide-y divide-[var(--nd-border)]">
+                            {pklPeriods.length === 0 ? (
+                                <li className="py-6 text-center text-xs text-[var(--nd-muted)]">
+                                    {isEn ? 'No periods created yet.' : 'Belum ada periode PKL.'}
+                                </li>
+                            ) : (
+                                pklPeriods.map((period) => (
+                                    <li
+                                        key={period.id}
+                                        className="py-3.5 flex items-center justify-between gap-3"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="font-semibold text-sm text-[var(--nd-ink)] truncate">
+                                                {period.name}
+                                            </p>
+                                            <p className="text-xs text-[var(--nd-muted)]">
+                                                {period.guildName} · {durationLabels[period.durationType]}{' '}
+                                                · {period.startDate} – {period.endDate}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    router.patch(
+                                                        `/admin/periods/${period.id}/toggle`,
+                                                        {},
+                                                        { preserveScroll: true, preserveState: true },
+                                                    )
+                                                }
+                                                title={
+                                                    period.isActive
+                                                        ? isEn
+                                                            ? 'Deactivate'
+                                                            : 'Nonaktifkan'
+                                                        : isEn
+                                                          ? 'Activate'
+                                                          : 'Aktifkan'
+                                                }
+                                                className={`nd-icon-btn ${
+                                                    period.isActive ? 'nd-icon-btn--active' : ''
+                                                }`}
+                                            >
+                                                <Power size={14} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (
+                                                        !window.confirm(
+                                                            isEn
+                                                                ? `Delete period ${period.name}?`
+                                                                : `Hapus periode ${period.name}?`,
+                                                        )
+                                                    )
+                                                        return;
+                                                    router.delete(`/admin/periods/${period.id}`, {
+                                                        preserveScroll: true,
+                                                        preserveState: true,
+                                                    });
+                                                }}
+                                                title={isEn ? 'Delete' : 'Hapus'}
+                                                className="nd-icon-btn nd-icon-btn--danger"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
                                     </li>
-                                ) : (
-                                    inviteTokens.map((token) => (
-                                        <li
-                                            key={token.id}
-                                            className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                                        >
-                                            <div className="space-y-1 min-w-0">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <code className="rounded-full bg-[#19151b]/6 px-3 py-0.5 text-xs font-bold text-[#19151b] tracking-wider">
-                                                        {token.code}
-                                                    </code>
-                                                    <span className="font-semibold text-sm text-[#19151b]">
-                                                        {token.label}
-                                                    </span>
-                                                    <span
-                                                        className={`rounded-full px-2.5 py-0.5 font-sans text-[10.5px] font-semibold ${
-                                                            token.isActive && !token.isExpired
-                                                                ? 'bg-[#19151b] text-white'
-                                                                : 'border border-[#19151b]/20 text-[#19151b]/55'
-                                                        }`}
-                                                    >
-                                                        {token.isExpired
-                                                            ? 'Kedaluwarsa'
-                                                            : token.isActive
-                                                              ? 'Aktif'
-                                                              : 'Nonaktif'}
-                                                    </span>
-                                                </div>
-                                                <p className="text-xs text-[#19151b]/55">
-                                                    {token.targetRoleNormal}
-                                                    {token.guildName ? ` · ${token.guildName}` : ''}
-                                                    {token.periodName ? ` · ${token.periodName}` : ''} ·
-                                                    Terpakai {token.usedCount}/{token.maxUses} · Exp:{' '}
-                                                    {token.expiresAt}
-                                                </p>
-                                            </div>
-                                            <div className="flex items-center gap-1.5 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleCopy(token)}
-                                                    title="Salin kode"
-                                                    className={ICON_BTN}
-                                                >
-                                                    {copiedId === token.id ? (
-                                                        <Check className="h-3.5 w-3.5" />
-                                                    ) : (
-                                                        <Copy className="h-3.5 w-3.5" />
-                                                    )}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        router.patch(
-                                                            `/admin/tokens/${token.id}/toggle`,
-                                                            {},
-                                                            { preserveScroll: true, preserveState: true },
-                                                        )
-                                                    }
-                                                    title={token.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                                                    className={ICON_BTN}
-                                                >
-                                                    <Power className="h-3.5 w-3.5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (
-                                                            !window.confirm(
-                                                                `Hapus permanen Invite Token ${token.code}?`,
-                                                            )
-                                                        )
-                                                            return;
-                                                        router.delete(`/admin/tokens/${token.id}`, {
-                                                            preserveScroll: true,
-                                                            preserveState: true,
-                                                        });
-                                                    }}
-                                                    title="Hapus"
-                                                    className={ICON_BTN}
-                                                >
-                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-                                        </li>
-                                    ))
-                                )}
-                            </ul>
-                        </section>
-                    </div>
-                )}
+                                ))
+                            )}
+                        </ul>
+                    </section>
+                </div>
+            )}
 
-                {/* ==================== TAB: DATASET & TRACKS ==================== */}
-                {activeTab === 'dataset' && (
-                    <div className="space-y-5">
-                        <div className="inline-flex rounded-full border border-[#19151b]/15 bg-white p-1">
-                            <button
-                                type="button"
-                                onClick={() => setDatasetTab('themes')}
-                                className={`px-4 py-1.5 rounded-full font-sans text-xs font-semibold cursor-pointer transition-colors ${
-                                    datasetTab === 'themes'
-                                        ? 'bg-[#19151b] text-white'
-                                        : 'text-[#19151b]/65 hover:text-[#19151b]'
-                                }`}
-                            >
-                                Tema Proyek ({projectThemes.length})
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setDatasetTab('classes')}
-                                className={`px-4 py-1.5 rounded-full font-sans text-xs font-semibold cursor-pointer transition-colors ${
-                                    datasetTab === 'classes'
-                                        ? 'bg-[#19151b] text-white'
-                                        : 'text-[#19151b]/65 hover:text-[#19151b]'
-                                }`}
-                            >
-                                Jalur Kompetensi ({classLines.length})
-                            </button>
+            {/* ==================== TAB: ACCOUNTS ==================== */}
+            {activeTab === 'accounts' && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <section className="lg:col-span-4 nd-card space-y-4">
+                        <div className="flex items-center gap-2.5">
+                            <span className="nd-rail-icon">
+                                <UserPlus size={17} />
+                            </span>
+                            <div>
+                                <h2 className="nd-card-title">
+                                    {isEn ? 'Create Account' : 'Buat Akun'}
+                                </h2>
+                                <p className="nd-card-sub">
+                                    {isEn ? 'Add a new portal user' : 'Tambah pengguna portal baru'}
+                                </p>
+                            </div>
                         </div>
 
-                        {datasetTab === 'themes' ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                {projectThemes.map((theme) => (
-                                    <article
-                                        key={theme.id}
-                                        className="rounded-2xl border border-[#19151b]/12 bg-white p-5 space-y-2.5"
-                                    >
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#19151b]/50">
-                                                {theme.category}
-                                            </span>
-                                            <span className="rounded-full bg-[#19151b]/6 px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase text-[#19151b]">
-                                                {theme.difficulty}
-                                            </span>
-                                        </div>
-                                        <h3
-                                            className="font-sans text-base font-extrabold tracking-[-0.02em] text-[#19151b] normal-case"
-                                            style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                        >
-                                            {theme.title}
-                                        </h3>
-                                        <p className="text-xs text-[#19151b]/65 leading-relaxed">
-                                            {theme.description}
-                                        </p>
-                                    </article>
-                                ))}
+                        <form onSubmit={submitAccount} className="space-y-3">
+                            <div>
+                                <label htmlFor="n-acc-name" className="nd-label">
+                                    {isEn ? 'Full Name' : 'Nama Lengkap'}
+                                </label>
+                                <input
+                                    id="n-acc-name"
+                                    required
+                                    value={accName}
+                                    onChange={(e) => setAccName(e.target.value)}
+                                    placeholder={isEn ? 'User full name' : 'Nama pengguna'}
+                                    className="nd-input"
+                                />
                             </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {classLines.map((cls) => (
-                                    <article
-                                        key={cls.id}
-                                        className="rounded-2xl border border-[#19151b]/12 bg-white p-5 space-y-2"
-                                    >
-                                        <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#19151b]/50">
-                                            Jalur #{cls.lineNumber} · {cls.domainFocus}
-                                        </span>
-                                        <h3
-                                            className="font-sans text-base font-extrabold tracking-[-0.02em] text-[#19151b] normal-case"
-                                            style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                                        >
-                                            {cls.rankCName}
-                                        </h3>
-                                        <p className="text-xs text-[#19151b]/55">
-                                            {cls.rankCName} → {cls.rankBName} → {cls.rankAName} →{' '}
-                                            {cls.rankSName}
-                                        </p>
-                                        <p className="text-xs text-[#19151b]/75 leading-relaxed">
-                                            {cls.descriptionNormal}
-                                        </p>
-                                    </article>
-                                ))}
+                            <div>
+                                <label htmlFor="n-acc-email" className="nd-label">
+                                    Email
+                                </label>
+                                <input
+                                    id="n-acc-email"
+                                    type="email"
+                                    required
+                                    value={accEmail}
+                                    onChange={(e) => setAccEmail(e.target.value)}
+                                    placeholder="nama@cyberlabs.test"
+                                    className="nd-input"
+                                />
                             </div>
-                        )}
-                    </div>
-                )}
-            </main>
+                            <div>
+                                <label htmlFor="n-acc-pass" className="nd-label">
+                                    {isEn ? 'Password' : 'Kata Sandi'}
+                                </label>
+                                <input
+                                    id="n-acc-pass"
+                                    type="password"
+                                    required
+                                    value={accPassword}
+                                    onChange={(e) => setAccPassword(e.target.value)}
+                                    placeholder={isEn ? 'Minimum 8 characters' : 'Minimal 8 karakter'}
+                                    className="nd-input"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="n-acc-role" className="nd-label">
+                                    {isEn ? 'Role' : 'Peran'}
+                                </label>
+                                <select
+                                    id="n-acc-role"
+                                    value={accRole}
+                                    onChange={(e) => setAccRole(e.target.value as UserRoleValue)}
+                                    className="nd-select"
+                                >
+                                    {ROLE_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {isEn ? opt.labelEn : opt.labelId}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={submittingAcc}
+                                className="nd-btn-primary w-full"
+                            >
+                                {submittingAcc
+                                    ? isEn
+                                        ? 'Saving...'
+                                        : 'Menyimpan...'
+                                    : isEn
+                                      ? 'Save Account'
+                                      : 'Simpan Akun'}
+                            </button>
+                        </form>
+                    </section>
 
-            <footer className="relative z-10 border-t border-[#19151b]/10 bg-white/80 px-5 sm:px-8 lg:px-12 py-5">
-                <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#19151b]/55">
-                    <span className="font-semibold text-[#19151b]">CyberTavern</span>
-                    <span>Sistem Manajemen PKL Terpadu</span>
+                    <section className="lg:col-span-8 nd-card space-y-4">
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <div className="relative flex-1">
+                                <Search
+                                    size={15}
+                                    className="text-[var(--nd-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                />
+                                <input
+                                    type="text"
+                                    value={accQuery}
+                                    onChange={(e) => setAccQuery(e.target.value)}
+                                    placeholder={
+                                        isEn ? 'Filter by name or email...' : 'Cari nama atau email...'
+                                    }
+                                    className="nd-input pl-10"
+                                />
+                            </div>
+                            <select
+                                value={roleFilter}
+                                onChange={(e) =>
+                                    setRoleFilter(e.target.value as 'all' | UserRoleValue)
+                                }
+                                className="nd-select sm:w-48"
+                            >
+                                <option value="all">{isEn ? 'All Roles' : 'Semua Peran'}</option>
+                                {ROLE_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {isEn ? opt.labelEn : opt.labelId}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="nd-table-wrap">
+                            <table className="nd-table">
+                                <thead>
+                                    <tr>
+                                        <th>{isEn ? 'User' : 'Pengguna'}</th>
+                                        <th>{isEn ? 'Role' : 'Peran'}</th>
+                                        <th>Status</th>
+                                        <th className="text-right">{isEn ? 'Actions' : 'Aksi'}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredAccounts.length === 0 ? (
+                                        <tr>
+                                            <td
+                                                colSpan={4}
+                                                className="py-8 text-center text-xs text-[var(--nd-muted)]"
+                                            >
+                                                {isEn
+                                                    ? 'No matching accounts.'
+                                                    : 'Tidak ada akun yang cocok.'}
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        filteredAccounts.map((acc) => {
+                                            const isSelf = authUser?.id === acc.id;
+                                            return (
+                                                <tr key={acc.id}>
+                                                    <td>
+                                                        <p className="font-semibold text-[var(--nd-ink)]">
+                                                            {acc.name}
+                                                        </p>
+                                                        <p className="text-xs text-[var(--nd-muted)]">
+                                                            {acc.email}
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <select
+                                                            disabled={isSelf}
+                                                            value={acc.role}
+                                                            onChange={(e) =>
+                                                                router.patch(
+                                                                    `/admin/accounts/${acc.id}/role`,
+                                                                    { role: e.target.value },
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                        preserveState: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                            className="nd-select nd-select--compact disabled:opacity-50"
+                                                        >
+                                                            {ROLE_OPTIONS.map((opt) => (
+                                                                <option
+                                                                    key={opt.value}
+                                                                    value={opt.value}
+                                                                >
+                                                                    {isEn ? opt.labelEn : opt.labelId}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <span
+                                                            className={`nd-badge ${
+                                                                acc.isActive
+                                                                    ? 'nd-badge--active'
+                                                                    : 'nd-badge--muted'
+                                                            }`}
+                                                        >
+                                                            {acc.isActive
+                                                                ? isEn
+                                                                    ? 'Active'
+                                                                    : 'Aktif'
+                                                                : isEn
+                                                                  ? 'Inactive'
+                                                                  : 'Nonaktif'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="text-right whitespace-nowrap">
+                                                        {!isSelf && (
+                                                            <div className="inline-flex items-center gap-1.5">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        router.patch(
+                                                                            `/admin/accounts/${acc.id}/toggle`,
+                                                                            {},
+                                                                            {
+                                                                                preserveScroll: true,
+                                                                                preserveState: true,
+                                                                            },
+                                                                        )
+                                                                    }
+                                                                    title={
+                                                                        acc.isActive
+                                                                            ? isEn
+                                                                                ? 'Deactivate'
+                                                                                : 'Nonaktifkan'
+                                                                            : isEn
+                                                                              ? 'Activate'
+                                                                              : 'Aktifkan'
+                                                                    }
+                                                                    className="nd-icon-btn"
+                                                                >
+                                                                    <Power size={14} />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        if (
+                                                                            !window.confirm(
+                                                                                isEn
+                                                                                    ? `Delete account ${acc.email}?`
+                                                                                    : `Hapus akun ${acc.email}?`,
+                                                                            )
+                                                                        )
+                                                                            return;
+                                                                        router.delete(
+                                                                            `/admin/accounts/${acc.id}`,
+                                                                            {
+                                                                                preserveScroll: true,
+                                                                                preserveState: true,
+                                                                            },
+                                                                        );
+                                                                    }}
+                                                                    title={isEn ? 'Delete' : 'Hapus'}
+                                                                    className="nd-icon-btn nd-icon-btn--danger"
+                                                                >
+                                                                    <Trash2 size={14} />
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
                 </div>
-            </footer>
-        </div>
+            )}
+
+            {/* ==================== TAB: INVITE TOKENS ==================== */}
+            {activeTab === 'tokens' && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <section className="lg:col-span-4 nd-card space-y-4">
+                        <div className="flex items-center gap-2.5">
+                            <span className="nd-rail-icon">
+                                <KeyRound size={17} />
+                            </span>
+                            <div>
+                                <h2 className="nd-card-title">
+                                    {isEn ? 'Create Token' : 'Buat Token'}
+                                </h2>
+                                <p className="nd-card-sub">
+                                    {isEn ? 'Generate invite registration code' : 'Buat kode undangan daftar'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <form onSubmit={submitToken} className="space-y-3">
+                            <div>
+                                <label htmlFor="n-tok-label" className="nd-label">
+                                    {isEn ? 'Token Label' : 'Label Token'}
+                                </label>
+                                <input
+                                    id="n-tok-label"
+                                    required
+                                    value={tokLabel}
+                                    onChange={(e) => setTokLabel(e.target.value)}
+                                    placeholder="SMKN 1 Batch Januari"
+                                    className="nd-input"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="n-tok-role" className="nd-label">
+                                    {isEn ? 'Target Role' : 'Peran Tujuan'}
+                                </label>
+                                <select
+                                    id="n-tok-role"
+                                    value={tokRole}
+                                    onChange={(e) => setTokRole(e.target.value as UserRoleValue)}
+                                    className="nd-select"
+                                >
+                                    {TARGET_ROLE_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {isEn ? opt.labelEn : opt.labelId}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="n-tok-guild" className="nd-label">
+                                    {isEn ? 'School (Optional)' : 'Sekolah (Opsional)'}
+                                </label>
+                                <select
+                                    id="n-tok-guild"
+                                    value={tokGuildId}
+                                    onChange={(e) => {
+                                        setTokGuildId(e.target.value);
+                                        setTokPeriodId('');
+                                    }}
+                                    className="nd-select"
+                                >
+                                    <option value="">
+                                        {isEn ? '— No school —' : '— Tanpa sekolah —'}
+                                    </option>
+                                    {guilds.map((g) => (
+                                        <option key={g.id} value={g.id}>
+                                            {g.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="n-tok-period" className="nd-label">
+                                    {isEn ? 'Period (Optional)' : 'Periode (Opsional)'}
+                                </label>
+                                <select
+                                    id="n-tok-period"
+                                    value={tokPeriodId}
+                                    onChange={(e) => setTokPeriodId(e.target.value)}
+                                    className="nd-select"
+                                >
+                                    <option value="">
+                                        {isEn ? '— No period —' : '— Tanpa periode —'}
+                                    </option>
+                                    {matchingPeriods.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label htmlFor="n-tok-max" className="nd-label">
+                                        {isEn ? 'Max Uses' : 'Kuota Pakai'}
+                                    </label>
+                                    <input
+                                        id="n-tok-max"
+                                        type="number"
+                                        min={1}
+                                        value={tokMaxUses}
+                                        onChange={(e) => setTokMaxUses(e.target.value)}
+                                        className="nd-input"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="n-tok-exp" className="nd-label">
+                                        {isEn ? 'Expires At' : 'Berlaku Sampai'}
+                                    </label>
+                                    <input
+                                        id="n-tok-exp"
+                                        type="date"
+                                        value={tokExpiresAt}
+                                        onChange={(e) => setTokExpiresAt(e.target.value)}
+                                        className="nd-input"
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={submittingTok}
+                                className="nd-btn-primary w-full"
+                            >
+                                {submittingTok
+                                    ? isEn
+                                        ? 'Generating...'
+                                        : 'Membuat...'
+                                    : isEn
+                                      ? 'Generate Token'
+                                      : 'Generate Token'}
+                            </button>
+                        </form>
+                    </section>
+
+                    <section className="lg:col-span-8 nd-card space-y-4">
+                        <div className="nd-card-head">
+                            <div>
+                                <h2 className="nd-card-title">
+                                    {isEn ? 'Invite Tokens' : 'Daftar Token'} ({inviteTokens.length})
+                                </h2>
+                                <p className="nd-card-sub">
+                                    {isEn
+                                        ? 'Share codes with advisors or students to register.'
+                                        : 'Bagikan kode ke pembina atau siswa untuk mendaftar.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <ul className="divide-y divide-[var(--nd-border)]">
+                            {inviteTokens.length === 0 ? (
+                                <li className="py-8 text-center text-xs text-[var(--nd-muted)]">
+                                    {isEn
+                                        ? 'No invite tokens generated yet.'
+                                        : 'Belum ada token undangan.'}
+                                </li>
+                            ) : (
+                                inviteTokens.map((token) => (
+                                    <li
+                                        key={token.id}
+                                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                    >
+                                        <div className="space-y-1 min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <code className="rounded-lg bg-[var(--nd-sky)] px-2.5 py-0.5 text-xs font-bold text-[var(--nd-ink)] tracking-wider">
+                                                    {token.code}
+                                                </code>
+                                                <span className="font-semibold text-sm text-[var(--nd-ink)]">
+                                                    {token.label}
+                                                </span>
+                                                <span
+                                                    className={`nd-badge ${
+                                                        token.isExpired
+                                                            ? 'nd-badge--danger'
+                                                            : token.isActive
+                                                              ? 'nd-badge--active'
+                                                              : 'nd-badge--muted'
+                                                    }`}
+                                                >
+                                                    {token.isExpired
+                                                        ? isEn
+                                                            ? 'Expired'
+                                                            : 'Kedaluwarsa'
+                                                        : token.isActive
+                                                          ? isEn
+                                                              ? 'Active'
+                                                              : 'Aktif'
+                                                          : isEn
+                                                            ? 'Inactive'
+                                                            : 'Nonaktif'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-[var(--nd-muted)]">
+                                                {token.targetRoleNormal}
+                                                {token.guildName ? ` · ${token.guildName}` : ''}
+                                                {token.periodName ? ` · ${token.periodName}` : ''} ·{' '}
+                                                {isEn ? 'Used' : 'Terpakai'} {token.usedCount}/
+                                                {token.maxUses} · Exp: {token.expiresAt}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy(token)}
+                                                title={isEn ? 'Copy code' : 'Salin kode'}
+                                                className={`nd-icon-btn ${
+                                                    copiedId === token.id ? 'nd-icon-btn--active' : ''
+                                                }`}
+                                            >
+                                                {copiedId === token.id ? (
+                                                    <Check size={14} />
+                                                ) : (
+                                                    <Copy size={14} />
+                                                )}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    router.patch(
+                                                        `/admin/tokens/${token.id}/toggle`,
+                                                        {},
+                                                        { preserveScroll: true, preserveState: true },
+                                                    )
+                                                }
+                                                title={
+                                                    token.isActive
+                                                        ? isEn
+                                                            ? 'Deactivate'
+                                                            : 'Nonaktifkan'
+                                                        : isEn
+                                                          ? 'Activate'
+                                                          : 'Aktifkan'
+                                                }
+                                                className="nd-icon-btn"
+                                            >
+                                                <Power size={14} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (
+                                                        !window.confirm(
+                                                            isEn
+                                                                ? `Permanently delete Invite Token ${token.code}?`
+                                                                : `Hapus permanen Invite Token ${token.code}?`,
+                                                        )
+                                                    )
+                                                        return;
+                                                    router.delete(`/admin/tokens/${token.id}`, {
+                                                        preserveScroll: true,
+                                                        preserveState: true,
+                                                    });
+                                                }}
+                                                title={isEn ? 'Delete' : 'Hapus'}
+                                                className="nd-icon-btn nd-icon-btn--danger"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))
+                            )}
+                        </ul>
+                    </section>
+                </div>
+            )}
+
+            {/* ==================== TAB: DATASET & TRACKS ==================== */}
+            {activeTab === 'dataset' && (
+                <div className="space-y-5">
+                    <div className="nd-segmented">
+                        <button
+                            type="button"
+                            data-active={datasetTab === 'themes' ? 'true' : 'false'}
+                            onClick={() => setDatasetTab('themes')}
+                        >
+                            {isEn ? 'Project Themes' : 'Tema Proyek'} ({projectThemes.length})
+                        </button>
+                        <button
+                            type="button"
+                            data-active={datasetTab === 'classes' ? 'true' : 'false'}
+                            onClick={() => setDatasetTab('classes')}
+                        >
+                            {isEn ? 'Competency Tracks' : 'Jalur Kompetensi'} ({classLines.length})
+                        </button>
+                    </div>
+
+                    {datasetTab === 'themes' ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {projectThemes.map((theme) => (
+                                <article key={theme.id} className="nd-card space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-subtle)]">
+                                            {theme.category}
+                                        </span>
+                                        <span className="nd-badge nd-badge--accent uppercase">
+                                            {theme.difficulty}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-[15px] font-extrabold text-[var(--nd-ink)]">
+                                        {theme.title}
+                                    </h3>
+                                    <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
+                                        {theme.description}
+                                    </p>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {classLines.map((cls) => (
+                                <article key={cls.id} className="nd-card space-y-2">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                        {isEn ? 'Track' : 'Jalur'} #{cls.lineNumber} · {cls.domainFocus}
+                                    </span>
+                                    <h3 className="text-[15px] font-extrabold text-[var(--nd-ink)]">
+                                        {cls.rankCName}
+                                    </h3>
+                                    <p className="text-xs font-semibold text-[var(--nd-subtle)]">
+                                        {cls.rankCName} → {cls.rankBName} → {cls.rankAName} →{' '}
+                                        {cls.rankSName}
+                                    </p>
+                                    <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
+                                        {cls.descriptionNormal}
+                                    </p>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+        </NormalDashboardShell>
     );
 }

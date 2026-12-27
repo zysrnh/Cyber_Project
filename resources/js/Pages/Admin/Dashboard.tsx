@@ -1,4 +1,6 @@
+import type React from 'react';
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Head } from '@inertiajs/react';
 import {
     AccountRowItem,
@@ -21,6 +23,8 @@ import {
 } from '@/Components/Admin/GuildScrollPanel';
 import { FantasyGrimoireBook } from '@/Components/Admin/FantasyGrimoireBook';
 import { AdminTabKey, DashboardLayout } from '@/Layouts/DashboardLayout';
+import { runInkViewTransition } from '@/lib/inkTransition';
+import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { UiMode, UserRoleValue } from '@/types/auth';
 
 export interface RoleBreakdownItem {
@@ -74,6 +78,10 @@ export default function AdminDashboard({
 }: AdminDashboardProps) {
     const [activeTab, setActiveTab] = useState<AdminTabKey>('overview');
     const [overviewPage, setOverviewPage] = useState(0);
+    const [lang, setLang] = useState<LandingLang>(() => {
+        if (typeof window === 'undefined') return 'id';
+        return window.localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+    });
     const [mode, setMode] = useState<UiMode>(() => {
         if (typeof window === 'undefined') return 'rpg';
         const saved =
@@ -87,8 +95,28 @@ export default function AdminDashboard({
         window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
 
-    const toggleMode = () => {
-        setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'));
+    useEffect(() => {
+        window.localStorage.setItem('lang', lang);
+    }, [lang]);
+
+    const toggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
+        const next: UiMode = mode === 'rpg' ? 'normal' : 'rpg';
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (event && !reducedMotion) {
+            void runInkViewTransition(
+                event,
+                () => {
+                    flushSync(() => setMode(next));
+                },
+                850,
+                'circle',
+                reducedMotion,
+            );
+            return;
+        }
+        setMode(next);
     };
 
     const pageTitle = mode === 'rpg' ? 'Dashboard Game Master' : 'Dashboard Super Admin';
@@ -273,6 +301,8 @@ export default function AdminDashboard({
                 <NormalAdminDashboard
                     activeTab={activeTab}
                     onSelectTab={setActiveTab}
+                    lang={lang}
+                    onChangeLang={setLang}
                     onToggleMode={toggleMode}
                     stats={stats}
                     roleBreakdown={roleBreakdown}
