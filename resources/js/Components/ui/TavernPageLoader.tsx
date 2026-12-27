@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
-import { resolveIndonesiaTimeMode } from '@/lib/timeOfDay';
+import { resolveIndonesiaNormalDark } from '@/lib/timeOfDay';
 
 const MAX_IMAGE_WAIT_MS = 1100;
 const INITIAL_WAIT_MS = 650;
@@ -165,12 +165,13 @@ function NormalMonogramLoader({
  * and RPG scene assets never flash missing when navigating between pages.
  */
 export function TavernPageLoader({ initialComponent }: { initialComponent: string }) {
-    const [component, setComponent] = useState(initialComponent);
-    const isNormalLanding = () =>
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem('landing_mode') === 'normal';
-    const isNightMode = () =>
-        typeof window !== 'undefined' && resolveIndonesiaTimeMode() === 'night';
+    const isNormalMode = () => {
+        if (typeof window === 'undefined') return false;
+        const saved =
+            window.localStorage.getItem('landing_mode') ??
+            window.localStorage.getItem('cybertavern_ui_mode');
+        return saved === 'normal';
+    };
 
     const [visible, setVisible] = useState(true);
     const [progressFilled, setProgressFilled] = useState(false);
@@ -217,7 +218,7 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         const revealAfterImages = (maxWait: number, targetComponent: string) => {
             clearTimers();
             const minHold =
-                targetComponent === 'Landing' && isNormalLanding()
+                targetComponent === 'Landing' && isNormalMode()
                     ? MIN_NORMAL_LOADER_MS
                     : 0;
 
@@ -265,7 +266,6 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
 
         const offNavigate = router.on('navigate', (event) => {
             const nextComponent = event.detail.page.component;
-            setComponent(nextComponent);
             navigatedRef.current = true;
             clearTimers();
             setVisible(true);
@@ -292,13 +292,8 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
         };
     }, [initialComponent]);
 
-    const isNormalPublicPage =
-        component === 'Landing' ||
-        component === 'Auth/Enter' ||
-        component === 'Auth/Login' ||
-        component === 'Auth/Register';
-    const showNormalLoader = isNormalPublicPage && isNormalLanding();
-    const darkNormal = isNightMode();
+    const showNormalLoader = isNormalMode();
+    const darkNormal = typeof window !== 'undefined' ? resolveIndonesiaNormalDark() : false;
 
     return (
         <div
