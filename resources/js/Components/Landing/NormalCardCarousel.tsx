@@ -198,7 +198,6 @@ export function NormalCardCarousel({
                             ? 'right'
                             : 'hidden';
 
-                    const tierText = pickText(card.tier, 'normal', lang);
                     const rawName = pickText(card.name, 'normal', lang);
                     const displayName = formatCardTitle(rawName);
                     const summaryText = pickText(card.summary, 'normal', lang);
@@ -287,10 +286,6 @@ export function NormalCardCarousel({
                                             )}
 
                                             <div className="ncc-art-stage">
-                                                <span className="ncc-tier-badge ncc-reveal ncc-reveal--1">
-                                                    {tierText}
-                                                </span>
-
                                                 <svg
                                                     className="ncc-art-orbit"
                                                     viewBox="0 0 220 220"
