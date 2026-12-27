@@ -16,11 +16,8 @@ export interface NormalCardCarouselProps {
 
 const HERO_STAR_D = 'M 0 -36 Q 3 -3 36 0 Q 3 3 0 36 Q -3 3 -36 0 Q -3 -3 0 -36 Z';
 
-function formatCardTitle(raw: string): string {
-    const cleaned = raw.replace(/\s*·\s*BASIC$/i, '').trim();
-    return cleaned
-        .toLowerCase()
-        .replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+function formatCardUpperTitle(raw: string): string {
+    return raw.replace(/\s*·\s*BASIC$/i, '').trim().toUpperCase();
 }
 
 export function NormalCardCarousel({
@@ -199,10 +196,15 @@ export function NormalCardCarousel({
                             : 'hidden';
 
                     const rawName = pickText(card.name, 'normal', lang);
-                    const displayName = formatCardTitle(rawName);
+                    const displayName = formatCardUpperTitle(rawName);
                     const summaryText = pickText(card.summary, 'normal', lang);
                     const cardIndexLabel = String(index + 1).padStart(2, '0');
                     const isLocked = Boolean(card.locked);
+                    const codeTag = `CT-${cardIndexLabel}`;
+                    const rankTag = isLocked
+                        ? 'RANK: B–S'
+                        : `RANK: ${card.rank ?? 'C'}`;
+                    const ratioBadge = isLocked ? '?/?' : `${index + 1}/${cards.length}`;
 
                     return (
                         <div
@@ -275,7 +277,7 @@ export function NormalCardCarousel({
                                             </span>
                                         </div>
 
-                                        {/* Front Face (open): Character cutout without RPG frame + clean CyberLabs card layout */}
+                                        {/* Front Face (open): CyberLabs Sci-Fi TCG Card Layout */}
                                         <div className="ncc-face ncc-face--front">
                                             {flipped && (
                                                 <span
@@ -285,7 +287,36 @@ export function NormalCardCarousel({
                                                 />
                                             )}
 
-                                            <div className="ncc-art-stage">
+                                            {/* Tech card outer frame & corner HUD SVG */}
+                                            <svg
+                                                className="ncc-tcg-frame"
+                                                viewBox="0 0 300 430"
+                                                preserveAspectRatio="none"
+                                                aria-hidden="true"
+                                            >
+                                                {/* Inner chamfered border around art window */}
+                                                <path
+                                                    d="M 16 32 L 26 22 L 56 22 L 66 38 L 234 38 L 244 22 L 274 22 L 284 32 L 284 62 L 272 74 L 272 132 L 284 144 L 284 322 L 16 322 L 16 144 L 28 132 L 28 74 L 16 62 Z"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.6"
+                                                />
+                                                {/* Left & right side accent bars */}
+                                                <rect x="8" y="82" width="5" height="44" rx="1.5" fill="currentColor" opacity="0.85" />
+                                                <rect x="287" y="82" width="5" height="44" rx="1.5" fill="currentColor" opacity="0.85" />
+                                                {/* Top-right micro status dots */}
+                                                <rect x="288" y="34" width="4" height="4" rx="0.8" fill="currentColor" opacity="0.7" />
+                                                <rect x="288" y="41" width="4" height="4" rx="0.8" fill="currentColor" opacity="0.5" />
+                                                <rect x="288" y="48" width="4" height="4" rx="0.8" fill="currentColor" opacity="0.3" />
+                                            </svg>
+
+                                            {/* Top centered bold class title */}
+                                            <div className="ncc-tcg-head ncc-reveal ncc-reveal--1">
+                                                <h3>{displayName}</h3>
+                                            </div>
+
+                                            {/* Large character art stage */}
+                                            <div className="ncc-tcg-art">
                                                 <svg
                                                     className="ncc-art-orbit"
                                                     viewBox="0 0 220 220"
@@ -294,7 +325,7 @@ export function NormalCardCarousel({
                                                     <circle
                                                         cx="110"
                                                         cy="112"
-                                                        r="82"
+                                                        r="88"
                                                         fill="none"
                                                         stroke="currentColor"
                                                         strokeWidth="1"
@@ -303,8 +334,8 @@ export function NormalCardCarousel({
                                                     <ellipse
                                                         cx="110"
                                                         cy="112"
-                                                        rx="96"
-                                                        ry="34"
+                                                        rx="102"
+                                                        ry="38"
                                                         fill="none"
                                                         stroke="currentColor"
                                                         strokeWidth="0.9"
@@ -316,7 +347,7 @@ export function NormalCardCarousel({
                                                     <img
                                                         src={card.imageChar}
                                                         alt={displayName}
-                                                        className="ncc-char-img ncc-reveal ncc-reveal--2"
+                                                        className="ncc-tcg-char ncc-reveal ncc-reveal--2"
                                                         loading="lazy"
                                                         decoding="async"
                                                         draggable={false}
@@ -330,12 +361,19 @@ export function NormalCardCarousel({
                                                     </div>
                                                 )}
 
-                                                <div className="ncc-art-fade" aria-hidden="true" />
+                                                {/* Left stacked chamfered tag tab anchored to bottom of art stage */}
+                                                <div className="ncc-tcg-tags ncc-reveal ncc-reveal--2">
+                                                    <span className="ncc-tcg-code">{codeTag}</span>
+                                                    <span className="ncc-tcg-type">{rankTag}</span>
+                                                </div>
                                             </div>
 
-                                            <div className="ncc-front-copy ncc-reveal ncc-reveal--3">
-                                                <h3>{displayName}</h3>
-                                                <p>{summaryText}</p>
+                                            {/* Dark navy bottom HUD panel with summary + right chamfered stat/index box */}
+                                            <div className="ncc-tcg-hud ncc-reveal ncc-reveal--3">
+                                                <p className="ncc-tcg-desc">{summaryText}</p>
+                                                <div className="ncc-tcg-stat" aria-hidden="true">
+                                                    <span>{ratioBadge}</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
