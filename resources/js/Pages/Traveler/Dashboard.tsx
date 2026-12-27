@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { Award, Check, ImagePlus, ScrollText, X } from 'lucide-react';
@@ -7,12 +8,14 @@ import { Fireflies } from '@/Components/Landing/Fireflies';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
+import { NormalTravelerDashboard } from '@/Components/Traveler/NormalTravelerDashboard';
 import {
     TravelerQuartersBook,
     TravelerReportItem,
 } from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
+import { runInkViewTransition } from '@/lib/inkTransition';
 import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { DivisionValue, SharedPageProps, UiMode } from '@/types/auth';
@@ -316,7 +319,10 @@ export default function TravelerDashboard({
     const [focusedTabIdx, setFocusedTabIdx] = useState(0);
     const [mode, setMode] = useState<UiMode>(() => {
         if (typeof window === 'undefined') return 'rpg';
-        return window.localStorage.getItem('cybertavern_ui_mode') === 'normal' ? 'normal' : 'rpg';
+        const saved =
+            window.localStorage.getItem('landing_mode') ??
+            window.localStorage.getItem('cybertavern_ui_mode');
+        return saved === 'normal' ? 'normal' : 'rpg';
     });
     const [exiting, setExiting] = useState(false);
     const [lang, setLang] = useState<LandingLang>(() => {
@@ -389,7 +395,28 @@ export default function TravelerDashboard({
 
     useEffect(() => {
         window.localStorage.setItem('cybertavern_ui_mode', mode);
+        window.localStorage.setItem('landing_mode', mode);
     }, [mode]);
+
+    const toggleMode = (event?: React.MouseEvent<HTMLButtonElement>) => {
+        const next: UiMode = mode === 'rpg' ? 'normal' : 'rpg';
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reducedMotion) {
+            void runInkViewTransition(
+                event,
+                () => {
+                    flushSync(() => setMode(next));
+                },
+                1550,
+                'ink',
+                reducedMotion,
+            );
+            return;
+        }
+        setMode(next);
+    };
 
     useEffect(() => {
         window.localStorage.setItem('traveler_window_open', isWindowOpen ? 'open' : 'closed');
@@ -723,6 +750,35 @@ export default function TravelerDashboard({
         return isRpg ? spot.hintRpgId : spot.hintNormalId;
     };
 
+    if (mode === 'normal') {
+        return (
+            <>
+                <Head title={isEn ? 'Intern Dashboard — Cyberlabs' : 'Dashboard Siswa PKL — Cyberlabs'} />
+                <TavernFlashNotice
+                    success={flash.success}
+                    error={flash.error}
+                    mode={mode}
+                    lang={lang}
+                />
+                <NormalTravelerDashboard
+                    profile={profile}
+                    classLine={classLine}
+                    projectThemes={projectThemes}
+                    mainQuestId={mainQuestId}
+                    mainQuestTitle={mainQuestTitle}
+                    reports={reports}
+                    quests={quests}
+                    progression={progression}
+                    mentorFeedbacks={mentorFeedbacks}
+                    bossEvaluations={bossEvaluations}
+                    lang={lang}
+                    onChangeLang={setLang}
+                    onToggleMode={toggleMode}
+                />
+            </>
+        );
+    }
+
     const showRoomLayer = view === 'room' || phase !== 'idle';
     const showDeskLayer = view === 'desk' || phase !== 'idle';
 
@@ -824,7 +880,7 @@ export default function TravelerDashboard({
 
             <button
                 type="button"
-                onClick={() => setMode((prev) => (prev === 'rpg' ? 'normal' : 'rpg'))}
+                onClick={toggleMode}
                 aria-label={mode === 'rpg' ? 'Mode Normal' : 'Mode RPG'}
                 aria-pressed={mode === 'rpg'}
                 className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
