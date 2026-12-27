@@ -314,15 +314,17 @@ export function TavernPageLoader({ initialComponent }: { initialComponent: strin
                     progressFilled={progressFilled}
                 />
             ) : (
-                <div className="flex flex-col items-center gap-3">
-                    <img
-                        src="/landing/ui/nav-active-star.webp"
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        className="h-9 w-9 animate-[spin_3.2s_linear_infinite] drop-shadow-[0_0_12px_rgba(240,190,110,0.65)] select-none"
+                <div className="flex flex-col items-center gap-4">
+                    <BrandLogo
+                        variant="rpg"
+                        className="h-14 w-auto drop-shadow-[0_0_18px_rgba(240,190,110,0.35)]"
                     />
-                    <BrandLogo variant="rpg" className="h-8 w-auto" />
+                    <div className="h-[2px] w-28 overflow-hidden bg-[#2E1E14]">
+                        <div
+                            className="h-full bg-[#F0B569] transition-[width] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            style={{ width: progressFilled ? '100%' : '10%' }}
+                        />
+                    </div>
                 </div>
             )}
         </div>
