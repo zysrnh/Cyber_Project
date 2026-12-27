@@ -42,6 +42,7 @@ export interface NormalDashboardShellProps<TKey extends string = string> {
     onSearchChange?: (value: string) => void;
     searchPlaceholder?: string;
     rightRail?: React.ReactNode;
+    modals?: React.ReactNode;
     children: React.ReactNode;
 }
 
@@ -67,6 +68,7 @@ export function NormalDashboardShell<TKey extends string = string>({
     onSearchChange,
     searchPlaceholder,
     rightRail,
+    modals,
     children,
 }: NormalDashboardShellProps<TKey>) {
     const [dark, toggleDark] = useIndonesiaNormalDark();
@@ -578,6 +580,7 @@ export function NormalDashboardShell<TKey extends string = string>({
                     )}
                 </div>
             </div>
+            {modals}
         </div>
     );
 }

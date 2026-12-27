@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     Award,
-    BookOpen,
     Building2,
     Check,
     CheckCircle2,
@@ -527,6 +526,228 @@ export function NormalTravelerDashboard({
     const currentSurveyQ = MAIN_QUEST_SURVEY_DATASET[surveyStep];
     const isLastSurveyStep = surveyStep === MAIN_QUEST_SURVEY_DATASET.length - 1;
 
+    const modalsNode = (
+        <>
+            {/* ==================== QUEST PROOF MODAL ==================== */}
+            {activeQuest && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#050C1F]/60 backdrop-blur-[2px] p-4"
+                    onClick={closeQuestModal}
+                >
+                    <div
+                        className="nd-card w-full max-w-lg space-y-4 max-h-[88dvh] overflow-y-auto shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                    {activeQuest.category} · +{activeQuest.xpReward} XP
+                                </span>
+                                <h3 className="nd-card-title mt-0.5">{activeQuest.title}</h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={closeQuestModal}
+                                aria-label="Close"
+                                className="nd-icon-btn"
+                            >
+                                <X size={15} />
+                            </button>
+                        </div>
+
+                        <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
+                            {activeQuest.description}
+                        </p>
+
+                        <form onSubmit={handleSubmitQuestProof} className="space-y-3">
+                            <div>
+                                <label htmlFor="nq-title" className="nd-label">
+                                    {isEn ? 'Proof Title' : 'Judul Bukti'}
+                                </label>
+                                <input
+                                    id="nq-title"
+                                    required
+                                    value={questForm.data.report_title}
+                                    onChange={(e) =>
+                                        questForm.setData('report_title', e.target.value)
+                                    }
+                                    className="nd-input"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="nq-notes" className="nd-label">
+                                    {isEn ? 'Notes' : 'Catatan Pengerjaan'}
+                                </label>
+                                <textarea
+                                    id="nq-notes"
+                                    rows={3}
+                                    value={questForm.data.notes}
+                                    onChange={(e) => questForm.setData('notes', e.target.value)}
+                                    placeholder={
+                                        isEn
+                                            ? 'Summary of what you completed...'
+                                            : 'Ringkasan hasil pengerjaan...'
+                                    }
+                                    className="nd-input py-2 h-auto resize-y"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="nq-ref" className="nd-label">
+                                    {isEn ? 'Reference Link (Optional)' : 'Tautan Bukti (Opsional)'}
+                                </label>
+                                <input
+                                    id="nq-ref"
+                                    value={questForm.data.proof_ref}
+                                    onChange={(e) =>
+                                        questForm.setData('proof_ref', e.target.value)
+                                    }
+                                    placeholder="https://github.com/..."
+                                    className="nd-input"
+                                />
+                            </div>
+                            <div>
+                                <label className="nd-label">
+                                    {isEn ? 'Proof Screenshot (Optional)' : 'Screenshot Bukti (Opsional)'}
+                                </label>
+                                <input
+                                    ref={questFileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0] ?? null;
+                                        if (questProofPreviewUrl) {
+                                            URL.revokeObjectURL(questProofPreviewUrl);
+                                        }
+                                        questForm.setData('proof_image', file);
+                                        setQuestProofPreviewUrl(
+                                            file ? URL.createObjectURL(file) : null,
+                                        );
+                                    }}
+                                    className="hidden"
+                                />
+                                {questProofPreviewUrl || activeQuest.proofImageUrl ? (
+                                    <img
+                                        src={questProofPreviewUrl ?? activeQuest.proofImageUrl ?? ''}
+                                        alt="Proof"
+                                        className="w-full max-h-40 object-cover rounded-xl border border-[var(--nd-border)] mb-2"
+                                    />
+                                ) : null}
+                                <button
+                                    type="button"
+                                    onClick={() => questFileInputRef.current?.click()}
+                                    className="nd-btn-ghost w-full justify-center h-9"
+                                >
+                                    <Upload size={14} />
+                                    {isEn ? 'Choose image' : 'Unggah gambar'}
+                                </button>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={closeQuestModal}
+                                    className="nd-btn-ghost h-10 px-4"
+                                >
+                                    {isEn ? 'Cancel' : 'Batal'}
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={questForm.processing}
+                                    className="nd-btn-primary"
+                                >
+                                    <CheckCircle2 size={15} />
+                                    {questForm.processing
+                                        ? isEn
+                                            ? 'Submitting...'
+                                            : 'Mengirim...'
+                                        : activeQuest.completed
+                                          ? isEn
+                                              ? 'Update Proof'
+                                              : 'Perbarui Bukti'
+                                          : isEn
+                                            ? `Complete (+${activeQuest.xpReward} XP)`
+                                            : `Selesaikan (+${activeQuest.xpReward} XP)`}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* ==================== REPORT DETAIL MODAL ==================== */}
+            {selectedReport && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#050C1F]/60 backdrop-blur-[2px] p-4"
+                    onClick={() => setSelectedReport(null)}
+                >
+                    <div
+                        className="nd-card w-full max-w-lg space-y-4 max-h-[88dvh] overflow-y-auto shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div>
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                    {selectedReport.type} · {selectedReport.reportDateLabel}
+                                </span>
+                                <h3 className="nd-card-title mt-0.5">{selectedReport.title}</h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedReport(null)}
+                                aria-label="Close"
+                                className="nd-icon-btn"
+                            >
+                                <X size={15} />
+                            </button>
+                        </div>
+
+                        <p className="text-sm text-[var(--nd-muted)] whitespace-pre-line leading-relaxed">
+                            {selectedReport.content}
+                        </p>
+
+                        {selectedReport.imageUrl && (
+                            <button
+                                type="button"
+                                onClick={() => setLightboxUrl(selectedReport.imageUrl ?? null)}
+                                className="block w-full rounded-xl overflow-hidden border border-[var(--nd-border)] cursor-zoom-in"
+                            >
+                                <img
+                                    src={selectedReport.imageUrl}
+                                    alt={selectedReport.title}
+                                    className="w-full max-h-64 object-cover"
+                                />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* ==================== LIGHTBOX ==================== */}
+            {lightboxUrl && (
+                <div
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-[#050C1F]/85 backdrop-blur-[3px] p-4"
+                    onClick={() => setLightboxUrl(null)}
+                >
+                    <img
+                        src={lightboxUrl}
+                        alt="Attachment"
+                        className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain"
+                    />
+                    <a
+                        href={lightboxUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="fixed top-4 right-4 nd-btn-ghost"
+                    >
+                        <ExternalLink size={14} />
+                        {isEn ? 'Open original' : 'Buka asli'}
+                    </a>
+                </div>
+            )}
+        </>
+    );
+
     return (
         <NormalDashboardShell
             roleLabel={`${isEn ? 'Intern' : 'Siswa PKL'} · ${divisionTitle}`}
@@ -557,6 +778,7 @@ export function NormalTravelerDashboard({
                       : 'Cari laporan...'
             }
             rightRail={activeTab === 'overview' ? overviewRightRail : undefined}
+            modals={modalsNode}
         >
             {/* ==================== TAB: OVERVIEW ==================== */}
             {activeTab === 'overview' && (
@@ -1481,273 +1703,6 @@ export function NormalTravelerDashboard({
                             )}
                         </section>
                     </div>
-
-                    {/* Reference Project Themes */}
-                    <section className="nd-card space-y-4">
-                        <div className="flex items-center gap-2.5">
-                            <span className="nd-rail-icon">
-                                <BookOpen size={17} />
-                            </span>
-                            <div>
-                                <h2 className="nd-card-title">
-                                    {isEn ? 'Project Catalog' : 'Katalog Tema Proyek'} ({projectThemes.length})
-                                </h2>
-                                <p className="nd-card-sub">
-                                    {isEn
-                                        ? 'Available project themes in your division.'
-                                        : 'Daftar tema proyek yang tersedia di divisimu.'}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {projectThemes.map((theme) => (
-                                <article
-                                    key={theme.id}
-                                    className={`nd-subbox space-y-1.5 ${
-                                        theme.id === mainQuestId
-                                            ? 'border-[var(--nd-accent)] bg-[var(--nd-sky)]'
-                                            : ''
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--nd-subtle)]">
-                                            {theme.category}
-                                        </span>
-                                        <span className="nd-badge nd-badge--accent uppercase">
-                                            {theme.difficulty}
-                                        </span>
-                                    </div>
-                                    <h3 className="text-sm font-extrabold text-[var(--nd-ink)]">
-                                        {theme.title}
-                                    </h3>
-                                    {theme.description && (
-                                        <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
-                                            {theme.description}
-                                        </p>
-                                    )}
-                                </article>
-                            ))}
-                        </div>
-                    </section>
-                </div>
-            )}
-
-            {/* ==================== QUEST PROOF MODAL ==================== */}
-            {activeQuest && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-                    onClick={closeQuestModal}
-                >
-                    <div
-                        className="nd-card w-full max-w-lg space-y-4 max-h-[90vh] overflow-y-auto"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
-                                    {activeQuest.category} · +{activeQuest.xpReward} XP
-                                </span>
-                                <h3 className="nd-card-title mt-0.5">{activeQuest.title}</h3>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={closeQuestModal}
-                                aria-label="Close"
-                                className="nd-icon-btn"
-                            >
-                                <X size={15} />
-                            </button>
-                        </div>
-
-                        <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
-                            {activeQuest.description}
-                        </p>
-
-                        <form onSubmit={handleSubmitQuestProof} className="space-y-3">
-                            <div>
-                                <label htmlFor="nq-title" className="nd-label">
-                                    {isEn ? 'Proof Title' : 'Judul Bukti'}
-                                </label>
-                                <input
-                                    id="nq-title"
-                                    required
-                                    value={questForm.data.report_title}
-                                    onChange={(e) =>
-                                        questForm.setData('report_title', e.target.value)
-                                    }
-                                    className="nd-input"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="nq-notes" className="nd-label">
-                                    {isEn ? 'Notes' : 'Catatan Pengerjaan'}
-                                </label>
-                                <textarea
-                                    id="nq-notes"
-                                    rows={3}
-                                    value={questForm.data.notes}
-                                    onChange={(e) => questForm.setData('notes', e.target.value)}
-                                    placeholder={
-                                        isEn
-                                            ? 'Summary of what you completed...'
-                                            : 'Ringkasan hasil pengerjaan...'
-                                    }
-                                    className="nd-input py-2 h-auto resize-y"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="nq-ref" className="nd-label">
-                                    {isEn ? 'Reference Link (Optional)' : 'Tautan Bukti (Opsional)'}
-                                </label>
-                                <input
-                                    id="nq-ref"
-                                    value={questForm.data.proof_ref}
-                                    onChange={(e) =>
-                                        questForm.setData('proof_ref', e.target.value)
-                                    }
-                                    placeholder="https://github.com/..."
-                                    className="nd-input"
-                                />
-                            </div>
-                            <div>
-                                <label className="nd-label">
-                                    {isEn ? 'Proof Screenshot (Optional)' : 'Screenshot Bukti (Opsional)'}
-                                </label>
-                                <input
-                                    ref={questFileInputRef}
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) => {
-                                        const file = e.target.files?.[0] ?? null;
-                                        if (questProofPreviewUrl) {
-                                            URL.revokeObjectURL(questProofPreviewUrl);
-                                        }
-                                        questForm.setData('proof_image', file);
-                                        setQuestProofPreviewUrl(
-                                            file ? URL.createObjectURL(file) : null,
-                                        );
-                                    }}
-                                    className="hidden"
-                                />
-                                {questProofPreviewUrl || activeQuest.proofImageUrl ? (
-                                    <img
-                                        src={questProofPreviewUrl ?? activeQuest.proofImageUrl ?? ''}
-                                        alt="Proof"
-                                        className="w-full max-h-40 object-cover rounded-xl border border-[var(--nd-border)] mb-2"
-                                    />
-                                ) : null}
-                                <button
-                                    type="button"
-                                    onClick={() => questFileInputRef.current?.click()}
-                                    className="nd-btn-ghost w-full justify-center h-9"
-                                >
-                                    <Upload size={14} />
-                                    {isEn ? 'Choose image' : 'Unggah gambar'}
-                                </button>
-                            </div>
-
-                            <div className="flex items-center justify-end gap-2 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={closeQuestModal}
-                                    className="nd-btn-ghost h-10 px-4"
-                                >
-                                    {isEn ? 'Cancel' : 'Batal'}
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={questForm.processing}
-                                    className="nd-btn-primary"
-                                >
-                                    <CheckCircle2 size={15} />
-                                    {questForm.processing
-                                        ? isEn
-                                            ? 'Submitting...'
-                                            : 'Mengirim...'
-                                        : activeQuest.completed
-                                          ? isEn
-                                              ? 'Update Proof'
-                                              : 'Perbarui Bukti'
-                                          : isEn
-                                            ? `Complete (+${activeQuest.xpReward} XP)`
-                                            : `Selesaikan (+${activeQuest.xpReward} XP)`}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* ==================== REPORT DETAIL MODAL ==================== */}
-            {selectedReport && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-                    onClick={() => setSelectedReport(null)}
-                >
-                    <div
-                        className="nd-card w-full max-w-lg space-y-4 max-h-[90vh] overflow-y-auto"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
-                                    {selectedReport.type} · {selectedReport.reportDateLabel}
-                                </span>
-                                <h3 className="nd-card-title mt-0.5">{selectedReport.title}</h3>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setSelectedReport(null)}
-                                aria-label="Close"
-                                className="nd-icon-btn"
-                            >
-                                <X size={15} />
-                            </button>
-                        </div>
-
-                        <p className="text-sm text-[var(--nd-muted)] whitespace-pre-line leading-relaxed">
-                            {selectedReport.content}
-                        </p>
-
-                        {selectedReport.imageUrl && (
-                            <button
-                                type="button"
-                                onClick={() => setLightboxUrl(selectedReport.imageUrl ?? null)}
-                                className="block w-full rounded-xl overflow-hidden border border-[var(--nd-border)] cursor-zoom-in"
-                            >
-                                <img
-                                    src={selectedReport.imageUrl}
-                                    alt={selectedReport.title}
-                                    className="w-full max-h-64 object-cover"
-                                />
-                            </button>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            {/* ==================== LIGHTBOX ==================== */}
-            {lightboxUrl && (
-                <div
-                    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
-                    onClick={() => setLightboxUrl(null)}
-                >
-                    <img
-                        src={lightboxUrl}
-                        alt="Attachment"
-                        className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain"
-                    />
-                    <a
-                        href={lightboxUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="fixed top-4 right-4 nd-btn-ghost"
-                    >
-                        <ExternalLink size={14} />
-                        {isEn ? 'Open original' : 'Buka asli'}
-                    </a>
                 </div>
             )}
         </NormalDashboardShell>
