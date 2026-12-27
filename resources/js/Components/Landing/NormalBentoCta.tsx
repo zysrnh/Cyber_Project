@@ -57,7 +57,6 @@ export function NormalBentoCta({
                 tile.style.transform = 'none';
             });
             if (leadPath) {
-                leadPath.style.strokeDasharray = 'none';
                 leadPath.style.strokeDashoffset = '0';
             }
             return;
@@ -86,7 +85,7 @@ export function NormalBentoCta({
                     { strokeDasharray: len, strokeDashoffset: len },
                     {
                         strokeDashoffset: 0,
-                        duration: 0.65,
+                        duration: 0.8,
                         ease: 'power3.out',
                     },
                 );
@@ -128,23 +127,40 @@ export function NormalBentoCta({
             className="nbc-section"
             data-launching={launching ? 'true' : 'false'}
         >
-            {/* Incoming journey line from left edge ending at Tile A's left edge */}
+            {/* Full-canvas continuous journey line entering at (0, 342) matching Slide 03's exit */}
             <svg
-                className="nbc-lead-svg"
-                viewBox="0 0 120 120"
+                className="nbc-journey-svg"
+                viewBox="0 0 1440 900"
                 preserveAspectRatio="none"
                 aria-hidden="true"
             >
                 <path
-                    ref={leadPathRef}
-                    className="nbc-lead-path"
-                    d="M 0 60 C 42 60, 74 60, 120 60"
+                    d="M 0 342 C 180 342, 310 356, 520 356 C 740 356, 860 322, 1040 340"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.4"
+                    strokeDasharray="4 9"
+                    opacity="0.45"
+                />
+                <path
+                    ref={leadPathRef}
+                    className="nbc-lead-path"
+                    d="M 0 342 C 100 342, 140 348, 200 350"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
                 />
+                <circle cx="198" cy="350" r="3.4" fill="currentColor" />
             </svg>
+
+            {/* Subtle corner accents echoing Slides 01–03 */}
+            <div className="nbc-ambient" aria-hidden="true">
+                <span className="nbc-reticle" />
+                <div className="nbc-ruler">
+                    <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+                </div>
+            </div>
 
             <div className="nbc-grid">
                 {/* Tile A (7 cols, 2 rows): Hero CTA */}
@@ -168,12 +184,13 @@ export function NormalBentoCta({
                     </button>
                 </article>
 
-                {/* Tile B (5 cols, 2 rows): Portal Gate with rotating Hero orbit + 4-point star */}
+                {/* Tile B (5 cols, 2 rows): Luminous Portal Gate with rotating Hero orbit + 4-point star */}
                 <article
                     className="nbc-tile nbc-tile--b"
                     data-bento-tile
                     aria-hidden="true"
                 >
+                    <div className="nbc-gate-glow" />
                     <div className="nbc-gate">
                         <svg viewBox="0 0 260 260" fill="none" className="nbc-gate-svg">
                             <circle
@@ -181,7 +198,7 @@ export function NormalBentoCta({
                                 cy="130"
                                 r="96"
                                 stroke="currentColor"
-                                strokeOpacity="0.28"
+                                strokeOpacity="0.3"
                                 strokeWidth="1.2"
                             />
                             <g ref={orbitRef} className="nbc-gate-orbit">
@@ -190,8 +207,8 @@ export function NormalBentoCta({
                                     cy="130"
                                     r="78"
                                     stroke="currentColor"
-                                    strokeOpacity="0.55"
-                                    strokeWidth="1.15"
+                                    strokeOpacity="0.62"
+                                    strokeWidth="1.2"
                                     strokeDasharray="4 7"
                                 />
                                 <ellipse
@@ -200,8 +217,8 @@ export function NormalBentoCta({
                                     rx="106"
                                     ry="40"
                                     stroke="currentColor"
-                                    strokeOpacity="0.55"
-                                    strokeWidth="1.1"
+                                    strokeOpacity="0.6"
+                                    strokeWidth="1.15"
                                     transform="rotate(-32 130 130)"
                                 />
                                 <ellipse
@@ -210,7 +227,7 @@ export function NormalBentoCta({
                                     rx="106"
                                     ry="40"
                                     stroke="currentColor"
-                                    strokeOpacity="0.32"
+                                    strokeOpacity="0.34"
                                     strokeWidth="1"
                                     transform="rotate(28 130 130)"
                                 />
@@ -222,42 +239,39 @@ export function NormalBentoCta({
                     </div>
                 </article>
 
-                {/* Tile C (4 cols): Pure text only */}
+                {/* Tile C (4 cols): Official invite link */}
                 <article className="nbc-tile nbc-tile--c" data-bento-tile>
+                    <div className="nbc-tile-kicker">
+                        <span className="nbc-tile-num">01</span>
+                        <span className="nbc-tile-label">{bento.tileCTitle[lang]}</span>
+                    </div>
                     <p className="nbc-tile-text">{bento.tileC[lang]}</p>
                 </article>
 
-                {/* Tile D (4 cols): Recurring daily loop with orbiting light dot */}
+                {/* Tile D (4 cols): Clean horizontal daily report -> mentor review cycle */}
                 <article className="nbc-tile nbc-tile--d" data-bento-tile>
-                    <svg
-                        className="nbc-loop-svg"
-                        viewBox="0 0 220 44"
-                        fill="none"
-                        aria-hidden="true"
-                    >
-                        <path
-                            className="nbc-loop-track"
-                            d="M 18 28 C 68 4, 152 4, 202 28 C 152 42, 68 42, 18 28 Z"
-                            stroke="currentColor"
-                            strokeWidth="1.2"
-                            strokeDasharray="3 5"
-                        />
-                        <path
-                            className="nbc-loop-orb"
-                            d="M 18 28 C 68 4, 152 4, 202 28 C 152 42, 68 42, 18 28 Z"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            pathLength={100}
-                        />
-                    </svg>
-                    <p className="nbc-tile-text nbc-tile-text--loop">
-                        {bento.tileDFrom[lang]} → {bento.tileDTo[lang]}
-                    </p>
+                    <div className="nbc-tile-kicker">
+                        <span className="nbc-tile-num">02</span>
+                        <span className="nbc-tile-label">{bento.tileDTitle[lang]}</span>
+                    </div>
+                    <div className="nbc-cycle">
+                        <span className="nbc-cycle-node">{bento.tileDFrom[lang]}</span>
+                        <span className="nbc-cycle-bridge" aria-hidden="true">
+                            <span className="nbc-cycle-line" />
+                            <span className="nbc-cycle-orb" />
+                        </span>
+                        <span className="nbc-cycle-node nbc-cycle-node--end">
+                            {bento.tileDTo[lang]}
+                        </span>
+                    </div>
                 </article>
 
-                {/* Tile E (4 cols): Pure text only */}
+                {/* Tile E (4 cols): Unified workspace without WhatsApp */}
                 <article className="nbc-tile nbc-tile--e" data-bento-tile>
+                    <div className="nbc-tile-kicker">
+                        <span className="nbc-tile-num">03</span>
+                        <span className="nbc-tile-label">{bento.tileETitle[lang]}</span>
+                    </div>
                     <p className="nbc-tile-text">{bento.tileE[lang]}</p>
                 </article>
             </div>
