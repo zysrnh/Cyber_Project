@@ -231,10 +231,108 @@
 
 /* ======================== MAIN BODY & TOPBAR ======================== */
 .nd-body {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
+    isolation: isolate;
+}
+
+/* Ambient CyberLabs Background Layer */
+.nd-bg-stage {
+    position: fixed;
+    inset: 0 0 0 244px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    color: var(--nd-periwinkle);
+    contain: strict;
+}
+.nd-bg-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--nd-periwinkle) 30%, transparent) 1px,
+        transparent 1.25px
+    );
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse 85% 80% at 52% 45%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 75%, transparent);
+    opacity: 0.75;
+}
+.nd-root[data-theme="dark"] .nd-bg-dots {
+    opacity: 0.45;
+}
+.nd-bg-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(64px);
+}
+.nd-bg-glow--tr {
+    top: -120px;
+    right: -90px;
+    width: 440px;
+    height: 440px;
+    background: radial-gradient(circle, rgba(112, 150, 209, 0.24) 0%, transparent 70%);
+}
+.nd-bg-glow--bl {
+    bottom: -140px;
+    left: -100px;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(51, 78, 172, 0.14) 0%, transparent 72%);
+}
+.nd-root[data-theme="dark"] .nd-bg-glow--tr {
+    background: radial-gradient(circle, rgba(51, 78, 172, 0.32) 0%, transparent 70%);
+}
+.nd-root[data-theme="dark"] .nd-bg-glow--bl {
+    background: radial-gradient(circle, rgba(112, 150, 209, 0.16) 0%, transparent 72%);
+}
+.nd-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.nd-bg-orbit-tr {
+    transform-origin: 1290px 145px;
+    animation: nd-spin-slow 64s linear infinite;
+}
+.nd-bg-orbit-bl {
+    transform-origin: 115px 790px;
+    animation: nd-spin-slow 78s linear infinite reverse;
+}
+.nd-bg-float {
+    animation: nd-float-soft 7s ease-in-out infinite;
+}
+.nd-bg-float-alt {
+    animation: nd-float-soft 9s ease-in-out infinite reverse;
+}
+@keyframes nd-float-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+.nd-bg-reticle {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    opacity: 0.3;
+}
+.nd-bg-reticle--tl {
+    top: 86px;
+    left: 20px;
+    border-top: 1.5px solid var(--nd-accent);
+    border-left: 1.5px solid var(--nd-accent);
+}
+.nd-bg-reticle--br {
+    bottom: 20px;
+    right: 22px;
+    border-bottom: 1.5px solid var(--nd-accent);
+    border-right: 1.5px solid var(--nd-accent);
+}
+html.ink-mode-transition .nd-topbar {
+    backdrop-filter: none;
 }
 
 .nd-topbar {
@@ -486,6 +584,8 @@
 
 /* ======================== WORKSPACE GRID ======================== */
 .nd-workspace {
+    position: relative;
+    z-index: 1;
     flex: 1;
     display: flex;
     gap: 22px;
@@ -514,7 +614,7 @@
 
 /* ======================== SHARED DESIGN SYSTEM PRIMITIVES ======================== */
 .nd-card {
-    background: var(--nd-card);
+    background: color-mix(in srgb, var(--nd-card) 93%, transparent);
     border: 1px solid var(--nd-border);
     border-radius: 16px;
     padding: 20px;
@@ -1149,6 +1249,9 @@
 }
 
 @media (max-width: 1023px) {
+    .nd-bg-stage {
+        inset: 0;
+    }
     .nd-mobile-menu-btn {
         display: inline-flex;
     }

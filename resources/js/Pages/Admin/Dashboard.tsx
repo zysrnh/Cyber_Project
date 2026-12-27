@@ -104,14 +104,14 @@ export default function AdminDashboard({
         const reducedMotion =
             typeof window !== 'undefined' &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (event && !reducedMotion) {
+        if (!reducedMotion) {
             void runInkViewTransition(
                 event,
                 () => {
                     flushSync(() => setMode(next));
                 },
-                850,
-                'circle',
+                1550,
+                'ink',
                 reducedMotion,
             );
             return;

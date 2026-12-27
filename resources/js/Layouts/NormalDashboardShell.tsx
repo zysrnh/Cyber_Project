@@ -180,6 +180,109 @@ export function NormalDashboardShell<TKey extends string = string>({
 
             {/* Right Body (Topbar + Workspace) */}
             <div className="nd-body">
+                {/* CyberLabs Ambient Geometric Background */}
+                <div className="nd-bg-stage" aria-hidden="true">
+                    <div className="nd-bg-dots" />
+                    <div className="nd-bg-glow nd-bg-glow--tr" />
+                    <div className="nd-bg-glow nd-bg-glow--bl" />
+                    <svg
+                        className="nd-bg-svg"
+                        viewBox="0 0 1440 900"
+                        preserveAspectRatio="xMidYMid slice"
+                        fill="none"
+                    >
+                        {/* Sweeping orbital curves */}
+                        <path
+                            d="M-80 180 C 260 40, 620 260, 1020 110 C 1220 35, 1360 95, 1520 190"
+                            stroke="currentColor"
+                            strokeOpacity="0.16"
+                            strokeWidth="1.2"
+                            strokeDasharray="5 8"
+                        />
+                        <path
+                            d="M-60 760 C 310 640, 740 860, 1140 700 C 1290 640, 1400 680, 1520 740"
+                            stroke="currentColor"
+                            strokeOpacity="0.14"
+                            strokeWidth="1.1"
+                            strokeDasharray="4 8"
+                        />
+
+                        {/* Top-right floating orbital rings */}
+                        <g className="nd-bg-orbit-tr">
+                            <circle
+                                cx="1290"
+                                cy="145"
+                                r="126"
+                                stroke="currentColor"
+                                strokeOpacity="0.13"
+                                strokeDasharray="3 7"
+                            />
+                            <ellipse
+                                cx="1290"
+                                cy="145"
+                                rx="158"
+                                ry="56"
+                                transform="rotate(-24 1290 145)"
+                                stroke="currentColor"
+                                strokeOpacity="0.16"
+                                strokeWidth="1.1"
+                            />
+                            <circle cx="1418" cy="96" r="4" fill="currentColor" fillOpacity="0.28" />
+                        </g>
+
+                        {/* Bottom-left subtle ring cluster */}
+                        <g className="nd-bg-orbit-bl">
+                            <circle
+                                cx="115"
+                                cy="790"
+                                r="105"
+                                stroke="currentColor"
+                                strokeOpacity="0.12"
+                                strokeDasharray="4 7"
+                            />
+                            <circle
+                                cx="115"
+                                cy="790"
+                                r="64"
+                                stroke="currentColor"
+                                strokeOpacity="0.15"
+                            />
+                            <circle cx="218" cy="770" r="3.5" fill="currentColor" fillOpacity="0.24" />
+                        </g>
+
+                        {/* 4-point CyberLabs stars */}
+                        <path
+                            className="nd-bg-float"
+                            d="M1140 240 L1144 252 L1156 256 L1144 260 L1140 272 L1136 260 L1124 256 L1136 252 Z"
+                            fill="currentColor"
+                            fillOpacity="0.22"
+                        />
+                        <path
+                            className="nd-bg-float-alt"
+                            d="M280 650 L283 659 L292 662 L283 665 L280 674 L277 665 L268 662 L277 659 Z"
+                            fill="currentColor"
+                            fillOpacity="0.2"
+                        />
+                        <path
+                            className="nd-bg-float"
+                            d="M780 120 L782.5 127.5 L790 130 L782.5 132.5 L780 140 L777.5 132.5 L770 130 L777.5 127.5 Z"
+                            fill="currentColor"
+                            fillOpacity="0.18"
+                        />
+
+                        {/* Crosshairs & blueprint nodes */}
+                        <g stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2">
+                            <path d="M92 140 h12 M98 134 v12" />
+                            <path d="M1352 540 h12 M1358 534 v12" />
+                            <path d="M640 826 h10 M645 821 v10" />
+                            <circle cx="490" cy="118" r="3.5" />
+                            <circle cx="1010" cy="756" r="4" />
+                        </g>
+                    </svg>
+                    <span className="nd-bg-reticle nd-bg-reticle--tl" />
+                    <span className="nd-bg-reticle nd-bg-reticle--br" />
+                </div>
+
                 <header className="nd-topbar">
                     <div className="nd-topbar-left">
                         <button
