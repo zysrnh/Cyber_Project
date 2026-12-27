@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowLeft,
     Camera,
     ChevronDown,
     LogOut,
@@ -202,6 +203,7 @@ export function NormalDashboardShell<TKey extends string = string>({
     };
 
     const handleSelectNav = (key: TKey) => {
+        setProfileModalOpen(false);
         onSelectKey(key);
         setDrawerOpen(false);
     };
@@ -521,7 +523,7 @@ export function NormalDashboardShell<TKey extends string = string>({
                             <Menu size={17} />
                         </button>
 
-                        {onSearchChange ? (
+                        {onSearchChange && !profileModalOpen ? (
                             <div className="nd-search-wrap">
                                 <Search size={15} className="nd-search-icon" />
                                 <input
@@ -536,7 +538,15 @@ export function NormalDashboardShell<TKey extends string = string>({
                                 />
                             </div>
                         ) : (
-                            pageTitle && <h1 className="nd-page-title">{pageTitle}</h1>
+                            (profileModalOpen || pageTitle) && (
+                                <h1 className="nd-page-title">
+                                    {profileModalOpen
+                                        ? isEn
+                                            ? 'Profile & Photo'
+                                            : 'Profil & Foto'
+                                        : pageTitle}
+                                </h1>
+                            )
                         )}
                     </div>
 
@@ -660,142 +670,172 @@ export function NormalDashboardShell<TKey extends string = string>({
                 </header>
 
                 <div className="nd-workspace">
-                    <main key={activeKey} className="nd-main nd-tab-enter">
-                        {children}
-                    </main>
-                    {rightRail && (
-                        <aside key={`rail-${activeKey}`} className="nd-right-rail nd-tab-enter">
-                            {rightRail}
-                        </aside>
+                    {profileModalOpen ? (
+                        <main key="__profile__" className="nd-main nd-tab-enter">
+                            <div>
+                                <button
+                                    type="button"
+                                    onClick={closeProfileModal}
+                                    className="nd-btn-ghost"
+                                >
+                                    <ArrowLeft size={14} />
+                                    {isEn ? 'Back' : 'Kembali'}
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                                <section className="lg:col-span-6 nd-card space-y-5">
+                                    <div>
+                                        <h2 className="nd-card-title">
+                                            {isEn ? 'Profile & Photo' : 'Profil & Foto'}
+                                        </h2>
+                                        <p className="nd-card-sub">
+                                            {isEn
+                                                ? 'Customize your account avatar (JPG, PNG, WEBP max 2MB).'
+                                                : 'Atur foto profil akunmu (JPG, PNG, WEBP maks 2MB).'}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex items-center gap-4">
+                                        <div className="nd-avatar nd-avatar--lg">
+                                            {avatarPreview || avatarUrl ? (
+                                                <img
+                                                    src={avatarPreview ?? avatarUrl ?? ''}
+                                                    alt={userName}
+                                                    className="nd-avatar-img"
+                                                />
+                                            ) : (
+                                                getInitials(userName)
+                                            )}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-base font-extrabold text-[var(--nd-ink)] truncate">
+                                                {userName}
+                                            </p>
+                                            {userEmail && (
+                                                <p className="text-xs text-[var(--nd-muted)] truncate">
+                                                    {userEmail}
+                                                </p>
+                                            )}
+                                            <span className="nd-badge nd-badge--accent mt-1.5">
+                                                {roleLabel}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <form onSubmit={handleSaveAvatar} className="space-y-3">
+                                        <input
+                                            ref={avatarInputRef}
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp"
+                                            onChange={handleAvatarFileChange}
+                                            className="hidden"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => avatarInputRef.current?.click()}
+                                            className="nd-btn-ghost w-full justify-center h-10"
+                                        >
+                                            <Camera size={15} />
+                                            {avatarFile
+                                                ? avatarFile.name
+                                                : isEn
+                                                  ? 'Choose photo'
+                                                  : 'Pilih foto baru'}
+                                        </button>
+
+                                        {avatarError && (
+                                            <p className="text-xs font-semibold text-[var(--nd-danger)]">
+                                                {avatarError}
+                                            </p>
+                                        )}
+
+                                        <div className="flex items-center justify-between gap-2 pt-1">
+                                            {avatarUrl ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={avatarSaving}
+                                                    onClick={handleRemoveAvatar}
+                                                    className="nd-btn-ghost h-10 px-3.5 text-[var(--nd-danger)]"
+                                                >
+                                                    <Trash2 size={14} />
+                                                    {isEn ? 'Remove' : 'Hapus'}
+                                                </button>
+                                            ) : (
+                                                <span />
+                                            )}
+
+                                            <button
+                                                type="submit"
+                                                disabled={!avatarFile || avatarSaving}
+                                                className="nd-btn-primary"
+                                            >
+                                                <Upload size={14} />
+                                                {avatarSaving
+                                                    ? isEn
+                                                        ? 'Saving...'
+                                                        : 'Menyimpan...'
+                                                    : isEn
+                                                      ? 'Save Photo'
+                                                      : 'Simpan Foto'}
+                                            </button>
+                                        </div>
+                                    </form>
+                                </section>
+
+                                <section className="lg:col-span-6 nd-card space-y-4">
+                                    <div>
+                                        <h2 className="nd-card-title">
+                                            {isEn ? 'Account Information' : 'Informasi Akun'}
+                                        </h2>
+                                        <p className="nd-card-sub">
+                                            {isEn
+                                                ? 'Active portal session details.'
+                                                : 'Detail akun yang sedang aktif di portal.'}
+                                        </p>
+                                    </div>
+
+                                    <dl className="divide-y divide-[var(--nd-border)] text-xs">
+                                        {[
+                                            { label: isEn ? 'Name' : 'Nama', value: userName },
+                                            { label: 'Email', value: userEmail || '—' },
+                                            { label: isEn ? 'Role' : 'Peran', value: roleLabel },
+                                            {
+                                                label: 'Status',
+                                                value: isEn ? 'Active' : 'Aktif',
+                                            },
+                                        ].map((row) => (
+                                            <div
+                                                key={row.label}
+                                                className="py-3 flex items-center justify-between gap-3"
+                                            >
+                                                <dt className="font-semibold text-[var(--nd-muted)]">
+                                                    {row.label}
+                                                </dt>
+                                                <dd className="font-bold text-[var(--nd-ink)] text-right truncate">
+                                                    {row.value}
+                                                </dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                </section>
+                            </div>
+                        </main>
+                    ) : (
+                        <>
+                            <main key={activeKey} className="nd-main nd-tab-enter">
+                                {children}
+                            </main>
+                            {rightRail && (
+                                <aside key={`rail-${activeKey}`} className="nd-right-rail nd-tab-enter">
+                                    {rightRail}
+                                </aside>
+                            )}
+                        </>
                     )}
                 </div>
             </div>
             {modals}
-            {profileModalOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#050C1F]/60 backdrop-blur-[2px] p-4"
-                    onClick={closeProfileModal}
-                >
-                    <div
-                        className="nd-card w-full max-w-md space-y-5 shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <div>
-                                <h3 className="nd-card-title">
-                                    {isEn ? 'Profile & Photo' : 'Profil & Foto'}
-                                </h3>
-                                <p className="nd-card-sub">
-                                    {isEn
-                                        ? 'Customize your account avatar (JPG, PNG, WEBP max 2MB).'
-                                        : 'Atur foto profil akunmu (JPG, PNG, WEBP maks 2MB).'}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={closeProfileModal}
-                                aria-label="Close"
-                                className="nd-icon-btn"
-                            >
-                                <X size={15} />
-                            </button>
-                        </div>
-
-                        <div className="flex items-center gap-4">
-                            <div className="nd-avatar nd-avatar--lg">
-                                {avatarPreview || avatarUrl ? (
-                                    <img
-                                        src={avatarPreview ?? avatarUrl ?? ''}
-                                        alt={userName}
-                                        className="nd-avatar-img"
-                                    />
-                                ) : (
-                                    getInitials(userName)
-                                )}
-                            </div>
-                            <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-[var(--nd-ink)] truncate">
-                                    {userName}
-                                </p>
-                                {userEmail && (
-                                    <p className="text-xs text-[var(--nd-muted)] truncate">
-                                        {userEmail}
-                                    </p>
-                                )}
-                                <span className="nd-badge nd-badge--accent mt-1.5">{roleLabel}</span>
-                            </div>
-                        </div>
-
-                        <form onSubmit={handleSaveAvatar} className="space-y-3">
-                            <input
-                                ref={avatarInputRef}
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp"
-                                onChange={handleAvatarFileChange}
-                                className="hidden"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => avatarInputRef.current?.click()}
-                                className="nd-btn-ghost w-full justify-center h-10"
-                            >
-                                <Camera size={15} />
-                                {avatarFile
-                                    ? avatarFile.name
-                                    : isEn
-                                      ? 'Choose photo'
-                                      : 'Pilih foto baru'}
-                            </button>
-
-                            {avatarError && (
-                                <p className="text-xs font-semibold text-[var(--nd-danger)]">
-                                    {avatarError}
-                                </p>
-                            )}
-
-                            <div className="flex items-center justify-between gap-2 pt-1">
-                                {avatarUrl ? (
-                                    <button
-                                        type="button"
-                                        disabled={avatarSaving}
-                                        onClick={handleRemoveAvatar}
-                                        className="nd-btn-ghost h-10 px-3.5 text-[var(--nd-danger)]"
-                                    >
-                                        <Trash2 size={14} />
-                                        {isEn ? 'Remove' : 'Hapus'}
-                                    </button>
-                                ) : (
-                                    <span />
-                                )}
-
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={closeProfileModal}
-                                        className="nd-btn-ghost h-10 px-4"
-                                    >
-                                        {isEn ? 'Cancel' : 'Batal'}
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={!avatarFile || avatarSaving}
-                                        className="nd-btn-primary"
-                                    >
-                                        <Upload size={14} />
-                                        {avatarSaving
-                                            ? isEn
-                                                ? 'Saving...'
-                                                : 'Menyimpan...'
-                                            : isEn
-                                              ? 'Save Photo'
-                                              : 'Simpan Foto'}
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
