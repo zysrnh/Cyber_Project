@@ -237,10 +237,6 @@ export function NormalAuthView({
                     >
                         <BrandLogo variant="normal" theme={dark ? 'dark' : 'light'} />
                     </button>
-                    <Link href="/enter" className="nav-auth-back">
-                        <ArrowLeft size={15} />
-                        {isEn ? 'Division lobby' : 'Lobi Divisi'}
-                    </Link>
                 </div>
 
                 <div className="nav-auth-actions">
@@ -455,6 +451,10 @@ export function NormalAuthView({
                             {isLogin ? signIn : signUp}
                             {processing ? <Loader2 size={17} className="animate-spin" /> : <ArrowRight size={17} />}
                         </button>
+                        <Link href="/enter" className="nav-auth-back">
+                            <ArrowLeft size={14} />
+                            {isEn ? 'Back to Division Lobby' : 'Kembali ke Lobi Divisi'}
+                        </Link>
                     </form>
                 </section>
 
