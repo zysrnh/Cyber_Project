@@ -2,22 +2,31 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import {
     BookOpen,
-    Calendar,
-    CheckCircle2,
+    CalendarDays,
+    ChevronLeft,
+    ChevronRight,
+    ExternalLink,
     FileText,
-    LogOut,
+    LayoutDashboard,
     Search,
-    Swords,
     Users,
     X,
 } from 'lucide-react';
-import type { LandingLang } from '@/Pages/Landing/landingContent';
-import { BrandLogo } from '@/Components/Shared/BrandLogo';
+import { NdSelect } from '@/Components/ui/NdSelect';
+import {
+    NormalDashboardShell,
+    type NormalDashboardNavItem,
+} from '@/Layouts/NormalDashboardShell';
 import { renderTextWithLinks } from '@/lib/linkifyText';
+import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type {
     GuildLeaderDashboardProps,
+    GuildLeaderPeriod,
+    GuildLeaderReportItem,
     GuildLeaderStudent,
 } from '@/types/guildLeader';
+
+export type NormalGuildLeaderTabKey = 'overview' | 'students' | 'reports';
 
 interface NormalGuildLeaderDashboardProps extends GuildLeaderDashboardProps {
     userName: string;
@@ -25,6 +34,107 @@ interface NormalGuildLeaderDashboardProps extends GuildLeaderDashboardProps {
     onChangeLang: (lang: LandingLang) => void;
     onToggleMode: (event?: React.MouseEvent<HTMLButtonElement>) => void;
     onLogout: () => void;
+}
+
+const MONTHS_ID = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+const MONTHS_EN = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+];
+const DAYS_ID = ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'];
+const DAYS_EN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+function GuildLeaderMiniCalendar({
+    lang,
+    periods,
+}: {
+    lang: LandingLang;
+    periods: GuildLeaderPeriod[];
+}) {
+    const isEn = lang === 'en';
+    const today = useMemo(() => new Date(), []);
+    const [viewDate, setViewDate] = useState(
+        () => new Date(today.getFullYear(), today.getMonth(), 1),
+    );
+
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const markedDays = useMemo(() => {
+        const set = new Set<number>();
+        const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+        periods.forEach((p) => {
+            if (p.starts_at?.startsWith(prefix)) {
+                const d = Number(p.starts_at.slice(8, 10));
+                if (!Number.isNaN(d)) set.add(d);
+            }
+            if (p.ends_at?.startsWith(prefix)) {
+                const d = Number(p.ends_at.slice(8, 10));
+                if (!Number.isNaN(d)) set.add(d);
+            }
+        });
+        return set;
+    }, [periods, year, month]);
+
+    const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+    const todayDay = today.getDate();
+
+    const cells: Array<number | null> = [];
+    for (let i = 0; i < firstDow; i += 1) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+
+    return (
+        <section className="nd-card">
+            <div className="nd-cal-head">
+                <span className="nd-cal-month">
+                    {(isEn ? MONTHS_EN : MONTHS_ID)[month]} {year}
+                </span>
+                <div className="nd-cal-nav">
+                    <button
+                        type="button"
+                        aria-label={isEn ? 'Previous month' : 'Bulan sebelumnya'}
+                        onClick={() => setViewDate(new Date(year, month - 1, 1))}
+                    >
+                        <ChevronLeft size={14} />
+                    </button>
+                    <button
+                        type="button"
+                        aria-label={isEn ? 'Next month' : 'Bulan berikutnya'}
+                        onClick={() => setViewDate(new Date(year, month + 1, 1))}
+                    >
+                        <ChevronRight size={14} />
+                    </button>
+                </div>
+            </div>
+
+            <div className="nd-cal-grid">
+                {(isEn ? DAYS_EN : DAYS_ID).map((dow) => (
+                    <span key={dow} className="nd-cal-dow">
+                        {dow}
+                    </span>
+                ))}
+                {cells.map((day, idx) =>
+                    day === null ? (
+                        <span key={`empty-${idx}`} />
+                    ) : (
+                        <span
+                            key={day}
+                            className={`nd-cal-day ${
+                                isCurrentMonth && day === todayDay ? 'nd-cal-day--today' : ''
+                            } ${markedDays.has(day) ? 'nd-cal-day--marked' : ''}`}
+                        >
+                            {day}
+                        </span>
+                    ),
+                )}
+            </div>
+        </section>
+    );
 }
 
 export function NormalGuildLeaderDashboard({
@@ -40,12 +150,36 @@ export function NormalGuildLeaderDashboard({
     onLogout,
 }: NormalGuildLeaderDashboardProps) {
     const isEn = lang === 'en';
+    const [activeTab, setActiveTab] = useState<NormalGuildLeaderTabKey>('overview');
     const [search, setSearch] = useState('');
     const [divisionFilter, setDivisionFilter] = useState<string>('all');
     const [periodFilter, setPeriodFilter] = useState<string>('all');
     const [selectedStudent, setSelectedStudent] =
         useState<GuildLeaderStudent | null>(null);
-    const [activeTab, setActiveTab] = useState<'students' | 'reports'>('students');
+    const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+
+    const navItems: NormalDashboardNavItem<NormalGuildLeaderTabKey>[] = useMemo(
+        () => [
+            {
+                key: 'overview',
+                label: isEn ? 'Overview' : 'Ringkasan',
+                icon: LayoutDashboard,
+            },
+            {
+                key: 'students',
+                label: isEn ? 'Students & Progress' : 'Daftar Siswa',
+                icon: Users,
+                badge: students.length,
+            },
+            {
+                key: 'reports',
+                label: isEn ? 'Daily Reports' : 'Laporan Harian',
+                icon: FileText,
+                badge: recentReports.length,
+            },
+        ],
+        [isEn, students.length, recentReports.length],
+    );
 
     const filteredStudents = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -53,10 +187,7 @@ export function NormalGuildLeaderDashboard({
             if (divisionFilter !== 'all' && s.division !== divisionFilter) {
                 return false;
             }
-            if (
-                periodFilter !== 'all' &&
-                String(s.period_id ?? '') !== periodFilter
-            ) {
+            if (periodFilter !== 'all' && String(s.period_id ?? '') !== periodFilter) {
                 return false;
             }
             if (!q) return true;
@@ -69,457 +200,703 @@ export function NormalGuildLeaderDashboard({
         });
     }, [students, search, divisionFilter, periodFilter]);
 
-    return (
-        <div className="min-h-screen bg-[#F7F6F8] text-[#19151b] font-sans flex flex-col">
-            {/* Top Bar */}
-            <header className="sticky top-0 z-30 border-b border-[#19151b]/10 bg-white">
-                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                            <BrandLogo variant="normal" theme="light" size="sm" />
-                            <span className="text-[#19151b]/25">/</span>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#19151b]/60">
-                                {isEn ? 'School Supervisor' : 'Pembina Sekolah'}
-                            </span>
-                        </div>
-                        <p className="text-xs text-[#19151b]/55 truncate">
-                            {userName}
-                            {guild ? ` · ${guild.name}` : ''}
+    const filteredReports = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        if (!q) return recentReports;
+        return recentReports.filter(
+            (rep) =>
+                (rep.student_name ?? '').toLowerCase().includes(q) ||
+                rep.title.toLowerCase().includes(q) ||
+                rep.content.toLowerCase().includes(q),
+        );
+    }, [recentReports, search]);
+
+    const divisionCounts = useMemo(() => {
+        const map = {
+            programmer: 0,
+            dkv: 0,
+            digital_marketer: 0,
+            unassigned: 0,
+        };
+        students.forEach((s) => {
+            if (s.division === 'programmer') map.programmer += 1;
+            else if (s.division === 'dkv') map.dkv += 1;
+            else if (s.division === 'digital_marketer') map.digital_marketer += 1;
+            else map.unassigned += 1;
+        });
+        return [
+            { key: 'programmer', label: 'Programmer', count: map.programmer },
+            { key: 'dkv', label: 'DKV', count: map.dkv },
+            {
+                key: 'digital_marketer',
+                label: 'Digital Marketing',
+                count: map.digital_marketer,
+            },
+            {
+                key: 'unassigned',
+                label: isEn ? 'Pending Placement' : 'Belum Pilih Divisi',
+                count: map.unassigned,
+            },
+        ];
+    }, [students, isEn]);
+
+    const maxDivCount = Math.max(1, ...divisionCounts.map((d) => d.count));
+    const onboardRatio =
+        summary.totalStudents > 0
+            ? Math.round((summary.onboardedStudents / summary.totalStudents) * 100)
+            : 0;
+    const donutRadius = 46;
+    const donutCirc = 2 * Math.PI * donutRadius;
+    const donutOffset = donutCirc - (onboardRatio / 100) * donutCirc;
+
+    const activeNavTitle =
+        navItems.find((item) => item.key === activeTab)?.label ??
+        (isEn ? 'Overview' : 'Ringkasan');
+
+    const overviewRightRail = (
+        <>
+            <GuildLeaderMiniCalendar lang={lang} periods={periods} />
+
+            <section className="nd-card">
+                <div className="nd-card-head">
+                    <div>
+                        <h3 className="nd-card-title">
+                            {isEn ? 'PKL Periods' : 'Periode PKL'}
+                        </h3>
+                        <p className="nd-card-sub">
+                            {guild?.name ?? (isEn ? 'School cohorts' : 'Gelombang sekolah')}
                         </p>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                        <div className="inline-flex items-center rounded-[4px] border border-[#19151b]/15 p-0.5 text-[11px] font-bold">
-                            {(['id', 'en'] as const).map((code) => (
-                                <button
-                                    key={code}
-                                    type="button"
-                                    onClick={() => onChangeLang(code)}
-                                    className={`px-2 py-1 uppercase transition-colors cursor-pointer ${
-                                        lang === code
-                                            ? 'bg-[#19151b] text-white'
-                                            : 'text-[#19151b]/55 hover:text-[#19151b]'
-                                    }`}
-                                >
-                                    {code}
-                                </button>
-                            ))}
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={onToggleMode}
-                            className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#19151b]/20 bg-white px-3 py-1.5 text-xs font-semibold text-[#19151b] hover:bg-[#19151b]/5 cursor-pointer"
-                        >
-                            <Swords className="h-3.5 w-3.5" />
-                            <span>{isEn ? 'RPG Mode' : 'Mode RPG'}</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={onLogout}
-                            className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#19151b] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#19151b]/85 cursor-pointer"
-                        >
-                            <LogOut className="h-3.5 w-3.5" />
-                            <span>{isEn ? 'Sign Out' : 'Keluar'}</span>
-                        </button>
-                    </div>
+                    <span className="nd-badge nd-badge--accent">{periods.length}</span>
                 </div>
-            </header>
 
-            <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 space-y-6">
-                {/* Summary Cards */}
-                <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="rounded-[4px] border border-[#19151b]/12 bg-white p-4">
-                        <div className="flex items-center justify-between text-xs font-medium text-[#19151b]/60">
-                            <span>{isEn ? 'Total Students' : 'Total Siswa PKL'}</span>
-                            <Users className="h-4 w-4 text-[#19151b]/45" />
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">{summary.totalStudents}</p>
-                        <p className="mt-0.5 text-[11px] text-[#19151b]/55">
-                            {summary.activeStudents}{' '}
-                            {isEn ? 'active accounts' : 'akun aktif'}
-                        </p>
-                    </div>
-
-                    <div className="rounded-[4px] border border-[#19151b]/12 bg-white p-4">
-                        <div className="flex items-center justify-between text-xs font-medium text-[#19151b]/60">
-                            <span>{isEn ? 'Division Placed' : 'Sudah Pilih Divisi'}</span>
-                            <CheckCircle2 className="h-4 w-4 text-[#19151b]/45" />
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">
-                            {summary.onboardedStudents}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[#19151b]/55">
-                            {isEn ? 'of' : 'dari'} {summary.totalStudents}{' '}
-                            {isEn ? 'students' : 'siswa'}
-                        </p>
-                    </div>
-
-                    <div className="rounded-[4px] border border-[#19151b]/12 bg-white p-4">
-                        <div className="flex items-center justify-between text-xs font-medium text-[#19151b]/60">
-                            <span>{isEn ? 'Total Reports' : 'Total Laporan'}</span>
-                            <FileText className="h-4 w-4 text-[#19151b]/45" />
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">{summary.totalReports}</p>
-                        <p className="mt-0.5 text-[11px] text-[#19151b]/55">
-                            {summary.todayReports}{' '}
-                            {isEn ? 'submitted today' : 'masuk hari ini'}
-                        </p>
-                    </div>
-
-                    <div className="rounded-[4px] border border-[#19151b]/12 bg-white p-4">
-                        <div className="flex items-center justify-between text-xs font-medium text-[#19151b]/60">
-                            <span>{isEn ? 'PKL Periods' : 'Periode PKL'}</span>
-                            <Calendar className="h-4 w-4 text-[#19151b]/45" />
-                        </div>
-                        <p className="mt-2 text-2xl font-bold">{periods.length}</p>
-                        <p className="mt-0.5 text-[11px] text-[#19151b]/55 truncate">
-                            {summary.evaluatedCount > 0
-                                ? `Evaluasi: ${summary.evaluatedCount} · Golden Ticket: ${summary.goldenTicketCount}`
-                                : periods.find((p) => p.is_active)?.name ??
-                                  (isEn ? 'No active period' : 'Belum ada periode aktif')}
-                        </p>
-                    </div>
-                </section>
-
-                {/* Tabs + Filters */}
-                <section className="rounded-[4px] border border-[#19151b]/12 bg-white">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#19151b]/10 px-4 py-3">
-                        <div className="flex items-center gap-1.5">
+                {periods.length === 0 ? (
+                    <p className="text-xs text-[var(--nd-muted)] py-3 text-center">
+                        {isEn ? 'No active period yet.' : 'Belum ada periode PKL.'}
+                    </p>
+                ) : (
+                    <div className="nd-rail-list">
+                        {periods.slice(0, 4).map((period) => (
                             <button
+                                key={period.id}
                                 type="button"
-                                onClick={() => setActiveTab('students')}
-                                className={`rounded-[4px] px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                                    activeTab === 'students'
-                                        ? 'bg-[#19151b] text-white'
-                                        : 'text-[#19151b]/65 hover:bg-[#19151b]/5'
-                                }`}
+                                onClick={() => {
+                                    setPeriodFilter(String(period.id));
+                                    setActiveTab('students');
+                                }}
+                                className="nd-rail-item"
                             >
-                                {isEn ? 'Students & Progress' : 'Daftar Siswa & Progres'}
+                                <span className="nd-rail-icon">
+                                    <CalendarDays size={16} />
+                                </span>
+                                <span className="nd-rail-text">
+                                    <p className="nd-rail-title">{period.name}</p>
+                                    <p className="nd-rail-meta">
+                                        {period.starts_at ?? '-'} – {period.ends_at ?? '-'}
+                                    </p>
+                                </span>
+                                <ChevronRight
+                                    size={15}
+                                    className="text-[var(--nd-subtle)] shrink-0"
+                                />
                             </button>
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('reports')}
-                                className={`rounded-[4px] px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                                    activeTab === 'reports'
-                                        ? 'bg-[#19151b] text-white'
-                                        : 'text-[#19151b]/65 hover:bg-[#19151b]/5'
-                                }`}
-                            >
-                                {isEn ? 'Latest Daily Reports' : 'Laporan Harian Terbaru'}
-                            </button>
-                        </div>
-
-                        {activeTab === 'students' && (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <div className="relative">
-                                    <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#19151b]/45" />
-                                    <input
-                                        type="text"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder={
-                                            isEn ? 'Search student...' : 'Cari nama siswa...'
-                                        }
-                                        className="rounded-[4px] border border-[#19151b]/20 bg-white pl-8 pr-3 py-1.5 text-xs focus:border-[#19151b] focus:outline-none"
-                                    />
-                                </div>
-
-                                <select
-                                    value={divisionFilter}
-                                    onChange={(e) => setDivisionFilter(e.target.value)}
-                                    className="rounded-[4px] border border-[#19151b]/20 bg-white px-2.5 py-1.5 text-xs focus:border-[#19151b] focus:outline-none"
-                                >
-                                    <option value="all">
-                                        {isEn ? 'All Divisions' : 'Semua Divisi'}
-                                    </option>
-                                    <option value="dkv">DKV</option>
-                                    <option value="digital_marketer">Digital Marketing</option>
-                                    <option value="programmer">Programmer</option>
-                                </select>
-
-                                {periods.length > 0 && (
-                                    <select
-                                        value={periodFilter}
-                                        onChange={(e) => setPeriodFilter(e.target.value)}
-                                        className="rounded-[4px] border border-[#19151b]/20 bg-white px-2.5 py-1.5 text-xs focus:border-[#19151b] focus:outline-none"
-                                    >
-                                        <option value="all">
-                                            {isEn ? 'All Periods' : 'Semua Periode'}
-                                        </option>
-                                        {periods.map((p) => (
-                                            <option key={p.id} value={String(p.id)}>
-                                                {p.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                )}
-                            </div>
-                        )}
+                        ))}
                     </div>
+                )}
+            </section>
+        </>
+    );
 
-                    {activeTab === 'students' ? (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                                <thead className="border-b border-[#19151b]/10 bg-[#FAF9FB] text-[11px] font-semibold uppercase tracking-wider text-[#19151b]/60">
-                                    <tr>
-                                        <th className="px-4 py-3">
-                                            {isEn ? 'Student' : 'Siswa'}
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            {isEn ? 'Division & Class' : 'Divisi & Kelas'}
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            {isEn ? 'Main Project' : 'Project Utama'}
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            {isEn ? 'Quests' : 'Quest'}
-                                        </th>
-                                        <th className="px-4 py-3">
-                                            {isEn ? 'Reports' : 'Laporan'}
-                                        </th>
-                                        <th className="px-4 py-3 text-right">
-                                            {isEn ? 'Action' : 'Detail'}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#19151b]/8">
-                                    {filteredStudents.length === 0 ? (
-                                        <tr>
-                                            <td
-                                                colSpan={6}
-                                                className="px-4 py-8 text-center text-[#19151b]/55"
-                                            >
-                                                {isEn
-                                                    ? 'No matching students found.'
-                                                    : 'Belum ada data siswa yang cocok.'}
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        filteredStudents.map((student) => (
-                                            <tr
-                                                key={student.id}
-                                                className="hover:bg-[#19151b]/[0.02]"
-                                            >
-                                                <td className="px-4 py-3">
-                                                    <p className="font-semibold text-[#19151b]">
-                                                        {student.name}
-                                                    </p>
-                                                    <p className="text-[11px] text-[#19151b]/55">
-                                                        {student.email}
-                                                    </p>
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <p className="font-medium">
-                                                        {student.division_label ?? '-'}
-                                                    </p>
-                                                    <p className="text-[11px] text-[#19151b]/55">
-                                                        Rank {student.class_rank} ·{' '}
-                                                        {student.class_name ??
-                                                            (isEn ? 'Pending' : 'Belum pilih')}
-                                                    </p>
-                                                </td>
-                                                <td className="px-4 py-3 max-w-[220px]">
-                                                    <p className="truncate">
-                                                        {student.project_title ?? '-'}
-                                                    </p>
-                                                    {student.boss_evaluation ? (
-                                                        <p className="text-[11px] font-semibold text-amber-800">
-                                                            {student.boss_evaluation.decision_label} ({student.boss_evaluation.total_score})
-                                                        </p>
-                                                    ) : (
-                                                        student.period_name && (
-                                                            <p className="text-[11px] text-[#19151b]/55">
-                                                                {student.period_name}
-                                                            </p>
-                                                        )
-                                                    )}
-                                                </td>
-                                                <td className="px-4 py-3 font-medium">
-                                                    {student.quests_done}/{student.quests_total}
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <span className="font-semibold">
-                                                        {student.reports_count}
-                                                    </span>
-                                                    {student.latest_report_date && (
-                                                        <p className="text-[11px] text-[#19151b]/55">
-                                                            {student.latest_report_date}
-                                                        </p>
-                                                    )}
-                                                </td>
-                                                <td className="px-4 py-3 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setSelectedStudent(student)}
-                                                        className="inline-flex items-center gap-1 rounded-[4px] border border-[#19151b]/20 px-2.5 py-1 text-[11px] font-semibold hover:bg-[#19151b] hover:text-white cursor-pointer transition-colors"
-                                                    >
-                                                        <BookOpen className="h-3 w-3" />
-                                                        <span>{isEn ? 'Inspect' : 'Lihat'}</span>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    ) : (
-                        <div className="divide-y divide-[#19151b]/8">
-                            {recentReports.length === 0 ? (
-                                <p className="px-4 py-8 text-center text-xs text-[#19151b]/55">
-                                    {isEn
-                                        ? 'No reports submitted yet.'
-                                        : 'Belum ada laporan harian masuk.'}
-                                </p>
-                            ) : (
-                                recentReports.map((rep) => (
-                                    <div key={rep.id} className="px-4 py-3.5 space-y-1">
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <p className="text-xs font-bold text-[#19151b]">
-                                                {rep.student_name} ·{' '}
-                                                <span className="font-semibold text-[#19151b]/75">
-                                                    {rep.title}
-                                                </span>
-                                            </p>
-                                            <span className="rounded-[4px] border border-[#19151b]/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#19151b]/70">
-                                                {rep.report_date ?? '-'} · {rep.type}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs leading-relaxed text-[#19151b]/75">
-                                            {renderTextWithLinks(
-                                                rep.content,
-                                                'underline font-semibold text-[#19151b] hover:opacity-70 break-all',
-                                            )}
-                                        </p>
-                                        {rep.image_url && (
-                                            <a
-                                                href={rep.image_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-block pt-1"
-                                            >
-                                                <img
-                                                    src={rep.image_url}
-                                                    alt={rep.title}
-                                                    className="max-h-36 rounded-[4px] border border-[#19151b]/15 object-contain"
-                                                />
-                                            </a>
-                                        )}
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    )}
-                </section>
-            </main>
-
-            {/* Student Detail Modal */}
+    const modalsNode = (
+        <>
             {selectedStudent && (
                 <div
                     role="dialog"
                     aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#050C1F]/60 backdrop-blur-[2px] p-4"
                     onClick={() => setSelectedStudent(null)}
                 >
                     <div
-                        className="w-full max-w-xl rounded-[4px] border border-[#19151b]/20 bg-white shadow-xl overflow-hidden"
+                        className="nd-card w-full max-w-xl space-y-4 max-h-[88dvh] overflow-y-auto shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between border-b border-[#19151b]/10 px-5 py-3.5">
+                        <div className="flex items-start justify-between gap-3">
                             <div>
-                                <h2 className="text-sm font-bold text-[#19151b]">
-                                    {selectedStudent.name}
-                                </h2>
-                                <p className="text-xs text-[#19151b]/60">
-                                    {selectedStudent.division_label ?? '-'} ·{' '}
-                                    {selectedStudent.class_name ?? '-'}
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                    {selectedStudent.division_label ?? '-'} · Rank{' '}
+                                    {selectedStudent.class_rank}
+                                </span>
+                                <h3 className="nd-card-title mt-0.5">{selectedStudent.name}</h3>
+                                <p className="nd-card-sub">
+                                    {selectedStudent.email}
+                                    {selectedStudent.class_name
+                                        ? ` · ${selectedStudent.class_name}`
+                                        : ''}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setSelectedStudent(null)}
                                 aria-label="Close"
-                                className="rounded-[4px] p-1 text-[#19151b]/60 hover:bg-[#19151b]/5 cursor-pointer"
+                                className="nd-icon-btn"
                             >
-                                <X className="h-4 w-4" />
+                                <X size={15} />
                             </button>
                         </div>
 
-                        <div className="max-h-[70vh] overflow-y-auto p-5 space-y-4">
-                            <div className="grid grid-cols-2 gap-3 rounded-[4px] border border-[#19151b]/10 bg-[#FAF9FB] p-3 text-xs">
-                                <div>
-                                    <span className="text-[#19151b]/55">
-                                        {isEn ? 'Project' : 'Project Utama'}
-                                    </span>
-                                    <p className="font-semibold mt-0.5">
-                                        {selectedStudent.project_title ?? '-'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="text-[#19151b]/55">
-                                        {isEn ? 'Quest Progress' : 'Progres Quest'}
-                                    </span>
-                                    <p className="font-semibold mt-0.5">
-                                        {selectedStudent.quests_done}/
-                                        {selectedStudent.quests_total}
-                                    </p>
-                                </div>
+                        <div className="grid grid-cols-2 gap-3 nd-subbox text-xs">
+                            <div>
+                                <span className="text-[var(--nd-subtle)]">
+                                    {isEn ? 'Main Project' : 'Project Utama'}
+                                </span>
+                                <p className="font-bold text-[var(--nd-ink)] mt-0.5">
+                                    {selectedStudent.project_title ?? '-'}
+                                </p>
                             </div>
+                            <div>
+                                <span className="text-[var(--nd-subtle)]">
+                                    {isEn ? 'Task Progress' : 'Progres Tugas'}
+                                </span>
+                                <p className="font-bold text-[var(--nd-ink)] mt-0.5">
+                                    {selectedStudent.quests_done}/{selectedStudent.quests_total}
+                                </p>
+                            </div>
+                        </div>
 
-                            <div className="space-y-2">
-                                <h3 className="text-xs font-bold uppercase tracking-wider text-[#19151b]/70">
-                                    {isEn ? 'Recent Reports' : 'Riwayat Laporan'}
-                                </h3>
-                                {selectedStudent.recent_reports.length === 0 ? (
-                                    <p className="text-xs text-[#19151b]/55">
-                                        {isEn
-                                            ? 'No reports yet.'
-                                            : 'Belum ada laporan yang dikirim.'}
-                                    </p>
-                                ) : (
-                                    selectedStudent.recent_reports.map((rep) => (
-                                        <div
-                                            key={rep.id}
-                                            className="rounded-[4px] border border-[#19151b]/12 p-3 space-y-1"
-                                        >
-                                            <div className="flex items-center justify-between gap-2 text-xs">
-                                                <span className="font-semibold">
-                                                    {rep.title}
-                                                </span>
-                                                <span className="text-[11px] text-[#19151b]/55">
-                                                    {rep.report_date ?? '-'}
-                                                </span>
-                                            </div>
-                                            <p className="text-xs leading-relaxed text-[#19151b]/75">
-                                                {renderTextWithLinks(
-                                                    rep.content,
-                                                    'underline font-semibold text-[#19151b] hover:opacity-70 break-all',
-                                                )}
-                                            </p>
-                                            {rep.image_url && (
-                                                <a
-                                                    href={rep.image_url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-block pt-1"
-                                                >
-                                                    <img
-                                                        src={rep.image_url}
-                                                        alt={rep.title}
-                                                        className="max-h-36 rounded-[4px] border border-[#19151b]/15 object-contain"
-                                                    />
-                                                </a>
-                                            )}
-                                        </div>
-                                    ))
-                                )}
+                        {selectedStudent.boss_evaluation && (
+                            <div className="nd-subbox flex items-center justify-between gap-2 text-xs">
+                                <span className="font-semibold text-[var(--nd-ink)]">
+                                    {selectedStudent.boss_evaluation.stage_label}
+                                </span>
+                                <span className="nd-badge nd-badge--active">
+                                    {selectedStudent.boss_evaluation.decision_label} (
+                                    {selectedStudent.boss_evaluation.total_score})
+                                </span>
                             </div>
+                        )}
+
+                        <div className="space-y-2.5">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--nd-muted)]">
+                                {isEn ? 'Recent Reports' : 'Riwayat Laporan'}
+                            </h4>
+                            {selectedStudent.recent_reports.length === 0 ? (
+                                <p className="text-xs text-[var(--nd-muted)]">
+                                    {isEn
+                                        ? 'No reports submitted yet.'
+                                        : 'Belum ada laporan yang dikirim.'}
+                                </p>
+                            ) : (
+                                selectedStudent.recent_reports.map((rep: GuildLeaderReportItem) => (
+                                    <div key={rep.id} className="nd-subbox space-y-1.5">
+                                        <div className="flex items-center justify-between gap-2 text-xs">
+                                            <span className="font-bold text-[var(--nd-ink)]">
+                                                {rep.title}
+                                            </span>
+                                            <span className="text-[11px] text-[var(--nd-subtle)]">
+                                                {rep.report_date ?? '-'}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs leading-relaxed text-[var(--nd-muted)]">
+                                            {renderTextWithLinks(
+                                                rep.content,
+                                                'underline font-semibold text-[var(--nd-accent)] hover:opacity-75 break-all',
+                                            )}
+                                        </p>
+                                        {rep.image_url && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setLightboxUrl(rep.image_url ?? null)}
+                                                className="block pt-1 cursor-zoom-in"
+                                            >
+                                                <img
+                                                    src={rep.image_url}
+                                                    alt={rep.title}
+                                                    className="max-h-36 rounded-lg border border-[var(--nd-border)] object-contain"
+                                                />
+                                            </button>
+                                        )}
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
                 </div>
             )}
-        </div>
+
+            {lightboxUrl && (
+                <div
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-[#050C1F]/85 backdrop-blur-[3px] p-4"
+                    onClick={() => setLightboxUrl(null)}
+                >
+                    <img
+                        src={lightboxUrl}
+                        alt="Attachment"
+                        className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain"
+                    />
+                    <a
+                        href={lightboxUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="fixed top-4 right-4 nd-btn-ghost"
+                    >
+                        <ExternalLink size={14} />
+                        {isEn ? 'Open original' : 'Buka asli'}
+                    </a>
+                </div>
+            )}
+        </>
+    );
+
+    return (
+        <NormalDashboardShell
+            roleLabel={`${isEn ? 'School Supervisor' : 'Pembina Sekolah'}${guild ? ` · ${guild.code}` : ''}`}
+            userName={userName}
+            pageTitle={activeNavTitle}
+            navItems={navItems}
+            activeKey={activeTab}
+            onSelectKey={setActiveTab}
+            lang={lang}
+            onChangeLang={onChangeLang}
+            onToggleMode={onToggleMode}
+            onLogout={onLogout}
+            searchValue={activeTab === 'students' || activeTab === 'reports' ? search : undefined}
+            onSearchChange={
+                activeTab === 'students' || activeTab === 'reports' ? setSearch : undefined
+            }
+            searchPlaceholder={
+                activeTab === 'students'
+                    ? isEn
+                        ? 'Search student name, class, or project...'
+                        : 'Cari nama siswa, kelas, atau proyek...'
+                    : isEn
+                      ? 'Search student reports...'
+                      : 'Cari laporan siswa...'
+            }
+            rightRail={activeTab === 'overview' ? overviewRightRail : undefined}
+            modals={modalsNode}
+        >
+            {/* ==================== TAB: OVERVIEW ==================== */}
+            {activeTab === 'overview' && (
+                <>
+                    <section className="nd-hero-banner">
+                        <div className="nd-hero-banner-content">
+                            <span className="nd-hero-kicker">
+                                {guild?.name ?? (isEn ? 'PARTNER SCHOOL' : 'SEKOLAH MITRA')}
+                            </span>
+                            <h2>
+                                {isEn
+                                    ? `Welcome, ${userName.split(' ')[0]}!`
+                                    : `Selamat datang, ${userName.split(' ')[0]}!`}
+                            </h2>
+                            <p>
+                                {isEn
+                                    ? `Supervising ${summary.totalStudents} intern students with ${summary.todayReports} daily reports submitted today.`
+                                    : `Memantau ${summary.totalStudents} siswa PKL binaan dengan ${summary.todayReports} laporan harian masuk hari ini.`}
+                            </p>
+                            <div className="nd-hero-actions">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('students')}
+                                    className="nd-hero-btn"
+                                >
+                                    <Users size={15} />
+                                    {isEn ? 'View Students' : 'Lihat Daftar Siswa'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('reports')}
+                                    className="nd-hero-btn nd-hero-btn--ghost"
+                                >
+                                    <FileText size={15} />
+                                    {isEn ? 'Daily Reports' : 'Laporan Harian'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <svg
+                            className="nd-hero-art"
+                            viewBox="0 0 140 140"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <g className="nd-hero-orbit">
+                                <circle
+                                    cx="70"
+                                    cy="70"
+                                    r="56"
+                                    stroke="#D0E3FF"
+                                    strokeOpacity="0.24"
+                                    strokeDasharray="4 6"
+                                />
+                                <ellipse
+                                    cx="70"
+                                    cy="70"
+                                    rx="60"
+                                    ry="24"
+                                    transform="rotate(-24 70 70)"
+                                    stroke="#7096D1"
+                                    strokeOpacity="0.55"
+                                    strokeWidth="1.2"
+                                />
+                                <circle cx="116" cy="46" r="3.5" fill="#7096D1" />
+                                <circle cx="24" cy="92" r="2.5" fill="#D0E3FF" />
+                            </g>
+                            <path
+                                className="nd-hero-star"
+                                d="M70 40 L76 64 L100 70 L76 76 L70 100 L64 76 L40 70 L64 64 Z"
+                                fill="#F9FCFF"
+                            />
+                        </svg>
+                    </section>
+
+                    <div className="nd-kpi-grid">
+                        {[
+                            {
+                                label: isEn ? 'Total Students' : 'Total Siswa PKL',
+                                value: summary.totalStudents,
+                                hint: `${summary.activeStudents} ${isEn ? 'active accounts' : 'akun aktif'}`,
+                            },
+                            {
+                                label: isEn ? 'Division Placed' : 'Sudah Pilih Divisi',
+                                value: summary.onboardedStudents,
+                                hint: `${isEn ? 'of' : 'dari'} ${summary.totalStudents} ${isEn ? 'students' : 'siswa'}`,
+                            },
+                            {
+                                label: isEn ? 'Total Reports' : 'Total Laporan',
+                                value: summary.totalReports,
+                                hint: `${summary.todayReports} ${isEn ? 'submitted today' : 'masuk hari ini'}`,
+                            },
+                            {
+                                label: isEn ? 'Evaluations' : 'Hasil Evaluasi',
+                                value: summary.evaluatedCount,
+                                hint: `Golden Ticket: ${summary.goldenTicketCount}`,
+                            },
+                        ].map((kpi) => (
+                            <div key={kpi.label} className="nd-kpi-card">
+                                <span className="nd-kpi-label">{kpi.label}</span>
+                                <span className="nd-kpi-value">{kpi.value}</span>
+                                <span className="nd-kpi-hint">{kpi.hint}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <section className="lg:col-span-7 nd-card">
+                            <div className="nd-card-head">
+                                <div>
+                                    <h3 className="nd-card-title">
+                                        {isEn ? 'Division Breakdown' : 'Distribusi Divisi Siswa'}
+                                    </h3>
+                                    <p className="nd-card-sub">
+                                        {isEn
+                                            ? 'Intern placement across Cyberlabs tracks.'
+                                            : 'Sebaran siswa binaan pada tiap jalur divisi.'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3.5">
+                                {divisionCounts.map((item) => {
+                                    const widthPct = Math.max(
+                                        item.count > 0 ? 8 : 0,
+                                        Math.round((item.count / maxDivCount) * 100),
+                                    );
+                                    return (
+                                        <div key={item.key} className="space-y-1.5">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-semibold text-[var(--nd-ink)]">
+                                                    {item.label}
+                                                </span>
+                                                <span className="font-bold text-[var(--nd-muted)]">
+                                                    {item.count}
+                                                </span>
+                                            </div>
+                                            <div className="h-2.5 w-full rounded-full bg-[var(--nd-sky)] overflow-hidden">
+                                                <div
+                                                    className="h-full rounded-full bg-[var(--nd-accent)] transition-all duration-300"
+                                                    style={{ width: `${widthPct}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+
+                        <section className="lg:col-span-5 nd-card flex flex-col justify-between">
+                            <div className="nd-card-head">
+                                <div>
+                                    <h3 className="nd-card-title">
+                                        {isEn ? 'Placement Rate' : 'Rasio Penempatan'}
+                                    </h3>
+                                    <p className="nd-card-sub">
+                                        {isEn ? 'Onboarding completion' : 'Siswa sudah pilih jalur'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col items-center justify-center py-2">
+                                <div className="relative h-32 w-32 grid place-items-center">
+                                    <svg
+                                        className="h-32 w-32 -rotate-90"
+                                        viewBox="0 0 112 112"
+                                        aria-hidden="true"
+                                    >
+                                        <circle
+                                            cx="56"
+                                            cy="56"
+                                            r={donutRadius}
+                                            fill="none"
+                                            stroke="var(--nd-sky)"
+                                            strokeWidth="10"
+                                        />
+                                        <circle
+                                            cx="56"
+                                            cy="56"
+                                            r={donutRadius}
+                                            fill="none"
+                                            stroke="var(--nd-accent)"
+                                            strokeWidth="10"
+                                            strokeLinecap="round"
+                                            strokeDasharray={donutCirc}
+                                            strokeDashoffset={donutOffset}
+                                        />
+                                    </svg>
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span className="text-2xl font-extrabold tracking-tight text-[var(--nd-ink)]">
+                                            {onboardRatio}%
+                                        </span>
+                                        <span className="text-[11px] font-semibold text-[var(--nd-muted)]">
+                                            {isEn ? 'Placed' : 'Siap PKL'}
+                                        </span>
+                                    </div>
+                                </div>
+                                <p className="mt-3 text-center text-xs text-[var(--nd-muted)]">
+                                    {summary.onboardedStudents} / {summary.totalStudents}{' '}
+                                    {isEn ? 'students placed' : 'siswa sudah memilih divisi'}
+                                </p>
+                            </div>
+                        </section>
+                    </div>
+                </>
+            )}
+
+            {/* ==================== TAB: STUDENTS ==================== */}
+            {activeTab === 'students' && (
+                <section className="nd-card space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-3">
+                        <div className="relative flex-1">
+                            <Search
+                                size={15}
+                                className="text-[var(--nd-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                            />
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder={
+                                    isEn ? 'Search student name...' : 'Cari nama siswa...'
+                                }
+                                className="nd-input pl-10"
+                            />
+                        </div>
+
+                        <div className="sm:w-48">
+                            <NdSelect
+                                value={divisionFilter}
+                                onChange={setDivisionFilter}
+                                options={[
+                                    {
+                                        value: 'all',
+                                        label: isEn ? 'All Divisions' : 'Semua Divisi',
+                                    },
+                                    { value: 'dkv', label: 'DKV' },
+                                    { value: 'digital_marketer', label: 'Digital Marketing' },
+                                    { value: 'programmer', label: 'Programmer' },
+                                ]}
+                                ariaLabel={isEn ? 'Filter division' : 'Filter divisi'}
+                            />
+                        </div>
+
+                        {periods.length > 0 && (
+                            <div className="sm:w-48">
+                                <NdSelect
+                                    value={periodFilter}
+                                    onChange={setPeriodFilter}
+                                    options={[
+                                        {
+                                            value: 'all',
+                                            label: isEn ? 'All Periods' : 'Semua Periode',
+                                        },
+                                        ...periods.map((p) => ({
+                                            value: String(p.id),
+                                            label: p.name,
+                                        })),
+                                    ]}
+                                    ariaLabel={isEn ? 'Filter period' : 'Filter periode'}
+                                />
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="nd-table-wrap">
+                        <table className="nd-table">
+                            <thead>
+                                <tr>
+                                    <th>{isEn ? 'Student' : 'Siswa'}</th>
+                                    <th>{isEn ? 'Division & Class' : 'Divisi & Kelas'}</th>
+                                    <th>{isEn ? 'Main Project' : 'Project Utama'}</th>
+                                    <th>{isEn ? 'Tasks' : 'Tugas'}</th>
+                                    <th>{isEn ? 'Reports' : 'Laporan'}</th>
+                                    <th className="text-right">{isEn ? 'Detail' : 'Detail'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredStudents.length === 0 ? (
+                                    <tr>
+                                        <td
+                                            colSpan={6}
+                                            className="py-8 text-center text-xs text-[var(--nd-muted)]"
+                                        >
+                                            {isEn
+                                                ? 'No matching students found.'
+                                                : 'Belum ada data siswa yang cocok.'}
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filteredStudents.map((student) => (
+                                        <tr key={student.id}>
+                                            <td>
+                                                <p className="font-semibold text-[var(--nd-ink)]">
+                                                    {student.name}
+                                                </p>
+                                                <p className="text-xs text-[var(--nd-muted)]">
+                                                    {student.email}
+                                                </p>
+                                            </td>
+                                            <td>
+                                                <p className="font-semibold text-xs text-[var(--nd-ink)]">
+                                                    {student.division_label ?? '-'}
+                                                </p>
+                                                <p className="text-[11px] text-[var(--nd-muted)]">
+                                                    Rank {student.class_rank} ·{' '}
+                                                    {student.class_name ??
+                                                        (isEn ? 'Pending' : 'Belum pilih')}
+                                                </p>
+                                            </td>
+                                            <td className="max-w-[220px]">
+                                                <p className="truncate text-xs font-medium text-[var(--nd-ink)]">
+                                                    {student.project_title ?? '-'}
+                                                </p>
+                                                {student.boss_evaluation ? (
+                                                    <span className="nd-badge nd-badge--active mt-1">
+                                                        {student.boss_evaluation.decision_label} (
+                                                        {student.boss_evaluation.total_score})
+                                                    </span>
+                                                ) : (
+                                                    student.period_name && (
+                                                        <p className="text-[11px] text-[var(--nd-subtle)]">
+                                                            {student.period_name}
+                                                        </p>
+                                                    )
+                                                )}
+                                            </td>
+                                            <td className="text-xs font-bold text-[var(--nd-ink)]">
+                                                {student.quests_done}/{student.quests_total}
+                                            </td>
+                                            <td>
+                                                <span className="text-xs font-bold text-[var(--nd-ink)]">
+                                                    {student.reports_count}
+                                                </span>
+                                                {student.latest_report_date && (
+                                                    <p className="text-[11px] text-[var(--nd-subtle)]">
+                                                        {student.latest_report_date}
+                                                    </p>
+                                                )}
+                                            </td>
+                                            <td className="text-right">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedStudent(student)}
+                                                    className="nd-btn-ghost"
+                                                >
+                                                    <BookOpen size={13} />
+                                                    <span>{isEn ? 'Inspect' : 'Lihat'}</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            )}
+
+            {/* ==================== TAB: DAILY REPORTS ==================== */}
+            {activeTab === 'reports' && (
+                <section className="nd-card space-y-4">
+                    <div className="nd-card-head">
+                        <div>
+                            <h2 className="nd-card-title">
+                                {isEn ? 'Latest Daily Reports' : 'Laporan Harian Terbaru'} (
+                                {filteredReports.length})
+                            </h2>
+                            <p className="nd-card-sub">
+                                {isEn
+                                    ? 'Recent progress updates submitted by students.'
+                                    : 'Pembaruan progres terbaru yang dikirim siswa binaan.'}
+                            </p>
+                        </div>
+                    </div>
+
+                    {filteredReports.length === 0 ? (
+                        <p className="py-8 text-center text-xs text-[var(--nd-muted)]">
+                            {isEn
+                                ? 'No reports submitted yet.'
+                                : 'Belum ada laporan harian masuk.'}
+                        </p>
+                    ) : (
+                        <ul className="divide-y divide-[var(--nd-border)]">
+                            {filteredReports.map((rep) => (
+                                <li key={rep.id} className="py-4 space-y-1.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <p className="text-xs font-bold text-[var(--nd-ink)]">
+                                            {rep.student_name} ·{' '}
+                                            <span className="font-semibold text-[var(--nd-muted)]">
+                                                {rep.title}
+                                            </span>
+                                        </p>
+                                        <span className="nd-badge nd-badge--accent uppercase">
+                                            {rep.report_date ?? '-'} · {rep.type}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs leading-relaxed text-[var(--nd-muted)]">
+                                        {renderTextWithLinks(
+                                            rep.content,
+                                            'underline font-semibold text-[var(--nd-accent)] hover:opacity-75 break-all',
+                                        )}
+                                    </p>
+                                    {rep.image_url && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setLightboxUrl(rep.image_url ?? null)}
+                                            className="inline-block pt-1 cursor-zoom-in"
+                                        >
+                                            <img
+                                                src={rep.image_url}
+                                                alt={rep.title}
+                                                className="max-h-36 rounded-lg border border-[var(--nd-border)] object-contain"
+                                            />
+                                        </button>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            )}
+        </NormalDashboardShell>
     );
 }
