@@ -1,9 +1,9 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from '@inertiajs/react';
 import {
-    ArrowRight,
+    ChevronDown,
     LogOut,
     Menu,
     Moon,
@@ -69,7 +69,27 @@ export function NormalDashboardShell<TKey extends string = string>({
 }: NormalDashboardShellProps<TKey>) {
     const [dark, toggleDark] = useIndonesiaNormalDark();
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const userMenuRef = useRef<HTMLDivElement>(null);
     const isEn = lang === 'en';
+
+    useEffect(() => {
+        if (!userMenuOpen) return;
+        const onOutside = (e: MouseEvent) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+                setUserMenuOpen(false);
+            }
+        };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setUserMenuOpen(false);
+        };
+        document.addEventListener('mousedown', onOutside);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', onOutside);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [userMenuOpen]);
 
     const handleToggleDark = (event: React.MouseEvent<HTMLButtonElement>) => {
         const reducedMotion =
@@ -151,34 +171,6 @@ export function NormalDashboardShell<TKey extends string = string>({
                 </nav>
 
                 <div className="nd-sidebar-footer">
-                    <div className="nd-rpg-card">
-                        <p className="nd-rpg-card-title">
-                            {isEn ? 'Switch to RPG Mode' : 'Coba Mode RPG'}
-                        </p>
-                        <p className="nd-rpg-card-desc">
-                            {isEn
-                                ? 'Explore the interactive tavern desk anytime.'
-                                : 'Beralih ke tampilan meja interaktif kapan saja.'}
-                        </p>
-                        <div className="nd-rpg-card-row">
-                            <span className="nd-rpg-card-tag">
-                                <Swords size={13} />
-                                {isEn ? 'Tavern Desk' : 'Meja Tavern'}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    setDrawerOpen(false);
-                                    onToggleMode(e);
-                                }}
-                                aria-label={isEn ? 'Switch to RPG Mode' : 'Beralih ke Mode RPG'}
-                                className="nd-rpg-card-btn"
-                            >
-                                <ArrowRight size={15} />
-                            </button>
-                        </div>
-                    </div>
-
                     <button type="button" onClick={onLogout} className="nd-logout-btn">
                         <LogOut size={14} />
                         <span>{isEn ? 'Sign Out' : 'Keluar'}</span>
@@ -272,18 +264,67 @@ export function NormalDashboardShell<TKey extends string = string>({
                             <Swords size={16} />
                         </button>
 
-                        <div className="nd-user-chip" title={`${userName} · ${roleLabel}`}>
-                            <span className="nd-avatar" aria-hidden="true">
-                                {getInitials(userName)}
-                            </span>
-                            <span className="nd-user-name">{userName}</span>
+                        <div ref={userMenuRef} className="nd-user-menu-wrap" data-open={userMenuOpen ? 'true' : 'false'}>
+                            <button
+                                type="button"
+                                onClick={() => setUserMenuOpen((prev) => !prev)}
+                                aria-expanded={userMenuOpen}
+                                aria-haspopup="menu"
+                                className="nd-user-chip"
+                                title={`${userName} · ${roleLabel}`}
+                            >
+                                <span className="nd-avatar" aria-hidden="true">
+                                    {getInitials(userName)}
+                                </span>
+                                <span className="nd-user-name">{userName}</span>
+                                <ChevronDown size={13} className="nd-user-chevron" />
+                            </button>
+
+                            {userMenuOpen && (
+                                <div role="menu" className="nd-user-popover">
+                                    <div className="nd-user-popover-head">
+                                        <p className="nd-user-popover-name">{userName}</p>
+                                        <p className="nd-user-popover-role">{roleLabel}</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={(e) => {
+                                            setUserMenuOpen(false);
+                                            onToggleMode(e);
+                                        }}
+                                        className="nd-user-popover-item"
+                                    >
+                                        <Swords size={14} />
+                                        <span>{isEn ? 'Switch to RPG Mode' : 'Beralih ke Mode RPG'}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                            setUserMenuOpen(false);
+                                            onLogout();
+                                        }}
+                                        className="nd-user-popover-item nd-user-popover-item--danger"
+                                    >
+                                        <LogOut size={14} />
+                                        <span>{isEn ? 'Sign Out' : 'Keluar'}</span>
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </header>
 
                 <div className="nd-workspace">
-                    <main className="nd-main">{children}</main>
-                    {rightRail && <aside className="nd-right-rail">{rightRail}</aside>}
+                    <main key={activeKey} className="nd-main nd-tab-enter">
+                        {children}
+                    </main>
+                    {rightRail && (
+                        <aside key={`rail-${activeKey}`} className="nd-right-rail nd-tab-enter">
+                            {rightRail}
+                        </aside>
+                    )}
                 </div>
             </div>
         </div>

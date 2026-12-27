@@ -19,6 +19,7 @@ import {
     Users,
 } from 'lucide-react';
 import type { AccountRowItem } from '@/Components/Admin/AccountScrollPanel';
+import { NdSelect } from '@/Components/ui/NdSelect';
 import type {
     ProjectThemeItem,
     RpgClassLineItem,
@@ -584,40 +585,43 @@ export function NormalAdminDashboard({
                             fill="none"
                             aria-hidden="true"
                         >
-                            <circle
-                                cx="70"
-                                cy="70"
-                                r="56"
-                                stroke="#D0E3FF"
-                                strokeOpacity="0.24"
-                                strokeDasharray="4 6"
-                            />
-                            <ellipse
-                                cx="70"
-                                cy="70"
-                                rx="60"
-                                ry="24"
-                                transform="rotate(-24 70 70)"
-                                stroke="#7096D1"
-                                strokeOpacity="0.55"
-                                strokeWidth="1.2"
-                            />
-                            <ellipse
-                                cx="70"
-                                cy="70"
-                                rx="60"
-                                ry="24"
-                                transform="rotate(34 70 70)"
-                                stroke="#D0E3FF"
-                                strokeOpacity="0.32"
-                                strokeWidth="1"
-                            />
+                            <g className="nd-hero-orbit">
+                                <circle
+                                    cx="70"
+                                    cy="70"
+                                    r="56"
+                                    stroke="#D0E3FF"
+                                    strokeOpacity="0.24"
+                                    strokeDasharray="4 6"
+                                />
+                                <ellipse
+                                    cx="70"
+                                    cy="70"
+                                    rx="60"
+                                    ry="24"
+                                    transform="rotate(-24 70 70)"
+                                    stroke="#7096D1"
+                                    strokeOpacity="0.55"
+                                    strokeWidth="1.2"
+                                />
+                                <ellipse
+                                    cx="70"
+                                    cy="70"
+                                    rx="60"
+                                    ry="24"
+                                    transform="rotate(34 70 70)"
+                                    stroke="#D0E3FF"
+                                    strokeOpacity="0.32"
+                                    strokeWidth="1"
+                                />
+                                <circle cx="116" cy="46" r="3.5" fill="#7096D1" />
+                                <circle cx="24" cy="92" r="2.5" fill="#D0E3FF" />
+                            </g>
                             <path
+                                className="nd-hero-star"
                                 d="M70 40 L76 64 L100 70 L76 76 L70 100 L64 76 L40 70 L64 64 Z"
                                 fill="#F9FCFF"
                             />
-                            <circle cx="116" cy="46" r="3.5" fill="#7096D1" />
-                            <circle cx="24" cy="92" r="2.5" fill="#D0E3FF" />
                         </svg>
                     </section>
 
@@ -1030,37 +1034,31 @@ export function NormalAdminDashboard({
                                     <label htmlFor="n-period-guild" className="nd-label">
                                         {isEn ? 'School' : 'Sekolah'}
                                     </label>
-                                    <select
+                                    <NdSelect
                                         id="n-period-guild"
                                         value={periodGuildId}
-                                        onChange={(e) => setPeriodGuildId(e.target.value)}
-                                        className="nd-select"
-                                    >
-                                        {guilds.map((g) => (
-                                            <option key={g.id} value={g.id}>
-                                                {g.name}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={setPeriodGuildId}
+                                        options={guilds.map((g) => ({
+                                            value: String(g.id),
+                                            label: g.name,
+                                        }))}
+                                    />
                                 </div>
                                 <div>
                                     <label htmlFor="n-period-dur" className="nd-label">
                                         {isEn ? 'Duration' : 'Durasi'}
                                     </label>
-                                    <select
+                                    <NdSelect
                                         id="n-period-dur"
                                         value={durationType}
-                                        onChange={(e) =>
-                                            handleDurationChange(e.target.value as DurationType)
+                                        onChange={(val) =>
+                                            handleDurationChange(val as DurationType)
                                         }
-                                        className="nd-select"
-                                    >
-                                        {Object.entries(durationLabels).map(([k, v]) => (
-                                            <option key={k} value={k}>
-                                                {v}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        options={Object.entries(durationLabels).map(([k, v]) => ({
+                                            value: k,
+                                            label: v,
+                                        }))}
+                                    />
                                 </div>
                             </div>
                             <div>
@@ -1258,18 +1256,15 @@ export function NormalAdminDashboard({
                                 <label htmlFor="n-acc-role" className="nd-label">
                                     {isEn ? 'Role' : 'Peran'}
                                 </label>
-                                <select
+                                <NdSelect
                                     id="n-acc-role"
                                     value={accRole}
-                                    onChange={(e) => setAccRole(e.target.value as UserRoleValue)}
-                                    className="nd-select"
-                                >
-                                    {ROLE_OPTIONS.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
-                                            {isEn ? opt.labelEn : opt.labelId}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setAccRole(val as UserRoleValue)}
+                                    options={ROLE_OPTIONS.map((opt) => ({
+                                        value: opt.value,
+                                        label: isEn ? opt.labelEn : opt.labelId,
+                                    }))}
+                                />
                             </div>
                             <button
                                 type="submit"
@@ -1304,20 +1299,21 @@ export function NormalAdminDashboard({
                                     className="nd-input pl-10"
                                 />
                             </div>
-                            <select
+                            <NdSelect
                                 value={roleFilter}
-                                onChange={(e) =>
-                                    setRoleFilter(e.target.value as 'all' | UserRoleValue)
+                                onChange={(val) =>
+                                    setRoleFilter(val as 'all' | UserRoleValue)
                                 }
-                                className="nd-select sm:w-48"
-                            >
-                                <option value="all">{isEn ? 'All Roles' : 'Semua Peran'}</option>
-                                {ROLE_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {isEn ? opt.labelEn : opt.labelId}
-                                    </option>
-                                ))}
-                            </select>
+                                options={[
+                                    { value: 'all', label: isEn ? 'All Roles' : 'Semua Peran' },
+                                    ...ROLE_OPTIONS.map((opt) => ({
+                                        value: opt.value,
+                                        label: isEn ? opt.labelEn : opt.labelId,
+                                    })),
+                                ]}
+                                className="sm:w-52"
+                                ariaLabel={isEn ? 'Filter by role' : 'Filter peran'}
+                            />
                         </div>
 
                         <div className="nd-table-wrap">
@@ -1356,30 +1352,26 @@ export function NormalAdminDashboard({
                                                         </p>
                                                     </td>
                                                     <td>
-                                                        <select
+                                                        <NdSelect
+                                                            compact
                                                             disabled={isSelf}
                                                             value={acc.role}
-                                                            onChange={(e) =>
+                                                            onChange={(val) =>
                                                                 router.patch(
                                                                     `/admin/accounts/${acc.id}/role`,
-                                                                    { role: e.target.value },
+                                                                    { role: val },
                                                                     {
                                                                         preserveScroll: true,
                                                                         preserveState: true,
                                                                     },
                                                                 )
                                                             }
-                                                            className="nd-select nd-select--compact disabled:opacity-50"
-                                                        >
-                                                            {ROLE_OPTIONS.map((opt) => (
-                                                                <option
-                                                                    key={opt.value}
-                                                                    value={opt.value}
-                                                                >
-                                                                    {isEn ? opt.labelEn : opt.labelId}
-                                                                </option>
-                                                            ))}
-                                                        </select>
+                                                            options={ROLE_OPTIONS.map((opt) => ({
+                                                                value: opt.value,
+                                                                label: isEn ? opt.labelEn : opt.labelId,
+                                                            }))}
+                                                            ariaLabel={isEn ? 'Change role' : 'Ubah peran'}
+                                                        />
                                                     </td>
                                                     <td>
                                                         <span
@@ -1500,61 +1492,58 @@ export function NormalAdminDashboard({
                                 <label htmlFor="n-tok-role" className="nd-label">
                                     {isEn ? 'Target Role' : 'Peran Tujuan'}
                                 </label>
-                                <select
+                                <NdSelect
                                     id="n-tok-role"
                                     value={tokRole}
-                                    onChange={(e) => setTokRole(e.target.value as UserRoleValue)}
-                                    className="nd-select"
-                                >
-                                    {TARGET_ROLE_OPTIONS.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>
-                                            {isEn ? opt.labelEn : opt.labelId}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setTokRole(val as UserRoleValue)}
+                                    options={TARGET_ROLE_OPTIONS.map((opt) => ({
+                                        value: opt.value,
+                                        label: isEn ? opt.labelEn : opt.labelId,
+                                    }))}
+                                />
                             </div>
                             <div>
                                 <label htmlFor="n-tok-guild" className="nd-label">
                                     {isEn ? 'School (Optional)' : 'Sekolah (Opsional)'}
                                 </label>
-                                <select
+                                <NdSelect
                                     id="n-tok-guild"
                                     value={tokGuildId}
-                                    onChange={(e) => {
-                                        setTokGuildId(e.target.value);
+                                    onChange={(val) => {
+                                        setTokGuildId(val);
                                         setTokPeriodId('');
                                     }}
-                                    className="nd-select"
-                                >
-                                    <option value="">
-                                        {isEn ? '— No school —' : '— Tanpa sekolah —'}
-                                    </option>
-                                    {guilds.map((g) => (
-                                        <option key={g.id} value={g.id}>
-                                            {g.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    options={[
+                                        {
+                                            value: '',
+                                            label: isEn ? '— No school —' : '— Tanpa sekolah —',
+                                        },
+                                        ...guilds.map((g) => ({
+                                            value: String(g.id),
+                                            label: g.name,
+                                        })),
+                                    ]}
+                                />
                             </div>
                             <div>
                                 <label htmlFor="n-tok-period" className="nd-label">
                                     {isEn ? 'Period (Optional)' : 'Periode (Opsional)'}
                                 </label>
-                                <select
+                                <NdSelect
                                     id="n-tok-period"
                                     value={tokPeriodId}
-                                    onChange={(e) => setTokPeriodId(e.target.value)}
-                                    className="nd-select"
-                                >
-                                    <option value="">
-                                        {isEn ? '— No period —' : '— Tanpa periode —'}
-                                    </option>
-                                    {matchingPeriods.map((p) => (
-                                        <option key={p.id} value={p.id}>
-                                            {p.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={setTokPeriodId}
+                                    options={[
+                                        {
+                                            value: '',
+                                            label: isEn ? '— No period —' : '— Tanpa periode —',
+                                        },
+                                        ...matchingPeriods.map((p) => ({
+                                            value: String(p.id),
+                                            label: p.name,
+                                        })),
+                                    ]}
+                                />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
