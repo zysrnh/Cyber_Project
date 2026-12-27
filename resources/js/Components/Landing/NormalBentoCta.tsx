@@ -79,13 +79,13 @@ export function NormalBentoCta({
             );
 
             if (leadPath) {
-                const len = leadPath.getTotalLength();
                 gsap.fromTo(
                     leadPath,
-                    { strokeDasharray: len, strokeDashoffset: len },
+                    { strokeDashoffset: 90, opacity: 0 },
                     {
                         strokeDashoffset: 0,
-                        duration: 0.8,
+                        opacity: 1,
+                        duration: 0.75,
                         ease: 'power3.out',
                     },
                 );
@@ -127,36 +127,53 @@ export function NormalBentoCta({
             className="nbc-section"
             data-launching={launching ? 'true' : 'false'}
         >
-            {/* Full-canvas continuous journey line entering at (0, 342) matching Slide 03's exit */}
+            {/* Full-canvas continuous journey lines visible in the open margins around the Bento grid */}
             <svg
                 className="nbc-journey-svg"
                 viewBox="0 0 1440 900"
                 preserveAspectRatio="none"
                 aria-hidden="true"
             >
-                <path
-                    d="M 0 342 C 180 342, 310 356, 520 356 C 740 356, 860 322, 1040 340"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeDasharray="4 9"
-                    opacity="0.45"
-                />
+                {/* Upper sweep: enters at (0, 342) matching Slide 03, rises cleanly above the Bento grid */}
                 <path
                     ref={leadPathRef}
                     className="nbc-lead-path"
-                    d="M 0 342 C 100 342, 140 348, 200 350"
+                    d="M 0 342 C 95 342, 115 162, 260 132 C 520 78, 920 158, 1220 122 C 1345 106, 1405 170, 1440 218"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 9"
                 />
-                <circle cx="198" cy="350" r="3.4" fill="currentColor" />
+                <circle cx="260" cy="132" r="3.4" fill="currentColor" />
+                <circle cx="1180" cy="126" r="3.4" fill="currentColor" />
+
+                {/* Lower counter-arc across bottom open margin (echoing Slide 01's dual arcs) */}
+                <path
+                    d="M -20 792 Q 360 858, 760 808 T 1460 826"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.35"
+                    strokeDasharray="4 9"
+                    opacity="0.65"
+                />
+                <circle cx="760" cy="808" r="3" fill="currentColor" opacity="0.7" />
             </svg>
 
-            {/* Subtle corner accents echoing Slides 01–03 */}
+            {/* Balanced CyberLabs editorial ornaments in the open margins */}
             <div className="nbc-ambient" aria-hidden="true">
                 <span className="nbc-reticle" />
+                <span className="nbc-dots nbc-dots--tl" />
+                <span className="nbc-dots nbc-dots--br" />
+                <span className="nbc-cross nbc-cross--left">+</span>
+                <span className="nbc-cross nbc-cross--right">+</span>
+                <svg className="nbc-radar" viewBox="0 0 80 80" fill="none">
+                    <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="1" strokeDasharray="3 6" />
+                    <circle cx="40" cy="40" r="16" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.65" />
+                    <path d="M 40 4 V 14 M 40 66 V 76 M 4 40 H 14 M 66 40 H 76" stroke="currentColor" strokeWidth="1" />
+                </svg>
+                <svg className="nbc-side-star" viewBox="-44 -44 88 88">
+                    <path d={HERO_STAR_D} fill="currentColor" />
+                </svg>
                 <div className="nbc-ruler">
                     <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
                 </div>
