@@ -4,45 +4,30 @@
 @import "@fontsource/inter/latin-700.css";
 @import "@fontsource/inter/latin-800.css";
 
-/* Override RPG brown scrollbar when Normal Dashboard is active */
-html:has(.nd-root) {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(51, 78, 172, 0.42) #E7F1FF;
-}
-html:has(.nd-root[data-theme="dark"]) {
-    scrollbar-color: rgba(112, 150, 209, 0.44) #050C1F;
+/* Keep dashboard scrolling available while hiding the outer browser scrollbar */
+html:has(.nd-root),
+body:has(.nd-root) {
+    scrollbar-width: none;
 }
 html:has(.nd-root)::-webkit-scrollbar,
+body:has(.nd-root)::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
 .nd-root ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
 }
-html:has(.nd-root)::-webkit-scrollbar-track,
 .nd-root ::-webkit-scrollbar-track {
-    background: #E7F1FF;
+    background: transparent;
 }
-html:has(.nd-root)::-webkit-scrollbar-thumb,
 .nd-root ::-webkit-scrollbar-thumb {
-    background: rgba(51, 78, 172, 0.34);
+    background: rgba(51, 78, 172, 0.28);
     border-radius: 999px;
-    border: 2px solid #E7F1FF;
 }
-html:has(.nd-root)::-webkit-scrollbar-thumb:hover,
-.nd-root ::-webkit-scrollbar-thumb:hover {
-    background: rgba(51, 78, 172, 0.58);
-}
-html:has(.nd-root[data-theme="dark"])::-webkit-scrollbar-track,
-.nd-root[data-theme="dark"] ::-webkit-scrollbar-track {
-    background: #050C1F;
-}
-html:has(.nd-root[data-theme="dark"])::-webkit-scrollbar-thumb,
 .nd-root[data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: rgba(112, 150, 209, 0.34);
-    border: 2px solid #050C1F;
-}
-html:has(.nd-root[data-theme="dark"])::-webkit-scrollbar-thumb:hover,
-.nd-root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-    background: rgba(112, 150, 209, 0.58);
+    background: rgba(112, 150, 209, 0.32);
 }
 
 .nd-root {
