@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import gsap from 'gsap';
+import { Home, LogOut } from 'lucide-react';
 import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
@@ -658,36 +659,20 @@ export function DashboardLayout({
                 href="/"
                 onClick={navigateToGate}
                 aria-label={isEn ? 'Main Gate' : 'Gerbang Utama'}
-                className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                className="tavern-frame-btn !min-h-[36px] !px-2.5 !text-[10.5px] gap-1.5 inline-flex items-center"
             >
-                <img
-                    src="/landing/ui/nav-login.webp"
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="h-full w-full object-contain pointer-events-none select-none"
-                />
-                <span role="tooltip" className="wood-tooltip hidden sm:block">
-                    {isEn ? 'Main Gate' : 'Gerbang Utama'}
-                </span>
+                <Home className="h-3.5 w-3.5 shrink-0 text-[#F6E3B0]" aria-hidden="true" />
+                <span className="hidden xl:inline">{isEn ? 'Gate' : 'Beranda'}</span>
             </a>
 
             <button
                 type="button"
                 onClick={handleLogout}
                 aria-label={isEn ? 'Sign Out' : 'Keluar'}
-                className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                className="tavern-frame-btn !min-h-[36px] !px-2.5 !text-[10.5px] gap-1.5 inline-flex items-center"
             >
-                <img
-                    src="/landing/ui/nav-logout.webp"
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="h-full w-full object-contain pointer-events-none select-none"
-                />
-                <span role="tooltip" className="wood-tooltip hidden sm:block">
-                    {isEn ? 'Sign Out' : 'Keluar'}
-                </span>
+                <LogOut className="h-3.5 w-3.5 shrink-0 text-[#F6E3B0]" aria-hidden="true" />
+                <span className="hidden xl:inline">{isEn ? 'Sign Out' : 'Keluar'}</span>
             </button>
         </>
     );
@@ -1082,7 +1067,7 @@ export function DashboardLayout({
                                     : 'duration-200 ease-out'
                             } motion-reduce:transition-none will-change-transform`}
                             style={{
-                                opacity: deskPropsSettled ? 0.78 : 0,
+                                opacity: deskPropsSettled ? 1 : 0,
                                 transform: deskPropsSettled
                                     ? 'translate3d(-14%, 6%, 0px) scale(1)'
                                     : 'translate3d(-36%, 16%, 0px) scale(0.94)',
@@ -1096,7 +1081,7 @@ export function DashboardLayout({
                                 draggable={false}
                                 className="block h-auto w-full"
                                 style={{
-                                    filter: 'brightness(0.40) contrast(1.18) saturate(0.72) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.92))',
+                                    filter: 'brightness(0.58) contrast(1.12) saturate(0.82) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.92))',
                                 }}
                             />
                         </div>
@@ -1157,7 +1142,7 @@ export function DashboardLayout({
                         )}
                     </div>
 
-                    <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-3 sm:px-8 py-5 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 flex-1">
+                    <main className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-3 sm:px-8 py-3 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 flex-1">
                         {children}
                     </main>
                 </div>

@@ -135,32 +135,36 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
     };
 
     const inkInput =
-        'w-full bg-transparent border-0 border-b border-[#6E4A2E]/60 px-0.5 py-1.5 text-sm text-[#1E0F08] placeholder:text-[#7E5D43]/75 placeholder:italic focus:border-[#7A2A16] focus:outline-none';
+        'w-full bg-transparent border-0 border-b border-[#6E4A2E]/60 px-0.5 py-1 text-[13px] text-[#1E0F08] placeholder:text-[#7E5D43]/75 placeholder:italic focus:border-[#7A2A16] focus:outline-none';
     const inkLabel =
-        'block font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#6E4A2E] mb-0.5';
+        'block font-cinzel text-[9px] font-bold uppercase tracking-[0.15em] text-[#6E4A2E] mb-0.5';
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 xl:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 xl:gap-7 items-start">
             {/* LEFT SCROLL: REGISTER NEW ROLE ACCOUNT */}
-            <FantasyScrollPanel delayMs={40}>
+            <FantasyScrollPanel
+                delayMs={40}
+                compact
+                bodyClassName="!px-[11%] sm:!px-[12%] !pt-[9.5%] !pb-[5.5%] !min-h-0"
+            >
                     <div className="flex items-center gap-2 text-[#7A351E]">
-                        <UserPlus className="h-4 w-4 shrink-0" />
-                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
+                        <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                        <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em]">
                             {mode === 'rpg' ? 'Ritual Pelantikan Gelar' : 'Tambah Akun Sistem'}
                         </p>
                     </div>
-                    <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
+                    <h2 className="mt-0.5 font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
                         {mode === 'rpg' ? 'Lantik Penghuni' : 'Buat Akun Baru'}
                     </h2>
-                    <p className="mt-0.5 text-xs italic text-[#5C3A24]">
+                    <p className="mt-0.5 text-[11.5px] italic leading-snug text-[#5C3A24]">
                         {mode === 'rpg'
                             ? 'Anugerahkan mandat kepada Guild Leader, Quest Master, Trainer, Main Boss, atau Traveler.'
                             : 'Daftarkan akun Pembina, Mentor, Penilai Utama, atau Siswa PKL secara langsung.'}
                     </p>
 
-                    <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
+                    <div className="my-2 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
 
-                    <form onSubmit={handleCreate} className="space-y-3">
+                    <form onSubmit={handleCreate} className="space-y-2">
                         <div>
                             <label htmlFor="acc-name" className={inkLabel}>
                                 Nama Lengkap
@@ -253,21 +257,25 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
                 </FantasyScrollPanel>
 
             {/* RIGHT SCROLL: 6-ROLE ROSTER & ACCESS CONTROL */}
-            <FantasyScrollPanel delayMs={150}>
+            <FantasyScrollPanel
+                delayMs={150}
+                compact
+                bodyClassName="!px-[11%] sm:!px-[12%] !pt-[9.5%] !pb-[5.5%] !min-h-0"
+            >
                     <div className="flex items-center gap-2 text-[#7A351E]">
-                        <Shield className="h-4 w-4 shrink-0" />
-                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em]">
+                        <Shield className="h-3.5 w-3.5 shrink-0" />
+                        <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em]">
                             {mode === 'rpg' ? 'Daftar Mandat Perisai' : 'Manajemen Hak Akses'}
                         </p>
                     </div>
-                    <h2 className="mt-1 font-cinzel text-lg xl:text-xl font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
+                    <h2 className="mt-0.5 font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.06em] text-[#1E0F08]">
                         {mode === 'rpg'
                             ? `Dewan Peran (${filteredAccounts.length})`
                             : `Daftar Pengguna (${filteredAccounts.length})`}
                     </h2>
 
                     {/* Filter Bar */}
-                    <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1.5 border-b border-[#6E4A2E]/35 pb-2.5">
+                    <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 border-b border-[#6E4A2E]/35 pb-2">
                         <button
                             type="button"
                             onClick={() => setRoleFilter('all')}
@@ -295,7 +303,7 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
                         ))}
                     </div>
 
-                    <div className="mt-3 max-h-[340px] overflow-y-auto manuscript-scroll pr-1">
+                    <div className="mt-2 max-h-[250px] xl:max-h-[295px] overflow-y-auto manuscript-scroll pr-1.5">
                         {filteredAccounts.length === 0 ? (
                             <p className="py-8 text-center italic text-sm text-[#6E4A2E]">
                                 Belum ada akun pada peran ini.

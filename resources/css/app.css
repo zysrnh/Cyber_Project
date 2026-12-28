@@ -1967,6 +1967,10 @@
   padding-top: 0.14rem;
 }
 
+.manuscript-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(94, 58, 32, 0.45) transparent;
+}
 .manuscript-scroll::-webkit-scrollbar {
   width: 5px;
 }
@@ -1974,8 +1978,8 @@
   background: transparent;
 }
 .manuscript-scroll::-webkit-scrollbar-thumb {
-  background: rgba(94, 58, 32, 0.35);
-  border-radius: 3px;
+  background: rgba(94, 58, 32, 0.4);
+  border-radius: 999px;
 }
 
 @keyframes grimoireRuneSpin {
