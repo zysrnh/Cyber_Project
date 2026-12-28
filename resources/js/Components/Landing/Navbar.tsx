@@ -82,7 +82,7 @@ export function Navbar({
                 <BrandLogo variant="rpg" />
             </button>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 md:gap-4 lg:gap-7">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-4 lg:gap-7">
                 <nav
                     className="hidden md:flex items-center md:gap-4 lg:gap-9"
                     aria-label={pickText(landingContent.nav.ariaLabel, mode, lang)}
@@ -116,7 +116,7 @@ export function Navbar({
                 </nav>
 
                 <div
-                    className="hidden sm:inline-flex nav-thin-lang h-9 sm:h-10"
+                    className="inline-flex nav-thin-lang h-8 sm:h-10"
                     role="group"
                     aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
                 >
@@ -149,7 +149,7 @@ export function Navbar({
                         onClick={onToggleTime}
                         aria-label={timeLabel}
                         aria-pressed={isNight}
-                        className={`hidden sm:inline-flex nav-thin-btn h-9 w-9 sm:h-10 sm:w-10 ${isNight ? 'drop-shadow-[0_0_12px_rgba(180,205,255,0.45)]' : ''}`}
+                        className={`inline-flex nav-thin-btn h-8 w-8 sm:h-10 sm:w-10 ${isNight ? 'drop-shadow-[0_0_12px_rgba(180,205,255,0.45)]' : ''}`}
                     >
                         <img
                             src={isNight ? '/landing/ui/nav-time-sun.webp' : '/landing/ui/nav-time-moon.webp'}
@@ -169,7 +169,7 @@ export function Navbar({
                     onClick={onToggleMode}
                     aria-label={modeLabel}
                     aria-pressed={mode === 'rpg'}
-                    className="inline-flex nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                    className="inline-flex nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                 >
                     <img
                         src={mode === 'rpg' ? '/landing/ui/nav-mode-rpg.webp' : '/landing/ui/nav-mode-normal.webp'}
@@ -223,7 +223,7 @@ export function Navbar({
                     <Link
                         href="/login"
                         aria-label={loginLabel}
-                        className="nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                        className="nav-thin-btn h-8 w-8 sm:h-10 sm:w-10"
                     >
                         <img
                             src="/landing/ui/nav-login.webp"
@@ -243,7 +243,7 @@ export function Navbar({
                     onClick={() => setMobileMenuOpen((prev) => !prev)}
                     aria-label={mobileMenuOpen ? (lang === 'en' ? 'Close menu' : 'Tutup menu') : (lang === 'en' ? 'Open menu' : 'Buka menu')}
                     aria-expanded={mobileMenuOpen}
-                    className="md:hidden tavern-frame-icon !h-9 !w-9"
+                    className="md:hidden tavern-frame-icon !h-8 !w-8 sm:!h-9 sm:!w-9"
                 >
                     {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
                 </button>
@@ -310,64 +310,13 @@ export function Navbar({
                         })}
                     </div>
 
-                    <div
-                        style={{ transitionDelay: mobileMenuOpen ? '150ms' : '0ms' }}
-                        className={`sm:hidden pt-2.5 border-t border-[#C59B5F]/20 space-y-2.5 transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none ${
-                            mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between gap-2.5">
-                            <div
-                                className="nav-thin-lang h-8 shrink-0"
-                                role="group"
-                                aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
-                            >
-                                <img
-                                    src={lang === 'en' ? '/landing/ui/nav-lang-en.webp' : '/landing/ui/nav-lang-id.webp'}
-                                    alt=""
-                                    aria-hidden="true"
-                                    draggable={false}
-                                    className="h-full w-full object-contain pointer-events-none select-none"
-                                />
-                                <button
-                                    type="button"
-                                    tabIndex={mobileMenuOpen ? 0 : -1}
-                                    aria-label="Bahasa Indonesia"
-                                    aria-pressed={lang === 'id'}
-                                    onClick={() => onChangeLang?.('id')}
-                                    className="nav-thin-lang__btn nav-thin-lang__btn--id"
-                                />
-                                <button
-                                    type="button"
-                                    tabIndex={mobileMenuOpen ? 0 : -1}
-                                    aria-label="English"
-                                    aria-pressed={lang === 'en'}
-                                    onClick={() => onChangeLang?.('en')}
-                                    className="nav-thin-lang__btn nav-thin-lang__btn--en"
-                                />
-                            </div>
-
-                            {onToggleTime && (
-                                <button
-                                    type="button"
-                                    tabIndex={mobileMenuOpen ? 0 : -1}
-                                    onClick={onToggleTime}
-                                    aria-pressed={isNight}
-                                    className="flex flex-1 items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
-                                >
-                                    <img
-                                        src={isNight ? '/landing/ui/nav-time-sun.webp' : '/landing/ui/nav-time-moon.webp'}
-                                        alt=""
-                                        aria-hidden="true"
-                                        draggable={false}
-                                        className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
-                                    />
-                                    <span className="truncate">{timeLabel}</span>
-                                </button>
-                            )}
-                        </div>
-
-                        {auth?.user && (
+                    {auth?.user && (
+                        <div
+                            style={{ transitionDelay: mobileMenuOpen ? '150ms' : '0ms' }}
+                            className={`sm:hidden pt-2.5 border-t border-[#C59B5F]/20 transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none ${
+                                mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                            }`}
+                        >
                             <button
                                 type="button"
                                 tabIndex={mobileMenuOpen ? 0 : -1}
@@ -386,8 +335,8 @@ export function Navbar({
                                 />
                                 <span>{logoutLabel}</span>
                             </button>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </nav>
