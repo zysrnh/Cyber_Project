@@ -254,148 +254,159 @@ export function Navbar({
         <nav
             aria-label={pickText(landingContent.nav.ariaLabel, mode, lang)}
             aria-hidden={!mobileMenuOpen}
-            className={`md:hidden fixed top-[64px] sm:top-[72px] inset-x-0 z-50 border-b border-[#C59B5F]/35 bg-[#190F0A]/96 backdrop-blur-md px-4 py-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.88)] origin-top transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            className={`md:hidden fixed top-[64px] sm:top-[72px] inset-x-0 z-50 grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 mobileMenuOpen
-                    ? 'translate-y-0 opacity-100 pointer-events-auto'
-                    : '-translate-y-3 opacity-0 pointer-events-none'
+                    ? 'grid-rows-[1fr] opacity-100 pointer-events-auto'
+                    : 'grid-rows-[0fr] opacity-0 pointer-events-none'
             }`}
         >
-            <div className="flex flex-col divide-y divide-[#C59B5F]/15 rounded-lg border border-[#C59B5F]/25 bg-[#120A07]/75 overflow-hidden">
-                {landingContent.nav.links.map((item, idx) => {
-                    const isActive = activeSection === item.id;
-                    return (
-                        <button
-                            key={item.id}
-                            type="button"
-                            tabIndex={mobileMenuOpen ? 0 : -1}
-                            onClick={() => {
-                                setMobileMenuOpen(false);
-                                onNavigate(item.id);
-                            }}
-                            style={{ transitionDelay: mobileMenuOpen ? `${idx * 35}ms` : '0ms' }}
-                            className={`flex items-center justify-between px-3.5 py-2.5 text-left font-cinzel text-[11.5px] font-semibold uppercase tracking-[0.16em] transition-[transform,opacity,background-color,color] duration-250 ease-out motion-reduce:transition-none ${
-                                mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
-                            } ${
-                                isActive
-                                    ? 'bg-[#C59B5F]/15 text-[#FFE8B0]'
-                                    : 'text-[#F3E3C3]/85 hover:bg-[#C59B5F]/10 hover:text-[#FFF8F1]'
-                            }`}
-                        >
-                            <span>{pickText(item.label, mode, lang)}</span>
-                            <span
-                                aria-hidden="true"
-                                className={`h-1.5 w-1.5 rotate-45 transition-all duration-200 ${
-                                    isActive
-                                        ? 'bg-[#F6E3B0] scale-100 shadow-[0_0_8px_rgba(246,227,176,0.85)]'
-                                        : 'bg-[#C59B5F]/35 scale-75'
-                                }`}
-                            />
-                        </button>
-                    );
-                })}
-            </div>
+            <div className="overflow-hidden border-t border-b border-[#D9A85A]/30 bg-gradient-to-b from-[#1E120C]/98 to-[#140B07]/98 backdrop-blur-md shadow-[0_20px_44px_rgba(0,0,0,0.9)]">
+                <div className="px-4 py-3 space-y-3">
+                    <div className="flex flex-col divide-y divide-[#C59B5F]/15">
+                        {landingContent.nav.links.map((item, idx) => {
+                            const isActive = activeSection === item.id;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    tabIndex={mobileMenuOpen ? 0 : -1}
+                                    onClick={() => {
+                                        setMobileMenuOpen(false);
+                                        onNavigate(item.id);
+                                    }}
+                                    style={{ transitionDelay: mobileMenuOpen ? `${idx * 40}ms` : '0ms' }}
+                                    className={`relative flex items-center justify-between px-3 py-2.5 text-left font-cinzel text-[12px] font-semibold uppercase tracking-[0.16em] transition-[transform,opacity,color,background-color] duration-250 ease-out motion-reduce:transition-none ${
+                                        mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                                    } ${
+                                        isActive
+                                            ? 'bg-gradient-to-r from-[#D9A85A]/15 to-transparent text-[#FFE8B0]'
+                                            : 'text-[#F3E3C3]/85 hover:text-[#FFF8F1]'
+                                    }`}
+                                >
+                                    {isActive && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[#F6E3B0] shadow-[0_0_8px_rgba(246,227,176,0.75)]"
+                                        />
+                                    )}
+                                    <span>{pickText(item.label, mode, lang)}</span>
+                                    {isActive && (
+                                        <img
+                                            src="/landing/ui/nav-active-star.webp"
+                                            alt=""
+                                            aria-hidden="true"
+                                            draggable={false}
+                                            className="h-3.5 w-3.5 object-contain pointer-events-none select-none drop-shadow-[0_0_6px_rgba(246,227,176,0.65)]"
+                                        />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
 
-            <div
-                style={{ transitionDelay: mobileMenuOpen ? '140ms' : '0ms' }}
-                className={`sm:hidden mt-3 pt-3 border-t border-[#C59B5F]/20 space-y-2.5 transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none ${
-                    mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
-                }`}
-            >
-                <div className="flex items-center justify-between gap-3 px-0.5">
-                    <span className="font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F3E3C3]/80">
-                        {lang === 'en' ? 'Language' : 'Bahasa'}
-                    </span>
                     <div
-                        className="nav-thin-lang h-8"
-                        role="group"
-                        aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
+                        style={{ transitionDelay: mobileMenuOpen ? '150ms' : '0ms' }}
+                        className={`sm:hidden pt-2.5 border-t border-[#C59B5F]/20 space-y-2.5 transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none ${
+                            mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                        }`}
                     >
-                        <img
-                            src={lang === 'en' ? '/landing/ui/nav-lang-en.webp' : '/landing/ui/nav-lang-id.webp'}
-                            alt=""
-                            aria-hidden="true"
-                            draggable={false}
-                            className="h-full w-full object-contain pointer-events-none select-none"
-                        />
-                        <button
-                            type="button"
-                            tabIndex={mobileMenuOpen ? 0 : -1}
-                            aria-label="Bahasa Indonesia"
-                            aria-pressed={lang === 'id'}
-                            onClick={() => onChangeLang?.('id')}
-                            className="nav-thin-lang__btn nav-thin-lang__btn--id"
-                        />
-                        <button
-                            type="button"
-                            tabIndex={mobileMenuOpen ? 0 : -1}
-                            aria-label="English"
-                            aria-pressed={lang === 'en'}
-                            onClick={() => onChangeLang?.('en')}
-                            className="nav-thin-lang__btn nav-thin-lang__btn--en"
-                        />
+                        <div className="flex items-center justify-between gap-3 px-1">
+                            <span className="font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F3E3C3]/75">
+                                {lang === 'en' ? 'Language' : 'Bahasa'}
+                            </span>
+                            <div
+                                className="nav-thin-lang h-8"
+                                role="group"
+                                aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
+                            >
+                                <img
+                                    src={lang === 'en' ? '/landing/ui/nav-lang-en.webp' : '/landing/ui/nav-lang-id.webp'}
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-full w-full object-contain pointer-events-none select-none"
+                                />
+                                <button
+                                    type="button"
+                                    tabIndex={mobileMenuOpen ? 0 : -1}
+                                    aria-label="Bahasa Indonesia"
+                                    aria-pressed={lang === 'id'}
+                                    onClick={() => onChangeLang?.('id')}
+                                    className="nav-thin-lang__btn nav-thin-lang__btn--id"
+                                />
+                                <button
+                                    type="button"
+                                    tabIndex={mobileMenuOpen ? 0 : -1}
+                                    aria-label="English"
+                                    aria-pressed={lang === 'en'}
+                                    onClick={() => onChangeLang?.('en')}
+                                    className="nav-thin-lang__btn nav-thin-lang__btn--en"
+                                />
+                            </div>
+                        </div>
+
+                        <div className={`grid gap-2 ${onToggleTime ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                            {onToggleTime && (
+                                <button
+                                    type="button"
+                                    tabIndex={mobileMenuOpen ? 0 : -1}
+                                    onClick={onToggleTime}
+                                    aria-pressed={isNight}
+                                    className="flex items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-2.5 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
+                                >
+                                    <img
+                                        src={isNight ? '/landing/ui/nav-time-sun.webp' : '/landing/ui/nav-time-moon.webp'}
+                                        alt=""
+                                        aria-hidden="true"
+                                        draggable={false}
+                                        className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
+                                    />
+                                    <span className="truncate">{timeLabel}</span>
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                tabIndex={mobileMenuOpen ? 0 : -1}
+                                onClick={(e) => {
+                                    setMobileMenuOpen(false);
+                                    onToggleMode(e);
+                                }}
+                                aria-pressed={mode === 'rpg'}
+                                className="flex items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-2.5 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
+                            >
+                                <img
+                                    src={mode === 'rpg' ? '/landing/ui/nav-mode-rpg.webp' : '/landing/ui/nav-mode-normal.webp'}
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
+                                />
+                                <span className="truncate">{modeLabel}</span>
+                            </button>
+                        </div>
+
+                        {auth?.user && (
+                            <button
+                                type="button"
+                                tabIndex={mobileMenuOpen ? 0 : -1}
+                                onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    router.post('/logout');
+                                }}
+                                className="flex w-full items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-3 py-2 font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
+                            >
+                                <img
+                                    src="/landing/ui/nav-logout.webp"
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable={false}
+                                    className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
+                                />
+                                <span>{logoutLabel}</span>
+                            </button>
+                        )}
                     </div>
                 </div>
-
-                <div className={`grid gap-2 ${onToggleTime ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                    {onToggleTime && (
-                        <button
-                            type="button"
-                            tabIndex={mobileMenuOpen ? 0 : -1}
-                            onClick={onToggleTime}
-                            aria-pressed={isNight}
-                            className="flex items-center justify-center gap-2 rounded-lg border border-[#C59B5F]/35 bg-[#120A07]/80 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
-                        >
-                            <img
-                                src={isNight ? '/landing/ui/nav-time-sun.webp' : '/landing/ui/nav-time-moon.webp'}
-                                alt=""
-                                aria-hidden="true"
-                                draggable={false}
-                                className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
-                            />
-                            <span className="truncate">{timeLabel}</span>
-                        </button>
-                    )}
-                    <button
-                        type="button"
-                        tabIndex={mobileMenuOpen ? 0 : -1}
-                        onClick={(e) => {
-                            setMobileMenuOpen(false);
-                            onToggleMode(e);
-                        }}
-                        aria-pressed={mode === 'rpg'}
-                        className="flex items-center justify-center gap-2 rounded-lg border border-[#C59B5F]/35 bg-[#120A07]/80 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
-                    >
-                        <img
-                            src={mode === 'rpg' ? '/landing/ui/nav-mode-rpg.webp' : '/landing/ui/nav-mode-normal.webp'}
-                            alt=""
-                            aria-hidden="true"
-                            draggable={false}
-                            className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
-                        />
-                        <span className="truncate">{modeLabel}</span>
-                    </button>
-                </div>
-
-                {auth?.user && (
-                    <button
-                        type="button"
-                        tabIndex={mobileMenuOpen ? 0 : -1}
-                        onClick={() => {
-                            setMobileMenuOpen(false);
-                            router.post('/logout');
-                        }}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#C59B5F]/35 bg-[#120A07]/80 px-3 py-2 font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
-                    >
-                        <img
-                            src="/landing/ui/nav-logout.webp"
-                            alt=""
-                            aria-hidden="true"
-                            draggable={false}
-                            className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
-                        />
-                        <span>{logoutLabel}</span>
-                    </button>
-                )}
             </div>
         </nav>
         </>
