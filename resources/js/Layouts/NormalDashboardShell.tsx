@@ -835,6 +835,43 @@ export function NormalDashboardShell<TKey extends string = string>({
                     )}
                 </div>
             </div>
+
+            {/* Shared Mobile Bottom Toolbar (applies to all 6 Normal Mode dashboards) */}
+            <div
+                className="nd-bottom-bar"
+                role="navigation"
+                aria-label={isEn ? 'Dashboard navigation' : 'Navigasi dashboard'}
+                style={{
+                    gridTemplateColumns: `repeat(${Math.max(1, navItems.length)}, minmax(0, 1fr))`,
+                }}
+            >
+                {navItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = !profileModalOpen && item.key === activeKey;
+                    const shortLabel = item.label.split(/\s*(?:&|\/|dan)\s*/i)[0].trim();
+                    return (
+                        <button
+                            key={item.key}
+                            type="button"
+                            aria-current={isActive ? 'page' : undefined}
+                            onClick={() => {
+                                if (profileModalOpen) closeProfileModal();
+                                onSelectKey(item.key);
+                            }}
+                            className={`nd-bottom-item ${isActive ? 'is-active' : ''}`}
+                        >
+                            <span className="nd-bottom-icon">
+                                <Icon size={17} />
+                                {item.badge !== undefined && Number(item.badge) > 0 && (
+                                    <span className="nd-bottom-dot" aria-hidden="true" />
+                                )}
+                            </span>
+                            <span className="nd-bottom-label">{shortLabel}</span>
+                        </button>
+                    );
+                })}
+            </div>
+
             {modals}
         </div>
     );

@@ -1426,7 +1426,39 @@ html.ink-mode-transition .nd-topbar {
     }
 }
 
+.nd-bottom-bar {
+    display: none;
+}
+
 @media (max-width: 767px) {
+    .nd-mobile-menu-btn {
+        display: none;
+    }
+    .nd-topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+    .nd-topbar-left {
+        flex: 1;
+        min-width: 0;
+    }
+    .nd-search-wrap {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+    }
+    .nd-search-input {
+        width: 100%;
+        padding-right: 10px;
+        font-size: 12.5px;
+    }
+    .nd-topbar-right {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .nd-workspace {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
     .nd-right-rail {
         grid-template-columns: 1fr;
     }
@@ -1438,6 +1470,71 @@ html.ink-mode-transition .nd-topbar {
     }
     .nd-user-chip {
         padding: 4px;
+    }
+    .nd-bottom-bar {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 45;
+        display: grid;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 16px;
+        border: 1px solid var(--nd-border);
+        background: color-mix(in srgb, var(--nd-surface) 94%, transparent);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 12px 30px rgba(8, 22, 62, 0.18);
+    }
+    .nd-bottom-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        padding: 7px 4px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--nd-muted);
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
+    }
+    .nd-bottom-item.is-active {
+        background: var(--nd-accent);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+    .nd-bottom-item:active {
+        transform: scale(0.95);
+    }
+    .nd-bottom-icon {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .nd-bottom-dot {
+        position: absolute;
+        top: -2px;
+        right: -5px;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #ef4444;
+        border: 1.5px solid var(--nd-surface);
+    }
+    .nd-bottom-label {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
     }
 }
 
