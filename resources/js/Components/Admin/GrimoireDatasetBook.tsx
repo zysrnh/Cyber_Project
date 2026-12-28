@@ -173,7 +173,7 @@ export function GrimoireDatasetBook({
             </p>
 
             {/* FULL-PAGE CHARACTER SHOWCASE (filling the entire middle page area with arcane effects) */}
-            <div className="relative my-1.5 flex-1 min-h-[290px] w-full flex flex-col items-center justify-end overflow-hidden">
+            <div className="relative my-2 h-[265px] sm:h-[310px] lg:my-1.5 lg:h-auto lg:flex-1 lg:min-h-[290px] w-full flex flex-col items-center justify-end overflow-hidden">
                 {/* Pulsing golden-sepia arcane aura behind character */}
                 <div
                     aria-hidden="true"
@@ -253,7 +253,7 @@ export function GrimoireDatasetBook({
                         src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
                         alt={getRankName(activeLine, selectedRank)}
                         draggable={false}
-                        className={`h-[138%] w-auto max-w-none translate-y-[12%] object-contain object-bottom transition-all duration-300 ${
+                        className={`h-full lg:h-[138%] w-auto max-w-full lg:max-w-none lg:translate-y-[12%] object-contain object-bottom transition-all duration-300 ${
                             selectedRank === 'C'
                                 ? 'drop-shadow-[0_12px_20px_rgba(32,16,6,0.38)]'
                                 : 'brightness-[0.14] sepia-[0.45] opacity-78'
@@ -530,8 +530,8 @@ export function GrimoireDatasetBook({
 
     return (
         <div className="desk-paper-enter relative w-full lg:pl-16 xl:pl-24">
-            {/* Chapter Switcher Pills (visible across desktop & mobile so switching Class <-> Tema is crystal clear) */}
-            <div className="mb-3 flex flex-wrap items-center justify-center gap-5">
+            {/* Chapter Switcher Pills (desktop only; FantasyGrimoireBook renders mobile tabs) */}
+            <div className="hidden lg:flex mb-3 flex-wrap items-center justify-center gap-5">
                 {bookmarks.map((tab) => {
                     const active = chapter === tab.id;
                     return (

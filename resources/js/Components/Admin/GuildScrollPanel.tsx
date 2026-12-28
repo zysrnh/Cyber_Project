@@ -124,14 +124,43 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
         );
     };
 
+    const [mobilePane, setMobilePane] = useState<'guilds' | 'periods'>('guilds');
     const inkInput =
         'w-full bg-transparent border-0 border-b border-[#6E4A2E]/60 px-0.5 py-1.5 text-sm text-[#1E0F08] placeholder:text-[#7E5D43]/75 placeholder:italic focus:border-[#7A2A16] focus:outline-none';
     const inkLabel =
         'block font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#6E4A2E] mb-0.5';
 
     return (
+        <div className="space-y-3 lg:space-y-0">
+            {/* Mobile single-scroll switcher */}
+            <div className="lg:hidden grid grid-cols-2 gap-1.5 rounded-xl border border-[#C59B5F]/35 bg-[#150C08]/85 p-1 backdrop-blur-md">
+                <button
+                    type="button"
+                    onClick={() => setMobilePane('guilds')}
+                    className={`rounded-lg py-2 px-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
+                        mobilePane === 'guilds'
+                            ? 'bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] border border-[#D9A85A]/60'
+                            : 'text-[#F3E3C3]/75 border border-transparent'
+                    }`}
+                >
+                    {mode === 'rpg' ? 'Guild Mitra' : 'Sekolah'}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setMobilePane('periods')}
+                    className={`rounded-lg py-2 px-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
+                        mobilePane === 'periods'
+                            ? 'bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] border border-[#D9A85A]/60'
+                            : 'text-[#F3E3C3]/75 border border-transparent'
+                    }`}
+                >
+                    {mode === 'rpg' ? 'Musim PKL' : 'Periode PKL'}
+                </button>
+            </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 xl:gap-8 items-start">
             {/* LEFT SCROLL: GUILD / SEKOLAH MITRA */}
+            <div className={mobilePane === 'guilds' ? 'block' : 'hidden lg:block'}>
             <FantasyScrollPanel delayMs={40}>
                 <div className="flex items-center gap-2 text-[#7A351E]">
                     <Building2 className="h-4 w-4 shrink-0" />
@@ -166,7 +195,7 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 items-end gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-3 sm:gap-4">
                         <div>
                             <label htmlFor="guild-code" className={inkLabel}>
                                 Kode Unik
@@ -280,8 +309,10 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                     )}
                 </div>
             </FantasyScrollPanel>
+            </div>
 
             {/* RIGHT SCROLL: KONTRAK PERIODE PKL */}
+            <div className={mobilePane === 'periods' ? 'block' : 'hidden lg:block'}>
             <FantasyScrollPanel delayMs={150}>
                 <div className="flex items-center gap-2 text-[#7A351E]">
                     <CalendarDays className="h-4 w-4 shrink-0" />
@@ -301,7 +332,7 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                 <div className="my-3 h-[1px] w-full bg-gradient-to-r from-[#6E4A2E]/65 via-[#6E4A2E]/35 to-transparent" />
 
                 <form onSubmit={submitPeriod} className="space-y-2.5">
-                    <div className="grid grid-cols-2 items-end gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-3 sm:gap-4">
                         <div>
                             <label htmlFor="period-guild" className={inkLabel}>
                                 Pilih Guild
@@ -365,7 +396,7 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-2 items-end gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-3 sm:gap-4">
                         <div>
                             <label htmlFor="period-start" className={inkLabel}>
                                 Mulai
@@ -486,6 +517,8 @@ export function GuildScrollPanel({ mode, guilds, pklPeriods }: GuildScrollPanelP
                     )}
                 </div>
             </FantasyScrollPanel>
+            </div>
+        </div>
         </div>
     );
 }

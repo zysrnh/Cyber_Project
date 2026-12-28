@@ -134,14 +134,43 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
         );
     };
 
+    const [mobilePane, setMobilePane] = useState<'create' | 'list'>('create');
     const inkInput =
         'w-full bg-transparent border-0 border-b border-[#6E4A2E]/60 px-0.5 py-1 text-[13px] text-[#1E0F08] placeholder:text-[#7E5D43]/75 placeholder:italic focus:border-[#7A2A16] focus:outline-none';
     const inkLabel =
         'block font-cinzel text-[9px] font-bold uppercase tracking-[0.15em] text-[#6E4A2E] mb-0.5';
 
     return (
+        <div className="space-y-3 lg:space-y-0">
+            {/* Mobile single-scroll switcher */}
+            <div className="lg:hidden grid grid-cols-2 gap-1.5 rounded-xl border border-[#C59B5F]/35 bg-[#150C08]/85 p-1 backdrop-blur-md">
+                <button
+                    type="button"
+                    onClick={() => setMobilePane('create')}
+                    className={`rounded-lg py-2 px-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
+                        mobilePane === 'create'
+                            ? 'bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] border border-[#D9A85A]/60'
+                            : 'text-[#F3E3C3]/75 border border-transparent'
+                    }`}
+                >
+                    {mode === 'rpg' ? 'Lantik Penghuni' : 'Buat Akun'}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setMobilePane('list')}
+                    className={`rounded-lg py-2 px-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.12em] transition-colors ${
+                        mobilePane === 'list'
+                            ? 'bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] border border-[#D9A85A]/60'
+                            : 'text-[#F3E3C3]/75 border border-transparent'
+                    }`}
+                >
+                    {mode === 'rpg' ? `Dewan (${filteredAccounts.length})` : `Daftar (${filteredAccounts.length})`}
+                </button>
+            </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 xl:gap-7 items-start">
             {/* LEFT SCROLL: REGISTER NEW ROLE ACCOUNT */}
+            <div className={mobilePane === 'create' ? 'block' : 'hidden lg:block'}>
             <FantasyScrollPanel
                 delayMs={40}
                 compact
@@ -195,7 +224,7 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 items-end gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-3 sm:gap-4">
                             <div>
                                 <label htmlFor="acc-pass" className={inkLabel}>
                                     Kata Sandi
@@ -255,8 +284,10 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
                         </div>
                     </form>
                 </FantasyScrollPanel>
+            </div>
 
             {/* RIGHT SCROLL: 6-ROLE ROSTER & ACCESS CONTROL */}
+            <div className={mobilePane === 'list' ? 'block' : 'hidden lg:block'}>
             <FantasyScrollPanel
                 delayMs={150}
                 compact
@@ -452,6 +483,8 @@ export function AccountScrollPanel({ mode, accounts, guilds }: AccountScrollPane
                         )}
                     </div>
                 </FantasyScrollPanel>
+            </div>
+        </div>
         </div>
     );
 }
