@@ -57,7 +57,13 @@ export function Navbar({
 
     return (
         <>
-        <header className="fixed top-0 inset-x-0 z-50 h-[64px] sm:h-[72px] px-4 sm:px-6 md:px-7 lg:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.78)] via-[rgba(36,27,28,0.46)] to-transparent">
+        <header
+            className={`fixed top-0 inset-x-0 z-50 h-[64px] sm:h-[72px] px-4 sm:px-6 md:px-7 lg:px-12 flex items-center justify-between gap-2 transition-colors duration-200 ${
+                mobileMenuOpen
+                    ? 'bg-[#1E120C]/98'
+                    : 'bg-gradient-to-b from-[rgba(36,27,28,0.78)] via-[rgba(36,27,28,0.46)] to-transparent'
+            }`}
+        >
             <button
                 type="button"
                 aria-hidden={!showBrand}
@@ -163,7 +169,7 @@ export function Navbar({
                     onClick={onToggleMode}
                     aria-label={modeLabel}
                     aria-pressed={mode === 'rpg'}
-                    className="hidden sm:inline-flex nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
+                    className="inline-flex nav-thin-btn h-9 w-9 sm:h-10 sm:w-10"
                 >
                     <img
                         src={mode === 'rpg' ? '/landing/ui/nav-mode-rpg.webp' : '/landing/ui/nav-mode-normal.webp'}
@@ -260,8 +266,8 @@ export function Navbar({
                     : 'grid-rows-[0fr] opacity-0 pointer-events-none'
             }`}
         >
-            <div className="overflow-hidden border-t border-b border-[#D9A85A]/30 bg-gradient-to-b from-[#1E120C]/98 to-[#140B07]/98 backdrop-blur-md shadow-[0_20px_44px_rgba(0,0,0,0.9)]">
-                <div className="px-4 py-3 space-y-3">
+            <div className="overflow-hidden border-b border-[#D9A85A]/30 bg-gradient-to-b from-[#1E120C]/98 to-[#140B07]/98 backdrop-blur-md shadow-[0_20px_44px_rgba(0,0,0,0.9)]">
+                <div className="px-4 pt-1 pb-3.5 space-y-2.5">
                     <div className="flex flex-col divide-y divide-[#C59B5F]/15">
                         {landingContent.nav.links.map((item, idx) => {
                             const isActive = activeSection === item.id;
@@ -310,12 +316,9 @@ export function Navbar({
                             mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
                         }`}
                     >
-                        <div className="flex items-center justify-between gap-3 px-1">
-                            <span className="font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F3E3C3]/75">
-                                {lang === 'en' ? 'Language' : 'Bahasa'}
-                            </span>
+                        <div className="flex items-center justify-between gap-2.5">
                             <div
-                                className="nav-thin-lang h-8"
+                                className="nav-thin-lang h-8 shrink-0"
                                 role="group"
                                 aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
                             >
@@ -343,16 +346,14 @@ export function Navbar({
                                     className="nav-thin-lang__btn nav-thin-lang__btn--en"
                                 />
                             </div>
-                        </div>
 
-                        <div className={`grid gap-2 ${onToggleTime ? 'grid-cols-2' : 'grid-cols-1'}`}>
                             {onToggleTime && (
                                 <button
                                     type="button"
                                     tabIndex={mobileMenuOpen ? 0 : -1}
                                     onClick={onToggleTime}
                                     aria-pressed={isNight}
-                                    className="flex items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-2.5 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
+                                    className="flex flex-1 items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
                                 >
                                     <img
                                         src={isNight ? '/landing/ui/nav-time-sun.webp' : '/landing/ui/nav-time-moon.webp'}
@@ -364,25 +365,6 @@ export function Navbar({
                                     <span className="truncate">{timeLabel}</span>
                                 </button>
                             )}
-                            <button
-                                type="button"
-                                tabIndex={mobileMenuOpen ? 0 : -1}
-                                onClick={(e) => {
-                                    setMobileMenuOpen(false);
-                                    onToggleMode(e);
-                                }}
-                                aria-pressed={mode === 'rpg'}
-                                className="flex items-center justify-center gap-2 rounded-md border border-[#C59B5F]/30 bg-[#1B100A]/80 px-2.5 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
-                            >
-                                <img
-                                    src={mode === 'rpg' ? '/landing/ui/nav-mode-rpg.webp' : '/landing/ui/nav-mode-normal.webp'}
-                                    alt=""
-                                    aria-hidden="true"
-                                    draggable={false}
-                                    className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
-                                />
-                                <span className="truncate">{modeLabel}</span>
-                            </button>
                         </div>
 
                         {auth?.user && (
