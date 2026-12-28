@@ -289,6 +289,10 @@ export function DashboardLayout({
     const [hoveredStudyTab, setHoveredStudyTab] = useState<AdminTabKey | null>(null);
     const [cycledHudTab, setCycledHudTab] = useState<AdminTabKey | null>(null);
     const [exiting, setExiting] = useState<boolean>(false);
+    const [isMobileStudy, setIsMobileStudy] = useState<boolean>(false);
+    const [mobilePanPx, setMobilePanPx] = useState<number>(0);
+    const studyStageRef = useRef<HTMLDivElement | null>(null);
+    const studySwipeStartX = useRef<number | null>(null);
     const cycleTimerRef = useRef<number | null>(null);
     const [internalLang, setInternalLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
@@ -305,6 +309,45 @@ export function DashboardLayout({
         }
     };
     const timerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const mq = window.matchMedia('(max-width: 1023px)');
+        const update = () => {
+            setIsMobileStudy(mq.matches);
+        };
+        update();
+        mq.addEventListener('change', update);
+        window.addEventListener('resize', update);
+        return () => {
+            mq.removeEventListener('change', update);
+            window.removeEventListener('resize', update);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !isMobileStudy) {
+            setMobilePanPx(0);
+            return;
+        }
+        const computePan = () => {
+            const spot = STUDY_OBJECT_HOTSPOTS.find((s) => s.key === focusedStudyTab);
+            if (!spot) {
+                setMobilePanPx(0);
+                return;
+            }
+            const stageW =
+                studyStageRef.current?.offsetWidth || (window.innerHeight * 16) / 9;
+            const vw = window.innerWidth;
+            const maxShift = Math.max(0, (stageW - vw) / 2);
+            const targetXPct = parseFloat(spot.left) / 100;
+            const desired = (0.5 - targetXPct) * stageW;
+            setMobilePanPx(Math.max(-maxShift, Math.min(maxShift, desired)));
+        };
+        computePan();
+        window.addEventListener('resize', computePan);
+        return () => window.removeEventListener('resize', computePan);
+    }, [isMobileStudy, focusedStudyTab, view]);
 
     // Parallax layer refs from 5-depth outdoor mountain vista to closest desk props
     const vistaLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -885,7 +928,9 @@ export function DashboardLayout({
         : null;
     const spotlightSpot = hoveredStudyTab
         ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === hoveredStudyTab) ?? null
-        : null;
+        : isMobileStudy
+          ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === focusedStudyTab) ?? null
+          : null;
 
     return (
         <div className="min-h-screen w-full overflow-x-clip bg-[#160e0b] text-[#F5EFE6] font-sans">
@@ -1156,9 +1201,33 @@ export function DashboardLayout({
                     className={`landing-theme ${studyLayerMotionClass} min-h-[560px] w-full overflow-hidden bg-[#190F0A] ${
                         isNight ? 'landing-night' : ''
                     }`}
+                    onTouchStart={(e) => {
+                        if (!isMobileStudy) return;
+                        studySwipeStartX.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                        if (!isMobileStudy || studySwipeStartX.current === null) return;
+                        const delta =
+                            (e.changedTouches[0]?.clientX ?? 0) - studySwipeStartX.current;
+                        studySwipeStartX.current = null;
+                        if (Math.abs(delta) < 40) return;
+                        cycleFocusedStudyTab(delta < 0 ? 1 : -1);
+                    }}
                 >
-                    {/* 16:9 Stage with subtle 1.05x overscan so parallax never exposes edges */}
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 aspect-video min-h-full min-w-full scale-[1.055] overflow-hidden select-none">
+                    {/* 16:9 Stage with smooth horizontal camera pan on mobile toward the active object */}
+                    <div
+                        ref={studyStageRef}
+                        style={{
+                            transform: isMobileStudy
+                                ? `translate3d(calc(-50% + ${mobilePanPx.toFixed(1)}px), -50%, 0) scale(1.055)`
+                                : undefined,
+                        }}
+                        className={`absolute left-1/2 top-1/2 aspect-video min-h-full min-w-full overflow-hidden select-none will-change-transform ${
+                            isMobileStudy
+                                ? 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                                : '-translate-x-1/2 -translate-y-1/2 scale-[1.055]'
+                        }`}
+                    >
                         {/* LAYER 0: 5-Depth Outdoor Mountain Valley Vista (Window Par) inside arched window */}
                         <div
                             aria-hidden="true"
@@ -1541,34 +1610,82 @@ export function DashboardLayout({
                         )}
                     </div>
 
-                    {/* Accessible heading + Bottom Navigation Selector (clean dock on mobile, oak desk prev/next on desktop) */}
+                    {/* Deep warm bottom vignette on mobile so controls read cleanly over any object */}
+                    <div
+                        aria-hidden="true"
+                        className="lg:hidden pointer-events-none absolute inset-x-0 bottom-0 z-[28] h-[44%] bg-gradient-to-t from-[#0E0704] via-[#120A07]/72 to-transparent"
+                    />
+
+                    {/* Accessible heading + Bottom Navigation Selector */}
                     <h1 className="sr-only">{title}</h1>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-7 z-30 flex flex-col items-center justify-center gap-2.5 px-3 sm:px-4 pb-[env(safe-area-inset-bottom)]">
-                        {/* Mobile: single clean 1-tap menu dock (replaces duplicate prev/next strip) */}
-                        <div className="lg:hidden pointer-events-auto w-full max-w-[380px] rounded-xl border border-[#C59B5F]/35 bg-[#150C08]/88 backdrop-blur-md p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.85)] space-y-2">
-                            <p className="text-center font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E]/90">
-                                {isEn ? 'Study Room · Choose Tome' : 'Ruang Studi · Pilih Menu'}
-                            </p>
-                            <div className="grid grid-cols-2 gap-1.5">
-                                {navItems.map((item, idx) => {
+                    <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-30 flex flex-col items-center justify-center gap-3 px-4 pb-[env(safe-area-inset-bottom)]">
+                        {/* Mobile: sleek Aula-style spotlight label + slide arrows + open button + dots */}
+                        <div className="lg:hidden pointer-events-auto flex w-full max-w-[380px] flex-col items-center text-center gap-2.5">
+                            {(() => {
+                                const activeSpot = STUDY_OBJECT_HOTSPOTS.find(
+                                    (s) => s.key === focusedNavItem.key,
+                                );
+                                return (
+                                    <div key={focusedNavItem.key} className="scene-fade-in space-y-0.5">
+                                        {activeSpot && (
+                                            <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                                {resolveSpotHint(activeSpot)}
+                                            </p>
+                                        )}
+                                        <p className="font-cinzel text-[22px] font-bold uppercase tracking-[0.08em] leading-tight text-[#FFF8F1] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]">
+                                            {resolveTabLabel(focusedNavItem)}
+                                        </p>
+                                    </div>
+                                );
+                            })()}
+
+                            <div className="flex items-center gap-2.5">
+                                <WoodButton
+                                    variant="icon"
+                                    icon="prev"
+                                    iconSize="sm"
+                                    aria-label={isEn ? 'Previous object' : 'Geser ke objek sebelumnya'}
+                                    onClick={() => cycleFocusedStudyTab(-1)}
+                                />
+
+                                <WoodButton
+                                    variant="primary"
+                                    pulse
+                                    onClick={() => enterDesk(focusedNavItem.key)}
+                                >
+                                    {isEn ? 'Open' : 'Buka'}
+                                </WoodButton>
+
+                                <WoodButton
+                                    variant="icon"
+                                    icon="next"
+                                    iconSize="sm"
+                                    aria-label={isEn ? 'Next object' : 'Geser ke objek berikutnya'}
+                                    onClick={() => cycleFocusedStudyTab(1)}
+                                />
+                            </div>
+
+                            <div
+                                role="tablist"
+                                aria-label={isEn ? 'Study Room objects' : 'Objek Ruang Studi'}
+                                className="flex items-center justify-center gap-2 pt-0.5"
+                            >
+                                {navItems.map((item) => {
                                     const isFocused = item.key === focusedNavItem.key;
-                                    const isLastOdd =
-                                        navItems.length % 2 === 1 && idx === navItems.length - 1;
                                     return (
                                         <button
                                             key={item.key}
                                             type="button"
-                                            onClick={() => enterDesk(item.key)}
-                                            className={`rounded-lg border px-2.5 py-2.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                                                isLastOdd ? 'col-span-2' : ''
-                                            } ${
+                                            role="tab"
+                                            aria-selected={isFocused}
+                                            aria-label={resolveTabLabel(item)}
+                                            onClick={() => setFocusedStudyTab(item.key)}
+                                            className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                                                 isFocused
-                                                    ? 'border-[#D9A85A]/70 bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] shadow-[0_2px_10px_rgba(0,0,0,0.5)]'
-                                                    : 'border-[#C59B5F]/25 bg-[#1E120C]/80 text-[#F3E3C3]/85 hover:border-[#D9A85A]/50 hover:text-[#FFF8F1]'
+                                                    ? 'w-6 bg-[#F0BE6E] shadow-[0_0_8px_rgba(240,190,110,0.75)]'
+                                                    : 'w-2 bg-[#F3E3C3]/40 hover:bg-[#F3E3C3]/70'
                                             }`}
-                                        >
-                                            {resolveTabLabel(item)}
-                                        </button>
+                                        />
                                     );
                                 })}
                             </div>
