@@ -1515,10 +1515,10 @@ export function DashboardLayout({
                         </div>
                     </div>
 
-                    {/* Unboxed, bold RPG Hover Title right below CYBERTAVERN logo (matching /enter) */}
+                    {/* Unboxed, bold RPG Hover Title right below CYBERTAVERN logo (desktop only; mobile uses bottom dock) */}
                     <div
                         aria-live="polite"
-                        className={`pointer-events-none fixed top-[74px] left-4 sm:left-6 md:left-12 z-30 transition-all duration-200 ${
+                        className={`hidden lg:block pointer-events-none fixed top-[74px] left-4 sm:left-6 md:left-12 z-30 transition-all duration-200 ${
                             hoveredHudItem && hoveredHudSpot
                                 ? 'opacity-100 translate-y-0'
                                 : 'opacity-0 -translate-y-1'
@@ -1541,29 +1541,41 @@ export function DashboardLayout({
                         )}
                     </div>
 
-                    {/* Accessible heading + Center Oak Desk Prev / Primary Feature / Next Selector */}
+                    {/* Accessible heading + Bottom Navigation Selector (clean dock on mobile, oak desk prev/next on desktop) */}
                     <h1 className="sr-only">{title}</h1>
                     <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-7 z-30 flex flex-col items-center justify-center gap-2.5 px-3 sm:px-4 pb-[env(safe-area-inset-bottom)]">
-                        {/* Mobile Quick-Jump Strip for all 5 Study Room modules */}
-                        <div className="lg:hidden pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-md">
-                            {navItems.map((item) => {
-                                const isFocused = item.key === focusedNavItem.key;
-                                return (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={() => enterDesk(item.key)}
-                                        className={`tavern-frame-btn !min-h-[32px] !px-2.5 !text-[9.5px] ${
-                                            isFocused ? '!text-[#FFE8B0] brightness-115' : 'opacity-90'
-                                        }`}
-                                    >
-                                        {resolveTabLabel(item)}
-                                    </button>
-                                );
-                            })}
+                        {/* Mobile: single clean 1-tap menu dock (replaces duplicate prev/next strip) */}
+                        <div className="lg:hidden pointer-events-auto w-full max-w-[380px] rounded-xl border border-[#C59B5F]/35 bg-[#150C08]/88 backdrop-blur-md p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.85)] space-y-2">
+                            <p className="text-center font-cinzel text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E]/90">
+                                {isEn ? 'Study Room · Choose Tome' : 'Ruang Studi · Pilih Menu'}
+                            </p>
+                            <div className="grid grid-cols-2 gap-1.5">
+                                {navItems.map((item, idx) => {
+                                    const isFocused = item.key === focusedNavItem.key;
+                                    const isLastOdd =
+                                        navItems.length % 2 === 1 && idx === navItems.length - 1;
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onClick={() => enterDesk(item.key)}
+                                            className={`rounded-lg border px-2.5 py-2.5 font-cinzel text-[10.5px] font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                                                isLastOdd ? 'col-span-2' : ''
+                                            } ${
+                                                isFocused
+                                                    ? 'border-[#D9A85A]/70 bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] shadow-[0_2px_10px_rgba(0,0,0,0.5)]'
+                                                    : 'border-[#C59B5F]/25 bg-[#1E120C]/80 text-[#F3E3C3]/85 hover:border-[#D9A85A]/50 hover:text-[#FFF8F1]'
+                                            }`}
+                                        >
+                                            {resolveTabLabel(item)}
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
 
-                        <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-4">
+                        {/* Desktop: iconic oak desk prev / active / next selector */}
+                        <div className="hidden lg:flex pointer-events-auto items-center gap-2.5 sm:gap-4">
                             <WoodButton
                                 variant="icon"
                                 icon="prev"
