@@ -147,7 +147,9 @@ export default function Enter() {
                 tab: 'DKV',
                 eyebrow: dkv.eyebrow[lang].rpg,
                 title: 'DKV · Illusionist',
-                desc: dkv.desc[lang].rpg,
+                desc: isEn
+                    ? 'Craft visual identity, UI/UX, typography, and captivating creative media.'
+                    : 'Ubah ide menjadi karya visual, UI/UX, tipografi, dan media kreatif.',
                 cta: isEn ? 'Inspect DKV Classes' : 'Lihat Kelas DKV',
                 bg: dkv.sceneBgSrc,
                 bgPos: 'object-[34%_24%]',
@@ -157,7 +159,9 @@ export default function Enter() {
                 tab: 'Digital',
                 eyebrow: dm.eyebrow[lang].rpg,
                 title: 'Digital · Bard',
-                desc: dm.desc[lang].rpg,
+                desc: isEn
+                    ? 'Master copywriting, analytics, social media, SEO, and growth campaigns.'
+                    : 'Kuasai copywriting, analitik tren, media sosial, SEO, dan strategi kampanye.',
                 cta: isEn ? 'Inspect Digital Classes' : 'Lihat Kelas Digital',
                 bg: dm.sceneBgSrc,
                 bgPos: 'object-[34%_24%]',
@@ -167,10 +171,12 @@ export default function Enter() {
                 tab: 'Prog',
                 eyebrow: prog.eyebrow[lang].rpg,
                 title: 'Programmer · Artificer',
-                desc: prog.desc[lang].rpg,
+                desc: isEn
+                    ? 'Build web architecture, backend logic, and modern interactive interfaces.'
+                    : 'Bangun arsitektur web, logika sistem, dan antarmuka interaktif modern.',
                 cta: isEn ? 'Inspect Programmer' : 'Lihat Kelas Prog',
                 bg: prog.sceneBgSrc,
-                bgPos: 'object-[32%_20%]',
+                bgPos: 'object-[24%_20%]',
             },
         ];
     }, [isEn, lang]);
@@ -480,7 +486,7 @@ export default function Enter() {
                             stepMobileStage(delta < 0 ? 1 : -1);
                         }}
                     >
-                        {/* Cross-fading full-bleed close-up scenes */}
+                        {/* Cross-fading full-bleed close-up scenes (no zoom) */}
                         {mobileStages.map((stage) => {
                             const isCurrent = stage.id === activeMobileStage.id;
                             return (
@@ -489,10 +495,8 @@ export default function Enter() {
                                     src={stage.bg}
                                     alt={stage.title}
                                     draggable={false}
-                                    className={`pointer-events-none select-none absolute inset-0 h-full w-full object-cover ${stage.bgPos} transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                                        isCurrent
-                                            ? 'opacity-100 scale-100'
-                                            : 'opacity-0 scale-105'
+                                    className={`pointer-events-none select-none absolute inset-0 h-full w-full object-cover ${stage.bgPos} transition-opacity duration-350 ease-out motion-reduce:transition-none ${
+                                        isCurrent ? 'opacity-100' : 'opacity-0'
                                     }`}
                                 />
                             );
@@ -522,11 +526,11 @@ export default function Enter() {
                                 <h2 className="font-cinzel text-[26px] font-bold uppercase tracking-[0.06em] leading-[1.08] text-[#FFF8F1] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
                                     {activeMobileStage.title}
                                 </h2>
-                                <p className="font-sans text-[12.5px] leading-relaxed text-[#F3E3C3]/88 line-clamp-2 max-w-[34ch] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                                <p className="font-sans text-[12.5px] leading-relaxed text-[#F3E3C3]/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                                     {activeMobileStage.desc}
                                 </p>
 
-                                <div className="pt-1.5">
+                                <div className="pt-2 flex justify-start">
                                     <WoodButton
                                         variant="compact"
                                         onClick={() => {
@@ -536,7 +540,7 @@ export default function Enter() {
                                                 transitionToZone(activeMobileStage.id);
                                             }
                                         }}
-                                        className="w-full justify-center"
+                                        className="min-w-[205px] justify-center !px-6"
                                     >
                                         {activeMobileStage.cta}
                                     </WoodButton>
@@ -638,7 +642,7 @@ export default function Enter() {
                                             }
                                         />
 
-                                        <div className="pt-0.5 flex justify-center">
+                                        <div className="hidden md:flex pt-0.5 justify-center">
                                             <WoodButton
                                                 variant="compact"
                                                 onClick={() => transitionToZone(null)}
