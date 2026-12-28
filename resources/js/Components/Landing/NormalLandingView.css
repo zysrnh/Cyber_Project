@@ -76,7 +76,31 @@
     z-index: 3;
     font-size: 13px;
 }
-.folio .folio-brand { display: inline-flex; align-items: center; padding: 0; border: 0; background: transparent; }
+.folio .folio-brand {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transition: opacity .28s ease, transform .28s ease;
+}
+.folio .folio-brand.is-hidden-on-hero {
+    opacity: 0;
+    transform: scale(0.78) translateY(-2px);
+    pointer-events: none;
+}
+.folio-hero-brand {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.folio-hero-emblem {
+    height: clamp(54px, 8vw, 76px) !important;
+    width: auto !important;
+}
 .folio .folio-brand img {
     filter: drop-shadow(0 4px 10px rgba(8, 31, 92, 0.24));
     transition: filter .25s ease, transform .25s ease;
@@ -1019,76 +1043,85 @@
         margin-block: 64px 76px;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        mask-image: linear-gradient(transparent, black 12px, black calc(100% - 12px), transparent);
+        mask-image: linear-gradient(transparent, black 10px, black calc(100% - 10px), transparent);
     }
     .folio-track > .folio-classes {
         padding-top: 64px;
         padding-bottom: 76px;
     }
-    .npj-section { height: auto; overflow: visible; }
-    .npj-shell { padding: 28px 20px; gap: 24px; }
+    .npj-section { min-height: 100%; height: auto; overflow: visible; }
+    .npj-shell { padding: 18px 16px; gap: 16px; }
     .npj-header { align-self: flex-start; text-align: left; padding-inline: 0; }
-    .npj-header p { margin: 10px 0 0; }
+    .npj-header p { margin: 8px 0 0; font-size: 13px; }
     .npj-desktop, .npj-bg { display: none; }
     .npj-mobile {
         display: grid;
-        gap: 18px;
+        gap: 12px;
     }
-    .npj-mobile-timeline {
-        position: relative;
+    .npj-mobile-grid {
         display: grid;
-        gap: 16px;
-        padding-left: 22px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
     }
-    .npj-mobile-timeline::before {
-        content: '';
-        position: absolute;
-        left: 5px;
-        top: 10px;
-        bottom: 10px;
-        width: 1.5px;
-        background: var(--line);
+    .folio .npj-mobile-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 4px;
+        padding: 10px 12px;
+        min-height: 62px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        text-align: left;
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow) 35%, transparent);
+        transition: border-color .2s, background-color .2s, transform .2s, color .2s;
     }
-    .npj-mobile-card { position: relative; }
-    .npj-mobile-dot {
-        position: absolute;
-        left: -22px;
-        top: 10px;
-        box-shadow: 0 0 0 3px var(--line);
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: 2px solid var(--paper);
+    .folio .npj-mobile-pill.is-active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px color-mix(in srgb, var(--shadow) 65%, transparent);
     }
-    .npj-mobile-body {
-        padding: 4px 0 14px;
-        border-bottom: 1px solid var(--line);
+    .npj-mobile-step {
+        font: 700 10px/1 Inter, sans-serif;
+        letter-spacing: 0.08em;
+        opacity: 0.65;
+        font-variant-numeric: tabular-nums;
+    }
+    .npj-mobile-title {
+        font: 700 12.5px/1.25 Inter, sans-serif;
+        letter-spacing: -0.01em;
+    }
+    .npj-mobile-detail {
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        box-shadow: 0 8px 22px color-mix(in srgb, var(--shadow) 45%, transparent);
         display: grid;
-        gap: 10px;
+        gap: 6px;
     }
-    .npj-mobile-body h3 {
+    .npj-mobile-detail-kicker {
+        font: 700 10.5px/1 Inter, sans-serif;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+    }
+    .npj-mobile-detail h3 {
         margin: 0;
-        letter-spacing: -.02em;
-        font: 800 18px/1.2 Inter, sans-serif;
+        font: 800 17px/1.2 Inter, sans-serif;
+        letter-spacing: -0.02em;
         color: var(--ink);
         text-transform: none;
     }
-    .npj-mobile-body p {
+    .npj-mobile-detail p {
         margin: 0;
-        font-size: 13.5px;
+        font-size: 13px;
         line-height: 1.5;
-        color: var(--muted);
-    }
-    .npj-mobile-body .npj-cert {
-        padding-top: 12px;
-        border-top: 1px solid var(--line);
-    }
-    .npj-mobile-loop {
-        margin: 0;
-        text-align: center;
-        font-size: 12.5px;
-        font-weight: 600;
         color: var(--muted);
     }
 }
@@ -2407,30 +2440,35 @@
 /* Mobile (<768px): 1 column, order A -> B -> C -> D -> E, full-width MULAI */
 @media (max-width: 767px) {
     .nbc-section {
+        min-height: 100%;
         height: auto;
         align-items: flex-start;
-        padding: 24px 20px;
+        padding: 16px 16px 18px;
         overflow: visible;
     }
     .nbc-journey-svg, .nbc-ambient { display: none; }
     .nbc-grid {
         grid-template-columns: 1fr;
         grid-auto-rows: auto;
+        gap: 10px;
+    }
+    .nbc-tile {
+        padding: 14px 16px;
+        border-radius: 16px;
+    }
+    .nbc-tile--a {
+        padding: 18px 18px;
         gap: 14px;
     }
-    .nbc-tile--a, .nbc-tile--b, .nbc-tile--c, .nbc-tile--d, .nbc-tile--e {
+    .nbc-tile--a, .nbc-tile--c, .nbc-tile--d, .nbc-tile--e {
         grid-column: 1 / -1;
         grid-row: auto;
     }
-    .nbc-tile--b {
-        padding-block: 18px;
-    }
-    .nbc-gate {
-        width: 168px;
-    }
+    .nbc-tile--b { display: none; }
     .folio .nbc-cta-btn {
         width: 100%;
         justify-content: center;
+        min-height: 44px;
     }
 }
 

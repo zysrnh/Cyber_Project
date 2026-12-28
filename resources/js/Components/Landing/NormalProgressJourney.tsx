@@ -343,19 +343,38 @@ export function NormalProgressJourney({
                     </div>
                 </div>
 
-                {/* Mobile (<768px): vertical path on left + 6 stacked items */}
+                {/* Mobile (<768px): interactive 2x3 step grid + active detail card */}
                 <div className="npj-mobile">
-                    <div className="npj-mobile-timeline">
-                        {stages.map((item) => (
-                            <article key={item.id} className="npj-mobile-card">
-                                <span className="npj-mobile-dot" aria-hidden="true" />
-                                <div className="npj-mobile-body">
-                                    <h3>{pickText(item.title, 'normal', lang)}</h3>
-                                    <p>{pickText(item.summary, 'normal', lang)}</p>
-                                </div>
-                            </article>
-                        ))}
+                    <div className="npj-mobile-grid" role="tablist" aria-label={journey.heading[lang]}>
+                        {stages.map((item, idx) => {
+                            const isActive = idx === activeStage;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    className={`npj-mobile-pill ${isActive ? 'is-active' : ''}`}
+                                    onClick={() => onSelectStage(idx)}
+                                >
+                                    <span className="npj-mobile-step">
+                                        {String(idx + 1).padStart(2, '0')}
+                                    </span>
+                                    <span className="npj-mobile-title">
+                                        {pickText(item.title, 'normal', lang)}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
+
+                    <article className="npj-mobile-detail" role="tabpanel" aria-live="polite">
+                        <div className="npj-mobile-detail-kicker">
+                            <span>{String(activeStage + 1).padStart(2, '0')} / {String(stages.length).padStart(2, '0')}</span>
+                        </div>
+                        <h3>{pickText(currentItem.title, 'normal', lang)}</h3>
+                        <p>{pickText(currentItem.summary, 'normal', lang)}</p>
+                    </article>
                 </div>
             </div>
         </div>

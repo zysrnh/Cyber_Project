@@ -310,7 +310,13 @@ export function NormalLandingView({
             if (event.key === 'Escape') setMobileOpen(false);
         }}>
             <header>
-                <button className="folio-brand" onClick={() => goToSlide(0)} aria-label={hero.title}>
+                <button
+                    className={`folio-brand ${activeSlide === 0 ? 'is-hidden-on-hero' : ''}`}
+                    aria-hidden={activeSlide === 0}
+                    tabIndex={activeSlide === 0 ? -1 : 0}
+                    onClick={() => goToSlide(0)}
+                    aria-label={hero.title}
+                >
                     <BrandLogo
                         variant="normal"
                         theme={dark ? 'dark' : 'light'}
@@ -467,7 +473,14 @@ export function NormalLandingView({
                                         />
                                     </svg>
                                 </div>
-                                <h1>{hero.title}</h1>
+                                <div className="folio-hero-brand">
+                                    <BrandLogo
+                                        variant="normal"
+                                        theme={dark ? 'dark' : 'light'}
+                                        className="folio-hero-emblem"
+                                    />
+                                    <h1>{hero.title}</h1>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -491,7 +504,7 @@ export function NormalLandingView({
                     </section>
                 </div>
             </main>
-            <nav className="folio-bottom-bar" aria-label={copy(nav.ariaLabel)}>
+            <div className="folio-bottom-bar" role="navigation" aria-label={copy(nav.ariaLabel)}>
                 {navLinks.map((item, index) => {
                     const Icon = [Compass, GitBranch, LayoutGrid, Rocket][index] ?? Compass;
                     return (
@@ -506,7 +519,7 @@ export function NormalLandingView({
                         </button>
                     );
                 })}
-            </nav>
+            </div>
             <div className="folio-controls" aria-live="polite">
                 <span className="sr-only">
                     {String(activeSlide + 1).padStart(2, '0')}
