@@ -11,6 +11,15 @@ import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
 
 export type AdminTabKey = 'overview' | 'guilds' | 'accounts' | 'tokens' | 'dataset';
+type MobileStudyStop = AdminTabKey | 'center';
+const MOBILE_STUDY_STOPS: MobileStudyStop[] = [
+    'accounts',
+    'guilds',
+    'tokens',
+    'center',
+    'overview',
+    'dataset',
+];
 
 type DashboardView = 'study' | 'desk';
 type TransitionPhase = 'idle' | 'zooming-to-desk' | 'zooming-to-study';
@@ -290,6 +299,7 @@ export function DashboardLayout({
     const [cycledHudTab, setCycledHudTab] = useState<AdminTabKey | null>(null);
     const [exiting, setExiting] = useState<boolean>(false);
     const [isMobileStudy, setIsMobileStudy] = useState<boolean>(false);
+    const [mobileStudyStop, setMobileStudyStop] = useState<MobileStudyStop>('center');
     const [mobilePanPx, setMobilePanPx] = useState<number>(0);
     const studyStageRef = useRef<HTMLDivElement | null>(null);
     const studySwipeStartX = useRef<number | null>(null);
@@ -325,13 +335,28 @@ export function DashboardLayout({
         };
     }, []);
 
+    const cycleMobileStop = (delta: number) => {
+        const idx = MOBILE_STUDY_STOPS.indexOf(mobileStudyStop);
+        const nextIdx =
+            (idx + delta + MOBILE_STUDY_STOPS.length) % MOBILE_STUDY_STOPS.length;
+        const nextStop = MOBILE_STUDY_STOPS[nextIdx];
+        setMobileStudyStop(nextStop);
+        if (nextStop !== 'center') {
+            setFocusedStudyTab(nextStop);
+        }
+    };
+
     useEffect(() => {
         if (typeof window === 'undefined' || !isMobileStudy) {
             setMobilePanPx(0);
             return;
         }
         const computePan = () => {
-            const spot = STUDY_OBJECT_HOTSPOTS.find((s) => s.key === focusedStudyTab);
+            if (mobileStudyStop === 'center') {
+                setMobilePanPx(0);
+                return;
+            }
+            const spot = STUDY_OBJECT_HOTSPOTS.find((s) => s.key === mobileStudyStop);
             if (!spot) {
                 setMobilePanPx(0);
                 return;
@@ -347,7 +372,7 @@ export function DashboardLayout({
         computePan();
         window.addEventListener('resize', computePan);
         return () => window.removeEventListener('resize', computePan);
-    }, [isMobileStudy, focusedStudyTab, view]);
+    }, [isMobileStudy, mobileStudyStop, view]);
 
     // Parallax layer refs from 5-depth outdoor mountain vista to closest desk props
     const vistaLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -928,8 +953,8 @@ export function DashboardLayout({
         : null;
     const spotlightSpot = hoveredStudyTab
         ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === hoveredStudyTab) ?? null
-        : isMobileStudy
-          ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === focusedStudyTab) ?? null
+        : isMobileStudy && mobileStudyStop !== 'center'
+          ? STUDY_OBJECT_HOTSPOTS.find((spot) => spot.key === mobileStudyStop) ?? null
           : null;
 
     return (
@@ -1211,7 +1236,7 @@ export function DashboardLayout({
                             (e.changedTouches[0]?.clientX ?? 0) - studySwipeStartX.current;
                         studySwipeStartX.current = null;
                         if (Math.abs(delta) < 40) return;
-                        cycleFocusedStudyTab(delta < 0 ? 1 : -1);
+                        cycleMobileStop(delta < 0 ? 1 : -1);
                     }}
                 >
                     {/* 16:9 Stage with smooth horizontal camera pan on mobile toward the active object */}
@@ -1619,21 +1644,38 @@ export function DashboardLayout({
                     {/* Accessible heading + Bottom Navigation Selector */}
                     <h1 className="sr-only">{title}</h1>
                     <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-30 flex flex-col items-center justify-center gap-3 px-4 pb-[env(safe-area-inset-bottom)]">
-                        {/* Mobile: sleek Aula-style spotlight label + slide arrows + open button + dots */}
+                        {/* Mobile: sleek Aula-style spotlight label + slide arrows + open/shutter button + 6 dots */}
                         <div className="lg:hidden pointer-events-auto flex w-full max-w-[380px] flex-col items-center text-center gap-2.5">
                             {(() => {
-                                const activeSpot = STUDY_OBJECT_HOTSPOTS.find(
-                                    (s) => s.key === focusedNavItem.key,
-                                );
+                                const isCenter = mobileStudyStop === 'center';
+                                const activeSpot = isCenter
+                                    ? null
+                                    : STUDY_OBJECT_HOTSPOTS.find(
+                                          (s) => s.key === mobileStudyStop,
+                                      ) ?? null;
+                                const activeItem = isCenter
+                                    ? null
+                                    : navItems.find((n) => n.key === mobileStudyStop) ??
+                                      focusedNavItem;
                                 return (
-                                    <div key={focusedNavItem.key} className="scene-fade-in space-y-0.5">
-                                        {activeSpot && (
-                                            <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                                                {resolveSpotHint(activeSpot)}
-                                            </p>
-                                        )}
+                                    <div key={mobileStudyStop} className="scene-fade-in space-y-0.5">
+                                        <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                            {isCenter
+                                                ? isEn
+                                                    ? 'Study Window'
+                                                    : 'Jendela Ruang Studi'
+                                                : activeSpot
+                                                  ? resolveSpotHint(activeSpot)
+                                                  : ''}
+                                        </p>
                                         <p className="font-cinzel text-[22px] font-bold uppercase tracking-[0.08em] leading-tight text-[#FFF8F1] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]">
-                                            {resolveTabLabel(focusedNavItem)}
+                                            {isCenter
+                                                ? isEn
+                                                    ? 'Center Hall'
+                                                    : 'Tengah Ruangan'
+                                                : activeItem
+                                                  ? resolveTabLabel(activeItem)
+                                                  : ''}
                                         </p>
                                     </div>
                                 );
@@ -1644,46 +1686,80 @@ export function DashboardLayout({
                                     variant="icon"
                                     icon="prev"
                                     iconSize="sm"
-                                    aria-label={isEn ? 'Previous object' : 'Geser ke objek sebelumnya'}
-                                    onClick={() => cycleFocusedStudyTab(-1)}
+                                    aria-label={isEn ? 'Previous view' : 'Geser ke kiri'}
+                                    onClick={() => cycleMobileStop(-1)}
                                 />
 
                                 <WoodButton
                                     variant="primary"
                                     pulse
-                                    onClick={() => enterDesk(focusedNavItem.key)}
+                                    onClick={() => {
+                                        if (mobileStudyStop === 'center') {
+                                            toggleWindowShutters();
+                                        } else {
+                                            enterDesk(mobileStudyStop);
+                                        }
+                                    }}
                                 >
-                                    {isEn ? 'Open' : 'Buka'}
+                                    {mobileStudyStop === 'center'
+                                        ? isWindowOpen
+                                            ? isEn
+                                                ? 'Close Window'
+                                                : 'Tutup Jendela'
+                                            : isEn
+                                              ? 'Open Window'
+                                              : 'Buka Jendela'
+                                        : isEn
+                                          ? 'Open'
+                                          : 'Buka'}
                                 </WoodButton>
 
                                 <WoodButton
                                     variant="icon"
                                     icon="next"
                                     iconSize="sm"
-                                    aria-label={isEn ? 'Next object' : 'Geser ke objek berikutnya'}
-                                    onClick={() => cycleFocusedStudyTab(1)}
+                                    aria-label={isEn ? 'Next view' : 'Geser ke kanan'}
+                                    onClick={() => cycleMobileStop(1)}
                                 />
                             </div>
 
                             <div
                                 role="tablist"
-                                aria-label={isEn ? 'Study Room objects' : 'Objek Ruang Studi'}
+                                aria-label={isEn ? 'Study Room views' : 'Posisi Ruang Studi'}
                                 className="flex items-center justify-center gap-2 pt-0.5"
                             >
-                                {navItems.map((item) => {
-                                    const isFocused = item.key === focusedNavItem.key;
+                                {MOBILE_STUDY_STOPS.map((stop) => {
+                                    const isFocused = stop === mobileStudyStop;
+                                    const stopLabel =
+                                        stop === 'center'
+                                            ? isEn
+                                                ? 'Center Hall'
+                                                : 'Tengah Ruangan'
+                                            : (() => {
+                                                  const found = navItems.find(
+                                                      (i) => i.key === stop,
+                                                  );
+                                                  return found ? resolveTabLabel(found) : stop;
+                                              })();
                                     return (
                                         <button
-                                            key={item.key}
+                                            key={stop}
                                             type="button"
                                             role="tab"
                                             aria-selected={isFocused}
-                                            aria-label={resolveTabLabel(item)}
-                                            onClick={() => setFocusedStudyTab(item.key)}
+                                            aria-label={stopLabel}
+                                            onClick={() => {
+                                                setMobileStudyStop(stop);
+                                                if (stop !== 'center') {
+                                                    setFocusedStudyTab(stop);
+                                                }
+                                            }}
                                             className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                                                 isFocused
                                                     ? 'w-6 bg-[#F0BE6E] shadow-[0_0_8px_rgba(240,190,110,0.75)]'
-                                                    : 'w-2 bg-[#F3E3C3]/40 hover:bg-[#F3E3C3]/70'
+                                                    : stop === 'center'
+                                                      ? 'w-2.5 bg-[#FFE8B0]/65 hover:bg-[#FFE8B0]'
+                                                      : 'w-2 bg-[#F3E3C3]/40 hover:bg-[#F3E3C3]/70'
                                             }`}
                                         />
                                     );
