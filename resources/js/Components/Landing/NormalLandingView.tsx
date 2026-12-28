@@ -3,10 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Compass,
+    GitBranch,
+    LayoutGrid,
     LogIn,
     LogOut,
     Menu,
     Moon,
+    Rocket,
     Sun,
     Swords,
     X,
@@ -287,7 +291,7 @@ export function NormalLandingView({
         ? (isEn ? 'Light mode' : 'Mode terang')
         : (isEn ? 'Dark mode' : 'Mode gelap');
     const switchModeButton = (
-        <button type="button" className="folio-icon" onClick={onRequestModeSwitch}
+        <button type="button" className="folio-icon folio-mode-btn" onClick={onRequestModeSwitch}
             title={copy(nav.modeToggle)} aria-label={copy(nav.modeToggle)}>
             <Swords size={19} />
         </button>
@@ -487,6 +491,22 @@ export function NormalLandingView({
                     </section>
                 </div>
             </main>
+            <nav className="folio-bottom-bar" aria-label={copy(nav.ariaLabel)}>
+                {navLinks.map((item, index) => {
+                    const Icon = [Compass, GitBranch, LayoutGrid, Rocket][index] ?? Compass;
+                    return (
+                        <button
+                            key={item.id}
+                            type="button"
+                            aria-current={activeSlide === index ? 'page' : undefined}
+                            onClick={() => goToSlide(index)}
+                        >
+                            <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                            <span>{copy(item.label)}</span>
+                        </button>
+                    );
+                })}
+            </nav>
             <div className="folio-controls" aria-live="polite">
                 <span className="sr-only">
                     {String(activeSlide + 1).padStart(2, '0')}
