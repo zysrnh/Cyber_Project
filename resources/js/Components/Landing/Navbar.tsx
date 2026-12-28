@@ -237,14 +237,14 @@ export function Navbar({
         <nav
             aria-label={pickText(landingContent.nav.ariaLabel, mode, lang)}
             aria-hidden={!mobileMenuOpen}
-            className={`md:hidden fixed top-[64px] sm:top-[72px] inset-x-0 z-50 border-b border-[#C59B5F]/40 bg-[#1A100B]/96 backdrop-blur-md px-4 py-4 shadow-[0_16px_36px_rgba(0,0,0,0.88)] space-y-3.5 transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`md:hidden fixed top-[64px] sm:top-[72px] inset-x-0 z-50 border-b border-[#C59B5F]/35 bg-[#190F0A]/96 backdrop-blur-md px-4 py-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.88)] origin-top transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 mobileMenuOpen
                     ? 'translate-y-0 opacity-100 pointer-events-auto'
                     : '-translate-y-3 opacity-0 pointer-events-none'
             }`}
         >
-            <div className="grid grid-cols-2 gap-2.5">
-                {landingContent.nav.links.map((item) => {
+            <div className="flex flex-col divide-y divide-[#C59B5F]/15 rounded-lg border border-[#C59B5F]/25 bg-[#120A07]/75 overflow-hidden">
+                {landingContent.nav.links.map((item, idx) => {
                     const isActive = activeSection === item.id;
                     return (
                         <button
@@ -255,29 +255,41 @@ export function Navbar({
                                 setMobileMenuOpen(false);
                                 onNavigate(item.id);
                             }}
-                            className={`tavern-frame-btn !min-h-[42px] !px-3 !text-[11px] justify-center ${
-                                isActive ? '!text-[#FFE8B0] brightness-115' : ''
+                            style={{ transitionDelay: mobileMenuOpen ? `${idx * 35}ms` : '0ms' }}
+                            className={`flex items-center justify-between px-3.5 py-2.5 text-left font-cinzel text-[11.5px] font-semibold uppercase tracking-[0.16em] transition-[transform,opacity,background-color,color] duration-250 ease-out motion-reduce:transition-none ${
+                                mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                            } ${
+                                isActive
+                                    ? 'bg-[#C59B5F]/15 text-[#FFE8B0]'
+                                    : 'text-[#F3E3C3]/85 hover:bg-[#C59B5F]/10 hover:text-[#FFF8F1]'
                             }`}
                         >
-                            {isActive && (
-                                <span
-                                    aria-hidden="true"
-                                    className="h-1.5 w-1.5 rotate-45 bg-[#F6E3B0] shrink-0 shadow-[0_0_6px_rgba(246,227,176,0.8)]"
-                                />
-                            )}
                             <span>{pickText(item.label, mode, lang)}</span>
+                            <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 rotate-45 transition-all duration-200 ${
+                                    isActive
+                                        ? 'bg-[#F6E3B0] scale-100 shadow-[0_0_8px_rgba(246,227,176,0.85)]'
+                                        : 'bg-[#C59B5F]/35 scale-75'
+                                }`}
+                            />
                         </button>
                     );
                 })}
             </div>
 
-            <div className="sm:hidden pt-3 border-t border-[#C59B5F]/25 space-y-2.5">
-                <div className="flex items-center justify-between gap-3">
+            <div
+                style={{ transitionDelay: mobileMenuOpen ? '140ms' : '0ms' }}
+                className={`sm:hidden mt-3 pt-3 border-t border-[#C59B5F]/20 space-y-2.5 transition-[transform,opacity] duration-250 ease-out motion-reduce:transition-none ${
+                    mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+                }`}
+            >
+                <div className="flex items-center justify-between gap-3 px-0.5">
                     <span className="font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F3E3C3]/80">
                         {lang === 'en' ? 'Language' : 'Bahasa'}
                     </span>
                     <div
-                        className="nav-thin-lang h-9"
+                        className="nav-thin-lang h-8"
                         role="group"
                         aria-label={pickText(landingContent.nav.langGroupLabel, mode, lang)}
                     >
@@ -314,14 +326,14 @@ export function Navbar({
                             tabIndex={mobileMenuOpen ? 0 : -1}
                             onClick={onToggleTime}
                             aria-pressed={isNight}
-                            className="tavern-frame-btn !min-h-[42px] !px-2.5 !text-[10px] justify-center"
+                            className="flex items-center justify-center gap-2 rounded-lg border border-[#C59B5F]/35 bg-[#120A07]/80 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
                         >
                             <img
                                 src={isNight ? '/landing/ui/nav-time-sun.webp' : '/landing/ui/nav-time-moon.webp'}
                                 alt=""
                                 aria-hidden="true"
                                 draggable={false}
-                                className="h-5 w-5 object-contain shrink-0 pointer-events-none select-none"
+                                className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
                             />
                             <span className="truncate">{timeLabel}</span>
                         </button>
@@ -334,14 +346,14 @@ export function Navbar({
                             onToggleMode(e);
                         }}
                         aria-pressed={mode === 'rpg'}
-                        className="tavern-frame-btn !min-h-[42px] !px-2.5 !text-[10px] justify-center"
+                        className="flex items-center justify-center gap-2 rounded-lg border border-[#C59B5F]/35 bg-[#120A07]/80 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
                     >
                         <img
                             src={mode === 'rpg' ? '/landing/ui/nav-mode-rpg.webp' : '/landing/ui/nav-mode-normal.webp'}
                             alt=""
                             aria-hidden="true"
                             draggable={false}
-                            className="h-5 w-5 object-contain shrink-0 pointer-events-none select-none"
+                            className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
                         />
                         <span className="truncate">{modeLabel}</span>
                     </button>
@@ -355,14 +367,14 @@ export function Navbar({
                             setMobileMenuOpen(false);
                             router.post('/logout');
                         }}
-                        className="tavern-frame-btn w-full !min-h-[42px] !text-[10.5px] justify-center"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#C59B5F]/35 bg-[#120A07]/80 px-3 py-2 font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#F3E3C3]/90 hover:border-[#F6E3B0]/50 hover:text-[#FFF8F1] transition-colors"
                     >
                         <img
                             src="/landing/ui/nav-logout.webp"
                             alt=""
                             aria-hidden="true"
                             draggable={false}
-                            className="h-5 w-5 object-contain shrink-0 pointer-events-none select-none"
+                            className="h-4 w-4 object-contain shrink-0 pointer-events-none select-none"
                         />
                         <span>{logoutLabel}</span>
                     </button>
