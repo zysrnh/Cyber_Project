@@ -800,31 +800,79 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
         display: none;
     }
     .nev-main:not(.nev-reading) .nev-slice {
-        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
-    }
-    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) .nev-slice-inner {
-        padding: 12px 20px 12px 54px;
-        grid-template-columns: minmax(0, 1fr) 56px;
-    }
-    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) .nev-slice-num {
-        top: 50%;
-        transform: translateY(-50%);
-    }
-    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) .nev-slice-copy :is(span, p) {
-        display: none;
-    }
-    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) h2 {
-        font-size: 15px;
-        margin: 0;
+        overflow: hidden;
+        max-height: 74px;
+        transition:
+            max-height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.34s ease;
     }
     .nev-main:not(.nev-reading) .nev-slice.is-expanded {
-        animation: nevMobileFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+        max-height: 270px;
+    }
+    .nev-main:not(.nev-reading) .nev-slice:active {
+        transform: scale(0.988);
+    }
+    .nev-main:not(.nev-reading) .nev-slice .nev-slice-inner {
+        padding: 12px 20px 12px 54px;
+        grid-template-columns: minmax(0, 1fr) 56px;
+        transition:
+            padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            grid-template-columns 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nev-main:not(.nev-reading) .nev-slice.is-expanded .nev-slice-inner {
+        padding: 46px 24px 26px;
+        grid-template-columns: minmax(0, 1fr) 36%;
+    }
+    .nev-main:not(.nev-reading) .nev-slice .nev-slice-num {
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nev-main:not(.nev-reading) .nev-slice.is-expanded .nev-slice-num {
+        top: 17px;
+        transform: translateY(0);
+    }
+    .nev-main:not(.nev-reading) .nev-slice .nev-slice-copy :is(span, p) {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        margin: 0;
+        transition:
+            opacity 0.28s ease,
+            max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nev-main:not(.nev-reading) .nev-slice.is-expanded .nev-slice-copy :is(span, p) {
+        max-height: 80px;
+        opacity: 1;
+    }
+    .nev-main:not(.nev-reading) .nev-slice h2 {
+        font-size: 15px;
+        margin: 0;
+        transition: font-size 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nev-main:not(.nev-reading) .nev-slice.is-expanded h2 {
+        font-size: 20px;
+    }
+    .nev-main:not(.nev-reading) .nev-slice .nev-art {
+        transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
     }
     .nev-main:not(.nev-reading) .nev-slice.is-expanded .nev-art {
         animation: nevMobileArtFloat 4.6s ease-in-out infinite;
     }
     .nev-mobile-dots {
         display: none;
+    }
+    .nev-reading .nev-slice {
+        overflow: hidden;
+        max-height: 74px;
+        transition:
+            max-height 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nev-reading .nev-slice.is-expanded {
+        max-height: 270px;
     }
     .nev-reading .nev-slice:not(.is-expanded) .nev-slice-inner {
         padding: 12px 20px 12px 54px;
@@ -839,8 +887,8 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
     .nev-slice .nev-glass { opacity: 1; }
     .nev-reading .is-expanded .nev-slice-copy { display: block; }
     .nev-reading .is-expanded .nev-slice-more { display: none; }
-    .nev-slice.is-expanded .nev-slice-inner { padding: 46px 24px 26px; }
-    .nev-slice.is-expanded .nev-slice-num { left: 24px; top: 17px; }
+    .nev-reading .nev-slice.is-expanded .nev-slice-inner { padding: 46px 24px 26px; }
+    .nev-reading .nev-slice.is-expanded .nev-slice-num { left: 24px; top: 17px; }
 }
 @media (max-width: 440px) {
     .nev-class-icon { display: none; }
