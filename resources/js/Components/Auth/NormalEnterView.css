@@ -786,51 +786,45 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
         transition: none;
     }
     .nev-stage-caption { display: none; }
+    .nev-main:not(.nev-reading) {
+        gap: 14px;
+    }
+    .nev-main:not(.nev-reading) .nev-sidebar {
+        gap: 0;
+    }
     .nev-main:not(.nev-reading) .nev-sidebar-head {
         animation: nevMobileFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .nev-main:not(.nev-reading) .nev-list-item {
-        animation: nevMobileFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .nev-main:not(.nev-reading) .nev-list-item:nth-child(1) { animation-delay: 0.05s; }
-    .nev-main:not(.nev-reading) .nev-list-item:nth-child(2) { animation-delay: 0.1s; }
-    .nev-main:not(.nev-reading) .nev-list-item:nth-child(3) { animation-delay: 0.15s; }
-    .nev-main:not(.nev-reading) .nev-list-item:nth-child(4) { animation-delay: 0.2s; }
+    .nev-main:not(.nev-reading) .nev-list,
     .nev-main:not(.nev-reading) .nev-sidebar-cta {
-        animation: nevMobileFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
-    }
-    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) {
         display: none;
     }
-    .nev-main:not(.nev-reading) .nev-stage[data-swipe="next"] .nev-slice.is-expanded {
-        animation: nevMobileCardNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .nev-main:not(.nev-reading) .nev-slice {
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
     }
-    .nev-main:not(.nev-reading) .nev-stage[data-swipe="prev"] .nev-slice.is-expanded {
-        animation: nevMobileCardPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) .nev-slice-inner {
+        padding: 12px 20px 12px 54px;
+        grid-template-columns: minmax(0, 1fr) 56px;
+    }
+    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) .nev-slice-num {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) .nev-slice-copy :is(span, p) {
+        display: none;
+    }
+    .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) h2 {
+        font-size: 15px;
+        margin: 0;
+    }
+    .nev-main:not(.nev-reading) .nev-slice.is-expanded {
+        animation: nevMobileFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .nev-main:not(.nev-reading) .nev-slice.is-expanded .nev-art {
         animation: nevMobileArtFloat 4.6s ease-in-out infinite;
     }
     .nev-mobile-dots {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin-top: 12px;
-    }
-    .nev-mobile-dots button {
-        width: 8px;
-        height: 8px;
-        padding: 0;
-        border: 0;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--nev-ink) 22%, transparent);
-        cursor: pointer;
-        transition: width 0.25s ease, background-color 0.25s ease;
-    }
-    .nev-mobile-dots button.is-active {
-        width: 24px;
-        background: var(--nev-accent);
+        display: none;
     }
     .nev-reading .nev-slice:not(.is-expanded) .nev-slice-inner {
         padding: 12px 20px 12px 54px;
@@ -845,8 +839,8 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
     .nev-slice .nev-glass { opacity: 1; }
     .nev-reading .is-expanded .nev-slice-copy { display: block; }
     .nev-reading .is-expanded .nev-slice-more { display: none; }
-    .nev-slice .nev-slice-inner { padding: 46px 24px 26px; }
-    .nev-slice-num { left: 24px; top: 17px; }
+    .nev-slice.is-expanded .nev-slice-inner { padding: 46px 24px 26px; }
+    .nev-slice.is-expanded .nev-slice-num { left: 24px; top: 17px; }
 }
 @media (max-width: 440px) {
     .nev-class-icon { display: none; }

@@ -414,7 +414,22 @@ export function NormalEnterView({
                                     }}
                                     onPointerLeave={cancelPreview}
                                     onFocus={(event) => { if (!selectedPanel && event.target.matches(':focus-visible')) setPreviewId(panel.id); }}
-                                    onClick={() => selectedId === panel.id ? setSelectedId(null) : openPanel(panel.id)}
+                                    onClick={() => {
+                                        if (selectedId === panel.id) {
+                                            setSelectedId(null);
+                                            return;
+                                        }
+                                        if (
+                                            !selectedId &&
+                                            activePanel.id !== panel.id &&
+                                            typeof window !== 'undefined' &&
+                                            window.matchMedia('(max-width: 960px)').matches
+                                        ) {
+                                            setPreviewId(panel.id);
+                                            return;
+                                        }
+                                        openPanel(panel.id);
+                                    }}
                                     style={{ '--following': PANELS.length - 1 - index } as React.CSSProperties}
                                     aria-label={panel.title[lang]}
                                     aria-expanded={selectedId === panel.id}
