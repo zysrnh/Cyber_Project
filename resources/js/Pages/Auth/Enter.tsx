@@ -21,6 +21,10 @@ import type { OnboardingClassLineItem } from '@/Pages/Traveler/Onboarding';
 
 type FocusedZone = 'keeper' | 'npc-dkv' | 'npc-dm' | 'npc-prog' | null;
 
+type MobileStageId = 'keeper' | 'npc-dkv' | 'npc-dm' | 'npc-prog';
+
+const MOBILE_STAGE_ORDER: MobileStageId[] = ['keeper', 'npc-dkv', 'npc-dm', 'npc-prog'];
+
 export default function Enter() {
     const [mode, setMode] = useState<LandingMode>(() => {
         if (typeof window === 'undefined') return 'rpg';
@@ -32,12 +36,14 @@ export default function Enter() {
     });
     const [focusedZone, setFocusedZone] = useState<FocusedZone>(null);
     const [hoveredZone, setHoveredZone] = useState<FocusedZone>(null);
+    const [mobileStageId, setMobileStageId] = useState<MobileStageId>('keeper');
     const [exiting, setExiting] = useState(false);
     const [seniorDialogOpen, setSeniorDialogOpen] = useState(true);
     const [focusedClassSlug, setFocusedClassSlug] = useState<string | null>(null);
     const [classVisitCounts, setClassVisitCounts] = useState<Record<string, number>>({});
     const [seniorDialogueTick, setSeniorDialogueTick] = useState(0);
     const prevFocusedSlugRef = useRef<string | null>(null);
+    const mobileSwipeStartX = useRef<number | null>(null);
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -119,6 +125,65 @@ export default function Enter() {
 
     const isRpg = mode === 'rpg';
     const isEn = lang === 'en';
+    const mobileStages = useMemo(() => {
+        const dkv = DIVISION_NPCS.find((n) => n.id === 'npc-dkv')!;
+        const dm = DIVISION_NPCS.find((n) => n.id === 'npc-dm')!;
+        const prog = DIVISION_NPCS.find((n) => n.id === 'npc-prog')!;
+        return [
+            {
+                id: 'keeper' as const,
+                tab: 'Keeper',
+                eyebrow: isEn ? 'Main Bar Counter' : 'Meja Bar Utama',
+                title: 'Tavern Keeper',
+                desc: isEn
+                    ? 'Sign in to your account or register using your school invite seal.'
+                    : 'Masuk ke akunmu atau daftar menggunakan segel undangan sekolah.',
+                cta: isEn ? 'Login / Register' : 'Masuk / Daftar',
+                bg: '/landing/login/register-bar-bg.webp',
+                bgPos: 'object-[50%_20%]',
+            },
+            {
+                id: 'npc-dkv' as const,
+                tab: 'DKV',
+                eyebrow: dkv.eyebrow[lang].rpg,
+                title: 'DKV · Illusionist',
+                desc: dkv.desc[lang].rpg,
+                cta: isEn ? 'Inspect DKV Classes' : 'Lihat Kelas DKV',
+                bg: dkv.sceneBgSrc,
+                bgPos: 'object-[34%_24%]',
+            },
+            {
+                id: 'npc-dm' as const,
+                tab: 'Digital',
+                eyebrow: dm.eyebrow[lang].rpg,
+                title: 'Digital · Bard',
+                desc: dm.desc[lang].rpg,
+                cta: isEn ? 'Inspect Digital Classes' : 'Lihat Kelas Digital',
+                bg: dm.sceneBgSrc,
+                bgPos: 'object-[34%_24%]',
+            },
+            {
+                id: 'npc-prog' as const,
+                tab: 'Prog',
+                eyebrow: prog.eyebrow[lang].rpg,
+                title: 'Programmer · Artificer',
+                desc: prog.desc[lang].rpg,
+                cta: isEn ? 'Inspect Programmer' : 'Lihat Kelas Prog',
+                bg: prog.sceneBgSrc,
+                bgPos: 'object-[32%_20%]',
+            },
+        ];
+    }, [isEn, lang]);
+
+    const activeMobileStage =
+        mobileStages.find((s) => s.id === mobileStageId) ?? mobileStages[0];
+
+    const stepMobileStage = (delta: number) => {
+        const idx = MOBILE_STAGE_ORDER.indexOf(mobileStageId);
+        const next = (idx + delta + MOBILE_STAGE_ORDER.length) % MOBILE_STAGE_ORDER.length;
+        setMobileStageId(MOBILE_STAGE_ORDER[next]);
+    };
+
     const activeHighlight = focusedZone ?? hoveredZone;
     const activeNpc = DIVISION_NPCS.find((n) => n.id === focusedZone) ?? null;
     const activeNpcSceneBg = activeNpc?.sceneBgSrc;
@@ -367,7 +432,7 @@ export default function Enter() {
                             }
                             onClick={() => transitionToZone(npc.id)}
                             aria-label={npc.eyebrow[lang][mode]}
-                            className={`fixed ${npc.hitboxClass} cursor-pointer focus:outline-none ${
+                            className={`hidden md:block fixed ${npc.hitboxClass} cursor-pointer focus:outline-none ${
                                 isOtherFocused ? 'pointer-events-none z-10' : 'z-30'
                             }`}
                         />
@@ -395,60 +460,114 @@ export default function Enter() {
                             ? 'Tavern Keeper — Login or Register'
                             : 'Tavern Keeper — Masuk atau Daftar'
                     }
-                    className={`fixed left-[75%] top-[35%] w-[23%] h-[46%] cursor-pointer focus:outline-none ${
+                    className={`hidden md:block fixed left-[75%] top-[35%] w-[23%] h-[46%] cursor-pointer focus:outline-none ${
                         focusedZone ? 'pointer-events-none z-10' : 'z-30'
                     }`}
                 />
 
-                {/* Mobile Quick-Access Dock in Tavern Hall (desktop keeps direct 16:9 hotspots) */}
+                {/* Mobile Character Spotlight Lobby (Option A — full-bleed NPC close-ups with swipe) */}
                 {!focusedZone && (
-                    <div className="md:hidden fixed bottom-3 inset-x-3 z-40 pb-[env(safe-area-inset-bottom)]">
-                        <div className="rounded-[4px] border border-[#C59B5F]/65 bg-[#150C08]/92 backdrop-blur-md p-3 shadow-[0_14px_34px_rgba(0,0,0,0.88)] space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#F0BE6E]">
-                                    {isEn
-                                        ? isRpg
-                                            ? 'Tavern Hall · Choose Destination'
-                                            : 'Choose Access or Division'
-                                        : isRpg
-                                          ? 'Aula Tavern · Pilih Tujuan'
-                                          : 'Pilih Akses atau Divisi'}
-                                </span>
+                    <div
+                        className="md:hidden fixed inset-0 z-20 overflow-hidden bg-[#120A07]"
+                        onTouchStart={(e) => {
+                            mobileSwipeStartX.current = e.touches[0]?.clientX ?? null;
+                        }}
+                        onTouchEnd={(e) => {
+                            if (mobileSwipeStartX.current === null) return;
+                            const delta = (e.changedTouches[0]?.clientX ?? 0) - mobileSwipeStartX.current;
+                            mobileSwipeStartX.current = null;
+                            if (Math.abs(delta) < 40) return;
+                            stepMobileStage(delta < 0 ? 1 : -1);
+                        }}
+                    >
+                        {/* Cross-fading full-bleed close-up scenes */}
+                        {mobileStages.map((stage) => {
+                            const isCurrent = stage.id === activeMobileStage.id;
+                            return (
+                                <img
+                                    key={stage.id}
+                                    src={stage.bg}
+                                    alt={stage.title}
+                                    draggable={false}
+                                    className={`pointer-events-none select-none absolute inset-0 h-full w-full object-cover ${stage.bgPos} transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                                        isCurrent
+                                            ? 'opacity-100 scale-100'
+                                            : 'opacity-0 scale-105'
+                                    }`}
+                                />
+                            );
+                        })}
+
+                        {/* Soft top vignette for navbar contrast */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#120A07]/85 via-[#120A07]/35 to-transparent"
+                        />
+
+                        {/* Deep warm bottom vignette merging scene into mobile controls */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#0E0704] via-[#120A07]/82 to-transparent"
+                        />
+
+                        {/* Foreground character info + CTA + 4-tab switcher */}
+                        <div className="relative z-10 flex h-full flex-col justify-end px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-20">
+                            <div
+                                key={activeMobileStage.id}
+                                className="scene-fade-in mb-4 space-y-2"
+                            >
+                                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-[#F0BE6E] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                                    {activeMobileStage.eyebrow}
+                                </p>
+                                <h2 className="font-cinzel text-[26px] font-bold uppercase tracking-[0.06em] leading-[1.08] text-[#FFF8F1] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
+                                    {activeMobileStage.title}
+                                </h2>
+                                <p className="font-sans text-[12.5px] leading-relaxed text-[#F3E3C3]/88 line-clamp-2 max-w-[34ch] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                                    {activeMobileStage.desc}
+                                </p>
+
+                                <div className="pt-1.5">
+                                    <WoodButton
+                                        variant="compact"
+                                        onClick={() => {
+                                            if (activeMobileStage.id === 'keeper') {
+                                                proceedTo('/login');
+                                            } else {
+                                                transitionToZone(activeMobileStage.id);
+                                            }
+                                        }}
+                                        className="w-full justify-center"
+                                    >
+                                        {activeMobileStage.cta}
+                                    </WoodButton>
+                                </div>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={() => proceedTo('/login')}
-                                className="w-full tavern-frame-btn !min-h-[40px] justify-center !text-[11px]"
+                            {/* Sleek 4-character tab switcher */}
+                            <div
+                                role="tablist"
+                                aria-label={isEn ? 'Choose character' : 'Pilih karakter'}
+                                className="grid grid-cols-4 gap-1 rounded-lg border border-[#C59B5F]/30 bg-[#140B07]/85 p-1 backdrop-blur-md"
                             >
-                                <span>
-                                    {isEn
-                                        ? isRpg
-                                            ? 'Tavern Keeper · Login / Register'
-                                            : 'Login / Register'
-                                        : isRpg
-                                          ? 'Tavern Keeper · Masuk / Daftar'
-                                          : 'Masuk / Daftar'}
-                                </span>
-                            </button>
-
-                            <div className="grid grid-cols-3 gap-1.5">
-                                {DIVISION_NPCS.map((npc) => (
-                                    <button
-                                        key={npc.id}
-                                        type="button"
-                                        onClick={() => transitionToZone(npc.id)}
-                                        className="tavern-frame-btn !min-h-[38px] !px-2 !text-[9.5px] justify-center text-center leading-tight"
-                                    >
-                                        <span>
-                                            {npc.id === 'npc-dkv'
-                                                ? 'DKV'
-                                                : npc.id === 'npc-dm'
-                                                  ? 'Digital'
-                                                  : 'Programmer'}
-                                        </span>
-                                    </button>
-                                ))}
+                                {mobileStages.map((stage) => {
+                                    const isActive = stage.id === activeMobileStage.id;
+                                    return (
+                                        <button
+                                            key={stage.id}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={isActive}
+                                            onClick={() => setMobileStageId(stage.id)}
+                                            className={`relative rounded-md py-2 px-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.1em] transition-all duration-200 ${
+                                                isActive
+                                                    ? 'bg-gradient-to-b from-[#6B3219] to-[#4A1F0F] text-[#FFE8B0] border border-[#D9A85A]/60 shadow-[0_2px_10px_rgba(0,0,0,0.65)]'
+                                                    : 'text-[#F3E3C3]/70 border border-transparent hover:text-[#FFF8F1]'
+                                            }`}
+                                        >
+                                            {stage.tab}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
