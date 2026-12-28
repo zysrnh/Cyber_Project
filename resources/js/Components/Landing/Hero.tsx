@@ -769,15 +769,13 @@ export function Hero({ mode: _mode, lang = 'id', isNight = false, reducedMotion,
                                 heroReady ? 'opacity-100' : 'opacity-0'
                             }`}
                         >
-                        <h1
-                            className="font-cinzel font-bold uppercase text-[#FFF8F1] tracking-[0.08em] sm:tracking-[0.14em] leading-none drop-shadow-[0_4px_18px_rgba(36,27,28,0.58)]"
-                            style={{
-                                fontSize: 'clamp(26px, 6.6vw, 84px)',
-                                textShadow: '0 2px 16px rgba(36, 27, 28, 0.48)',
-                            }}
-                        >
-                            {landingContent.hero.title}
-                        </h1>
+                        <h1 className="sr-only">{landingContent.hero.title}</h1>
+                        <img
+                            src="/images/logo/rpg-icon-white.webp"
+                            alt={landingContent.hero.title}
+                            draggable={false}
+                            className="h-28 sm:h-36 md:h-44 w-auto object-contain select-none pointer-events-none drop-shadow-[0_10px_28px_rgba(12,6,4,0.75)]"
+                        />
                         </div>
                     </div>
                 </div>

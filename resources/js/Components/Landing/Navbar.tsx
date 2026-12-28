@@ -29,11 +29,22 @@ export function Navbar({
 }: NavbarProps) {
     const { auth } = usePage<SharedPageProps>().props;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [scrolledPastHero, setScrolledPastHero] = useState(false);
     const isNight = timeMode === 'night';
+    const showBrand = activeSection !== 'hero' || scrolledPastHero;
     const modeLabel = pickText(landingContent.nav.modeToggle, mode, lang);
     const timeLabel = pickText(isNight ? landingContent.nav.toSunset : landingContent.nav.toNight, mode, lang);
     const loginLabel = pickText(landingContent.nav.login, mode, lang);
     const logoutLabel = lang === 'en' ? 'Sign Out' : 'Keluar';
+
+    useEffect(() => {
+        const onScroll = () => {
+            setScrolledPastHero(window.scrollY > 120);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     useEffect(() => {
         if (!mobileMenuOpen) return;
@@ -49,12 +60,18 @@ export function Navbar({
         <header className="fixed top-0 inset-x-0 z-50 h-[64px] sm:h-[72px] px-4 sm:px-6 md:px-7 lg:px-12 flex items-center justify-between gap-2 bg-gradient-to-b from-[rgba(36,27,28,0.78)] via-[rgba(36,27,28,0.46)] to-transparent">
             <button
                 type="button"
+                aria-hidden={!showBrand}
+                tabIndex={showBrand ? 0 : -1}
                 onClick={() => {
                     setMobileMenuOpen(false);
                     onNavigate('hero');
                 }}
                 aria-label={landingContent.brand}
-                className="inline-flex items-center hover:opacity-85 transition-opacity cursor-pointer shrink-0"
+                className={`inline-flex items-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    showBrand
+                        ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto hover:opacity-85 cursor-pointer'
+                        : 'opacity-0 scale-75 -translate-y-1 pointer-events-none'
+                }`}
             >
                 <BrandLogo variant="rpg" />
             </button>
