@@ -786,11 +786,51 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
         transition: none;
     }
     .nev-stage-caption { display: none; }
+    .nev-main:not(.nev-reading) .nev-sidebar-head {
+        animation: nevMobileFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nev-main:not(.nev-reading) .nev-list-item {
+        animation: nevMobileFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nev-main:not(.nev-reading) .nev-list-item:nth-child(1) { animation-delay: 0.05s; }
+    .nev-main:not(.nev-reading) .nev-list-item:nth-child(2) { animation-delay: 0.1s; }
+    .nev-main:not(.nev-reading) .nev-list-item:nth-child(3) { animation-delay: 0.15s; }
+    .nev-main:not(.nev-reading) .nev-list-item:nth-child(4) { animation-delay: 0.2s; }
+    .nev-main:not(.nev-reading) .nev-sidebar-cta {
+        animation: nevMobileFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+    }
     .nev-main:not(.nev-reading) .nev-slice:not(.is-expanded) {
         display: none;
     }
-    .nev-main:not(.nev-reading) .nev-slice.is-expanded {
-        animation: nevMobileCardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .nev-main:not(.nev-reading) .nev-stage[data-swipe="next"] .nev-slice.is-expanded {
+        animation: nevMobileCardNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nev-main:not(.nev-reading) .nev-stage[data-swipe="prev"] .nev-slice.is-expanded {
+        animation: nevMobileCardPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nev-main:not(.nev-reading) .nev-slice.is-expanded .nev-art {
+        animation: nevMobileArtFloat 4.6s ease-in-out infinite;
+    }
+    .nev-mobile-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+    .nev-mobile-dots button {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--nev-ink) 22%, transparent);
+        cursor: pointer;
+        transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .nev-mobile-dots button.is-active {
+        width: 24px;
+        background: var(--nev-accent);
     }
     .nev-reading .nev-slice:not(.is-expanded) .nev-slice-inner {
         padding: 12px 20px 12px 54px;
@@ -801,7 +841,7 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
     .nev-reading .is-expanded .nev-slice-copy { display: none; }
     .nev-reading .nev-slice:not(.is-expanded) h2 { font-size: 15px; margin: 0; }
     .nev-card-face { --inset: 7px; opacity: 1; }
-    .nev-glass::before, .nev-hover-name { display: none; }
+    .nev-hover-name { display: none; }
     .nev-slice .nev-glass { opacity: 1; }
     .nev-reading .is-expanded .nev-slice-copy { display: block; }
     .nev-reading .is-expanded .nev-slice-more { display: none; }
@@ -813,15 +853,22 @@ html:has(.nev-root[data-theme="dark"]) { scrollbar-color: #7096D1 #0A1633; }
     .nev-class-list { column-gap: 10px; }
     .nev-detail-actions a { padding-inline: 10px; font-size: 12px; }
 }
-@keyframes nevMobileCardIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.985);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+.nev-mobile-dots { display: none; }
+@keyframes nevMobileFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nevMobileCardNext {
+    from { opacity: 0; transform: translateX(18px) scale(0.985); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes nevMobileCardPrev {
+    from { opacity: 0; transform: translateX(-18px) scale(0.985); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes nevMobileArtFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
 }
 @media (max-width: 540px) {
     .nev-header { padding: 0 14px; }

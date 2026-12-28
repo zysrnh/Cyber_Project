@@ -162,6 +162,7 @@ export function NormalEnterView({
     const panelRef = usePanelParallax();
     const [previewId, setPreviewId] = useState<PanelId>('npc-prog');
     const [selectedId, setSelectedId] = useState<PanelId | null>(null);
+    const [swipeDir, setSwipeDir] = useState<'next' | 'prev'>('next');
     const previewTimer = useRef<number | undefined>(undefined);
     const swipeStartX = useRef<number | null>(null);
     const cancelPreview = () => window.clearTimeout(previewTimer.current);
@@ -392,10 +393,13 @@ export function NormalEnterView({
                         const delta = (e.changedTouches[0]?.clientX ?? 0) - swipeStartX.current;
                         swipeStartX.current = null;
                         if (Math.abs(delta) < 42) return;
+                        const dir = delta < 0 ? 'next' : 'prev';
+                        setSwipeDir(dir);
                         const curIdx = PANELS.findIndex((p) => p.id === previewId);
-                        const nextIdx = (curIdx + (delta < 0 ? 1 : -1) + PANELS.length) % PANELS.length;
+                        const nextIdx = (curIdx + (dir === 'next' ? 1 : -1) + PANELS.length) % PANELS.length;
                         setPreviewId(PANELS[nextIdx].id);
                     }}
+                    data-swipe={swipeDir}
                 >
                     <div className="nev-accordion">
                         {PANELS.map((panel, index) => {
@@ -445,6 +449,29 @@ export function NormalEnterView({
                             );
                         })}
                     </div>
+
+                    {!selectedPanel && (
+                        <div className="nev-mobile-dots" role="tablist" aria-label={isEn ? 'Select division preview' : 'Pilih preview divisi'}>
+                            {PANELS.map((panel, idx) => {
+                                const isCurrent = activePanel.id === panel.id;
+                                return (
+                                    <button
+                                        key={panel.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isCurrent}
+                                        aria-label={panel.shortTitle[lang]}
+                                        className={isCurrent ? 'is-active' : ''}
+                                        onClick={() => {
+                                            const curIdx = PANELS.findIndex((p) => p.id === activePanel.id);
+                                            setSwipeDir(idx >= curIdx ? 'next' : 'prev');
+                                            setPreviewId(panel.id);
+                                        }}
+                                    />
+                                );
+                            })}
+                        </div>
+                    )}
 
                     <div className="nev-stage-caption">
                         <span className="nev-stage-watermark" aria-hidden="true">
