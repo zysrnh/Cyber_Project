@@ -163,6 +163,7 @@ export function NormalEnterView({
     const [previewId, setPreviewId] = useState<PanelId>('npc-prog');
     const [selectedId, setSelectedId] = useState<PanelId | null>(null);
     const previewTimer = useRef<number | undefined>(undefined);
+    const swipeStartX = useRef<number | null>(null);
     const cancelPreview = () => window.clearTimeout(previewTimer.current);
     useEffect(() => cancelPreview, []);
 
@@ -380,7 +381,22 @@ export function NormalEnterView({
                     )}
                 </aside>
 
-                <section className="nev-stage" aria-label={isEn ? 'Interactive division panels' : 'Panel divisi interaktif'}>
+                <section
+                    className="nev-stage"
+                    aria-label={isEn ? 'Interactive division panels' : 'Panel divisi interaktif'}
+                    onTouchStart={(e) => {
+                        swipeStartX.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                        if (swipeStartX.current === null || selectedId) return;
+                        const delta = (e.changedTouches[0]?.clientX ?? 0) - swipeStartX.current;
+                        swipeStartX.current = null;
+                        if (Math.abs(delta) < 42) return;
+                        const curIdx = PANELS.findIndex((p) => p.id === previewId);
+                        const nextIdx = (curIdx + (delta < 0 ? 1 : -1) + PANELS.length) % PANELS.length;
+                        setPreviewId(PANELS[nextIdx].id);
+                    }}
+                >
                     <div className="nev-accordion">
                         {PANELS.map((panel, index) => {
                             const isExpanded = activePanel.id === panel.id;
