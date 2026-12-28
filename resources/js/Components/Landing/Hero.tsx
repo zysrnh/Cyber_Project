@@ -4,8 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronDown } from 'lucide-react';
 import { Fireflies } from './Fireflies';
 import { Petals } from './Petals';
-import { WoodButton } from './WoodButton';
-import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
+import { LandingLang, LandingMode, landingContent } from '@/Pages/Landing/landingContent';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -213,26 +212,12 @@ export const HERO_LAYERS: LayerAssetConfig[] = [
         entranceDelay: 0.26,
         eager: true,
     },
-    {
-        key: 'bridge',
-        src: '/landing/hero-bridge-wood-eu.png?v=4',
-        alt: 'Jembatan kayu ek bergaya Eropa abad pertengahan',
-        scrollFactor: 0.28,
-        mouseFactor: 0.72,
-        scrollX: 0,
-        scrollY: -64,
-        scrollScale: 1.07,
-        entranceY: 32,
-        entranceScale: 1.06,
-        entranceDelay: 0.26,
-        eager: true,
-    },
 ];
 
 // Wide overscan covering ±54px pointer shifts, parting scroll mountains, and -110px foreground surge
 const HERO_LAYER_OVERSCAN = { top: '-7%', left: '-6%', right: '-6%', bottom: '-10%' } as const;
 
-export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true, skipEntrance = false }: HeroProps) {
+export function Hero({ mode: _mode, lang = 'id', isNight = false, reducedMotion, entranceReady = true, skipEntrance = false }: HeroProps) {
     const [missingLayers, setMissingLayers] = useState<Record<string, boolean>>({});
     const [heroReady, setHeroReady] = useState<boolean>(() => reducedMotion || skipEntrance);
     const sectionRef = useRef<HTMLElement | null>(null);
@@ -793,14 +778,6 @@ export function Hero({ mode, lang = 'id', isNight = false, reducedMotion, entran
                         >
                             {landingContent.hero.title}
                         </h1>
-                        <p className="md:hidden mt-3 inline-flex items-center gap-2 rounded-full border border-[#F6E3B0]/30 bg-[#1B100C]/55 px-4 py-1.5 backdrop-blur-[3px] font-cinzel text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F6E3B0] shadow-[0_4px_14px_rgba(12,6,4,0.45)]">
-                            {pickText(landingContent.hero.subtitle, mode, lang)}
-                        </p>
-                        <div className="md:hidden mt-4">
-                            <WoodButton variant="compact" href="/enter">
-                                {pickText(landingContent.hero.cta, mode, lang)}
-                            </WoodButton>
-                        </div>
                         </div>
                     </div>
                 </div>
@@ -892,23 +869,6 @@ export function HeroLayerSvgFallback({ layerKey }: { layerKey: string }) {
                     <path d="M226,685 L226,635 A17,17 0 0,1 260,635 L260,685 Z" fill="#4A230E" />
                     <rect x="236" y="485" width="14" height="24" rx="4" fill="#F7D475" fillOpacity="0.9" />
                     <circle cx="272" cy="642" r="6" fill="#F0B569" fillOpacity="0.95" />
-                </svg>
-            );
-        case 'bridge':
-            return (
-                <svg
-                    viewBox="0 0 1920 1080"
-                    preserveAspectRatio="xMidYMax slice"
-                    className="h-full w-full"
-                    aria-hidden="true"
-                >
-                    {/* Pond + wooden arch bridge (P1 Sienna/Cocoa Brown) */}
-                    <ellipse cx="980" cy="960" rx="520" ry="70" fill="#766058" fillOpacity="0.35" />
-                    <path
-                        d="M680,910 Q960,835 1240,910 L1240,930 Q960,858 680,930 Z"
-                        fill="#872408"
-                        fillOpacity="0.92"
-                    />
                 </svg>
             );
         case 'cranes':

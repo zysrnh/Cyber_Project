@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlipCard } from './FlipCard';
 import { TavernTableBackground } from './TavernTableBackground';
 import { WoodButton } from './WoodButton';
@@ -24,7 +24,14 @@ export function useCardSelection() {
 }
 
 export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarouselProps) {
-    const cards = landingContent.classes.items;
+    const cards = useMemo(() => {
+        const list = [...landingContent.classes.items];
+        for (let i = list.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+        }
+        return list;
+    }, []);
     const { activeIndex, setActiveIndex, revealedMap, setRevealedMap, flippedMap, setFlippedMap } = selection;
     const [revealingId, setRevealingId] = useState<string | null>(null);
     const touchStartX = useRef<number | null>(null);
@@ -112,13 +119,10 @@ export function CardCarousel({ mode, lang = 'id', selection, active }: CardCarou
 
             <div className="relative z-10 w-full max-w-6xl mx-auto">
                 <header
-                    className={`text-center mb-6 sm:mb-8 space-y-2 transition-[transform,opacity] duration-700 delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    className={`text-center mb-6 sm:mb-8 transition-[transform,opacity] duration-700 delay-[100ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                     }`}
                 >
-                    <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--l-magenta-light)]">
-                        {pickText(landingContent.classes.eyebrow, mode, lang)}
-                    </p>
                     <h2
                         className="font-cinzel font-semibold uppercase text-white tracking-[0.06em] sm:tracking-[0.08em] leading-[1.08]"
                         style={{ fontSize: 'clamp(24px, 5vw, 48px)' }}

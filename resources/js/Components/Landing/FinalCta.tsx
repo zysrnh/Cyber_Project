@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { router } from '@inertiajs/react';
-import { WoodButton } from './WoodButton';
 import { LandingLang, LandingMode, landingContent, pickText } from '@/Pages/Landing/landingContent';
 
 export interface FinalCtaProps {
@@ -54,7 +53,7 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
             ([entry]) => {
                 if (entry) setInView(entry.isIntersecting);
             },
-            { threshold: 0.01 },
+            { threshold: 0.28 },
         );
         obs.observe(el);
         return () => obs.disconnect();
@@ -90,9 +89,11 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
     const doorTransform = open
         ? `rotateY(${SCENE.openRotateDeg}deg)`
         : hovered
-          ? `rotateY(${SCENE.hoverRotateDeg}deg)`
-          : 'none';
-    const spillOpacity = open ? 1 : hovered ? 0.28 : 0;
+          ? `rotateY(${SCENE.hoverRotateDeg + 8}deg)`
+          : inView
+            ? 'rotateY(10deg)'
+            : 'none';
+    const spillOpacity = open ? 1 : hovered ? 0.42 : inView ? 0.28 : 0;
 
     const doorHint =
         lang === 'en'
@@ -112,7 +113,7 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
         >
             <h2 className="sr-only">{pickText(landingContent.cta.heading, mode, lang)}</h2>
 
-            <div className="relative w-full overflow-hidden aspect-[4/5] max-h-[460px] sm:max-h-none sm:aspect-[2720/1530]">
+            <div className="relative w-full overflow-hidden min-h-[calc(100svh-136px)] sm:min-h-0 sm:aspect-[2720/1530]">
                 <div
                     className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full aspect-[2720/1530] sm:inset-0 sm:left-0 sm:translate-x-0 sm:w-full sm:h-full [container-type:inline-size]"
                 >
@@ -293,16 +294,6 @@ export function FinalCta({ mode, lang = 'id' }: FinalCtaProps) {
                     />
                 </div>
                 </div>
-            </div>
-
-            {/* Mobile-friendly tap CTA beneath the 16:9 tavern facade */}
-            <div className="sm:hidden relative z-30 px-4 pt-6 pb-10 flex flex-col items-center text-center gap-3.5">
-                <p className="font-cinzel text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0BE6E]">
-                    {pickText(landingContent.cta.heading, mode, lang)}
-                </p>
-                <WoodButton variant="compact" onClick={handleEnter}>
-                    {doorHint}
-                </WoodButton>
             </div>
         </section>
     );

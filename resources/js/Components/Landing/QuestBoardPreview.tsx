@@ -129,12 +129,9 @@ export function QuestBoardPreview({
                         </div>
                     )}
 
-                    {/* Mobile: framed quest board grid + interactive selected quest detail */}
+                    {/* Mobile: vertical wooden quest board with rotated plank + 9-slice frame */}
                     <div className="relative z-10 md:hidden space-y-4">
-                        <header className="text-center space-y-1.5 px-1">
-                            <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[var(--l-amber)]">
-                                {pickText(landingContent.features.eyebrow, mode, lang)}
-                            </p>
+                        <header className="text-center px-1">
                             <h2
                                 className="font-cinzel font-semibold uppercase text-[#FFF8F1] tracking-[0.06em] leading-tight"
                                 style={{ fontSize: 'clamp(22px, 6vw, 30px)' }}
@@ -143,42 +140,83 @@ export function QuestBoardPreview({
                             </h2>
                         </header>
 
-                        <div className="rounded-xl border border-[#C59B5F]/35 bg-[#24130C]/75 p-3 sm:p-4 shadow-[0_14px_30px_rgba(8,4,2,0.75)] backdrop-blur-[2px] space-y-3.5">
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
-                                {QUEST_PAPERS.map((paper, idx) => {
-                                    const notice = resolveNotice(paper.id, idx);
-                                    return (
-                                        <QuestPaperButton
-                                            key={paper.id}
-                                            paper={paper}
-                                            notice={notice}
-                                            mode={mode}
-                                            lang={lang}
-                                            index={idx}
-                                            entered={entered}
-                                            selected={paper.id === selectedId}
-                                            positioned={false}
-                                            onSelect={() => setSelectedId(paper.id)}
-                                        />
-                                    );
-                                })}
-                            </div>
+                        <div className="relative overflow-hidden rounded-xl bg-[#2B170E] p-6 sm:p-7 shadow-[0_18px_36px_rgba(8,4,2,0.85)]">
+                            {/* Rotated wooden plank board background for portrait mobile */}
+                            {!boardError && (
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-[10px] overflow-hidden rounded-lg"
+                                >
+                                    <div
+                                        className="absolute left-1/2 top-1/2 h-[145%] w-[185%] -translate-x-1/2 -translate-y-1/2 -rotate-90 bg-cover bg-center"
+                                        style={{
+                                            backgroundImage: "url('/landing/board/board.webp')",
+                                        }}
+                                    />
+                                    <div
+                                        className="absolute inset-0"
+                                        style={{
+                                            background:
+                                                'radial-gradient(ellipse 80% 75% at 50% 45%, rgba(20,10,6,0.08) 0%, rgba(12,6,4,0.42) 100%)',
+                                        }}
+                                    />
+                                </div>
+                            )}
 
-                            {/* Selected quest detail card */}
-                            <div
-                                key={selectedNotice.id}
-                                aria-live="polite"
-                                className="scene-fade-in rounded-lg border border-[#C59B5F]/40 bg-gradient-to-b from-[#331B11]/95 to-[#1F110B]/95 p-3.5 shadow-[inset_0_1px_0_rgba(247,212,117,0.18)]"
-                            >
-                                <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.15em] text-[#F0B569] mb-1.5">
-                                    {pickText(selectedNotice.tag, mode, lang)}
-                                </p>
-                                <h3 className="font-cinzel text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFF8F1] mb-1">
-                                    {pickText(selectedNotice.title, mode, lang)}
-                                </h3>
-                                <p className="text-[12.5px] leading-relaxed text-[#F3E3C3]/85">
-                                    {pickText(selectedNotice.summary, mode, lang)}
-                                </p>
+                            {/* 9-slice wooden frame scaled for mobile portrait */}
+                            {!frameError && (
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-20 box-border"
+                                    style={{
+                                        borderStyle: 'solid',
+                                        borderColor: 'transparent',
+                                        borderWidth: '22px 24px',
+                                        borderImageSource: "url('/landing/board/frame.webp')",
+                                        borderImageSlice: '185 220 185 220',
+                                        borderImageRepeat: 'stretch',
+                                        filter: 'drop-shadow(0 12px 20px rgba(8, 4, 2, 0.8))',
+                                    }}
+                                />
+                            )}
+
+                            <div className="relative z-10 space-y-3.5">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+                                    {QUEST_PAPERS.map((paper, idx) => {
+                                        const notice = resolveNotice(paper.id, idx);
+                                        return (
+                                            <QuestPaperButton
+                                                key={paper.id}
+                                                paper={paper}
+                                                notice={notice}
+                                                mode={mode}
+                                                lang={lang}
+                                                index={idx}
+                                                entered={entered}
+                                                selected={paper.id === selectedId}
+                                                positioned={false}
+                                                onSelect={() => setSelectedId(paper.id)}
+                                            />
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Selected quest detail card */}
+                                <div
+                                    key={selectedNotice.id}
+                                    aria-live="polite"
+                                    className="scene-fade-in rounded-lg border border-[#C59B5F]/45 bg-gradient-to-b from-[#2A150D]/95 to-[#1A0D08]/95 p-3.5 shadow-[0_8px_20px_rgba(8,4,2,0.7),inset_0_1px_0_rgba(247,212,117,0.18)]"
+                                >
+                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.15em] text-[#F0B569] mb-1.5">
+                                        {pickText(selectedNotice.tag, mode, lang)}
+                                    </p>
+                                    <h3 className="font-cinzel text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFF8F1] mb-1">
+                                        {pickText(selectedNotice.title, mode, lang)}
+                                    </h3>
+                                    <p className="text-[12.5px] leading-relaxed text-[#F3E3C3]/85">
+                                        {pickText(selectedNotice.summary, mode, lang)}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
