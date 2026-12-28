@@ -26,7 +26,7 @@ class DashboardController extends Controller
             ->groupBy('role')
             ->pluck('total', 'role');
 
-        $totalUsers = User::query()->count();
+        $totalUsers = (int) $countsByRole->sum();
         $activeUsers = User::query()->where('is_active', true)->count();
         $inactiveUsers = $totalUsers - $activeUsers;
 

@@ -85,6 +85,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
     }, [mode]);
 
     useEffect(() => {
+        if (mode !== 'rpg') return;
         ROOM_LAYERS.forEach((layer) => {
             const img = new Image();
             img.src = layer.src;
@@ -93,7 +94,7 @@ export default function TrainerDashboard(props: TrainerDashboardProps) {
         dayBg.src = '/landing/trainer/room-bg-day.webp';
         const paper = new Image();
         paper.src = '/landing/login/register-parchment.webp';
-    }, []);
+    }, [mode]);
 
     useEffect(() => {
         if (mode !== 'rpg') return;

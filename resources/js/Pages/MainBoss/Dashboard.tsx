@@ -94,13 +94,14 @@ export default function MainBossDashboard(props: MainBossDashboardProps) {
     }, [mode]);
 
     useEffect(() => {
+        if (mode !== 'rpg') return;
         ROOM_LAYERS.forEach((layer) => {
             const img = new Image();
             img.src = layer.src;
         });
         const paper = new Image();
         paper.src = '/landing/login/register-parchment.webp';
-    }, []);
+    }, [mode]);
 
     useEffect(() => {
         if (mode !== 'rpg') return;
