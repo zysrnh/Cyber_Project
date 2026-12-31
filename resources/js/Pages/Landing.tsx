@@ -138,7 +138,6 @@ export default function Landing() {
                             lang={lang}
                             selection={selection}
                             active={SECTION_IDS[activeSlide] === 'classes'}
-                            passed={activeSlide >= 2}
                         />
                     }
                 />

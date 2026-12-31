@@ -10,17 +10,17 @@ export interface NormalProgressJourneyProps {
     completed?: boolean;
 }
 
-// Full-canvas 1440x900 matching Hero's viewBox; enters at (0, 223) with matching tangent (+1.21)
+// Self-contained balanced S-curve within the Journey section (no PPT edge connectors)
 const JOURNEY_PATH_D =
-    'M 0 223 C 140 392, 230 475, 420 462 C 610 448, 720 558, 920 518 C 1100 482, 1240 432, 1440 450';
-const NODE_FRACTIONS = [0.12, 0.28, 0.44, 0.60, 0.76, 0.91];
+    'M 110 470 C 260 390, 400 520, 610 470 C 820 420, 1020 540, 1330 430';
+const NODE_FRACTIONS = [0.04, 0.22, 0.41, 0.60, 0.79, 0.96];
 const FALLBACK_NODES = [
-    { x: 150, y: 385 },
-    { x: 370, y: 462 },
-    { x: 600, y: 482 },
-    { x: 835, y: 528 },
-    { x: 1070, y: 486 },
-    { x: 1300, y: 444 },
+    { x: 155, y: 452 },
+    { x: 380, y: 472 },
+    { x: 610, y: 470 },
+    { x: 840, y: 468 },
+    { x: 1080, y: 492 },
+    { x: 1290, y: 444 },
 ];
 
 function usePrefersReducedMotion(): boolean {
@@ -232,13 +232,11 @@ export function NormalProgressJourney({
     };
 
     const currentItem = stages[displayedStage];
-    const stageIndexLabel = String(displayedStage + 1).padStart(2, '0');
 
     return (
         <div className="npj-section" data-reduced={reducedMotion ? 'true' : 'false'}>
             {/* Subtle editorial background accents in the open upper sky */}
             <div className="npj-bg" aria-hidden="true">
-                <span className="npj-watermark">{stageIndexLabel}</span>
                 <svg className="npj-bg-orbit" viewBox="0 0 260 260" fill="none">
                     <circle cx="130" cy="130" r="108" stroke="currentColor" strokeDasharray="3 7" />
                     <ellipse

@@ -19,10 +19,9 @@ export function NormalBentoCta({
 }: NormalBentoCtaProps) {
     const bento = landingContent.cta.bento;
     const rootRef = useRef<HTMLDivElement>(null);
-    const leadPathRef = useRef<SVGPathElement>(null);
-    const leadLenRef = useRef(0);
     const orbitRef = useRef<SVGGElement>(null);
     const navTimerRef = useRef<number | null>(null);
+    const hasRevealedRef = useRef(false);
     const [launching, setLaunching] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -59,7 +58,8 @@ export function NormalBentoCta({
             return;
         }
 
-        if (!isActiveSlide) return;
+        if (!isActiveSlide || hasRevealedRef.current) return;
+        hasRevealedRef.current = true;
 
         const ctx = gsap.context(() => {
             gsap.fromTo(
@@ -71,44 +71,12 @@ export function NormalBentoCta({
                     duration: 0.48,
                     stagger: 0.08,
                     ease: 'power3.out',
-                    clearProps: 'transform',
+                    clearProps: 'transform,opacity',
                 },
             );
         }, root);
 
         return () => ctx.revert();
-    }, [isActiveSlide, reducedMotion]);
-
-    // Continuous solid progress line fill along upper arc when entering/leaving Slide 04
-    useEffect(() => {
-        const path = leadPathRef.current;
-        if (!path) return;
-        const len = leadLenRef.current || path.getTotalLength();
-        leadLenRef.current = len;
-        if (!path.style.strokeDasharray) {
-            path.style.strokeDasharray = `${len}`;
-            path.style.strokeDashoffset = `${isActiveSlide ? 0 : len}`;
-        }
-
-        gsap.killTweensOf(path);
-        const targetOffset = isActiveSlide ? 0 : len;
-
-        if (reducedMotion) {
-            path.style.strokeDashoffset = `${targetOffset}`;
-            return;
-        }
-
-        const tween = gsap.to(path, {
-            strokeDashoffset: targetOffset,
-            duration: isActiveSlide ? 0.95 : 0.45,
-            delay: isActiveSlide ? 0.12 : 0,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-        });
-
-        return () => {
-            tween.kill();
-        };
     }, [isActiveSlide, reducedMotion]);
 
     const destination = isAuthenticated ? '/dashboard' : '/enter';
@@ -143,46 +111,6 @@ export function NormalBentoCta({
             className="nbc-section"
             data-launching={launching ? 'true' : 'false'}
         >
-            {/* Full-canvas continuous journey lines visible in the open margins around the Bento grid */}
-            <svg
-                className="nbc-journey-svg"
-                viewBox="0 0 1440 900"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-            >
-                {/* Upper sweep: dashed track + solid progress overlay entering at (0, 342) matching Slide 03 */}
-                <path
-                    d="M 0 342 C 95 342, 115 162, 260 132 C 520 78, 920 158, 1220 122 C 1345 106, 1405 170, 1440 218"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeDasharray="4 9"
-                    opacity="0.55"
-                />
-                <path
-                    ref={leadPathRef}
-                    className="nbc-lead-path"
-                    d="M 0 342 C 95 342, 115 162, 260 132 C 520 78, 920 158, 1220 122 C 1345 106, 1405 170, 1440 218"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                />
-                <circle cx="260" cy="132" r="3.4" fill="currentColor" />
-                <circle cx="1180" cy="126" r="3.4" fill="currentColor" />
-
-                {/* Lower counter-arc across bottom open margin (echoing Slide 01's dual arcs) */}
-                <path
-                    d="M -20 792 Q 360 858, 760 808 T 1460 826"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeDasharray="4 9"
-                    opacity="0.65"
-                />
-                <circle cx="760" cy="808" r="3" fill="currentColor" opacity="0.7" />
-            </svg>
-
             {/* Balanced CyberLabs editorial ornaments in the open margins */}
             <div className="nbc-ambient" aria-hidden="true">
                 <span className="nbc-reticle" />

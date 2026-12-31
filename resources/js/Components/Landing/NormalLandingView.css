@@ -19,8 +19,8 @@
     --top: clamp(74px, 12dvh, 116px);
     --bottom: clamp(76px, 13dvh, 124px);
     position: relative;
-    height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
     color: var(--ink);
     background: var(--paper);
     font: 400 clamp(13px, 1vw, 17px)/1.55 Inter, sans-serif;
@@ -68,13 +68,21 @@
     align-items: center;
 }
 .folio > header {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto;
     height: 72px;
     padding-inline: clamp(28px, 4vw, 48px);
     justify-content: space-between;
-    z-index: 3;
+    z-index: 30;
     font-size: 13px;
+    border-bottom: 1px solid transparent;
+    transition: background-color .28s ease, border-color .28s ease, backdrop-filter .28s ease;
+}
+.folio > header.is-scrolled {
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--line);
 }
 .folio .folio-brand {
     display: inline-flex;
@@ -158,27 +166,24 @@
 .folio-language [aria-pressed=false] { opacity: .68; }
 .folio-language [aria-pressed=false]:hover { opacity: 1; }
 .folio .folio-toggle { display: none; }
-.folio main, .folio-track { height: 100%; }
+.folio main { position: relative; }
 .folio-track {
     display: flex;
-    transition: transform 1s var(--ease);
+    flex-direction: column;
+    width: 100%;
 }
 .folio-track > section {
-    flex: 0 0 100%;
     position: relative;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    contain: layout style paint;
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
     --offset: 0vw;
 }
-.folio-track > section:not([data-position="current"]) *,
-.folio-track > section:not([data-position="current"]) *::before,
-.folio-track > section:not([data-position="current"]) *::after {
+.folio-track > section[data-in-view="false"] *,
+.folio-track > section[data-in-view="false"] *::before,
+.folio-track > section[data-in-view="false"] *::after {
     animation-play-state: paused !important;
 }
-.folio-track > section::-webkit-scrollbar { display: none; }
 .folio [data-position=before] { --offset: -14vw; }
 .folio [data-position=after] { --offset: 14vw; }
 .folio-art, .folio-title, .folio-intro, .folio-list, .folio-end footer {
@@ -465,50 +470,103 @@
 .folio-end h2 { font-size: 6.25vw; }
 .folio-end footer { display: grid; justify-items: start; gap: 1.5em; transition-duration: 1.35s; }
 .folio-end strong { font-size: 4.1vw; }
-.folio-controls {
-    --slot-h: 1.28em;
-    position: absolute;
-    right: var(--edge);
-    bottom: 18px;
-    z-index: 2;
-    font-size: clamp(32px, 3.9vw, 68px);
-    line-height: 1;
-    pointer-events: none;
-    user-select: none;
-}
-.folio-odometer {
-    display: inline-flex;
-    align-items: center;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.06em;
-}
-.folio-odometer-tens {
-    display: inline-block;
-    height: var(--slot-h);
-    line-height: var(--slot-h);
-}
-.folio-odometer-ones {
-    display: inline-block;
-    height: var(--slot-h);
-    overflow: hidden;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-}
-.folio-odometer-reel {
-    display: flex;
-    flex-direction: column;
-    will-change: transform;
-    transition: transform .95s var(--ease);
-}
-.folio-odometer-reel b {
-    display: block;
-    height: var(--slot-h);
-    line-height: var(--slot-h);
-    text-align: center;
-}
+.folio-controls { display: none; }
 .folio-bottom-bar { display: none; }
-.folio-progress { position: absolute; inset: auto 0 0; height: 5px; background: linear-gradient(90deg,var(--accent),var(--sky)); transform-origin: left; transition: transform 1s var(--ease); }
+.folio-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    z-index: 40;
+    background: linear-gradient(90deg, var(--accent), var(--sky));
+    transform-origin: left;
+    pointer-events: none;
+    transition: transform .12s linear;
+}
+.folio-scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(24px, 4dvh, 42px);
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 700 10px/1 Inter, sans-serif;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    opacity: .8;
+    transition: opacity .2s ease, transform .25s ease;
+}
+.folio-scroll-cue:hover {
+    opacity: 1;
+    transform: translateX(-50%) translateY(2px);
+}
+.folio-scroll-cue i {
+    display: block;
+    width: 1px;
+    height: 28px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+    animation: folio-scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes folio-scroll-pulse {
+    0%, 100% { transform: scaleY(.75); opacity: .55; }
+    50% { transform: scaleY(1.1); opacity: 1; }
+}
+.folio-footer {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 28px clamp(24px, 4vw, 48px);
+}
+.folio-footer-inner {
+    max-width: 1160px;
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 28px;
+}
+.folio-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.folio-footer-logo {
+    height: 28px !important;
+    width: auto !important;
+}
+.folio-footer-brand p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+.folio-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+}
+.folio-footer nav button {
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    min-height: 32px;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: .78;
+}
+.folio-footer nav button:hover {
+    opacity: 1;
+    color: var(--accent);
+}
 
 @media (max-width: 920px), (max-height: 650px) {
     .folio-track > section:not(.folio-cover):not(.folio-journey-slide):not(.folio-classes):not(.folio-bento-slide) { height: calc(100% - var(--top) - var(--bottom)); margin-top: var(--top); }
@@ -529,7 +587,15 @@
     .folio .folio-toggle { display: none; }
     .folio-menu { gap: 6px; }
     .folio-menu nav { display: none; }
-    .folio-controls { display: none; }
+    .folio-controls, .folio-scroll-cue { display: none; }
+    .folio-footer {
+        padding: 22px var(--mobile-edge) calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+    .folio-footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
     .folio-bottom-bar {
         position: fixed;
         left: 12px;
@@ -722,47 +788,8 @@
 
 /* Motion only. Rest positions, dimensions, content and navigation stay intact. */
 .folio[data-parallax=on] .folio-track > section { isolation: isolate; }
-.folio[data-parallax=on] .folio-track > section::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: inherit;
-    pointer-events: none;
-    translate: var(--parallax-bg-x, 0px) var(--parallax-bg-y, 0px);
-}
-.folio[data-parallax=on] .folio-intro::before {
-    translate: var(--parallax-far-x, 0px) var(--parallax-far-y, 0px);
-}
-.folio[data-parallax=on] :is(.folio-title,.folio-intro,.folio-list,.folio-end footer,.folio-art,.folio-wordmark-stage) {
-    transform: none;
-    transition: none;
-}
-.folio[data-parallax=on] :is(.folio-art svg,.folio-satellite,.folio-wordmark-stage h1,.folio-end .folio-action) {
-    animation: none;
-}
-.folio[data-parallax=on] .folio-features .folio-list { perspective: 1000px; }
-.folio[data-parallax=on] .folio-features article { transform-style: preserve-3d; }
-.folio[data-parallax=on] .folio-end .folio-action::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border: 1px solid currentColor;
-    border-radius: inherit;
-    opacity: 0;
-    pointer-events: none;
-    animation: folio-cta-glow 2.8s .8s ease-in-out infinite;
-}
-.folio[data-parallax=on] .folio-end .folio-action { position: relative; }
-@keyframes folio-cta-glow {
-    50% { opacity: .16; transform: scale(1.04); }
-}
-.folio[data-parallax=off] [data-parallax-layer] { rotate: none; scale: none; }
-.folio[data-parallax=on] .folio-track > section[inert] * {
+.folio[data-parallax=on] .folio-track > section[data-in-view="false"] * {
     animation-play-state: paused;
-}
-.folio[data-parallax=on] [data-parallax-layer] {
-    transform-origin: center;
 }
 
 /* ============================================================================
@@ -776,8 +803,7 @@
 }
 .npj-section {
     position: relative;
-    min-height: 100%;
-    height: 100%;
+    min-height: max(100dvh, 640px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1056,15 +1082,12 @@
 .npj-mobile { display: none; }
 
 @media (max-width: 767px) {
-    /* Keep scrolling content between the fixed header and mobile bottom toolbar. */
+    /* Vertical page flow: natural spacing with no inner scroll trap */
     .folio-track > :is(.folio-journey-slide, .folio-classes, .folio-bento-slide) {
-        height: calc(100% - var(--mobile-header) - var(--mobile-footer));
-        margin-block: var(--mobile-header) var(--mobile-footer);
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        mask-image: linear-gradient(transparent, black 10px, black calc(100% - 10px), transparent);
+        min-height: auto;
+        padding-block: 28px;
     }
-    .npj-section { min-height: 100%; height: auto; overflow: visible; }
+    .npj-section { min-height: auto; height: auto; overflow: visible; }
     .npj-shell {
         justify-content: center;
         width: min(100%, 540px);
@@ -1174,15 +1197,15 @@
    ============================================================================ */
 .ncc-section {
     position: relative;
-    height: 100%;
-    min-height: 100%;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    padding: calc(var(--top) - 8px) clamp(20px, 4vw, 64px) clamp(44px, 6dvh, 72px);
-    gap: clamp(8px, 1.4dvh, 16px);
+    justify-content: center;
+    padding: calc(var(--top) + 12px) clamp(20px, 4vw, 64px) clamp(56px, 7dvh, 84px);
+    gap: clamp(20px, 2.8dvh, 32px);
     overflow: hidden;
+    touch-action: pan-y;
 }
 .ncc-journey-line {
     position: absolute;
@@ -1405,9 +1428,8 @@
     position: relative;
     width: 100%;
     max-width: 1040px;
-    flex: 1;
-    min-height: 356px;
-    max-height: 468px;
+    height: clamp(380px, 50dvh, 468px);
+    flex: 0 0 auto;
     perspective: 1600px;
     transform-style: preserve-3d;
     z-index: 2;
@@ -2072,15 +2094,16 @@
 
 @media (max-width: 767px) {
     .folio-classes .ncc-section {
-        min-height: 428px;
-        padding-block: clamp(12px, 3dvh, 32px) 16px;
-        gap: 8px;
+        min-height: auto;
+        padding-block: 36px 28px;
+        gap: 18px;
     }
     .ncc-header { width: 100%; }
     .folio .ncc-header h2 { margin-inline: auto; }
     .ncc-subtitle { margin-top: 7px; }
     .ncc-stage {
-        min-height: 0;
+        height: 380px;
+        min-height: 360px;
         container-type: size;
     }
     .ncc-slot {
@@ -2136,12 +2159,11 @@
 }
 .nbc-section {
     position: relative;
-    height: 100%;
-    min-height: 100%;
+    min-height: calc(100dvh - 84px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(var(--top) + 4px) clamp(28px, 6vw, 88px) clamp(64px, 9dvh, 96px);
+    padding: calc(var(--top) + 12px) clamp(28px, 6vw, 88px) clamp(64px, 8dvh, 96px);
     overflow: hidden;
 }
 .nbc-journey-svg {
