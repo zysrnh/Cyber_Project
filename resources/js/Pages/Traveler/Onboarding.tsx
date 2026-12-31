@@ -199,7 +199,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
             '/landing/login/npc/dkv-scholar.webp',
             '/landing/login/npc/dm-strategist.webp',
             '/landing/tavern/table-clean.webp',
-            ...classLines.map((c) => `/landing/cards/${c.slug}.webp`),
+            ...classLines.map((c) => `/landing/cards/full/${c.slug}.webp`),
         ];
         preloadUrls.forEach((src) => {
             const img = new Image();
@@ -253,7 +253,7 @@ export default function Onboarding({ classLines, guildName, periodName }: Onboar
                     rpgEn: cls.descriptionRpg,
                     normalEn: cls.descriptionNormal,
                 },
-                imageFront: `/landing/cards/${cls.slug}.webp`,
+                imageFront: `/landing/cards/full/${cls.slug}.webp`,
             };
             return { cls, card: fallbackCard };
         });

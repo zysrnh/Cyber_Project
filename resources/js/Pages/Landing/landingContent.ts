@@ -55,7 +55,7 @@ const UNKNOWN_STATS: CardStats = { top: '?', right: '?', bottom: '?', left: '?' 
 
 function cardLayers(id: string): Pick<ClassCardItem, 'imageFront' | 'imageBg' | 'imageChar' | 'imageFrame'> {
     return {
-        imageFront: `/landing/cards/${id}.webp`,
+        imageFront: `/landing/cards/full/${id}.webp`,
         imageBg: `/landing/cards/layers/${id}-bg.webp`,
         imageChar: `/landing/cards/layers/${id}-char.webp`,
         imageFrame: `/landing/cards/layers/${id}-frame.webp`,
@@ -804,7 +804,7 @@ export const landingContent = {
                     rpgEn: 'Higher-tier cards remain sealed with a question mark for novices. Master a Basic class first to unlock them.',
                     normalEn: 'Advance and Expert tiers unlock after completing the Basic project and initial review.',
                 },
-                imageFront: '/landing/cards/unknown.webp',
+                imageFront: '/landing/cards/full/unknown.webp',
             },
         ] as ClassCardItem[],
     },

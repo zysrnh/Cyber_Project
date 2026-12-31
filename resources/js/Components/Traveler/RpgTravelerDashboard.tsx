@@ -2103,7 +2103,7 @@ export default function TravelerDashboard({
                                     <div className="w-full max-w-[290px] rounded-[6px] border-2 border-[#C89448]/75 bg-[#1B110B]/92 p-3 shadow-[0_22px_44px_rgba(6,3,1,0.82)]">
                                         <div className="aspect-[3/4] w-full overflow-hidden rounded-[3px] border border-[#5B3A21]">
                                             <img
-                                                src={`/landing/cards/${classLine?.slug ?? 'unknown'}.webp`}
+                                                src={`/landing/cards/full/${classLine?.slug ?? 'unknown'}.webp`}
                                                 alt={classLine?.rankCName ?? 'Traveler Class'}
                                                 className="h-full w-full object-cover"
                                                 draggable={false}
