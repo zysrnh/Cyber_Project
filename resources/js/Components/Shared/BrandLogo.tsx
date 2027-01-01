@@ -12,9 +12,11 @@ export function BrandLogo({
     className = '',
 }: BrandLogoProps) {
     const src =
-        variant === 'rpg' || theme === 'dark'
-            ? '/images/logo/cybertavern-white.webp'
-            : '/images/logo/cybertavern-dark.webp';
+        variant === 'rpg'
+            ? '/images/logo/rpg-icon-white.webp'
+            : theme === 'dark'
+              ? '/images/logo/normal-emblem-white.svg'
+              : '/images/logo/normal-emblem-dark.svg';
 
     const sizeClass =
         size === 'sm'
