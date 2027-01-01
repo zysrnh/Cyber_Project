@@ -2096,7 +2096,7 @@ export default function TravelerDashboard({
                             ) : (
                             <div
                                 key={`stage-${activeTab}`}
-                                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start traveler-tab-enter"
+                                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:items-center traveler-tab-enter"
                             >
                                 {/* Left Column: Class Card Display */}
                                 <div className="lg:col-span-4 flex flex-col items-center">
@@ -2149,7 +2149,7 @@ export default function TravelerDashboard({
                                                     </h2>
                                                 </div>
 
-                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                                                     {(['C', 'B', 'A', 'S'] as const).map((rankCode) => {
                                                         const rankName =
                                                             rankCode === 'S'
@@ -2167,7 +2167,7 @@ export default function TravelerDashboard({
                                                         return (
                                                             <div
                                                                 key={rankCode}
-                                                                className={`rounded-[4px] border p-3 text-center ${
+                                                                className={`min-w-0 overflow-hidden rounded-[4px] border px-2.5 py-3 text-center ${
                                                                     isActiveRank
                                                                         ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-1 ring-[#C6862C]'
                                                                         : isUnlocked
@@ -2175,13 +2175,13 @@ export default function TravelerDashboard({
                                                                           : 'border-[#6E4728]/40 bg-[#FFFDF8]/60 opacity-75'
                                                                 }`}
                                                             >
-                                                                <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                <span className="block whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
                                                                     Rank {rankCode}
                                                                 </span>
-                                                                <p className="mt-1 font-cinzel text-sm font-bold text-[#241108]">
+                                                                <p className="mt-1 break-words font-cinzel text-[13px] sm:text-sm font-bold leading-tight text-[#241108]">
                                                                     {rankName}
                                                                 </p>
-                                                                <span className="mt-1 inline-block font-sans text-[10px] font-semibold text-[#54321D]">
+                                                                <span className="mt-1.5 inline-block font-sans text-[10px] font-semibold text-[#54321D]">
                                                                     {isActiveRank
                                                                         ? isEn
                                                                             ? 'Active'
