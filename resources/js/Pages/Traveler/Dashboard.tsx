@@ -80,6 +80,27 @@ export default function TravelerDashboard(props: TravelerDashboardProps) {
             window.localStorage.getItem('cybertavern_ui_mode');
         return saved === 'normal' ? 'normal' : 'rpg';
     });
+    const [syncedTab, setSyncedTab] = useState<'status' | 'class' | 'profile' | 'quests'>('status');
+
+    const rpgToNormalTab: Record<
+        'status' | 'class' | 'profile' | 'quests',
+        'overview' | 'tasks' | 'reports' | 'track'
+    > = {
+        status: 'overview',
+        class: 'track',
+        profile: 'reports',
+        quests: 'tasks',
+    };
+
+    const normalToRpgTab: Record<
+        'overview' | 'tasks' | 'reports' | 'track',
+        'status' | 'class' | 'profile' | 'quests'
+    > = {
+        overview: 'status',
+        track: 'class',
+        reports: 'profile',
+        tasks: 'quests',
+    };
 
     useEffect(() => {
         document.documentElement.lang = lang;
@@ -161,12 +182,19 @@ export default function TravelerDashboard(props: TravelerDashboardProps) {
                         mentorFeedbacks={mentorFeedbacks}
                         bossEvaluations={bossEvaluations}
                         lang={lang}
+                        initialTab={rpgToNormalTab[syncedTab]}
+                        onTabChange={(tab) => setSyncedTab(normalToRpgTab[tab])}
                         onChangeLang={setLang}
                         onToggleMode={toggleMode}
                     />
                 </>
             ) : (
-                <RpgTravelerDashboard {...props} onToggleMode={toggleMode} />
+                <RpgTravelerDashboard
+                    {...props}
+                    initialTab={syncedTab}
+                    onTabChange={setSyncedTab}
+                    onToggleMode={toggleMode}
+                />
             )}
         </Suspense>
     );

@@ -132,6 +132,8 @@ export interface NormalTravelerDashboardProps {
     mentorFeedbacks: NormalTravelerMentorFeedbackItem[];
     bossEvaluations: NormalTravelerBossEvaluationItem[];
     lang: LandingLang;
+    initialTab?: NormalTravelerTabKey;
+    onTabChange?: (tab: NormalTravelerTabKey) => void;
     onChangeLang: (lang: LandingLang) => void;
     onToggleMode: (event?: React.MouseEvent<HTMLButtonElement>) => void;
 }
@@ -245,11 +247,17 @@ export function NormalTravelerDashboard({
     mentorFeedbacks,
     bossEvaluations,
     lang,
+    initialTab = 'overview',
+    onTabChange,
     onChangeLang,
     onToggleMode,
 }: NormalTravelerDashboardProps) {
     const isEn = lang === 'en';
-    const [activeTab, setActiveTab] = useState<NormalTravelerTabKey>('overview');
+    const [activeTab, setActiveTab] = useState<NormalTravelerTabKey>(initialTab);
+
+    useEffect(() => {
+        onTabChange?.(activeTab);
+    }, [activeTab, onTabChange]);
     const [trackSubTab, setTrackSubTab] = useState<'overview' | 'lineage' | 'account'>('overview');
     const [accountMessage, setAccountMessage] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');

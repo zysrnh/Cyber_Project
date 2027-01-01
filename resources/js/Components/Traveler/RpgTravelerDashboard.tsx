@@ -128,6 +128,8 @@ interface TravelerDashboardProps {
     mentorFeedbacks?: TravelerMentorFeedbackItem[];
     bossEvaluations?: TravelerBossEvaluationItem[];
     onToggleMode?: (event?: React.MouseEvent<HTMLButtonElement>) => void;
+    initialTab?: TravelerTabKey;
+    onTabChange?: (tab: TravelerTabKey) => void;
 }
 
 interface ParallaxLayerConfig {
@@ -310,22 +312,24 @@ export default function TravelerDashboard({
     mentorFeedbacks = [],
     bossEvaluations = [],
     onToggleMode,
+    initialTab = 'profile',
+    onTabChange,
 }: TravelerDashboardProps) {
     const { flash } = usePage<SharedPageProps>().props;
-    const [activeTab, setActiveTab] = useState<TravelerTabKey>('profile');
-    const [view, setView] = useState<RoomView>('room');
+    const [activeTab, setActiveTab] = useState<TravelerTabKey>(initialTab);
+    const [view, setView] = useState<RoomView>(() =>
+        onTabChange && initialTab !== 'profile' ? 'desk' : 'room',
+    );
     const [phase, setPhase] = useState<TransitionPhase>('idle');
     const [transitionAxis, setTransitionAxis] = useState<TransitionAxis>('vertical');
     const [mobileTabsOpen, setMobileTabsOpen] = useState(false);
     const [hoveredSpotId, setHoveredSpotId] = useState<string | null>(null);
     const [focusedTabIdx, setFocusedTabIdx] = useState(0);
-    const [mode, setMode] = useState<UiMode>(() => {
-        if (typeof window === 'undefined') return 'rpg';
-        const saved =
-            window.localStorage.getItem('landing_mode') ??
-            window.localStorage.getItem('cybertavern_ui_mode');
-        return saved === 'normal' ? 'normal' : 'rpg';
-    });
+    const [mode, setMode] = useState<UiMode>('rpg');
+
+    useEffect(() => {
+        onTabChange?.(activeTab);
+    }, [activeTab, onTabChange]);
     const [exiting, setExiting] = useState(false);
     const [lang, setLang] = useState<LandingLang>(() => {
         if (typeof window === 'undefined') return 'id';
