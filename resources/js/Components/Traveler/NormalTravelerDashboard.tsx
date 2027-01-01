@@ -1720,7 +1720,7 @@ export function NormalTravelerDashboard({
                                                     setTrackSubTab(t.key);
                                                     setAccountMessage(null);
                                                 }}
-                                                className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                                                className={`scroll-subtab-btn rounded-lg border px-3.5 py-2 text-xs font-bold cursor-pointer ${
                                                     active
                                                         ? 'border-[var(--nd-accent)] bg-[var(--nd-accent)] text-white'
                                                         : 'border-[var(--nd-border)] bg-[var(--nd-soft)] text-[var(--nd-ink)] hover:bg-[var(--nd-sky)]'
@@ -1733,7 +1733,7 @@ export function NormalTravelerDashboard({
                                 </div>
 
                                 {trackSubTab === 'overview' && (
-                                    <div className="space-y-5">
+                                    <div key="nd-track-overview" className="scene-card-enter space-y-5">
                                         <div>
                                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
                                                 {isEn ? 'Student Profile' : 'Identitas Siswa'}
@@ -1773,7 +1773,7 @@ export function NormalTravelerDashboard({
                                             ].map((row) => (
                                                 <div
                                                     key={row.label}
-                                                    className="min-w-0 rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3.5 py-2.5"
+                                                    className="min-w-0 scroll-card-lift rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3.5 py-2.5"
                                                 >
                                                     <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nd-muted)]">
                                                         {row.label}
@@ -1796,7 +1796,8 @@ export function NormalTravelerDashboard({
                                             </div>
                                             <div className="h-2.5 w-full overflow-hidden rounded-full border border-[var(--nd-border)] bg-[var(--nd-card)]">
                                                 <div
-                                                    className="h-full bg-[var(--nd-accent)] transition-all duration-500"
+                                                    key={`nd-xp-${trackSubTab}-${xpPct}`}
+                                                    className="xp-bar-fill h-full bg-[var(--nd-accent)]"
                                                     style={{ width: `${xpPct}%` }}
                                                 />
                                             </div>
@@ -1831,7 +1832,7 @@ export function NormalTravelerDashboard({
                                 )}
 
                                 {trackSubTab === 'lineage' && (
-                                    <div className="space-y-5">
+                                    <div key="nd-track-lineage" className="scene-card-enter space-y-5">
                                         <div>
                                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
                                                 {isEn ? 'Competency Track' : 'Jalur Kompetensi'}
@@ -1860,7 +1861,7 @@ export function NormalTravelerDashboard({
                                                     return (
                                                         <div
                                                             key={tier.rank}
-                                                            className={`min-w-0 rounded-xl border p-3 text-center ${
+                                                            className={`min-w-0 scroll-card-lift rounded-xl border p-3 text-center ${
                                                                 active
                                                                     ? 'border-[var(--nd-accent)] bg-[var(--nd-sky)]'
                                                                     : 'border-[var(--nd-border)] bg-[var(--nd-soft)]'
@@ -1886,7 +1887,7 @@ export function NormalTravelerDashboard({
                                                 {milestones.map((m) => (
                                                     <div
                                                         key={m.step}
-                                                        className={`flex items-start gap-2.5 rounded-xl border p-3 ${
+                                                        className={`scroll-card-lift flex items-start gap-2.5 rounded-xl border p-3 ${
                                                             m.done
                                                                 ? 'border-emerald-500/40 bg-emerald-500/10'
                                                                 : 'border-[var(--nd-border)] bg-[var(--nd-soft)]'
@@ -1917,7 +1918,7 @@ export function NormalTravelerDashboard({
                                 )}
 
                                 {trackSubTab === 'account' && (
-                                    <div className="space-y-5">
+                                    <div key="nd-track-account" className="scene-card-enter space-y-5">
                                         {accountMessage && (
                                             <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                                                 {accountMessage}
