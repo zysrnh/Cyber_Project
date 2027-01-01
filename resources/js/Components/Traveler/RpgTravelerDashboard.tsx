@@ -344,7 +344,32 @@ export default function TravelerDashboard({
     const questFileInputRef = useRef<HTMLInputElement | null>(null);
     const [surveyStep, setSurveyStep] = useState(0);
     const [classSubTab, setClassSubTab] = useState<'overview' | 'lineage' | 'account'>('overview');
+    const [scrollRolled, setScrollRolled] = useState(false);
+    const scrollSwapTimerRef = useRef<number | null>(null);
     const [accountMessage, setAccountMessage] = useState<string | null>(null);
+
+    const handleSwitchClassSubTab = (next: 'overview' | 'lineage' | 'account') => {
+        if (next === classSubTab || scrollRolled) return;
+        playScrollSfx('open');
+        setAccountMessage(null);
+        setScrollRolled(true);
+        if (scrollSwapTimerRef.current !== null) {
+            window.clearTimeout(scrollSwapTimerRef.current);
+        }
+        scrollSwapTimerRef.current = window.setTimeout(() => {
+            setClassSubTab(next);
+            setScrollRolled(false);
+            scrollSwapTimerRef.current = null;
+        }, 220);
+    };
+
+    useEffect(() => {
+        return () => {
+            if (scrollSwapTimerRef.current !== null) {
+                window.clearTimeout(scrollSwapTimerRef.current);
+            }
+        };
+    }, []);
 
     const nameForm = useForm({
         name: profile.name,
@@ -2155,6 +2180,7 @@ export default function TravelerDashboard({
                                 <div className="lg:col-span-8">
                                     <FantasyScrollPanel
                                         compact
+                                        rolled={scrollRolled}
                                         className="w-full"
                                         bodyClassName="!px-[8.5%] sm:!px-[10.5%] !pt-[9.5%] !pb-[8%] !min-h-0"
                                     >
@@ -2231,13 +2257,7 @@ export default function TravelerDashboard({
                                                                 <button
                                                                     key={t.key}
                                                                     type="button"
-                                                                    onClick={() => {
-                                                                        if (t.key !== classSubTab) {
-                                                                            playScrollSfx('flip');
-                                                                            setClassSubTab(t.key);
-                                                                            setAccountMessage(null);
-                                                                        }
-                                                                    }}
+                                                                    onClick={() => handleSwitchClassSubTab(t.key)}
                                                                     className={`scroll-subtab-btn rounded-[3px] border px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] cursor-pointer ${
                                                                         active
                                                                             ? 'border-[#7A2A15] bg-[#7A2A15] text-[#FFF7E8]'

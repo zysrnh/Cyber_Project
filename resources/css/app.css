@@ -2833,13 +2833,46 @@ html.landing-scroll-root body::-webkit-scrollbar { display: none; width: 0; heig
   transform: scale(0.96);
 }
 
+/* Physical parchment roll-up / unroll transition (bottom roller follows paper height) */
+.scroll-body-collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-body-collapsible.is-rolled {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 210ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.scroll-body-collapsible-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.scroll-ink-reveal {
+  transition: opacity 220ms ease;
+}
+
+.scroll-bottom-roller {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-bottom-roller.is-rolled {
+  transform: translate3d(0, -18px, 0);
+  transition: transform 210ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .parchment-unroll,
   .xp-bar-fill {
     animation: none !important;
   }
   .scroll-card-lift,
-  .scroll-subtab-btn {
+  .scroll-subtab-btn,
+  .scroll-body-collapsible,
+  .scroll-ink-reveal,
+  .scroll-bottom-roller {
     transition: none !important;
   }
   .scroll-card-lift:hover,
