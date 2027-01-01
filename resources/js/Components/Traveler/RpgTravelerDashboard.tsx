@@ -2261,7 +2261,7 @@ export default function TravelerDashboard({
                                                                     className={`scroll-subtab-btn rounded-[3px] border px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] cursor-pointer ${
                                                                         active
                                                                             ? 'border-[#7A2A15] bg-[#7A2A15] text-[#FFF7E8]'
-                                                                            : 'border-[#6E4728]/45 bg-[#FFFDF8]/65 text-[#4A2B18] hover:bg-[#EFE2BE]/80'
+                                                                            : 'border-[#5A3418]/35 bg-[#5A3418]/[0.05] text-[#3F2414] hover:bg-[#5A3418]/[0.12]'
                                                                     }`}
                                                                 >
                                                                     {t.label}
@@ -2291,7 +2291,7 @@ export default function TravelerDashboard({
                                                             </div>
 
                                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#5A3418]/30 bg-[#5A3418]/[0.04] px-3 py-2">
                                                                     <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
                                                                         {isEn ? 'School / Guild' : 'Sekolah / Guild'}
                                                                     </p>
@@ -2304,7 +2304,7 @@ export default function TravelerDashboard({
                                                                         </p>
                                                                     )}
                                                                 </div>
-                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#5A3418]/30 bg-[#5A3418]/[0.04] px-3 py-2">
                                                                     <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
                                                                         {isEn ? 'Period' : 'Periode PKL'}
                                                                     </p>
@@ -2317,7 +2317,7 @@ export default function TravelerDashboard({
                                                                         </p>
                                                                     )}
                                                                 </div>
-                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#5A3418]/30 bg-[#5A3418]/[0.04] px-3 py-2">
                                                                     <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
                                                                         {isEn ? 'Division' : 'Divisi'}
                                                                     </p>
@@ -2325,7 +2325,7 @@ export default function TravelerDashboard({
                                                                         {isRpg ? profile.divisionRpgTitle : divisionTitle}
                                                                     </p>
                                                                 </div>
-                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                <div className="min-w-0 scroll-card-lift rounded-[4px] border border-[#5A3418]/30 bg-[#5A3418]/[0.04] px-3 py-2">
                                                                     <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
                                                                         {isEn ? 'Active Class' : 'Class Aktif'}
                                                                     </p>
@@ -2336,7 +2336,7 @@ export default function TravelerDashboard({
                                                             </div>
 
                                                             {/* XP Bar & Stats */}
-                                                            <div className="rounded-[4px] border border-[#6E4728]/45 bg-[#EFE2BE]/65 px-3 py-2.5 space-y-2">
+                                                            <div className="rounded-[4px] border border-[#5A3418]/35 bg-[#5A3418]/[0.07] px-3 py-2.5 space-y-2">
                                                                 <div className="flex items-baseline justify-between gap-2">
                                                                     <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
                                                                         Lv. {progression.level} · {xpPct}%
@@ -2413,10 +2413,10 @@ export default function TravelerDashboard({
                                                                             key={rankCode}
                                                                             className={`min-w-0 overflow-hidden scroll-card-lift rounded-[4px] border px-2.5 py-2.5 text-center ${
                                                                                 isActiveRank
-                                                                                    ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-1 ring-[#C6862C]'
+                                                                                    ? 'border-[#8B2C16]/80 bg-[#8B2C16]/[0.14] ring-1 ring-[#C6862C]/70'
                                                                                     : isUnlocked
-                                                                                      ? 'border-[#6E4728]/55 bg-[#EFE2BE]/70'
-                                                                                      : 'border-[#6E4728]/40 bg-[#FFFDF8]/60 opacity-75'
+                                                                                      ? 'border-[#5A3418]/45 bg-[#5A3418]/[0.09]'
+                                                                                      : 'border-[#5A3418]/30 bg-transparent opacity-75'
                                                                             }`}
                                                                         >
                                                                             <span className="block whitespace-nowrap font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
@@ -2453,8 +2453,8 @@ export default function TravelerDashboard({
                                                                             key={m.step}
                                                                             className={`scroll-card-lift flex items-start gap-2 rounded-[4px] border px-2.5 py-2 ${
                                                                                 m.done
-                                                                                    ? 'border-[#2E5E3E]/55 bg-[#E7F2E7]/75'
-                                                                                    : 'border-[#6E4728]/35 bg-[#FFFDF8]/60'
+                                                                                    ? 'border-[#2E5E3E]/45 bg-[#2E5E3E]/[0.12]'
+                                                                                    : 'border-[#5A3418]/30 bg-transparent'
                                                                             }`}
                                                                         >
                                                                             <span
@@ -2484,7 +2484,7 @@ export default function TravelerDashboard({
                                                     {classSubTab === 'account' && (
                                                         <div key="subtab-account" className="parchment-unroll space-y-3.5">
                                                             {accountMessage && (
-                                                                <div className="rounded-[3px] border border-[#2E5E3E]/60 bg-[#E7F2E7] px-3 py-1.5 text-[11px] font-semibold text-[#1E442A]">
+                                                                <div className="rounded-[3px] border border-[#2E5E3E]/45 bg-[#2E5E3E]/[0.12] px-3 py-1.5 text-[11px] font-semibold text-[#1E442A]">
                                                                     {accountMessage}
                                                                 </div>
                                                             )}
@@ -2505,7 +2505,7 @@ export default function TravelerDashboard({
                                                                         },
                                                                     });
                                                                 }}
-                                                                className="space-y-2 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/60 p-3"
+                                                                className="space-y-2 border-b border-[#5A3418]/30 pb-3.5"
                                                             >
                                                                 <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
                                                                     {isEn ? 'Change Display Name' : 'Ganti Nama / Username'}
@@ -2515,7 +2515,7 @@ export default function TravelerDashboard({
                                                                     value={nameForm.data.name}
                                                                     onChange={(e) => nameForm.setData('name', e.target.value)}
                                                                     placeholder={isEn ? 'Your full name' : 'Nama lengkap'}
-                                                                    className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                    className="w-full rounded-none border-0 border-b border-[#5A3418]/50 bg-[#5A3418]/[0.04] px-2 py-1.5 text-xs text-[#1E0F08] placeholder:text-[#6E4A2E]/65 focus:border-[#8B2C16] focus:outline-none"
                                                                 />
                                                                 {nameForm.errors.name && (
                                                                     <p className="text-[10.5px] font-medium text-[#8B2C16]">
@@ -2554,7 +2554,7 @@ export default function TravelerDashboard({
                                                                         },
                                                                     });
                                                                 }}
-                                                                className="space-y-2 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/60 p-3"
+                                                                className="space-y-2 pt-0.5"
                                                             >
                                                                 <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
                                                                     {isEn ? 'Change Password' : 'Ganti Password'}
@@ -2566,7 +2566,7 @@ export default function TravelerDashboard({
                                                                         passwordForm.setData('current_password', e.target.value)
                                                                     }
                                                                     placeholder={isEn ? 'Current password' : 'Password lama'}
-                                                                    className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                    className="w-full rounded-none border-0 border-b border-[#5A3418]/50 bg-[#5A3418]/[0.04] px-2 py-1.5 text-xs text-[#1E0F08] placeholder:text-[#6E4A2E]/65 focus:border-[#8B2C16] focus:outline-none"
                                                                 />
                                                                 {passwordForm.errors.current_password && (
                                                                     <p className="text-[10.5px] font-medium text-[#8B2C16]">
@@ -2581,7 +2581,7 @@ export default function TravelerDashboard({
                                                                             passwordForm.setData('password', e.target.value)
                                                                         }
                                                                         placeholder={isEn ? 'New password (min 6)' : 'Password baru (min 6)'}
-                                                                        className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                        className="w-full rounded-none border-0 border-b border-[#5A3418]/50 bg-[#5A3418]/[0.04] px-2 py-1.5 text-xs text-[#1E0F08] placeholder:text-[#6E4A2E]/65 focus:border-[#8B2C16] focus:outline-none"
                                                                     />
                                                                     <input
                                                                         type="password"
@@ -2593,7 +2593,7 @@ export default function TravelerDashboard({
                                                                             )
                                                                         }
                                                                         placeholder={isEn ? 'Confirm password' : 'Ulangi password baru'}
-                                                                        className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                        className="w-full rounded-none border-0 border-b border-[#5A3418]/50 bg-[#5A3418]/[0.04] px-2 py-1.5 text-xs text-[#1E0F08] placeholder:text-[#6E4A2E]/65 focus:border-[#8B2C16] focus:outline-none"
                                                                     />
                                                                 </div>
                                                                 {passwordForm.errors.password && (
