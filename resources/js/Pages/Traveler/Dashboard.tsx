@@ -106,17 +106,22 @@ export default function TravelerDashboard(props: TravelerDashboardProps) {
             ? loadRpgTravelerDashboard()
             : loadNormalTravelerDashboard());
 
+        // Let any newly injected lazy stylesheet settle before capturing ViewTransition snapshots
+        await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+
         const reducedMotion =
             typeof window !== 'undefined' &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reducedMotion) {
+        if (!reducedMotion && typeof document.startViewTransition === 'function') {
             void runInkViewTransition(
                 syntheticEvent,
                 () => {
                     flushSync(() => setMode(next));
                 },
-                1550,
-                'ink',
+                750,
+                'circle',
                 reducedMotion,
             );
             return;
