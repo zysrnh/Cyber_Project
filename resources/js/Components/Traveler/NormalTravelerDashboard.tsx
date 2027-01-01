@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     Award,
-    Building2,
     Check,
     CheckCircle2,
     ChevronLeft,
@@ -1668,366 +1667,361 @@ export function NormalTravelerDashboard({
                     ];
 
                     return (
-                        <div className="space-y-5">
-                            <div className="flex flex-wrap gap-2">
-                                {subTabs.map((t) => {
-                                    const active = trackSubTab === t.key;
-                                    return (
-                                        <button
-                                            key={t.key}
-                                            type="button"
-                                            onClick={() => {
-                                                setTrackSubTab(t.key);
-                                                setAccountMessage(null);
-                                            }}
-                                            className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
-                                                active
-                                                    ? 'border-[var(--nd-accent)] bg-[var(--nd-accent)] text-white'
-                                                    : 'border-[var(--nd-border)] bg-[var(--nd-card)] text-[var(--nd-ink)] hover:bg-[var(--nd-soft)]'
-                                            }`}
-                                        >
-                                            {t.label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-
-                            {trackSubTab === 'overview' && (
-                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                                    <section className="lg:col-span-6 nd-card space-y-4">
-                                        <div className="flex items-center gap-2.5">
-                                            <span className="nd-rail-icon">
-                                                <Building2 size={17} />
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                            {/* Left Column: Character / Student Card matching RPG layout */}
+                            <aside className="lg:col-span-4 nd-card flex flex-col items-center text-center space-y-3">
+                                <div className="aspect-[3/4] w-full max-w-[230px] overflow-hidden rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)]">
+                                    <img
+                                        src={`/landing/cards/full/${classLine?.slug ?? 'unknown'}.webp`}
+                                        alt={activeRankTitle ?? profile.name}
+                                        className="h-full w-full object-cover"
+                                        draggable={false}
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
+                                        {divisionTitle}
+                                    </p>
+                                    <h2 className="text-lg font-extrabold tracking-tight text-[var(--nd-ink)]">
+                                        {activeRankTitle ?? '—'}
+                                    </h2>
+                                    <p className="text-xs font-medium text-[var(--nd-muted)]">
+                                        {profile.name}
+                                    </p>
+                                    <div className="pt-1">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--nd-border)] bg-[var(--nd-sky)] px-3 py-1 text-[11px] font-bold text-[var(--nd-accent)]">
+                                            <Award size={12} />
+                                            <span>
+                                                Lv. {progression.level} · Rank {progression.currentRank}
                                             </span>
-                                            <div>
-                                                <h2 className="nd-card-title">
-                                                    {isEn ? 'Internship Profile' : 'Profil Penempatan PKL'}
-                                                </h2>
-                                                <p className="nd-card-sub">{profile.email}</p>
-                                            </div>
+                                        </span>
+                                    </div>
+                                </div>
+                            </aside>
+
+                            {/* Right Column: Tabbed Profile Hub mirroring RPG scroll */}
+                            <section className="lg:col-span-8 nd-card space-y-5">
+                                <div className="flex flex-wrap gap-2 border-b border-[var(--nd-border)] pb-3">
+                                    {subTabs.map((t) => {
+                                        const active = trackSubTab === t.key;
+                                        return (
+                                            <button
+                                                key={t.key}
+                                                type="button"
+                                                onClick={() => {
+                                                    setTrackSubTab(t.key);
+                                                    setAccountMessage(null);
+                                                }}
+                                                className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                                                    active
+                                                        ? 'border-[var(--nd-accent)] bg-[var(--nd-accent)] text-white'
+                                                        : 'border-[var(--nd-border)] bg-[var(--nd-soft)] text-[var(--nd-ink)] hover:bg-[var(--nd-sky)]'
+                                                }`}
+                                            >
+                                                {t.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {trackSubTab === 'overview' && (
+                                    <div className="space-y-5">
+                                        <div>
+                                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
+                                                {isEn ? 'Student Profile' : 'Identitas Siswa'}
+                                            </p>
+                                            <h3 className="mt-0.5 text-xl font-extrabold text-[var(--nd-ink)] break-words">
+                                                {profile.name}
+                                            </h3>
+                                            <p className="text-xs text-[var(--nd-muted)] break-all">
+                                                {profile.email}
+                                            </p>
                                         </div>
 
-                                        <dl className="divide-y divide-[var(--nd-border)] text-xs">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {[
-                                                { label: isEn ? 'Full Name' : 'Nama Lengkap', value: profile.name },
-                                                { label: isEn ? 'Division' : 'Divisi', value: divisionTitle },
-                                                {
-                                                    label: isEn ? 'Active Track' : 'Level / Class',
-                                                    value: `${activeRankTitle ?? '—'} · Rank ${progression.currentRank}`,
-                                                },
                                                 {
                                                     label: isEn ? 'School' : 'Sekolah',
                                                     value: profile.guildName
                                                         ? `${profile.guildName}${profile.guildCity ? ` (${profile.guildCity})` : ''}`
-                                                        : '—',
+                                                        : isEn
+                                                          ? 'Unassigned'
+                                                          : 'Belum ditentukan',
                                                 },
                                                 {
-                                                    label: isEn ? 'Period' : 'Periode',
-                                                    value: profile.periodName ?? '—',
-                                                },
-                                                {
-                                                    label: isEn ? 'Schedule' : 'Jadwal',
+                                                    label: isEn ? 'Period' : 'Periode PKL',
                                                     value:
-                                                        profile.periodStart && profile.periodEnd
-                                                            ? `${profile.periodStart} – ${profile.periodEnd}`
-                                                            : '—',
+                                                        profile.periodName ??
+                                                        (isEn ? 'Unassigned' : 'Belum ditentukan'),
+                                                },
+                                                {
+                                                    label: isEn ? 'Division' : 'Divisi',
+                                                    value: divisionTitle,
+                                                },
+                                                {
+                                                    label: isEn ? 'Active Track' : 'Class Aktif',
+                                                    value: `${activeRankTitle ?? '—'} · Rank ${progression.currentRank}`,
                                                 },
                                             ].map((row) => (
                                                 <div
                                                     key={row.label}
-                                                    className="py-2.5 flex items-center justify-between gap-3"
+                                                    className="min-w-0 rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3.5 py-2.5"
                                                 >
-                                                    <dt className="font-semibold text-[var(--nd-muted)]">
+                                                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nd-muted)]">
                                                         {row.label}
-                                                    </dt>
-                                                    <dd className="font-bold text-[var(--nd-ink)] text-right break-words">
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs font-bold text-[var(--nd-ink)] break-words">
                                                         {row.value}
-                                                    </dd>
-                                                </div>
-                                            ))}
-                                        </dl>
-                                    </section>
-
-                                    <section className="lg:col-span-6 nd-card space-y-4">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div className="flex items-center gap-2.5">
-                                                <span className="nd-rail-icon">
-                                                    <Sparkles size={17} />
-                                                </span>
-                                                <div>
-                                                    <h2 className="nd-card-title">
-                                                        {isEn ? 'XP & Progress' : 'XP & Progres'}
-                                                    </h2>
-                                                    <p className="nd-card-sub">
-                                                        {isEn ? `Level ${progression.level}` : `Level ${progression.level}`} · Rank {progression.currentRank}
                                                     </p>
                                                 </div>
-                                            </div>
-                                            <span className="text-sm font-extrabold text-[var(--nd-accent)]">
-                                                {xpPct}%
-                                            </span>
+                                            ))}
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <div className="flex items-center justify-between text-xs font-semibold text-[var(--nd-muted)]">
-                                                <span>{isEn ? 'Progress to next level' : 'Progres menuju level berikutnya'}</span>
-                                                <span className="font-bold text-[var(--nd-ink)]">
+                                        <div className="rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] p-4 space-y-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-bold text-[var(--nd-ink)]">
+                                                    Lv. {progression.level} · {xpPct}%
+                                                </span>
+                                                <span className="text-xs font-bold text-[var(--nd-muted)]">
                                                     {progression.currentLevelXp} / {progression.nextLevelXp} XP
                                                 </span>
                                             </div>
-                                            <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--nd-soft)] border border-[var(--nd-border)]">
+                                            <div className="h-2.5 w-full overflow-hidden rounded-full border border-[var(--nd-border)] bg-[var(--nd-card)]">
                                                 <div
                                                     className="h-full bg-[var(--nd-accent)] transition-all duration-500"
                                                     style={{ width: `${xpPct}%` }}
                                                 />
                                             </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-3 gap-3 pt-1">
-                                            <div className="rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] p-3 text-center">
-                                                <p className="text-lg font-extrabold text-[var(--nd-ink)]">
-                                                    {progression.totalXp}
-                                                </p>
-                                                <p className="text-[11px] font-semibold text-[var(--nd-muted)]">
-                                                    Total XP
-                                                </p>
-                                            </div>
-                                            <div className="rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] p-3 text-center">
-                                                <p className="text-lg font-extrabold text-[var(--nd-ink)]">
-                                                    {progression.totalCompletedQuests}
-                                                </p>
-                                                <p className="text-[11px] font-semibold text-[var(--nd-muted)]">
-                                                    {isEn ? 'Tasks' : 'Tugas'}
-                                                </p>
-                                            </div>
-                                            <div className="rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] p-3 text-center">
-                                                <p className="text-lg font-extrabold text-[var(--nd-ink)]">
-                                                    {progression.totalReports}
-                                                </p>
-                                                <p className="text-[11px] font-semibold text-[var(--nd-muted)]">
-                                                    {isEn ? 'Reports' : 'Laporan'}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </section>
-                                </div>
-                            )}
-
-                            {trackSubTab === 'lineage' && (
-                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                                    <section className="lg:col-span-7 nd-card space-y-4">
-                                        <div className="flex items-center gap-2.5">
-                                            <span className="nd-rail-icon">
-                                                <Award size={17} />
-                                            </span>
-                                            <div>
-                                                <h2 className="nd-card-title">
-                                                    {classLine
-                                                        ? `${isEn ? 'Competency Track' : 'Jalur Kompetensi'}: ${classLine.rankCName}`
-                                                        : isEn
-                                                          ? 'Competency Track'
-                                                          : 'Jalur Kompetensi'}
-                                                </h2>
-                                                <p className="nd-card-sub">
-                                                    {classLine?.domainFocus ?? divisionTitle}
-                                                </p>
+                                            <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                                                <div>
+                                                    <p className="text-base font-extrabold text-[var(--nd-ink)]">
+                                                        {progression.totalXp}
+                                                    </p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nd-muted)]">
+                                                        Total XP
+                                                    </p>
+                                                </div>
+                                                <div className="border-x border-[var(--nd-border)]">
+                                                    <p className="text-base font-extrabold text-[var(--nd-ink)]">
+                                                        {progression.totalCompletedQuests}
+                                                    </p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nd-muted)]">
+                                                        {isEn ? 'Tasks' : 'Tugas'}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="text-base font-extrabold text-[var(--nd-ink)]">
+                                                        {progression.totalReports}
+                                                    </p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nd-muted)]">
+                                                        {isEn ? 'Reports' : 'Laporan'}
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
+                                    </div>
+                                )}
 
-                                        {classLine ? (
-                                            <>
-                                                <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
+                                {trackSubTab === 'lineage' && (
+                                    <div className="space-y-5">
+                                        <div>
+                                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
+                                                {isEn ? 'Competency Track' : 'Jalur Kompetensi'}
+                                            </p>
+                                            <h3 className="mt-0.5 text-xl font-extrabold text-[var(--nd-ink)]">
+                                                {classLine ? `${classLine.rankCName} Lineage` : '—'}
+                                            </h3>
+                                            {classLine && (
+                                                <p className="mt-1 text-xs text-[var(--nd-muted)] leading-relaxed">
                                                     {classLine.descriptionNormal}
                                                 </p>
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    {(
-                                                        [
-                                                            { rank: 'C', name: classLine.rankCName },
-                                                            { rank: 'B', name: classLine.rankBName },
-                                                            { rank: 'A', name: classLine.rankAName },
-                                                            { rank: 'S', name: classLine.rankSName },
-                                                        ] as const
-                                                    ).map((tier) => {
-                                                        const active = progression.currentRank === tier.rank;
-                                                        return (
-                                                            <div
-                                                                key={tier.rank}
-                                                                className={`min-w-0 rounded-xl border p-3 ${
-                                                                    active
-                                                                        ? 'border-[var(--nd-accent)] bg-[var(--nd-sky)]'
-                                                                        : 'border-[var(--nd-border)] bg-[var(--nd-soft)]'
-                                                                }`}
-                                                            >
-                                                                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
-                                                                    Rank {tier.rank}
-                                                                </span>
-                                                                <p className="mt-1 break-words text-xs font-extrabold text-[var(--nd-ink)]">
-                                                                    {tier.name}
-                                                                </p>
-                                                            </div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </>
-                                        ) : (
-                                            <p className="text-xs text-[var(--nd-muted)]">
-                                                {isEn
-                                                    ? 'No competency track assigned yet.'
-                                                    : 'Jalur kompetensi belum ditetapkan.'}
-                                            </p>
-                                        )}
-                                    </section>
+                                            )}
+                                        </div>
 
-                                    <section className="lg:col-span-5 nd-card space-y-3">
-                                        <h2 className="nd-card-title">
-                                            {isEn ? 'Progress Milestones' : 'Milestone Progres'}
-                                        </h2>
+                                        {classLine && (
+                                            <div className="grid grid-cols-2 gap-3">
+                                                {(
+                                                    [
+                                                        { rank: 'C', name: classLine.rankCName },
+                                                        { rank: 'B', name: classLine.rankBName },
+                                                        { rank: 'A', name: classLine.rankAName },
+                                                        { rank: 'S', name: classLine.rankSName },
+                                                    ] as const
+                                                ).map((tier) => {
+                                                    const active = progression.currentRank === tier.rank;
+                                                    return (
+                                                        <div
+                                                            key={tier.rank}
+                                                            className={`min-w-0 rounded-xl border p-3 text-center ${
+                                                                active
+                                                                    ? 'border-[var(--nd-accent)] bg-[var(--nd-sky)]'
+                                                                    : 'border-[var(--nd-border)] bg-[var(--nd-soft)]'
+                                                            }`}
+                                                        >
+                                                            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                                                Rank {tier.rank}
+                                                            </span>
+                                                            <p className="mt-1 break-words text-sm font-extrabold text-[var(--nd-ink)]">
+                                                                {tier.name}
+                                                            </p>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+
                                         <div className="space-y-2.5">
-                                            {milestones.map((m) => (
-                                                <div
-                                                    key={m.step}
-                                                    className={`flex items-start gap-2.5 rounded-xl border p-3 ${
-                                                        m.done
-                                                            ? 'border-emerald-500/40 bg-emerald-500/10'
-                                                            : 'border-[var(--nd-border)] bg-[var(--nd-soft)]'
-                                                    }`}
-                                                >
-                                                    <span
-                                                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
+                                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
+                                                {isEn ? 'Progress Milestones' : 'Milestone Progres'}
+                                            </p>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                {milestones.map((m) => (
+                                                    <div
+                                                        key={m.step}
+                                                        className={`flex items-start gap-2.5 rounded-xl border p-3 ${
                                                             m.done
-                                                                ? 'bg-emerald-600 text-white'
-                                                                : 'border border-[var(--nd-border)] text-[var(--nd-muted)]'
+                                                                ? 'border-emerald-500/40 bg-emerald-500/10'
+                                                                : 'border-[var(--nd-border)] bg-[var(--nd-soft)]'
                                                         }`}
                                                     >
-                                                        {m.done ? <Check size={12} /> : m.step}
-                                                    </span>
-                                                    <div className="min-w-0">
-                                                        <p className="text-xs font-bold text-[var(--nd-ink)]">
-                                                            {m.title}
-                                                        </p>
-                                                        <p className="text-[11px] text-[var(--nd-muted)]">
-                                                            {m.hint}
-                                                        </p>
+                                                        <span
+                                                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
+                                                                m.done
+                                                                    ? 'bg-emerald-600 text-white'
+                                                                    : 'border border-[var(--nd-border)] text-[var(--nd-muted)]'
+                                                            }`}
+                                                        >
+                                                            {m.done ? <Check size={12} /> : m.step}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs font-bold text-[var(--nd-ink)]">
+                                                                {m.title}
+                                                            </p>
+                                                            <p className="text-[11px] text-[var(--nd-muted)]">
+                                                                {m.hint}
+                                                            </p>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            ))}
+                                                ))}
+                                            </div>
                                         </div>
-                                    </section>
-                                </div>
-                            )}
+                                    </div>
+                                )}
 
-                            {trackSubTab === 'account' && (
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-                                    {accountMessage && (
-                                        <div className="lg:col-span-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                            {accountMessage}
-                                        </div>
-                                    )}
-
-                                    <form
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
-                                            setAccountMessage(null);
-                                            nameForm.patch('/profile/name', {
-                                                preserveScroll: true,
-                                                onSuccess: () => {
-                                                    setAccountMessage(
-                                                        isEn
-                                                            ? 'Name updated successfully.'
-                                                            : 'Nama berhasil diperbarui.',
-                                                    );
-                                                },
-                                            });
-                                        }}
-                                        className="nd-card space-y-3"
-                                    >
-                                        <div>
-                                            <h2 className="nd-card-title">
-                                                {isEn ? 'Change Display Name' : 'Ganti Nama / Username'}
-                                            </h2>
-                                            <p className="nd-card-sub">
-                                                {isEn ? 'Displayed on your dashboard and reports.' : 'Ditampilkan di dashboard dan laporan PKL.'}
-                                            </p>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            value={nameForm.data.name}
-                                            onChange={(e) => nameForm.setData('name', e.target.value)}
-                                            placeholder={isEn ? 'Full name' : 'Nama lengkap'}
-                                            className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
-                                        />
-                                        {nameForm.errors.name && (
-                                            <p className="text-[11px] font-medium text-rose-500">
-                                                {nameForm.errors.name}
-                                            </p>
+                                {trackSubTab === 'account' && (
+                                    <div className="space-y-5">
+                                        {accountMessage && (
+                                            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                                {accountMessage}
+                                            </div>
                                         )}
-                                        <button
-                                            type="submit"
-                                            disabled={nameForm.processing}
-                                            className="rounded-lg bg-[var(--nd-accent)] px-4 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
+
+                                        <form
+                                            onSubmit={(e) => {
+                                                e.preventDefault();
+                                                setAccountMessage(null);
+                                                nameForm.patch('/profile/name', {
+                                                    preserveScroll: true,
+                                                    onSuccess: () => {
+                                                        setAccountMessage(
+                                                            isEn
+                                                                ? 'Name updated successfully.'
+                                                                : 'Nama berhasil diperbarui.',
+                                                        );
+                                                    },
+                                                });
+                                            }}
+                                            className="space-y-3 border-b border-[var(--nd-border)] pb-5"
                                         >
-                                            {nameForm.processing
-                                                ? isEn
-                                                    ? 'Saving...'
-                                                    : 'Menyimpan...'
-                                                : isEn
-                                                  ? 'Save Name'
-                                                  : 'Simpan Nama'}
-                                        </button>
-                                    </form>
+                                            <div>
+                                                <h3 className="text-sm font-extrabold text-[var(--nd-ink)]">
+                                                    {isEn ? 'Change Display Name' : 'Ganti Nama / Username'}
+                                                </h3>
+                                                <p className="text-xs text-[var(--nd-muted)]">
+                                                    {isEn ? 'Displayed on your dashboard and reports.' : 'Ditampilkan di dashboard dan laporan PKL.'}
+                                                </p>
+                                            </div>
+                                            <input
+                                                type="text"
+                                                value={nameForm.data.name}
+                                                onChange={(e) => nameForm.setData('name', e.target.value)}
+                                                placeholder={isEn ? 'Full name' : 'Nama lengkap'}
+                                                className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
+                                            />
+                                            {nameForm.errors.name && (
+                                                <p className="text-[11px] font-medium text-rose-500">
+                                                    {nameForm.errors.name}
+                                                </p>
+                                            )}
+                                            <button
+                                                type="submit"
+                                                disabled={nameForm.processing}
+                                                className="rounded-lg bg-[var(--nd-accent)] px-4 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                                            >
+                                                {nameForm.processing
+                                                    ? isEn
+                                                        ? 'Saving...'
+                                                        : 'Menyimpan...'
+                                                    : isEn
+                                                      ? 'Save Name'
+                                                      : 'Simpan Nama'}
+                                            </button>
+                                        </form>
 
-                                    <form
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
-                                            setAccountMessage(null);
-                                            passwordForm.put('/profile/password', {
-                                                preserveScroll: true,
-                                                onSuccess: () => {
-                                                    passwordForm.reset();
-                                                    setAccountMessage(
-                                                        isEn
-                                                            ? 'Password updated successfully.'
-                                                            : 'Kata sandi berhasil diperbarui.',
-                                                    );
-                                                },
-                                            });
-                                        }}
-                                        className="nd-card space-y-3"
-                                    >
-                                        <div>
-                                            <h2 className="nd-card-title">
-                                                {isEn ? 'Change Password' : 'Ganti Password'}
-                                            </h2>
-                                            <p className="nd-card-sub">
-                                                {isEn ? 'Minimum 6 characters.' : 'Minimal 6 karakter.'}
-                                            </p>
-                                        </div>
-                                        <input
-                                            type="password"
-                                            value={passwordForm.data.current_password}
-                                            onChange={(e) => passwordForm.setData('current_password', e.target.value)}
-                                            placeholder={isEn ? 'Current password' : 'Password lama'}
-                                            className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
-                                        />
-                                        {passwordForm.errors.current_password && (
-                                            <p className="text-[11px] font-medium text-rose-500">
-                                                {passwordForm.errors.current_password}
-                                            </p>
-                                        )}
-                                        <input
-                                            type="password"
-                                            value={passwordForm.data.password}
-                                            onChange={(e) => passwordForm.setData('password', e.target.value)}
-                                            placeholder={isEn ? 'New password (min 6)' : 'Password baru (min 6)'}
-                                            className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
-                                        />
-                                        <input
-                                            type="password"
-                                            value={passwordForm.data.password_confirmation}
-                                            onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
-                                            placeholder={isEn ? 'Confirm new password' : 'Ulangi password baru'}
-                                            className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
-                                        />
+                                        <form
+                                            onSubmit={(e) => {
+                                                e.preventDefault();
+                                                setAccountMessage(null);
+                                                passwordForm.put('/profile/password', {
+                                                    preserveScroll: true,
+                                                    onSuccess: () => {
+                                                        passwordForm.reset();
+                                                        setAccountMessage(
+                                                            isEn
+                                                                ? 'Password updated successfully.'
+                                                                : 'Kata sandi berhasil diperbarui.',
+                                                        );
+                                                    },
+                                                });
+                                            }}
+                                            className="space-y-3"
+                                        >
+                                            <div>
+                                                <h3 className="text-sm font-extrabold text-[var(--nd-ink)]">
+                                                    {isEn ? 'Change Password' : 'Ganti Password'}
+                                                </h3>
+                                                <p className="text-xs text-[var(--nd-muted)]">
+                                                    {isEn ? 'Minimum 6 characters.' : 'Minimal 6 karakter.'}
+                                                </p>
+                                            </div>
+                                            <input
+                                                type="password"
+                                                value={passwordForm.data.current_password}
+                                                onChange={(e) => passwordForm.setData('current_password', e.target.value)}
+                                                placeholder={isEn ? 'Current password' : 'Password lama'}
+                                                className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
+                                            />
+                                            {passwordForm.errors.current_password && (
+                                                <p className="text-[11px] font-medium text-rose-500">
+                                                    {passwordForm.errors.current_password}
+                                                </p>
+                                            )}
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <input
+                                                    type="password"
+                                                    value={passwordForm.data.password}
+                                                    onChange={(e) => passwordForm.setData('password', e.target.value)}
+                                                    placeholder={isEn ? 'New password (min 6)' : 'Password baru (min 6)'}
+                                                    className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
+                                                />
+                                                <input
+                                                    type="password"
+                                                    value={passwordForm.data.password_confirmation}
+                                                    onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
+                                                    placeholder={isEn ? 'Confirm new password' : 'Ulangi password baru'}
+                                                    className="w-full rounded-lg border border-[var(--nd-border)] bg-[var(--nd-soft)] px-3 py-2 text-xs text-[var(--nd-ink)] focus:border-[var(--nd-accent)] focus:outline-none"
+                                                />
+                                            </div>
                                         {passwordForm.errors.password && (
                                             <p className="text-[11px] font-medium text-rose-500">
                                                 {passwordForm.errors.password}
@@ -2049,6 +2043,7 @@ export function NormalTravelerDashboard({
                                     </form>
                                 </div>
                             )}
+                            </section>
                         </div>
                     );
                 })()

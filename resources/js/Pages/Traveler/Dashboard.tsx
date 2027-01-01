@@ -13,6 +13,7 @@ import type {
 } from '@/Components/Traveler/NormalTravelerDashboard';
 import type { TravelerReportItem } from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
+import '@/Layouts/NormalDashboardShell.css';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import type { SharedPageProps, UiMode } from '@/types/auth';
@@ -120,8 +121,8 @@ export default function TravelerDashboard(props: TravelerDashboardProps) {
                 () => {
                     flushSync(() => setMode(next));
                 },
-                750,
-                'circle',
+                1550,
+                'ink',
                 reducedMotion,
             );
             return;
