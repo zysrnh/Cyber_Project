@@ -351,8 +351,20 @@ body:has(.nd-root)::-webkit-scrollbar {
     z-index: 0;
     overflow: hidden;
     color: var(--nd-accent);
-    contain: strict;
-    transition: left 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    contain: layout style;
+    transition: left 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+/* Prevent Chromium ViewTransition clip-path from leaking promoted SVG orbit layers during ink switch */
+html.ink-mode-transition .nd-bg-stage {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+html.ink-mode-transition .nd-bg-orbit-tr,
+html.ink-mode-transition .nd-bg-orbit-bl,
+html.ink-mode-transition .nd-bg-orbit-br,
+html.ink-mode-transition .nd-bg-float,
+html.ink-mode-transition .nd-bg-float-alt {
+    animation-play-state: paused !important;
 }
 .nd-bg-dots {
     position: absolute;
