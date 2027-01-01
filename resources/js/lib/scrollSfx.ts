@@ -92,3 +92,55 @@ export function playScrollSfx(direction: 'open' | 'flip' = 'flip'): void {
         // Ignore audio errors on restricted devices/browsers
     }
 }
+
+/**
+ * Plays a crisp, light book page-turn sound synthesized via Web Audio API.
+ */
+export function playBookFlipSfx(): void {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const duration = 0.19;
+        const sampleCount = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        let lastOut = 0;
+        for (let i = 0; i < sampleCount; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.18 * white) / 1.18;
+            // Quick paper flutter envelope with a crisp middle snap
+            const p = i / sampleCount;
+            const env = Math.sin(Math.PI * p) ** 1.3;
+            data[i] = lastOut * 3.1 * env;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(1.4, now);
+        filter.frequency.setValueAtTime(1500, now);
+        filter.frequency.exponentialRampToValueAtTime(3400, now + duration * 0.45);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + duration);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.24, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + duration + 0.02);
+    } catch {
+        // Ignore audio errors on restricted devices/browsers
+    }
+}

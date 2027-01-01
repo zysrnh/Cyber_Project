@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { WoodButton } from '@/Components/Landing/WoodButton';
+import { playBookFlipSfx } from '@/lib/scrollSfx';
 
 export interface GrimoireBookmarkTab {
     id: string;
@@ -81,6 +82,7 @@ export function FantasyGrimoireBook({
 
             if (flipDir !== null) return;
 
+            playBookFlipSfx();
             setFlipDir(dir);
             swapTimerRef.current = window.setTimeout(() => {
                 callback();
