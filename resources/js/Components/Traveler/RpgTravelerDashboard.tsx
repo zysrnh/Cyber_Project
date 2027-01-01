@@ -342,6 +342,23 @@ export default function TravelerDashboard({
     const [questProofPreviewUrl, setQuestProofPreviewUrl] = useState<string | null>(null);
     const questFileInputRef = useRef<HTMLInputElement | null>(null);
     const [surveyStep, setSurveyStep] = useState(0);
+    const [classSubTab, setClassSubTab] = useState<'overview' | 'lineage' | 'account'>('overview');
+    const [accountMessage, setAccountMessage] = useState<string | null>(null);
+
+    const nameForm = useForm({
+        name: profile.name,
+    });
+
+    const passwordForm = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
+
+    useEffect(() => {
+        nameForm.setData('name', profile.name);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [profile.name]);
 
     const questForm = useForm<{
         report_title: string;
@@ -2133,79 +2150,451 @@ export default function TravelerDashboard({
                                     </div>
                                 </div>
 
-                                {/* Right Column: Parchment Panel for Class Lineage */}
+                                {/* Right Column: Parchment Student Profile & Progress Hub */}
                                 <div className="lg:col-span-8">
-                                    <FantasyScrollPanel className="w-full">
-                                        {classLine && (
-                                            <div className="space-y-4">
-                                                <div>
-                                                    <p className="font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
-                                                        {isRpg
-                                                            ? 'Pohon Evolusi Class'
-                                                            : 'Jenjang Kompetensi'}
-                                                    </p>
-                                                    <h2 className="mt-0.5 font-cinzel text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                        {classLine.rankCName} Lineage
-                                                    </h2>
-                                                </div>
+                                    <FantasyScrollPanel
+                                        compact
+                                        className="w-full"
+                                        bodyClassName="!px-[8.5%] sm:!px-[10.5%] !pt-[9.5%] !pb-[8%] !min-h-0"
+                                    >
+                                        {(() => {
+                                            const activeRankTitle =
+                                                progression.currentRank === 'S'
+                                                    ? classLine?.rankSName
+                                                    : progression.currentRank === 'A'
+                                                      ? classLine?.rankAName
+                                                      : progression.currentRank === 'B'
+                                                        ? classLine?.rankBName
+                                                        : classLine?.rankCName;
+                                            const classMilestones = [
+                                                {
+                                                    step: '01',
+                                                    title: isEn ? 'Main Quest Calibration' : 'Kalibrasi Proyek Utama',
+                                                    hint:
+                                                        mainQuestId !== null
+                                                            ? isEn
+                                                                ? 'Theme sealed'
+                                                                : 'Tema disegel'
+                                                            : isEn
+                                                              ? 'Finish initial survey'
+                                                              : 'Selesaikan survey awal',
+                                                    done: mainQuestId !== null,
+                                                },
+                                                {
+                                                    step: '02',
+                                                    title: isEn ? 'First Progress Log' : 'Jurnal Awal',
+                                                    hint:
+                                                        progression.totalReports >= 1
+                                                            ? isEn
+                                                                ? `${progression.totalReports} reports`
+                                                                : `${progression.totalReports} laporan`
+                                                            : isEn
+                                                              ? 'Log first report'
+                                                              : 'Catat laporan pertama',
+                                                    done: progression.totalReports >= 1,
+                                                },
+                                                {
+                                                    step: '03',
+                                                    title: isEn ? 'Quest Consistency' : 'Konsistensi Misi',
+                                                    hint: isEn ? '3+ quests or reports' : 'Min. 3 quest / laporan',
+                                                    done:
+                                                        progression.totalCompletedQuests >= 3 ||
+                                                        progression.totalReports >= 3,
+                                                },
+                                                {
+                                                    step: '04',
+                                                    title: isEn ? 'Final Evaluation' : 'Evaluasi Akhir',
+                                                    hint: isEn ? 'Lv. 3 & 5+ reports' : 'Lv. 3 & 5+ laporan',
+                                                    done:
+                                                        progression.level >= 3 &&
+                                                        progression.totalReports >= 5,
+                                                },
+                                            ];
+                                            const xpPct = Math.max(0, Math.min(100, progression.progressPercent));
+                                            const subTabs: Array<{
+                                                key: 'overview' | 'lineage' | 'account';
+                                                label: string;
+                                            }> = [
+                                                { key: 'overview', label: isEn ? 'Profile & XP' : 'Profil & XP' },
+                                                { key: 'lineage', label: isEn ? 'Evolution' : 'Evolusi & Milestone' },
+                                                { key: 'account', label: isEn ? 'Account' : 'Akun' },
+                                            ];
 
-                                                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                                                    {(['C', 'B', 'A', 'S'] as const).map((rankCode) => {
-                                                        const rankName =
-                                                            rankCode === 'S'
-                                                                ? classLine.rankSName
-                                                                : rankCode === 'A'
-                                                                  ? classLine.rankAName
-                                                                  : rankCode === 'B'
-                                                                    ? classLine.rankBName
-                                                                    : classLine.rankCName;
-                                                        const rankIndex = ['C', 'B', 'A', 'S'].indexOf(rankCode);
-                                                        const currentIndex = ['C', 'B', 'A', 'S'].indexOf(progression.currentRank);
-                                                        const isActiveRank = rankIndex === currentIndex;
-                                                        const isUnlocked = rankIndex < currentIndex;
+                                            return (
+                                                <div className="space-y-3.5 text-[#241108]">
+                                                    {/* Sub-tabs inside parchment */}
+                                                    <div className="flex flex-wrap gap-1.5 border-b border-[#6E4A2E]/35 pb-2.5">
+                                                        {subTabs.map((t) => {
+                                                            const active = classSubTab === t.key;
+                                                            return (
+                                                                <button
+                                                                    key={t.key}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setClassSubTab(t.key);
+                                                                        setAccountMessage(null);
+                                                                    }}
+                                                                    className={`rounded-[3px] border px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                                                                        active
+                                                                            ? 'border-[#7A2A15] bg-[#7A2A15] text-[#FFF7E8]'
+                                                                            : 'border-[#6E4728]/45 bg-[#FFFDF8]/65 text-[#4A2B18] hover:bg-[#EFE2BE]/80'
+                                                                    }`}
+                                                                >
+                                                                    {t.label}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
 
-                                                        return (
-                                                            <div
-                                                                key={rankCode}
-                                                                className={`min-w-0 overflow-hidden rounded-[4px] border px-2.5 py-3 text-center ${
-                                                                    isActiveRank
-                                                                        ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-1 ring-[#C6862C]'
-                                                                        : isUnlocked
-                                                                          ? 'border-[#6E4728]/55 bg-[#EFE2BE]/70'
-                                                                          : 'border-[#6E4728]/40 bg-[#FFFDF8]/60 opacity-75'
-                                                                }`}
-                                                            >
-                                                                <span className="block whitespace-nowrap font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
-                                                                    Rank {rankCode}
-                                                                </span>
-                                                                <p className="mt-1 break-words font-cinzel text-[13px] sm:text-sm font-bold leading-tight text-[#241108]">
-                                                                    {rankName}
-                                                                </p>
-                                                                <span className="mt-1.5 inline-block font-sans text-[10px] font-semibold text-[#54321D]">
-                                                                    {isActiveRank
+                                                    {classSubTab === 'overview' && (
+                                                        <div className="space-y-3.5">
+                                                            <div>
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
+                                                                    {isRpg
                                                                         ? isEn
-                                                                            ? 'Active'
-                                                                            : 'Aktif'
-                                                                        : isUnlocked
-                                                                          ? isEn
-                                                                              ? 'Cleared'
-                                                                              : 'Terlewati'
-                                                                          : isEn
-                                                                            ? 'Locked'
-                                                                            : 'Terkunci'}
-                                                                </span>
+                                                                            ? 'Traveler Identity'
+                                                                            : 'Identitas Petualang'
+                                                                        : isEn
+                                                                          ? 'Student Profile'
+                                                                          : 'Profil Siswa'}
+                                                                </p>
+                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.05em] text-[#1E0F08] leading-tight break-words">
+                                                                    {profile.name}
+                                                                </h2>
+                                                                <p className="mt-0.5 font-sans text-[11.5px] text-[#5C3A24] break-all">
+                                                                    {profile.email}
+                                                                </p>
                                                             </div>
-                                                        );
-                                                    })}
-                                                </div>
 
-                                                <p className="font-sans text-xs leading-relaxed text-[#3F2414]">
-                                                    {isEn
-                                                        ? 'Complete Quest Projects and weekly evaluations from your Quest Master and Trainers to advance from Rank C toward Rank S.'
-                                                        : 'Selesaikan proyek Quest dan evaluasi berkala dari Quest Master & Trainer untuk naik peringkat dari Rank C hingga Rank S.'}
-                                                </p>
-                                            </div>
-                                        )}
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                                <div className="min-w-0 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                        {isEn ? 'School / Guild' : 'Sekolah / Guild'}
+                                                                    </p>
+                                                                    <p className="mt-0.5 text-xs font-semibold text-[#1E0F08] break-words">
+                                                                        {profile.guildName ?? (isEn ? 'Unassigned' : 'Belum ditentukan')}
+                                                                    </p>
+                                                                    {(profile.guildCode || profile.guildCity) && (
+                                                                        <p className="text-[10.5px] text-[#5C3A24]">
+                                                                            {[profile.guildCode, profile.guildCity].filter(Boolean).join(' · ')}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                                <div className="min-w-0 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                        {isEn ? 'Period' : 'Periode PKL'}
+                                                                    </p>
+                                                                    <p className="mt-0.5 text-xs font-semibold text-[#1E0F08] break-words">
+                                                                        {profile.periodName ?? (isEn ? 'Unassigned' : 'Belum ditentukan')}
+                                                                    </p>
+                                                                    {profile.periodDuration && (
+                                                                        <p className="text-[10.5px] text-[#5C3A24]">
+                                                                            {profile.periodDuration}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                                <div className="min-w-0 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                        {isEn ? 'Division' : 'Divisi'}
+                                                                    </p>
+                                                                    <p className="mt-0.5 text-xs font-semibold text-[#1E0F08] break-words">
+                                                                        {isRpg ? profile.divisionRpgTitle : divisionTitle}
+                                                                    </p>
+                                                                </div>
+                                                                <div className="min-w-0 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/65 px-3 py-2">
+                                                                    <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                        {isEn ? 'Active Class' : 'Class Aktif'}
+                                                                    </p>
+                                                                    <p className="mt-0.5 text-xs font-semibold text-[#1E0F08] break-words">
+                                                                        {activeRankTitle ?? '-'} · Rank {progression.currentRank}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* XP Bar & Stats */}
+                                                            <div className="rounded-[4px] border border-[#6E4728]/45 bg-[#EFE2BE]/65 px-3 py-2.5 space-y-2">
+                                                                <div className="flex items-baseline justify-between gap-2">
+                                                                    <span className="font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                        Lv. {progression.level} · {xpPct}%
+                                                                    </span>
+                                                                    <span className="font-cinzel text-[10px] font-bold text-[#241108]">
+                                                                        {progression.currentLevelXp} / {progression.nextLevelXp} XP
+                                                                    </span>
+                                                                </div>
+                                                                <div className="h-2.5 w-full overflow-hidden rounded-[2px] border border-[#6E4728]/55 bg-[#2A170D]/20">
+                                                                    <div
+                                                                        className="h-full bg-[#8B2C16] transition-all duration-300"
+                                                                        style={{ width: `${xpPct}%` }}
+                                                                    />
+                                                                </div>
+                                                                <div className="grid grid-cols-3 gap-2 pt-0.5 text-center">
+                                                                    <div>
+                                                                        <p className="font-cinzel text-xs font-extrabold text-[#1E0F08]">
+                                                                            {progression.totalXp}
+                                                                        </p>
+                                                                        <p className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#5C3A24]">
+                                                                            Total XP
+                                                                        </p>
+                                                                    </div>
+                                                                    <div className="border-x border-[#6E4728]/30">
+                                                                        <p className="font-cinzel text-xs font-extrabold text-[#1E0F08]">
+                                                                            {progression.totalCompletedQuests}
+                                                                        </p>
+                                                                        <p className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#5C3A24]">
+                                                                            Quest
+                                                                        </p>
+                                                                    </div>
+                                                                    <div>
+                                                                        <p className="font-cinzel text-xs font-extrabold text-[#1E0F08]">
+                                                                            {progression.totalReports}
+                                                                        </p>
+                                                                        <p className="text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#5C3A24]">
+                                                                            {isEn ? 'Reports' : 'Laporan'}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {classSubTab === 'lineage' && classLine && (
+                                                        <div className="space-y-3.5">
+                                                            <div>
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
+                                                                    {isRpg ? 'Pohon Evolusi Class' : 'Jenjang Kompetensi'}
+                                                                </p>
+                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                                    {classLine.rankCName} Lineage
+                                                                </h2>
+                                                            </div>
+
+                                                            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                                                                {(['C', 'B', 'A', 'S'] as const).map((rankCode) => {
+                                                                    const rankName =
+                                                                        rankCode === 'S'
+                                                                            ? classLine.rankSName
+                                                                            : rankCode === 'A'
+                                                                              ? classLine.rankAName
+                                                                              : rankCode === 'B'
+                                                                                ? classLine.rankBName
+                                                                                : classLine.rankCName;
+                                                                    const rankIndex = ['C', 'B', 'A', 'S'].indexOf(rankCode);
+                                                                    const currentIndex = ['C', 'B', 'A', 'S'].indexOf(progression.currentRank);
+                                                                    const isActiveRank = rankIndex === currentIndex;
+                                                                    const isUnlocked = rankIndex < currentIndex;
+
+                                                                    return (
+                                                                        <div
+                                                                            key={rankCode}
+                                                                            className={`min-w-0 overflow-hidden rounded-[4px] border px-2.5 py-2.5 text-center ${
+                                                                                isActiveRank
+                                                                                    ? 'border-[#8B2C16] bg-[#8B2C16]/15 ring-1 ring-[#C6862C]'
+                                                                                    : isUnlocked
+                                                                                      ? 'border-[#6E4728]/55 bg-[#EFE2BE]/70'
+                                                                                      : 'border-[#6E4728]/40 bg-[#FFFDF8]/60 opacity-75'
+                                                                            }`}
+                                                                        >
+                                                                            <span className="block whitespace-nowrap font-cinzel text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#7A3415]">
+                                                                                Rank {rankCode}
+                                                                            </span>
+                                                                            <p className="mt-1 break-words font-cinzel text-[12.5px] sm:text-sm font-bold leading-tight text-[#241108]">
+                                                                                {rankName}
+                                                                            </p>
+                                                                            <span className="mt-1 inline-block font-sans text-[10px] font-semibold text-[#54321D]">
+                                                                                {isActiveRank
+                                                                                    ? isEn
+                                                                                        ? 'Active'
+                                                                                        : 'Aktif'
+                                                                                    : isUnlocked
+                                                                                      ? isEn
+                                                                                          ? 'Cleared'
+                                                                                          : 'Terlewati'
+                                                                                      : isEn
+                                                                                        ? 'Locked'
+                                                                                        : 'Terkunci'}
+                                                                            </span>
+                                                                        </div>
+                                                                    );
+                                                                })}
+                                                            </div>
+
+                                                            <div className="space-y-1.5 pt-1">
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
+                                                                    {isEn ? 'Progress Milestones' : 'Milestone Progres'}
+                                                                </p>
+                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                                    {classMilestones.map((m) => (
+                                                                        <div
+                                                                            key={m.step}
+                                                                            className={`flex items-start gap-2 rounded-[4px] border px-2.5 py-2 ${
+                                                                                m.done
+                                                                                    ? 'border-[#2E5E3E]/55 bg-[#E7F2E7]/75'
+                                                                                    : 'border-[#6E4728]/35 bg-[#FFFDF8]/60'
+                                                                            }`}
+                                                                        >
+                                                                            <span
+                                                                                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border text-[9px] font-bold ${
+                                                                                    m.done
+                                                                                        ? 'border-[#2E5E3E] bg-[#2E5E3E] text-[#FFFDF8]'
+                                                                                        : 'border-[#6E4728]/50 text-[#6E4728]'
+                                                                                }`}
+                                                                            >
+                                                                                {m.done ? <Check className="h-2.5 w-2.5" /> : m.step}
+                                                                            </span>
+                                                                            <div className="min-w-0">
+                                                                                <p className="text-[11px] font-bold leading-tight text-[#1E0F08]">
+                                                                                    {m.title}
+                                                                                </p>
+                                                                                <p className="text-[10px] leading-tight text-[#5C3A24]">
+                                                                                    {m.hint}
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {classSubTab === 'account' && (
+                                                        <div className="space-y-3.5">
+                                                            {accountMessage && (
+                                                                <div className="rounded-[3px] border border-[#2E5E3E]/60 bg-[#E7F2E7] px-3 py-1.5 text-[11px] font-semibold text-[#1E442A]">
+                                                                    {accountMessage}
+                                                                </div>
+                                                            )}
+
+                                                            {/* Ganti Nama / Username */}
+                                                            <form
+                                                                onSubmit={(e) => {
+                                                                    e.preventDefault();
+                                                                    setAccountMessage(null);
+                                                                    nameForm.patch('/profile/name', {
+                                                                        preserveScroll: true,
+                                                                        onSuccess: () => {
+                                                                            setAccountMessage(
+                                                                                isEn
+                                                                                    ? 'Name updated successfully.'
+                                                                                    : 'Nama berhasil diperbarui.',
+                                                                            );
+                                                                        },
+                                                                    });
+                                                                }}
+                                                                className="space-y-2 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/60 p-3"
+                                                            >
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
+                                                                    {isEn ? 'Change Display Name' : 'Ganti Nama / Username'}
+                                                                </p>
+                                                                <input
+                                                                    type="text"
+                                                                    value={nameForm.data.name}
+                                                                    onChange={(e) => nameForm.setData('name', e.target.value)}
+                                                                    placeholder={isEn ? 'Your full name' : 'Nama lengkap'}
+                                                                    className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                />
+                                                                {nameForm.errors.name && (
+                                                                    <p className="text-[10.5px] font-medium text-[#8B2C16]">
+                                                                        {nameForm.errors.name}
+                                                                    </p>
+                                                                )}
+                                                                <button
+                                                                    type="submit"
+                                                                    disabled={nameForm.processing}
+                                                                    className="rounded-[3px] border border-[#7A2A15] bg-[#7A2A15] px-3 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFF7E8] hover:bg-[#5E1F0F] disabled:opacity-60 cursor-pointer"
+                                                                >
+                                                                    {nameForm.processing
+                                                                        ? isEn
+                                                                            ? 'Saving...'
+                                                                            : 'Menyimpan...'
+                                                                        : isEn
+                                                                          ? 'Save Name'
+                                                                          : 'Simpan Nama'}
+                                                                </button>
+                                                            </form>
+
+                                                            {/* Ganti Password */}
+                                                            <form
+                                                                onSubmit={(e) => {
+                                                                    e.preventDefault();
+                                                                    setAccountMessage(null);
+                                                                    passwordForm.put('/profile/password', {
+                                                                        preserveScroll: true,
+                                                                        onSuccess: () => {
+                                                                            passwordForm.reset();
+                                                                            setAccountMessage(
+                                                                                isEn
+                                                                                    ? 'Password updated successfully.'
+                                                                                    : 'Kata sandi berhasil diperbarui.',
+                                                                            );
+                                                                        },
+                                                                    });
+                                                                }}
+                                                                className="space-y-2 rounded-[4px] border border-[#6E4728]/40 bg-[#FFFDF8]/60 p-3"
+                                                            >
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#7A3415]">
+                                                                    {isEn ? 'Change Password' : 'Ganti Password'}
+                                                                </p>
+                                                                <input
+                                                                    type="password"
+                                                                    value={passwordForm.data.current_password}
+                                                                    onChange={(e) =>
+                                                                        passwordForm.setData('current_password', e.target.value)
+                                                                    }
+                                                                    placeholder={isEn ? 'Current password' : 'Password lama'}
+                                                                    className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                />
+                                                                {passwordForm.errors.current_password && (
+                                                                    <p className="text-[10.5px] font-medium text-[#8B2C16]">
+                                                                        {passwordForm.errors.current_password}
+                                                                    </p>
+                                                                )}
+                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                                    <input
+                                                                        type="password"
+                                                                        value={passwordForm.data.password}
+                                                                        onChange={(e) =>
+                                                                            passwordForm.setData('password', e.target.value)
+                                                                        }
+                                                                        placeholder={isEn ? 'New password (min 6)' : 'Password baru (min 6)'}
+                                                                        className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                    />
+                                                                    <input
+                                                                        type="password"
+                                                                        value={passwordForm.data.password_confirmation}
+                                                                        onChange={(e) =>
+                                                                            passwordForm.setData(
+                                                                                'password_confirmation',
+                                                                                e.target.value,
+                                                                            )
+                                                                        }
+                                                                        placeholder={isEn ? 'Confirm password' : 'Ulangi password baru'}
+                                                                        className="w-full rounded-[3px] border border-[#6E4728]/50 bg-[#FFFDF8] px-2.5 py-1.5 text-xs text-[#1E0F08] focus:border-[#8B2C16] focus:outline-none"
+                                                                    />
+                                                                </div>
+                                                                {passwordForm.errors.password && (
+                                                                    <p className="text-[10.5px] font-medium text-[#8B2C16]">
+                                                                        {passwordForm.errors.password}
+                                                                    </p>
+                                                                )}
+                                                                <button
+                                                                    type="submit"
+                                                                    disabled={passwordForm.processing}
+                                                                    className="rounded-[3px] border border-[#7A2A15] bg-[#7A2A15] px-3 py-1.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFF7E8] hover:bg-[#5E1F0F] disabled:opacity-60 cursor-pointer"
+                                                                >
+                                                                    {passwordForm.processing
+                                                                        ? isEn
+                                                                            ? 'Updating...'
+                                                                            : 'Memperbarui...'
+                                                                        : isEn
+                                                                          ? 'Update Password'
+                                                                          : 'Ganti Password'}
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })()}
                                     </FantasyScrollPanel>
                                 </div>
                             </div>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\GuildController as AdminGuildController;
 use App\Http\Controllers\Admin\InviteTokenController as AdminInviteTokenController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\ProfileAccountController;
 use App\Http\Controllers\ProfileAvatarController;
 use App\Http\Controllers\GuildLeader\GuildLeaderController;
 use App\Http\Controllers\MainBoss\MainBossController;
@@ -34,6 +35,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::post('/profile/avatar', [ProfileAvatarController::class, 'update'])->name('profile.avatar.update');
     Route::delete('/profile/avatar', [ProfileAvatarController::class, 'destroy'])->name('profile.avatar.destroy');
+    Route::patch('/profile/name', [ProfileAccountController::class, 'updateName'])->name('profile.name.update');
+    Route::put('/profile/password', [ProfileAccountController::class, 'updatePassword'])->name('profile.password.update');
 
     Route::get('/dashboard', function (Request $request) {
         $user = $request->user();
