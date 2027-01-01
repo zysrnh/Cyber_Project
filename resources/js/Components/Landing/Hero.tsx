@@ -770,7 +770,7 @@ export function Hero({ mode: _mode, lang = 'id', isNight = false, reducedMotion,
                             }`}
                         >
                         <img
-                            src="/images/logo/rpg-icon-white.webp"
+                            src="/images/logo/cybertavern-white.webp"
                             alt=""
                             aria-hidden="true"
                             draggable={false}
