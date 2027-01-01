@@ -63,7 +63,7 @@ export function playScrollSfx(direction: 'open' | 'flip' = 'flip'): void {
 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(direction === 'open' ? 0.12 : 0.085, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(direction === 'open' ? 0.22 : 0.16, now + 0.035);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
         noise.connect(filter);

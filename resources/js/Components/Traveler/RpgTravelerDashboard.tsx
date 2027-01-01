@@ -1175,7 +1175,14 @@ export default function TravelerDashboard({
                                                 <button
                                                     key={tab.key}
                                                     type="button"
-                                                    onClick={() => setActiveTab(tab.key)}
+                                                    onClick={() => {
+                                                        if (tab.key !== activeTab) {
+                                                            if (tab.key === 'status' || tab.key === 'class') {
+                                                                playScrollSfx('open');
+                                                            }
+                                                            setActiveTab(tab.key);
+                                                        }
+                                                    }}
                                                     className={`relative font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] cursor-pointer whitespace-nowrap transition-colors ${
                                                         active
                                                             ? 'text-[#F6E3B0]'
@@ -1217,6 +1224,9 @@ export default function TravelerDashboard({
                                             key={tab.key}
                                             type="button"
                                             onClick={() => {
+                                                if (tab.key !== activeTab && (tab.key === 'status' || tab.key === 'class')) {
+                                                    playScrollSfx('open');
+                                                }
                                                 setActiveTab(tab.key);
                                                 setMobileTabsOpen(false);
                                             }}
@@ -1856,7 +1866,7 @@ export default function TravelerDashboard({
 
                                         return (
                                             <div className="mx-auto w-full max-w-[600px]">
-                                                <div className="mb-2 md:mb-0 md:fixed md:top-[74px] md:left-12 z-40 pointer-events-none">
+                                                <div className="mb-2 text-center md:hidden pointer-events-none">
                                                     <p className="font-cinzel text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.2em] text-[#FFF8F1] [text-shadow:0_2px_10px_rgba(0,0,0,0.98),0_0_4px_rgba(0,0,0,0.98),0_1px_2px_rgba(0,0,0,1)]">
                                                         {isRpg
                                                             ? isEn
