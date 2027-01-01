@@ -14,7 +14,10 @@ import {
     TravelerReportItem,
 } from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
-import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
+import {
+    buildRandomizedSurveyDataset,
+    type SurveyQuestion,
+} from '@/data/mainQuestSurvey';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import { playBookFlipSfx, playScrollSfx } from '@/lib/scrollSfx';
 import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
@@ -348,6 +351,9 @@ export default function TravelerDashboard({
     const [questProofPreviewUrl, setQuestProofPreviewUrl] = useState<string | null>(null);
     const questFileInputRef = useRef<HTMLInputElement | null>(null);
     const [surveyStep, setSurveyStep] = useState(0);
+    const [surveyQuestions] = useState<SurveyQuestion[]>(() =>
+        buildRandomizedSurveyDataset(),
+    );
     const [classSubTab, setClassSubTab] = useState<'overview' | 'lineage' | 'account'>('overview');
     const [scrollRolled, setScrollRolled] = useState(false);
     const scrollSwapTimerRef = useRef<number | null>(null);
@@ -1546,10 +1552,10 @@ export default function TravelerDashboard({
                                     {mainQuestId === null ? (
                                         <div className="mx-auto w-full max-w-[920px]">
                                             {(() => {
-                                                const totalSteps = MAIN_QUEST_SURVEY_DATASET.length;
+                                                const totalSteps = surveyQuestions.length;
                                                 const activeQuestion =
-                                                    MAIN_QUEST_SURVEY_DATASET[surveyStep] ??
-                                                    MAIN_QUEST_SURVEY_DATASET[0];
+                                                    surveyQuestions[surveyStep] ??
+                                                    surveyQuestions[0];
                                                 const isFirstStep = surveyStep === 0;
                                                 const isLastStep = surveyStep === totalSteps - 1;
                                                 const isProjectNameInvalid =
@@ -1612,7 +1618,7 @@ export default function TravelerDashboard({
                                                                             {isEn ? 'Progress' : 'Progres Langkah'}
                                                                         </p>
                                                                         <div className="flex flex-wrap gap-1.5">
-                                                                            {MAIN_QUEST_SURVEY_DATASET.map((q, idx) => {
+                                                                            {surveyQuestions.map((q, idx) => {
                                                                                 const isCurrent = idx === surveyStep;
                                                                                 const isDone = idx < surveyStep;
                                                                                 return (

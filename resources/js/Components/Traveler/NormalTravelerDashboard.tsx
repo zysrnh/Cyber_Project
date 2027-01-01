@@ -23,7 +23,10 @@ import {
 } from 'lucide-react';
 import type { TravelerReportItem } from '@/Components/Traveler/TravelerQuartersBook';
 import { NdSelect } from '@/Components/ui/NdSelect';
-import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
+import {
+    buildRandomizedSurveyDataset,
+    type SurveyQuestion,
+} from '@/data/mainQuestSurvey';
 import {
     NormalDashboardShell,
     type NormalDashboardNavItem,
@@ -298,6 +301,9 @@ export function NormalTravelerDashboard({
 
     // Survey state
     const [surveyStep, setSurveyStep] = useState(0);
+    const [surveyQuestions] = useState<SurveyQuestion[]>(() =>
+        buildRandomizedSurveyDataset(),
+    );
     const surveyForm = useForm({
         focus: 'company_profile',
         audience: 'public_clients',
@@ -547,8 +553,8 @@ export function NormalTravelerDashboard({
         </>
     );
 
-    const currentSurveyQ = MAIN_QUEST_SURVEY_DATASET[surveyStep];
-    const isLastSurveyStep = surveyStep === MAIN_QUEST_SURVEY_DATASET.length - 1;
+    const currentSurveyQ = surveyQuestions[surveyStep];
+    const isLastSurveyStep = surveyStep === surveyQuestions.length - 1;
 
     const modalsNode = (
         <>
@@ -976,7 +982,7 @@ export function NormalTravelerDashboard({
                                         <div>
                                             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
                                                 {isEn ? 'Project Topic Survey' : 'Kuesioner Topik Proyek'} ·{' '}
-                                                {surveyStep + 1}/{MAIN_QUEST_SURVEY_DATASET.length}
+                                                {surveyStep + 1}/{surveyQuestions.length}
                                             </span>
                                             <h3 className="nd-card-title mt-1">
                                                 {isEn
@@ -1080,7 +1086,7 @@ export function NormalTravelerDashboard({
                                                     onClick={() =>
                                                         setSurveyStep((s) =>
                                                             Math.min(
-                                                                MAIN_QUEST_SURVEY_DATASET.length - 1,
+                                                                surveyQuestions.length - 1,
                                                                 s + 1,
                                                             ),
                                                         )
