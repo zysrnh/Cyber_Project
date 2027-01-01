@@ -72,18 +72,39 @@ class SuperAdminSeeder extends Seeder
                 'role' => UserRole::TRAVELER,
                 'is_active' => true,
             ],
+            [
+                'name' => 'Traveler Baru',
+                'email' => 'traveler.baru@cybertavern.test',
+                'role' => UserRole::TRAVELER,
+                'is_active' => true,
+                'division' => null,
+                'rpg_class_line_id' => null,
+                'class_rank' => 'C',
+            ],
         ];
 
         foreach ($accounts as $account) {
+            $attributes = [
+                'name' => $account['name'],
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+                'role' => $account['role'],
+                'is_active' => $account['is_active'],
+            ];
+
+            if (array_key_exists('division', $account)) {
+                $attributes['division'] = $account['division'];
+            }
+            if (array_key_exists('rpg_class_line_id', $account)) {
+                $attributes['rpg_class_line_id'] = $account['rpg_class_line_id'];
+            }
+            if (array_key_exists('class_rank', $account)) {
+                $attributes['class_rank'] = $account['class_rank'];
+            }
+
             User::query()->updateOrCreate(
                 ['email' => $account['email']],
-                [
-                    'name' => $account['name'],
-                    'password' => Hash::make('password'),
-                    'email_verified_at' => now(),
-                    'role' => $account['role'],
-                    'is_active' => $account['is_active'],
-                ],
+                $attributes,
             );
         }
 
