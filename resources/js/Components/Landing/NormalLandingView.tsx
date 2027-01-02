@@ -211,7 +211,6 @@ export function NormalLandingView({
         </button>
     );
     const destination = auth?.user ? '/dashboard' : '/login';
-    const hideBrandOnHero = !isScrolled && activeIndex === 0;
 
     return (
         <div
@@ -230,9 +229,7 @@ export function NormalLandingView({
 
             <header className={isScrolled ? 'is-scrolled' : ''}>
                 <button
-                    className={`folio-brand ${hideBrandOnHero ? 'is-hidden-on-hero' : ''}`}
-                    aria-hidden={hideBrandOnHero}
-                    tabIndex={hideBrandOnHero ? -1 : 0}
+                    className="folio-brand"
                     onClick={() => scrollToSection(sectionIds[0])}
                     aria-label={hero.title}
                 >
@@ -490,11 +487,6 @@ export function NormalLandingView({
                                     </svg>
                                 </div>
                                 <div className="folio-hero-brand">
-                                    <BrandLogo
-                                        variant="normal"
-                                        theme={dark ? 'dark' : 'light'}
-                                        className="folio-hero-emblem"
-                                    />
                                     <h1>{hero.title}</h1>
                                 </div>
                             </div>
