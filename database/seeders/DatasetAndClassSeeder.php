@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\ProjectTheme;
 use App\Models\RpgClassLine;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatasetAndClassSeeder extends Seeder
@@ -46,31 +47,80 @@ class DatasetAndClassSeeder extends Seeder
         }
 
         $themes = [
-            ['Website Company Profile & Portofolio', 'Web & Branding', 'basic', 12, 'Profil perusahaan, daftar layanan, galeri portofolio karya, dan formulir kontak responsif.'],
-            ['Landing Page Produk & Kampanye Digital', 'Digital & Kreatif', 'basic', 12, 'Halaman promosi interaktif, highlight program unggulan, testimoni, dan CTA pendaftaran.'],
-            ['Sistem Inventaris Gudang Sekolah', 'Manajemen Data', 'basic', 10, 'Pencatatan stok barang masuk-keluar, kategori, dan laporan peminjaman dasar.'],
-            ['Portal Absensi & Jurnal Harian PKL', 'Pendidikan', 'basic', 12, 'Rekap kehadiran harian siswa, catatan progres, dan verifikasi pembina.'],
-            ['Katalog Produk UMKM & Order WhatsApp', 'UMKM & Niaga', 'basic', 12, 'Etalase produk lokal dengan kategori, varian harga, keranjang ringkas, dan checkout langsung ke WhatsApp.'],
-            ['Website Studio Kreatif & Jasa Desain', 'Web & Branding', 'basic', 12, 'Showcase studi kasus agensi kreatif, paket layanan, testimoni klien, dan form konsultasi proyek.'],
-            ['Portal Reservasi & Jadwal Layanan Jasa', 'Reservasi & Jasa', 'basic', 12, 'Pemesanan slot jadwal layanan (barbershop, bengkel, studio foto, atau klinik) lengkap dengan status konfirmasi.'],
-            ['Website Event, Workshop & Pendaftaran Peserta', 'Event & Komunitas', 'basic', 12, 'Informasi jadwal acara, profil pembicara, kuota peserta, dan formulir registrasi tiket digital.'],
-            ['Sistem Kasir Mini & Rekap Penjualan Harian', 'Operasional Toko', 'basic', 12, 'Pencatatan transaksi penjualan harian, hitung total otomatis, stok produk dasar, dan ringkasan omzet.'],
-            ['Perpustakaan Mini & Peminjaman Buku', 'Pendidikan', 'basic', 11, 'Katalog buku dengan pencarian judul/penulis, status ketersediaan, serta catatan pinjam-kembali anggota.'],
-            ['Direktori Wisata Lokal & Paket Trip', 'Pariwisata & Kreatif', 'basic', 12, 'Galeri destinasi wisata daerah, estimasi biaya, itinerary singkat, dan form permintaan paket perjalanan.'],
-            ['Portal Pengaduan & Layanan Informasi Warga', 'Layanan Publik', 'basic', 12, 'Form pelaporan aspirasi atau kendala fasilitas, pelacakan status tindak lanjut, dan papan pengumuman.'],
-            ['Website Profil Kafe, Menu Digital & Meja', 'Kuliner & F&B', 'basic', 12, 'Daftar menu makanan/minuman berbasis kategori, promo harian, galeri suasana, dan reservasi meja.'],
-            ['Katalog Info Kos & Sewa Hunian Sekitar', 'Properti & Direktori', 'basic', 12, 'Pencarian kamar kos berdasarkan harga dan fasilitas, galeri foto kamar, serta kontak pemilik.'],
-            ['Portal Donasi Sosial & Galang Aksi Komunitas', 'Sosial & Komunitas', 'basic', 12, 'Kampanye program sosial, progres target donasi, dokumentasi penyaluran, dan konfirmasi partisipasi.'],
-            ['Mini Helpdesk & Antrean Servis Perangkat', 'Operasional IT', 'basic', 12, 'Pencatatan keluhan perbaikan perangkat, kode tiket pelacakan status servis, dan catatan teknisi.'],
-            ['Portal Laundry & Pelacakan Status Cucian', 'Jasa & Operasional', 'basic', 12, 'Pencatatan order kiloan atau satuan, status proses (cuci, setrika, siap ambil), dan nota digital.'],
-            ['Katalog Apotek Mini & Info Stok Obat', 'Kesehatan & Niaga', 'basic', 12, 'Pencarian daftar obat bebas dan suplemen, info aturan pakai dasar, serta pemantauan stok.'],
-            ['Website Ekstrakurikuler & Galeri Prestasi Sekolah', 'Pendidikan & Komunitas', 'basic', 12, 'Profil tiap ekskul, jadwal latihan rutin, galeri dokumentasi lomba, dan form daftar anggota baru.'],
-            ['Sistem Sewa Alat Kamera, Tenda & Perlengkapan', 'Rental & Inventaris', 'basic', 12, 'Katalog unit sewa dengan tarif harian, cek ketersediaan tanggal, dan log pengembalian alat.'],
+            // 50 Project Basic — lengkap dengan studi kasus jelas untuk siswa
+            ['Data Buku', 'Pendidikan', 'basic', 10, 'Perpustakaan sekolah masih mencatat koleksi buku di buku tulis, sehingga petugas sering bingung buku apa saja yang tersedia. Dibutuhkan aplikasi untuk mendata koleksi, memperbarui informasinya, menghapus buku yang sudah rusak, dan mencari buku dengan cepat.'],
+            ['Data Siswa', 'Pendidikan', 'basic', 10, 'Bagian tata usaha kesulitan mencari biodata siswa karena datanya tersebar di banyak berkas. Aplikasi ini mengumpulkan data siswa di satu tempat agar mudah dicari, diperbarui saat naik kelas, dan dirapikan saat ada yang pindah atau lulus.'],
+            ['Data Guru', 'Pendidikan', 'basic', 10, 'Kepala sekolah ingin tahu siapa saja guru yang mengajar dan pelajaran apa yang dipegang. Aplikasi ini membantu staf mengelola profil guru sehingga informasinya selalu terbaru saat ada guru baru atau pergantian tugas mengajar.'],
+            ['Data Karyawan', 'Operasional', 'basic', 10, 'Sebuah usaha kecil mulai menambah pegawai, tetapi datanya masih disimpan di chat dan kertas. Pemilik membutuhkan aplikasi untuk melihat siapa saja yang bekerja, posisinya apa, dan sejak kapan bergabung.'],
+            ['Inventaris Barang', 'Operasional', 'basic', 11, 'Kantor sering kehilangan jejak barang seperti laptop, kursi, dan proyektor. Aplikasi ini dipakai untuk mendata barang milik kantor, mengetahui letaknya, dan memantau mana yang masih bagus atau perlu diperbaiki.'],
+            ['Data Produk Toko', 'Niaga', 'basic', 10, 'Pemilik toko sering lupa harga dan sisa barang dagangannya. Dengan aplikasi ini, ia bisa mengelola daftar produk, mengubah harga, dan segera tahu barang mana yang perlu dibeli lagi.'],
+            ['Data Pelanggan', 'Niaga', 'basic', 10, 'Sebuah toko ingin menghubungi pelanggan tetap saat ada promo, tetapi kontaknya tercecer. Aplikasi ini menyimpan data pelanggan agar mudah ditemukan dan diperbarui ketika mereka ganti nomor atau alamat.'],
+            ['Data Supplier', 'Niaga', 'basic', 10, 'Bagian pembelian sering bingung harus memesan barang ke siapa. Aplikasi ini mencatat para pemasok beserta cara menghubunginya, sehingga pemesanan ulang bisa dilakukan lebih cepat.'],
+            ['Buku Tamu', 'Layanan Publik', 'basic', 10, 'Resepsionis kantor masih memakai buku tamu kertas yang sulit dicari kembali. Aplikasi ini mencatat siapa saja yang datang, dari mana, dan apa keperluannya, sehingga riwayat kunjungan mudah dilihat.'],
+            ['To-Do List', 'Personal', 'basic', 10, 'Seorang pelajar sering lupa mengerjakan tugas karena daftarnya hanya diingat di kepala. Aplikasi ini membantunya mencatat pekerjaan, melihat batas waktunya, dan menandai mana yang sudah selesai.'],
+            ['Catatan Harian', 'Personal', 'basic', 10, 'Seseorang ingin menyimpan ide dan pengalaman harian secara rapi. Aplikasi ini menjadi tempat menulis catatan, memperbaikinya kapan saja, mengelompokkannya, dan menghapus yang sudah tidak diperlukan.'],
+            ['Buku Kontak', 'Personal', 'basic', 10, 'Nomor penting sering hilang saat ganti ponsel. Aplikasi ini menyimpan daftar kenalan di satu tempat, bisa dikelompokkan seperti keluarga, teman, atau kerja, serta mudah dicari saat dibutuhkan.'],
+            ['Pemasukan & Pengeluaran', 'Personal', 'basic', 11, 'Seorang anak kos sering kehabisan uang sebelum akhir bulan tanpa tahu penyebabnya. Aplikasi ini mencatat setiap uang masuk dan keluar agar ia bisa melihat ke mana uangnya pergi dan berapa sisanya.'],
+            ['Uang Kas Kelas', 'Pendidikan', 'basic', 11, 'Bendahara kelas kewalahan mengingat siapa yang sudah dan belum bayar kas. Aplikasi ini mencatat setiap pembayaran sehingga laporan ke teman sekelas dan wali kelas jadi jelas.'],
+            ['Absensi Sederhana', 'Pendidikan', 'basic', 10, 'Ketua kelas masih mengabsen di kertas yang gampang hilang. Aplikasi ini mencatat siapa yang hadir, sakit, izin, atau alpa setiap hari, sehingga rekapnya mudah dilihat kembali.'],
+            ['Data Nilai Siswa', 'Pendidikan', 'basic', 11, 'Seorang guru kesulitan mengumpulkan nilai tugas dan ujian dari beberapa kelas. Aplikasi ini membantu menyimpan dan memperbaiki nilai siswa agar perkembangan belajar mereka terlihat jelas.'],
+            ['Jadwal Pelajaran', 'Pendidikan', 'basic', 10, 'Jadwal pelajaran sering berubah dan siswa bingung mengikuti versi terbaru. Aplikasi ini dipakai bagian kurikulum untuk menyusun dan memperbarui jadwal tiap kelas sehingga semua melihat informasi yang sama.'],
+            ['Data Ekstrakurikuler', 'Pendidikan', 'basic', 10, 'Sekolah punya banyak ekstrakurikuler, tetapi informasinya hanya menyebar dari mulut ke mulut. Aplikasi ini menampilkan daftar kegiatan, pembinanya, serta kapan dan di mana latihan diadakan.'],
+            ['Pendaftaran Ekskul', 'Pendidikan', 'basic', 10, 'Pendaftaran ekskul dengan formulir kertas membuat pembina repot merekap. Aplikasi ini menampung pendaftaran siswa sehingga pembina bisa melihat peminat tiap kegiatan dan mengubah data jika ada yang pindah pilihan.'],
+            ['Peminjaman Buku', 'Pendidikan', 'basic', 11, 'Petugas perpustakaan sering tidak tahu buku sedang dibawa siapa. Aplikasi ini mencatat peminjaman dan pengembalian agar buku yang terlambat dikembalikan bisa segera ditagih.'],
+            ['Peminjaman Alat Lab', 'Pendidikan', 'basic', 11, 'Alat laboratorium sering tidak kembali setelah praktikum. Aplikasi ini mencatat siapa meminjam alat apa, berapa banyak, dan apakah sudah dikembalikan.'],
+            ['Data Menu Restoran', 'Niaga', 'basic', 10, 'Sebuah warung makan sering mengganti menu dan harga, sementara daftar cetaknya cepat usang. Aplikasi ini membantu pemilik mengatur daftar makanan dan minuman serta menandai mana yang sedang habis.'],
+            ['Reservasi Meja', 'Jasa', 'basic', 11, 'Kafe yang ramai sering menerima pesanan tempat lewat telepon lalu lupa mencatat. Aplikasi ini menyimpan daftar reservasi agar meja tidak dipesan ganda dan tamu terlayani dengan baik.'],
+            ['Data Resep Masakan', 'Konten & Media', 'basic', 10, 'Seseorang yang suka memasak menyimpan resep di potongan kertas yang berantakan. Aplikasi ini mengumpulkan resep lengkap dengan bahan dan cara membuatnya, sehingga mudah dicari dan disempurnakan.'],
+            ['Order Laundry', 'Jasa', 'basic', 11, 'Usaha laundry kadang tertukar atau lupa cucian milik siapa. Aplikasi ini mencatat cucian yang masuk, biayanya, dan perkembangannya dari diproses sampai diambil pelanggan.'],
+            ['Servis Motor', 'Jasa', 'basic', 11, 'Bengkel motor kewalahan mengatur antrean dan keluhan pelanggan. Aplikasi ini mencatat motor yang datang, masalahnya, biaya perbaikan, serta apakah pengerjaannya sudah selesai.'],
+            ['Rental Mobil', 'Jasa', 'basic', 11, 'Pemilik usaha rental sering salah menjanjikan mobil yang ternyata sedang dipakai. Aplikasi ini mengelola daftar kendaraan, harga sewanya, dan status tersedia atau sedang disewa.'],
+            ['Data Kamar Kos', 'Jasa', 'basic', 11, 'Ibu kos kesulitan mengingat kamar mana yang kosong dan siapa penghuninya. Aplikasi ini membantu mengelola kamar, harga, dan penghuni agar calon penyewa bisa cepat dilayani.'],
+            ['Booking Lapangan Futsal', 'Jasa', 'basic', 11, 'Pengelola lapangan futsal sering menerima dua tim di jam yang sama. Aplikasi ini mencatat jadwal sewa sehingga bentrok bisa dihindari dan pendapatan lebih mudah dipantau.'],
+            ['Data Film', 'Konten & Media', 'basic', 10, 'Seorang penggemar film sering lupa judul yang sudah atau ingin ditonton. Aplikasi ini menyimpan daftar film beserta genre dan penilaian pribadinya.'],
+            ['Playlist Musik', 'Konten & Media', 'basic', 10, 'Seseorang ingin mengumpulkan lagu favorit dari berbagai tempat dalam satu daftar. Aplikasi ini membantunya menambah, merapikan, dan menemukan lagu sesuai suasana hati.'],
+            ['Wishlist Belanja', 'Personal', 'basic', 10, 'Keinginan belanja sering membuat uang habis tanpa rencana. Aplikasi ini mencatat barang impian, perkiraan harganya, dan mana yang paling penting untuk dibeli lebih dulu.'],
+            ['Data Hewan Peliharaan', 'Jasa', 'basic', 10, 'Sebuah tempat penitipan hewan perlu mengingat setiap hewan yang dititipkan. Aplikasi ini mencatat jenis, usia, dan pemiliknya sehingga perawatan tidak tertukar.'],
+            ['Antrean Klinik', 'Layanan Publik', 'basic', 11, 'Klinik kecil sering ramai dan pasien berebut giliran. Aplikasi ini mengatur daftar antrean harian agar petugas tahu siapa yang dipanggil berikutnya dan siapa yang sudah selesai.'],
+            ['Data Obat Apotek', 'Niaga', 'basic', 11, 'Apotek perlu memastikan tidak menjual obat yang kedaluwarsa atau kehabisan stok. Aplikasi ini membantu petugas memantau persediaan, harga, dan masa berlaku obat.'],
+            ['Blog Sederhana', 'Konten & Media', 'basic', 10, 'Seorang penulis pemula ingin punya tempat sendiri untuk membagikan tulisan. Aplikasi ini memungkinkannya menerbitkan artikel, memperbaiki isinya, mengelompokkannya, dan menghapus yang sudah tidak relevan.'],
+            ['Berita Sekolah', 'Konten & Media', 'basic', 10, 'Pengumuman sekolah di mading sering terlewat oleh siswa dan orang tua. Aplikasi ini membantu admin menerbitkan dan memperbarui berita sekolah agar bisa dibaca kapan saja.'],
+            ['Galeri Foto', 'Konten & Media', 'basic', 10, 'Foto kegiatan organisasi tersebar di ponsel para anggota. Aplikasi ini menjadi galeri bersama untuk mengunggah foto, mengelompokkannya per acara, dan menghapus yang tidak layak.'],
+            ['Agenda Kegiatan', 'Komunitas', 'basic', 10, 'Panitia organisasi sering lupa jadwal acara dan siapa penanggung jawabnya. Aplikasi ini mencatat rencana kegiatan lengkap dengan waktu dan tempat agar semua anggota siap.'],
+            ['Data Event', 'Komunitas', 'basic', 10, 'Panitia seminar kewalahan merekap pendaftar dari banyak pesan masuk. Aplikasi ini mengelola daftar peserta sehingga mudah dicek saat hari acara.'],
+            ['Pengaduan Warga', 'Layanan Publik', 'basic', 11, 'Warga sering mengeluh soal jalan rusak atau sampah, tetapi laporannya tidak terpantau. Aplikasi ini menampung pengaduan dan memperlihatkan mana yang belum, sedang, atau sudah ditangani.'],
+            ['Data Warga RT', 'Layanan Publik', 'basic', 10, 'Ketua RT kesulitan saat kelurahan meminta data warga mendadak. Aplikasi ini membantu mendata penduduk dan memperbaruinya saat ada yang pindah atau datang.'],
+            ['Arsip Surat Masuk', 'Operasional', 'basic', 10, 'Surat yang diterima kantor sering terselip di tumpukan berkas. Aplikasi ini mengarsipkan surat masuk agar asal, isi pokok, dan tanggalnya mudah ditelusuri.'],
+            ['Arsip Surat Keluar', 'Operasional', 'basic', 10, 'Staf administrasi sering lupa surat apa saja yang sudah dikirim dan kepada siapa. Aplikasi ini menyimpan riwayat surat keluar supaya penomoran rapi dan mudah diperiksa.'],
+            ['Data Paket Wisata', 'Niaga', 'basic', 10, 'Agen perjalanan ingin menawarkan paket liburan dengan informasi yang selalu terbaru. Aplikasi ini mengelola pilihan paket, tujuan, harga, dan lama perjalanannya.'],
+            ['Lowongan Kerja', 'Komunitas', 'basic', 10, 'Banyak alumni mencari kerja, sementara info lowongan hanya lewat grup chat. Aplikasi ini mengumpulkan lowongan, memperbaruinya, dan menghapus yang sudah ditutup.'],
+            ['Data Kursus', 'Pendidikan', 'basic', 10, 'Lembaga kursus perlu menampilkan pilihan kelas kepada calon peserta. Aplikasi ini mengelola daftar kelas, pengajar, biaya, dan lama belajarnya.'],
+            ['Donasi', 'Komunitas', 'basic', 11, 'Sebuah komunitas menggalang dana dan para donatur ingin laporan yang terbuka. Aplikasi ini mencatat setiap sumbangan beserta program tujuannya agar pengelolaan dana bisa dipertanggungjawabkan.'],
+            ['Barang Hilang & Temuan', 'Pendidikan', 'basic', 10, 'Siswa sering kehilangan barang, sementara barang temuan menumpuk di ruang guru. Aplikasi ini mencatat laporan kehilangan dan temuan agar barang bisa kembali ke pemiliknya.'],
+            ['Tiket Helpdesk IT', 'Operasional', 'basic', 11, 'Karyawan melapor kerusakan komputer lewat lisan sehingga banyak yang terlupakan. Aplikasi ini mencatat setiap laporan, tingkat kepentingannya, dan perkembangan penanganannya oleh tim IT.'],
+
+            // Advance & Expert
             ['Marketplace Produk Kreatif Siswa', 'E-Commerce', 'advance', 18, 'Katalog multi-toko, keranjang belanja, manajemen pesanan, dan ulasan pembeli.'],
             ['Sistem Ticketing & Helpdesk IT', 'Operasional', 'advance', 16, 'Pelaporan kendala berbasis prioritas, penugasan teknisi, dan pelacakan SLA.'],
             ['Dashboard Analitik Kinerja & Prediksi Nilai', 'Analitik Data', 'expert', 24, 'Visualisasi tren capaian lintas periode dengan rekomendasi intervensi otomatis.'],
             ['Platform Kolaborasi Proyek Real-Time', 'Kolaborasi', 'expert', 25, 'Papan kanban tim, komentar langsung, log aktivitas, dan evaluasi milestone.'],
         ];
+
+        $keptBasicTitles = collect($themes)
+            ->filter(fn (array $t): bool => $t[2] === 'basic')
+            ->map(fn (array $t): string => $t[0])
+            ->values()
+            ->all();
+
+        $oldBasicIds = ProjectTheme::query()
+            ->where('difficulty', 'basic')
+            ->whereNotIn('title', $keptBasicTitles)
+            ->pluck('id');
+
+        if ($oldBasicIds->isNotEmpty()) {
+            User::query()->whereIn('project_theme_id', $oldBasicIds)->update(['project_theme_id' => null]);
+            ProjectTheme::query()->whereIn('id', $oldBasicIds)->delete();
+        }
 
         foreach ($themes as [$title, $category, $difficulty, $weight, $description]) {
             ProjectTheme::query()->updateOrCreate(
