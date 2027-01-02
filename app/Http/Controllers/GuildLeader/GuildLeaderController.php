@@ -65,7 +65,7 @@ class GuildLeaderController extends Controller
             ->whereIn('user_id', $travelerIds)
             ->orderByDesc('report_date')
             ->orderByDesc('id')
-            ->limit(120)
+            ->limit(200)
             ->get(['id', 'user_id', 'report_date', 'type', 'title', 'content', 'image_path', 'status', 'created_at']);
 
         $reportsByUser = $reports->groupBy('user_id');
@@ -109,7 +109,7 @@ class GuildLeaderController extends Controller
                     'decision' => $latestEval->decision,
                     'decision_label' => $latestEval->decisionLabel(),
                 ] : null,
-                'recent_reports' => $studentReports->take(10)->map(fn (TravelerReport $r): array => [
+                'recent_reports' => $studentReports->take(30)->map(fn (TravelerReport $r): array => [
                     'id' => $r->id,
                     'report_date' => $r->report_date?->format('Y-m-d'),
                     'type' => $r->type,
@@ -136,7 +136,7 @@ class GuildLeaderController extends Controller
             ->values()
             ->all();
 
-        $recentReports = $reports->take(30)->map(function (TravelerReport $r) use ($travelers, $storagePrefix): array {
+        $recentReports = $reports->take(60)->map(function (TravelerReport $r) use ($travelers, $storagePrefix): array {
             $owner = $travelers->firstWhere('id', $r->user_id);
 
             return [

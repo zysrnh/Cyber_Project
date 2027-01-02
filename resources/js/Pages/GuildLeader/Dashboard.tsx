@@ -75,6 +75,7 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         useState<GuildLeaderReportItem | null>(null);
     const [focusedDockIndex, setFocusedDockIndex] = useState(0);
     const [divisionFilter, setDivisionFilter] = useState<string>('all');
+    const [reportStudentFilter, setReportStudentFilter] = useState<string>('all');
     const [page, setPage] = useState(1);
 
     const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -183,6 +184,21 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
         return students.filter((s) => s.division === divisionFilter);
     }, [students, divisionFilter]);
 
+    const filteredReports = useMemo(() => {
+        if (reportStudentFilter === 'all') return recentReports;
+        const targetId = Number(reportStudentFilter);
+        const selectedStu = students.find((s) => s.id === targetId);
+        if (selectedStu) {
+            return selectedStu.recent_reports.map((r) => ({
+                ...r,
+                user_id: selectedStu.id,
+                student_name: selectedStu.name,
+                division: selectedStu.division,
+            }));
+        }
+        return recentReports.filter((r) => r.user_id === targetId);
+    }, [recentReports, students, reportStudentFilter]);
+
     // Paginated items per active view so paper modal NEVER overflows or shows a scrollbar
     const totalPages = useMemo(() => {
         if (activePanel === 'students' && !selectedStudent) {
@@ -192,13 +208,13 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
             return Math.max(1, Math.ceil(selectedStudent.recent_reports.length / PAGE_SIZE));
         }
         if (activePanel === 'reports') {
-            return Math.max(1, Math.ceil(recentReports.length / PAGE_SIZE));
+            return Math.max(1, Math.ceil(filteredReports.length / PAGE_SIZE));
         }
         if (activePanel === 'periods') {
             return Math.max(1, Math.ceil(periods.length / PAGE_SIZE));
         }
         return 1;
-    }, [activePanel, selectedStudent, filteredStudents.length, recentReports.length, periods.length]);
+    }, [activePanel, selectedStudent, filteredStudents.length, filteredReports.length, periods.length]);
 
     const currentPage = Math.min(page, totalPages);
 
@@ -219,8 +235,8 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
     );
 
     const pagedReports = useMemo(
-        () => recentReports.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-        [recentReports, currentPage],
+        () => filteredReports.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+        [filteredReports, currentPage],
     );
 
     const pagedPeriods = useMemo(
@@ -1153,46 +1169,77 @@ export default function GuildLeaderDashboard(props: GuildLeaderDashboardProps) {
                                 )}
 
                                 {activePanel === 'reports' && (
-                                    <div
-                                        key={`reports-${currentPage}`}
-                                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#24130A] scene-fade-in"
-                                    >
-                                        {pagedReports.length === 0 ? (
-                                            <p className="col-span-2 py-10 text-center text-[#5C3A21]">
-                                                {isEn
-                                                    ? 'No daily reports yet.'
-                                                    : 'Belum ada laporan harian masuk.'}
-                                            </p>
-                                        ) : (
-                                            pagedReports.map((rep) => (
-                                                <button
-                                                    key={rep.id}
-                                                    type="button"
-                                                    onClick={() => setSelectedReport(rep)}
-                                                    className="text-left rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.09] hover:border-[#7A351E]/55 hover:-translate-y-0.5 p-3 space-y-1 transition-all duration-150 cursor-pointer flex flex-col justify-between"
+                                    <div className="space-y-2.5 text-xs text-[#24130A]">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <label className="flex items-center gap-2 font-cinzel text-[10px] font-bold uppercase tracking-wider text-[#5C3A21]">
+                                                <span>{isEn ? 'Student:' : 'Filter Siswa:'}</span>
+                                                <select
+                                                    value={reportStudentFilter}
+                                                    onChange={(e) => {
+                                                        setReportStudentFilter(e.target.value);
+                                                        setPage(1);
+                                                    }}
+                                                    className="rounded-[2px] border border-[#6E4A2E]/45 bg-[#FFF9ED]/85 px-2 py-1 font-sans text-[11px] font-semibold text-[#24130A] focus:border-[#7A2A14] focus:outline-none"
                                                 >
-                                                    <div>
-                                                        <div className="flex justify-between gap-2 font-bold">
-                                                            <span className="truncate">
-                                                                {rep.student_name}
-                                                            </span>
-                                                            <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
-                                                                {rep.report_date ?? '-'}
-                                                            </span>
+                                                    <option value="all">
+                                                        {isEn
+                                                            ? `All Students (${recentReports.length})`
+                                                            : `Semua Siswa (${recentReports.length})`}
+                                                    </option>
+                                                    {students.map((s) => (
+                                                        <option key={s.id} value={String(s.id)}>
+                                                            {s.name} ({s.reports_count})
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                            <span className="font-cinzel text-[10px] font-bold uppercase text-[#7A351E]">
+                                                {filteredReports.length}{' '}
+                                                {isEn ? 'Reports' : 'Laporan'}
+                                            </span>
+                                        </div>
+
+                                        <div
+                                            key={`reports-${reportStudentFilter}-${currentPage}`}
+                                            className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 scene-fade-in"
+                                        >
+                                            {pagedReports.length === 0 ? (
+                                                <p className="col-span-2 py-10 text-center text-[#5C3A21]">
+                                                    {isEn
+                                                        ? 'No daily reports for this filter.'
+                                                        : 'Belum ada laporan untuk siswa ini.'}
+                                                </p>
+                                            ) : (
+                                                pagedReports.map((rep) => (
+                                                    <button
+                                                        key={rep.id}
+                                                        type="button"
+                                                        onClick={() => setSelectedReport(rep)}
+                                                        className="text-left rounded-[3px] border border-[#6E4A2E]/25 bg-[#5A3218]/[0.045] hover:bg-[#5A3218]/[0.09] hover:border-[#7A351E]/55 hover:-translate-y-0.5 p-3 space-y-1 transition-all duration-150 cursor-pointer flex flex-col justify-between"
+                                                    >
+                                                        <div>
+                                                            <div className="flex justify-between gap-2 font-bold">
+                                                                <span className="truncate">
+                                                                    {rep.student_name}
+                                                                </span>
+                                                                <span className="text-[10.5px] font-normal text-[#5C3A21] shrink-0">
+                                                                    {rep.report_date ?? '-'}
+                                                                </span>
+                                                            </div>
+                                                            <p className="font-semibold text-[#7A351E] truncate">
+                                                                {rep.title}
+                                                            </p>
+                                                            <p className="text-[#3B2112] leading-snug line-clamp-2 mt-0.5">
+                                                                {rep.content}
+                                                            </p>
                                                         </div>
-                                                        <p className="font-semibold text-[#7A351E] truncate">
-                                                            {rep.title}
-                                                        </p>
-                                                        <p className="text-[#3B2112] leading-snug line-clamp-2 mt-0.5">
-                                                            {rep.content}
-                                                        </p>
-                                                    </div>
-                                                    <span className="self-end font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45">
-                                                        {isEn ? 'Read Detail →' : 'Detail →'}
-                                                    </span>
-                                                </button>
-                                            ))
-                                        )}
+                                                        <span className="self-end font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-[#7A2A14] border-b border-[#7A2A14]/45">
+                                                            {isEn ? 'Read Detail →' : 'Detail →'}
+                                                        </span>
+                                                    </button>
+                                                ))
+                                            )}
+                                        </div>
                                     </div>
                                 )}
 

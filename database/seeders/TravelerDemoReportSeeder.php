@@ -69,18 +69,28 @@ class TravelerDemoReportSeeder extends Seeder
         ];
 
         foreach ($reports as $report) {
-            TravelerReport::query()->updateOrCreate(
-                [
-                    'user_id' => $traveler->id,
-                    'report_date' => $report['report_date'],
-                    'title' => $report['title'],
-                ],
-                [
+            $existing = TravelerReport::query()
+                ->where('user_id', $traveler->id)
+                ->whereDate('report_date', $report['report_date'])
+                ->where('title', $report['title'])
+                ->first();
+
+            if ($existing) {
+                $existing->update([
                     'type' => $report['type'],
                     'content' => $report['content'],
                     'status' => $report['status'],
-                ],
-            );
+                ]);
+            } else {
+                TravelerReport::query()->create([
+                    'user_id' => $traveler->id,
+                    'report_date' => $report['report_date'],
+                    'type' => $report['type'],
+                    'title' => $report['title'],
+                    'content' => $report['content'],
+                    'status' => $report['status'],
+                ]);
+            }
         }
 
         // Seed demo max-Rank-C XP (500 XP = Lv. 5 MAX) for traveler.baru & traveler4 demo accounts

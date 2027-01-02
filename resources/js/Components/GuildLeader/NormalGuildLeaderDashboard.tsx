@@ -55,10 +55,11 @@ function getInitials(name: string): string {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function normalizeReportType(raw: string): 'daily' | 'weekly' | 'milestone' {
+function normalizeReportType(raw: string): 'daily' | 'weekly' | 'milestone' | 'issue' {
     const v = raw.toLowerCase();
     if (v.includes('minggu') || v === 'weekly') return 'weekly';
     if (v.includes('milestone')) return 'milestone';
+    if (v.includes('kendala') || v.includes('issue')) return 'issue';
     return 'daily';
 }
 
@@ -170,8 +171,9 @@ export function NormalGuildLeaderDashboard({
     const [divisionFilter, setDivisionFilter] = useState<string>('all');
     const [periodFilter, setPeriodFilter] = useState<string>('all');
     const [reportTypeFilter, setReportTypeFilter] = useState<
-        'all' | 'daily' | 'weekly' | 'milestone'
+        'all' | 'daily' | 'weekly' | 'milestone' | 'issue'
     >('all');
+    const [reportStudentId, setReportStudentId] = useState<number | 'all'>('all');
     const [studentPage, setStudentPage] = useState(1);
     const [selectedStudent, setSelectedStudent] =
         useState<GuildLeaderStudent | null>(null);
@@ -235,23 +237,57 @@ export function NormalGuildLeaderDashboard({
         [filteredStudents, safeStudentPage],
     );
 
+    const reportStudentsList = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return [...students]
+            .filter((s) => {
+                if (!q) return true;
+                return (
+                    s.name.toLowerCase().includes(q) ||
+                    (s.division_label ?? '').toLowerCase().includes(q) ||
+                    (s.class_name ?? '').toLowerCase().includes(q)
+                );
+            })
+            .sort((a, b) => {
+                if (b.reports_count !== a.reports_count) return b.reports_count - a.reports_count;
+                return a.name.localeCompare(b.name);
+            });
+    }, [students, search]);
+
+    const activeReportStudent = useMemo(
+        () =>
+            reportStudentId === 'all'
+                ? null
+                : students.find((s) => s.id === reportStudentId) ?? null,
+        [students, reportStudentId],
+    );
+
     const filteredReports = useMemo(() => {
         const q = search.trim().toLowerCase();
-        return recentReports.filter((rep) => {
+        const source = activeReportStudent
+            ? activeReportStudent.recent_reports.map((rep) => ({
+                  ...rep,
+                  user_id: activeReportStudent.id,
+                  student_name: activeReportStudent.name,
+                  division: activeReportStudent.division,
+              }))
+            : recentReports;
+
+        return source.filter((rep) => {
             if (
                 reportTypeFilter !== 'all' &&
                 normalizeReportType(rep.type) !== reportTypeFilter
             ) {
                 return false;
             }
-            if (!q) return true;
+            if (!q || activeReportStudent) return true;
             return (
                 (rep.student_name ?? '').toLowerCase().includes(q) ||
                 rep.title.toLowerCase().includes(q) ||
                 rep.content.toLowerCase().includes(q)
             );
         });
-    }, [recentReports, search, reportTypeFilter]);
+    }, [activeReportStudent, recentReports, search, reportTypeFilter]);
 
     const divisionCounts = useMemo(() => {
         const map = {
@@ -1041,89 +1077,238 @@ export function NormalGuildLeaderDashboard({
             )}
 
             {activeTab === 'reports' && !selectedReport && (
-                <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="nd-segmented">
-                            {[
-                                { value: 'all', label: isEn ? 'All' : 'Semua' },
-                                { value: 'daily', label: isEn ? 'Daily' : 'Harian' },
-                                { value: 'weekly', label: isEn ? 'Weekly' : 'Mingguan' },
-                                { value: 'milestone', label: 'Milestone' },
-                            ].map((opt) => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    data-active={reportTypeFilter === opt.value ? 'true' : 'false'}
-                                    onClick={() =>
-                                        setReportTypeFilter(
-                                            opt.value as 'all' | 'daily' | 'weekly' | 'milestone',
-                                        )
-                                    }
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    {/* Left Panel: Student Picker for Per-Student Report Review */}
+                    <aside className="lg:col-span-4 nd-card space-y-3">
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--nd-border)]">
+                            <div>
+                                <h3 className="text-sm font-extrabold text-[var(--nd-ink)]">
+                                    {isEn ? 'By Student' : 'Pilih Siswa'}
+                                </h3>
+                                <p className="text-[11px] text-[var(--nd-muted)]">
+                                    {isEn
+                                        ? 'Filter reports per intern.'
+                                        : 'Klik nama siswa untuk fokus laporannya.'}
+                                </p>
+                            </div>
+                            <span className="nd-badge nd-badge--accent">{students.length}</span>
                         </div>
 
-                        <span className="nd-badge nd-badge--accent">
-                            {filteredReports.length} {isEn ? 'Reports' : 'Laporan'}
-                        </span>
-                    </div>
-
-                    {filteredReports.length === 0 ? (
-                        <div className="nd-card py-12 text-center text-xs text-[var(--nd-muted)]">
-                            {isEn
-                                ? 'No matching reports found.'
-                                : 'Belum ada laporan yang cocok.'}
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {filteredReports.map((rep) => (
-                                <article
-                                    key={rep.id}
-                                    onClick={() => setSelectedReport(rep)}
-                                    className="nd-card cursor-pointer transition-transform hover:-translate-y-0.5 flex flex-col justify-between gap-3"
-                                >
-                                    <div className="space-y-2.5">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2.5 min-w-0">
-                                                <span className="nd-avatar shrink-0">
-                                                    {getInitials(rep.student_name ?? 'S')}
-                                                </span>
-                                                <div className="min-w-0">
-                                                    <p className="text-xs font-bold text-[var(--nd-ink)] truncate">
-                                                        {rep.student_name}
-                                                    </p>
-                                                    <p className="text-[11px] text-[var(--nd-subtle)]">
-                                                        {rep.report_date ?? '-'}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <span className="nd-badge nd-badge--accent uppercase shrink-0">
-                                                {rep.type}
-                                            </span>
-                                        </div>
-
-                                        <h3 className="text-sm font-extrabold text-[var(--nd-ink)] line-clamp-1">
-                                            {rep.title}
-                                        </h3>
-
-                                        <p className="text-xs leading-relaxed text-[var(--nd-muted)] line-clamp-3">
-                                            {rep.content}
+                        <div className="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
+                            <button
+                                type="button"
+                                onClick={() => setReportStudentId('all')}
+                                className={`w-full flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                                    reportStudentId === 'all'
+                                        ? 'border-[var(--nd-accent)] bg-[var(--nd-sky)] text-[var(--nd-ink)]'
+                                        : 'border-[var(--nd-border)] bg-[var(--nd-soft)] text-[var(--nd-ink)] hover:bg-[var(--nd-sky)]/60'
+                                }`}
+                            >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <span className="nd-avatar shrink-0">
+                                        <Users size={14} />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-bold truncate">
+                                            {isEn ? 'All Students' : 'Semua Siswa'}
+                                        </p>
+                                        <p className="text-[11px] text-[var(--nd-muted)]">
+                                            {isEn ? 'Combined feed' : 'Gabungan semua laporan'}
                                         </p>
                                     </div>
+                                </div>
+                                <span className="nd-badge nd-badge--accent shrink-0">
+                                    {recentReports.length}
+                                </span>
+                            </button>
 
-                                    {rep.image_url && (
-                                        <img
-                                            src={rep.image_url}
-                                            alt={rep.title}
-                                            className="w-full h-36 rounded-xl border border-[var(--nd-border)] object-cover"
-                                        />
-                                    )}
-                                </article>
-                            ))}
+                            {reportStudentsList.map((stu) => {
+                                const isActive = reportStudentId === stu.id;
+                                return (
+                                    <button
+                                        key={stu.id}
+                                        type="button"
+                                        onClick={() => setReportStudentId(stu.id)}
+                                        className={`w-full flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                                            isActive
+                                                ? 'border-[var(--nd-accent)] bg-[var(--nd-sky)] text-[var(--nd-ink)]'
+                                                : 'border-[var(--nd-border)] bg-[var(--nd-soft)] text-[var(--nd-ink)] hover:bg-[var(--nd-sky)]/60'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <span className="nd-avatar shrink-0">
+                                                {getInitials(stu.name)}
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-bold truncate">
+                                                    {stu.name}
+                                                </p>
+                                                <p className="text-[11px] text-[var(--nd-muted)] truncate">
+                                                    {stu.division_label ?? (isEn ? 'No div' : 'Belum pilih')} · Rank {stu.class_rank}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <span
+                                                className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                                                    stu.reports_count > 0
+                                                        ? 'bg-[var(--nd-accent)] text-white'
+                                                        : 'bg-[var(--nd-card)] text-[var(--nd-muted)] border border-[var(--nd-border)]'
+                                                }`}
+                                            >
+                                                {stu.reports_count}
+                                            </span>
+                                            {stu.latest_report_date && (
+                                                <p className="mt-0.5 text-[10px] text-[var(--nd-subtle)]">
+                                                    {stu.latest_report_date}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
-                    )}
+                    </aside>
+
+                    {/* Right Panel: Selected Student Profile Banner + Clean Timeline Report List */}
+                    <section className="lg:col-span-8 space-y-4">
+                        {activeReportStudent && (
+                            <div className="nd-card flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <span className="nd-avatar nd-avatar--lg shrink-0">
+                                        {getInitials(activeReportStudent.name)}
+                                    </span>
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
+                                            {activeReportStudent.division_label ?? '-'} · Rank{' '}
+                                            {activeReportStudent.class_rank}{' '}
+                                            {activeReportStudent.class_name
+                                                ? `(${activeReportStudent.class_name})`
+                                                : ''}
+                                        </p>
+                                        <h3 className="text-base font-extrabold text-[var(--nd-ink)] truncate">
+                                            {activeReportStudent.name}
+                                        </h3>
+                                        <p className="text-xs text-[var(--nd-muted)] truncate">
+                                            {activeReportStudent.project_title ??
+                                                (isEn ? 'No project chosen' : 'Belum memilih proyek utama')}{' '}
+                                            · {activeReportStudent.quests_done}/{activeReportStudent.quests_total} Quest
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedStudent(activeReportStudent);
+                                        setActiveTab('students');
+                                    }}
+                                    className="nd-btn-ghost shrink-0"
+                                >
+                                    <Users size={14} />
+                                    <span>{isEn ? 'Full Profile' : 'Profil Lengkap'}</span>
+                                </button>
+                            </div>
+                        )}
+
+                        <div className="nd-card space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="nd-segmented flex-wrap">
+                                    {[
+                                        { value: 'all', label: isEn ? 'All' : 'Semua' },
+                                        { value: 'daily', label: isEn ? 'Daily' : 'Harian' },
+                                        { value: 'weekly', label: isEn ? 'Weekly' : 'Mingguan' },
+                                        { value: 'milestone', label: 'Milestone' },
+                                        { value: 'issue', label: isEn ? 'Issue' : 'Kendala' },
+                                    ].map((opt) => (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            data-active={reportTypeFilter === opt.value ? 'true' : 'false'}
+                                            onClick={() =>
+                                                setReportTypeFilter(
+                                                    opt.value as
+                                                        | 'all'
+                                                        | 'daily'
+                                                        | 'weekly'
+                                                        | 'milestone'
+                                                        | 'issue',
+                                                )
+                                            }
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <span className="nd-badge nd-badge--accent">
+                                    {filteredReports.length} {isEn ? 'Reports' : 'Laporan'}
+                                </span>
+                            </div>
+
+                            {filteredReports.length === 0 ? (
+                                <div className="py-12 text-center text-xs text-[var(--nd-muted)] rounded-xl border border-dashed border-[var(--nd-border)]">
+                                    {activeReportStudent
+                                        ? isEn
+                                            ? `${activeReportStudent.name} has no matching reports yet.`
+                                            : `${activeReportStudent.name} belum memiliki laporan pada filter ini.`
+                                        : isEn
+                                          ? 'No matching reports found.'
+                                          : 'Belum ada laporan yang cocok.'}
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {filteredReports.map((rep) => (
+                                        <article
+                                            key={rep.id}
+                                            onClick={() => setSelectedReport(rep)}
+                                            className="rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] p-4 cursor-pointer transition-colors hover:border-[var(--nd-accent)] hover:bg-[var(--nd-sky)]/35 space-y-2.5"
+                                        >
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    {!activeReportStudent && (
+                                                        <span className="nd-avatar shrink-0">
+                                                            {getInitials(rep.student_name ?? 'S')}
+                                                        </span>
+                                                    )}
+                                                    <div className="min-w-0">
+                                                        <p className="text-xs font-bold text-[var(--nd-ink)] truncate">
+                                                            {activeReportStudent
+                                                                ? rep.report_date ?? '-'
+                                                                : `${rep.student_name} · ${rep.report_date ?? '-'}`}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    <span className="nd-badge nd-badge--accent uppercase">
+                                                        {rep.type}
+                                                    </span>
+                                                    <span className="text-[11px] font-bold text-[var(--nd-accent)]">
+                                                        {isEn ? 'Read →' : 'Baca →'}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <h4 className="text-sm font-extrabold text-[var(--nd-ink)]">
+                                                {rep.title}
+                                            </h4>
+
+                                            <p className="text-xs leading-relaxed text-[var(--nd-muted)] line-clamp-2">
+                                                {rep.content}
+                                            </p>
+
+                                            {rep.image_url && (
+                                                <img
+                                                    src={rep.image_url}
+                                                    alt={rep.title}
+                                                    className="h-32 w-auto rounded-lg border border-[var(--nd-border)] object-cover"
+                                                />
+                                            )}
+                                        </article>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </section>
                 </div>
             )}
         </NormalDashboardShell>
