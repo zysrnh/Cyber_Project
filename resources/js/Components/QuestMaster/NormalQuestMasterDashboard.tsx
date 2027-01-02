@@ -21,6 +21,7 @@ import {
     MentorAssignmentEditor,
     type MentorScopeDraft,
 } from '@/Components/Shared/MentorAssignmentEditor';
+import { ReportInboxPanel } from '@/Components/Shared/ReportInboxPanel';
 import { NdSelect } from '@/Components/ui/NdSelect';
 import {
     NormalDashboardShell,
@@ -709,6 +710,17 @@ export function NormalQuestMasterDashboard({
                             </div>
                         </section>
                     </div>
+
+                    <ReportInboxPanel
+                        reports={recentReports}
+                        storageKey={`ct-report-inbox-qm-${userName}`}
+                        lang={lang}
+                        onOpenReport={(rep) => {
+                            setSelectedReport(rep);
+                            setTab('reports');
+                        }}
+                        onViewAll={() => handleSwitchTab('reports')}
+                    />
                 </>
             )}
 

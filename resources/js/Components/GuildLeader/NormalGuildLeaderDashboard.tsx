@@ -11,6 +11,7 @@ import {
     LayoutDashboard,
     Users,
 } from 'lucide-react';
+import { ReportInboxPanel } from '@/Components/Shared/ReportInboxPanel';
 import { NdSelect } from '@/Components/ui/NdSelect';
 import {
     NormalDashboardShell,
@@ -664,6 +665,17 @@ export function NormalGuildLeaderDashboard({
                             </div>
                         </section>
                     </div>
+
+                    <ReportInboxPanel
+                        reports={recentReports}
+                        storageKey={`ct-report-inbox-guild-${guild?.id ?? 'all'}-${userName}`}
+                        lang={lang}
+                        onOpenReport={(rep) => {
+                            setSelectedReport(rep);
+                            setActiveTab('reports');
+                        }}
+                        onViewAll={() => handleSwitchTab('reports')}
+                    />
                 </>
             )}
 

@@ -14,6 +14,7 @@ import {
     Send,
     Users,
 } from 'lucide-react';
+import { ReportInboxPanel } from '@/Components/Shared/ReportInboxPanel';
 import {
     NormalDashboardShell,
     type NormalDashboardNavItem,
@@ -615,6 +616,17 @@ export function NormalTrainerDashboard({
                             </div>
                         </section>
                     </div>
+
+                    <ReportInboxPanel
+                        reports={recentReports}
+                        storageKey={`ct-report-inbox-trainer-${userName}`}
+                        lang={lang}
+                        onOpenReport={(rep) => {
+                            setSelectedReport(rep);
+                            setTab('reports');
+                        }}
+                        onViewAll={() => handleSwitchTab('reports')}
+                    />
                 </>
             )}
 

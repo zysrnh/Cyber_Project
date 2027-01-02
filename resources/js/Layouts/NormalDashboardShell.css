@@ -15,19 +15,33 @@ body:has(.nd-root)::-webkit-scrollbar {
     width: 0;
     height: 0;
 }
+.nd-root,
+.nd-root * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(51, 78, 172, 0.34) transparent;
+}
+.nd-root[data-theme="dark"],
+.nd-root[data-theme="dark"] * {
+    scrollbar-color: rgba(112, 150, 209, 0.36) transparent;
+}
 .nd-root ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
+}
+.nd-root ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
 }
 .nd-root ::-webkit-scrollbar-track {
     background: transparent;
 }
 .nd-root ::-webkit-scrollbar-thumb {
-    background: rgba(51, 78, 172, 0.28);
-    border-radius: 999px;
+    background: rgba(51, 78, 172, 0.32);
+    border-radius: 3px;
 }
 .nd-root[data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: rgba(112, 150, 209, 0.32);
+    background: rgba(112, 150, 209, 0.34);
 }
 
 .nd-root {
