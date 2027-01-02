@@ -10,6 +10,10 @@ import { NIGHT_STARS } from '@/Components/Landing/Hero';
 import { WoodButton } from '@/Components/Landing/WoodButton';
 import { BrandLogo } from '@/Components/Shared/BrandLogo';
 import {
+    ClassRankUpModal,
+    type RankCode,
+} from '@/Components/Traveler/ClassRankUpModal';
+import {
     TravelerQuartersBook,
     TravelerReportItem,
 } from '@/Components/Traveler/TravelerQuartersBook';
@@ -352,6 +356,58 @@ export default function TravelerDashboard({
     const [scrollRolled, setScrollRolled] = useState(false);
     const scrollSwapTimerRef = useRef<number | null>(null);
     const [accountMessage, setAccountMessage] = useState<string | null>(null);
+    const [rankUpModal, setRankUpModal] = useState<{
+        open: boolean;
+        previousRank: RankCode;
+        newRank: RankCode;
+        isPreview: boolean;
+    }>({
+        open: false,
+        previousRank: 'C',
+        newRank: 'B',
+        isPreview: false,
+    });
+
+    const getRankClassName = (rank: RankCode): string => {
+        if (!classLine) return `Rank ${rank}`;
+        if (rank === 'S') return classLine.rankSName;
+        if (rank === 'A') return classLine.rankAName;
+        if (rank === 'B') return classLine.rankBName;
+        return classLine.rankCName;
+    };
+
+    const handlePreviewRankUp = () => {
+        const order: RankCode[] = ['C', 'B', 'A', 'S'];
+        const currentIdx = order.indexOf(progression.currentRank);
+        const prevRank: RankCode = currentIdx >= 3 ? 'A' : order[Math.max(0, currentIdx)];
+        const nextRank: RankCode = currentIdx >= 3 ? 'S' : order[Math.min(3, currentIdx + 1)];
+        setRankUpModal({
+            open: true,
+            previousRank: prevRank,
+            newRank: nextRank,
+            isPreview: true,
+        });
+    };
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !classLine) return;
+        const order: RankCode[] = ['C', 'B', 'A', 'S'];
+        const storageKey = `ct-seen-rank-${profile.email}`;
+        const saved = window.localStorage.getItem(storageKey) as RankCode | null;
+        const current = progression.currentRank;
+
+        if (saved && order.includes(saved)) {
+            if (order.indexOf(current) > order.indexOf(saved)) {
+                setRankUpModal({
+                    open: true,
+                    previousRank: saved,
+                    newRank: current,
+                    isPreview: false,
+                });
+            }
+        }
+        window.localStorage.setItem(storageKey, current);
+    }, [classLine, profile.email, progression.currentRank]);
 
     const handleSwitchClassSubTab = (next: 'overview' | 'lineage' | 'account') => {
         if (next === classSubTab || scrollRolled) return;
@@ -2397,13 +2453,22 @@ export default function TravelerDashboard({
 
                                                     {classSubTab === 'lineage' && classLine && (
                                                         <div key="subtab-lineage" className="parchment-unroll space-y-3.5">
-                                                            <div>
-                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
-                                                                    {isRpg ? 'Pohon Evolusi Class' : 'Jenjang Kompetensi'}
-                                                                </p>
-                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                                    {classLine.rankCName} Lineage
-                                                                </h2>
+                                                            <div className="flex items-start justify-between gap-2">
+                                                                <div>
+                                                                    <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
+                                                                        {isRpg ? 'Pohon Evolusi Class' : 'Jenjang Kompetensi'}
+                                                                    </p>
+                                                                    <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                                        {classLine.rankCName} Lineage
+                                                                    </h2>
+                                                                </div>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={handlePreviewRankUp}
+                                                                    className="shrink-0 scroll-subtab-btn rounded-[3px] border border-[#7A3415]/55 bg-[#7A3415]/[0.08] px-2.5 py-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.1em] text-[#5E240E] hover:bg-[#7A3415]/[0.16] cursor-pointer"
+                                                                >
+                                                                    {isEn ? 'Simulate Rank Up' : 'Simulasi Naik Class'}
+                                                                </button>
                                                             </div>
 
                                                             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -3528,6 +3593,26 @@ export default function TravelerDashboard({
                             </FantasyScrollPanel>
                         </div>
                     </div>
+                )}
+                {classLine && (
+                    <ClassRankUpModal
+                        open={rankUpModal.open}
+                        mode="rpg"
+                        lang={lang}
+                        previousRank={rankUpModal.previousRank}
+                        newRank={rankUpModal.newRank}
+                        previousClassName={getRankClassName(rankUpModal.previousRank)}
+                        newClassName={getRankClassName(rankUpModal.newRank)}
+                        classSlug={classLine.slug}
+                        domainFocus={classLine.domainFocus}
+                        studentName={profile.name}
+                        isPreview={rankUpModal.isPreview}
+                        onClose={() => setRankUpModal((prev) => ({ ...prev, open: false }))}
+                        onStartNextSurvey={() => {
+                            setActiveTab('profile');
+                            setView('desk');
+                        }}
+                    />
                 )}
             </div>
         </>

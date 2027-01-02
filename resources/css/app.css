@@ -2865,7 +2865,12 @@ html.landing-scroll-root body::-webkit-scrollbar { display: none; width: 0; heig
 
 @media (prefers-reduced-motion: reduce) {
   .parchment-unroll,
-  .xp-bar-fill {
+  .xp-bar-fill,
+  .rankup-card-inner,
+  .rankup-burst-ring,
+  .rankup-spark,
+  .rankup-fade-up,
+  .rankup-normal-pop {
     animation: none !important;
   }
   .scroll-card-lift,
@@ -2879,4 +2884,93 @@ html.landing-scroll-root body::-webkit-scrollbar { display: none; width: 0; heig
   .scroll-subtab-btn:active {
     transform: none !important;
   }
+}
+
+/* ============================================
+   Class Rank-Up Celebration Ritual Animations
+   ============================================ */
+.rankup-perspective {
+  perspective: 1200px;
+}
+
+.rankup-card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rankup-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.rankup-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rankup-card-face--back {
+  transform: rotateY(180deg);
+}
+
+@keyframes rankup-burst-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.rankup-burst-ring {
+  animation: rankup-burst-ring 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rankup-spark-float {
+  0% {
+    transform: translate3d(0, 10px, 0) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--spark-dx, 0px), var(--spark-dy, -52px), 0) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.rankup-spark {
+  animation: rankup-spark-float 1.65s ease-out infinite;
+}
+
+@keyframes rankup-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rankup-fade-up {
+  animation: rankup-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rankup-normal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.rankup-normal-pop {
+  animation: rankup-normal-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

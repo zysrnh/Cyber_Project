@@ -21,6 +21,10 @@ import {
     Upload,
     X,
 } from 'lucide-react';
+import {
+    ClassRankUpModal,
+    type RankCode,
+} from '@/Components/Traveler/ClassRankUpModal';
 import type { TravelerReportItem } from '@/Components/Traveler/TravelerQuartersBook';
 import { NdSelect } from '@/Components/ui/NdSelect';
 import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
@@ -260,6 +264,58 @@ export function NormalTravelerDashboard({
     }, [activeTab, onTabChange]);
     const [trackSubTab, setTrackSubTab] = useState<'overview' | 'lineage' | 'account'>('overview');
     const [accountMessage, setAccountMessage] = useState<string | null>(null);
+    const [rankUpModal, setRankUpModal] = useState<{
+        open: boolean;
+        previousRank: RankCode;
+        newRank: RankCode;
+        isPreview: boolean;
+    }>({
+        open: false,
+        previousRank: 'C',
+        newRank: 'B',
+        isPreview: false,
+    });
+
+    const getRankClassName = (rank: RankCode): string => {
+        if (!classLine) return `Rank ${rank}`;
+        if (rank === 'S') return classLine.rankSName;
+        if (rank === 'A') return classLine.rankAName;
+        if (rank === 'B') return classLine.rankBName;
+        return classLine.rankCName;
+    };
+
+    const handlePreviewRankUp = () => {
+        const order: RankCode[] = ['C', 'B', 'A', 'S'];
+        const currentIdx = order.indexOf(progression.currentRank);
+        const prevRank: RankCode = currentIdx >= 3 ? 'A' : order[Math.max(0, currentIdx)];
+        const nextRank: RankCode = currentIdx >= 3 ? 'S' : order[Math.min(3, currentIdx + 1)];
+        setRankUpModal({
+            open: true,
+            previousRank: prevRank,
+            newRank: nextRank,
+            isPreview: true,
+        });
+    };
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !classLine) return;
+        const order: RankCode[] = ['C', 'B', 'A', 'S'];
+        const storageKey = `ct-seen-rank-${profile.email}`;
+        const saved = window.localStorage.getItem(storageKey) as RankCode | null;
+        const current = progression.currentRank;
+
+        if (saved && order.includes(saved)) {
+            if (order.indexOf(current) > order.indexOf(saved)) {
+                setRankUpModal({
+                    open: true,
+                    previousRank: saved,
+                    newRank: current,
+                    isPreview: false,
+                });
+            }
+        }
+        window.localStorage.setItem(storageKey, current);
+    }, [classLine, profile.email, progression.currentRank]);
     const [searchQuery, setSearchQuery] = useState('');
 
     const nameForm = useForm({
@@ -1833,19 +1889,30 @@ export function NormalTravelerDashboard({
 
                                 {trackSubTab === 'lineage' && (
                                     <div key="nd-track-lineage" className="scene-card-enter space-y-5">
-                                        <div>
-                                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
-                                                {isEn ? 'Competency Track' : 'Jalur Kompetensi'}
-                                            </p>
-                                            <h3 className="mt-0.5 text-xl font-extrabold text-[var(--nd-ink)]">
-                                                {classLine ? `${classLine.rankCName} Lineage` : '—'}
-                                            </h3>
-                                            {classLine && (
-                                                <p className="mt-1 text-xs text-[var(--nd-muted)] leading-relaxed">
-                                                    {classLine.descriptionNormal}
+                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                            <div>
+                                                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nd-accent)]">
+                                                    {isEn ? 'Competency Track' : 'Jalur Kompetensi'}
                                                 </p>
+                                                <h3 className="mt-0.5 text-xl font-extrabold text-[var(--nd-ink)]">
+                                                    {classLine ? `${classLine.rankCName} Lineage` : '—'}
+                                                </h3>
+                                            </div>
+                                            {classLine && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handlePreviewRankUp}
+                                                    className="shrink-0 rounded-lg border border-[var(--nd-accent)]/40 bg-[var(--nd-sky)] px-3 py-1.5 text-[11px] font-bold text-[var(--nd-accent)] transition-opacity hover:opacity-85 cursor-pointer"
+                                                >
+                                                    {isEn ? 'Simulate Rank Up' : 'Simulasi Naik Tingkat'}
+                                                </button>
                                             )}
                                         </div>
+                                        {classLine && (
+                                            <p className="-mt-3 text-xs text-[var(--nd-muted)] leading-relaxed">
+                                                {classLine.descriptionNormal}
+                                            </p>
+                                        )}
 
                                         {classLine && (
                                             <div className="grid grid-cols-2 gap-3">
@@ -2056,6 +2123,23 @@ export function NormalTravelerDashboard({
                         </div>
                     );
                 })()
+            )}
+            {classLine && (
+                <ClassRankUpModal
+                    open={rankUpModal.open}
+                    mode="normal"
+                    lang={lang}
+                    previousRank={rankUpModal.previousRank}
+                    newRank={rankUpModal.newRank}
+                    previousClassName={getRankClassName(rankUpModal.previousRank)}
+                    newClassName={getRankClassName(rankUpModal.newRank)}
+                    classSlug={classLine.slug}
+                    domainFocus={classLine.domainFocus}
+                    studentName={profile.name}
+                    isPreview={rankUpModal.isPreview}
+                    onClose={() => setRankUpModal((prev) => ({ ...prev, open: false }))}
+                    onStartNextSurvey={() => setActiveTab('overview')}
+                />
             )}
         </NormalDashboardShell>
     );

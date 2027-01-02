@@ -122,3 +122,45 @@ export function playBookFlipSfx(): void {
         // Ignore audio errors on restricted devices/browsers
     }
 }
+
+/**
+ * Plays a gentle ascending chime chord when a traveler advances in class rank.
+ */
+export function playRankUpSfx(mode: 'rpg' | 'normal' = 'rpg'): void {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        // Warm medieval fifth/major triad arpeggio for RPG, clean bright triad for Normal
+        const notes =
+            mode === 'rpg'
+                ? [293.66, 369.99, 440.0, 587.33] // D4 - F#4 - A4 - D5
+                : [392.0, 493.88, 587.33, 783.99]; // G4 - B4 - D5 - G5
+
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = mode === 'rpg' ? 'triangle' : 'sine';
+
+            const start = now + idx * 0.095;
+            const duration = idx === notes.length - 1 ? 0.95 : 0.48;
+
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(mode === 'rpg' ? 0.075 : 0.055, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + duration + 0.04);
+        });
+    } catch {
+        // Ignore audio errors on restricted devices/browsers
+    }
+}
