@@ -432,10 +432,17 @@ class TravelerController extends Controller
             'projectName' => ['required', 'string', 'min:3', 'max:160'],
         ]);
 
-        // All Travelers ALWAYS start their first Main Quest at 'basic' difficulty
+        // Match Main Quest survey pool to the student's current class rank:
+        // Rank C -> basic, Rank B -> advance, Rank A/S -> expert
+        $targetDifficulty = match ($user->effectiveClassRank()) {
+            'B' => 'advance',
+            'A', 'S' => 'expert',
+            default => 'basic',
+        };
+
         $themes = ProjectTheme::query()
             ->where('is_active', true)
-            ->where('difficulty', 'basic')
+            ->where('difficulty', $targetDifficulty)
             ->orderBy('id')
             ->get();
 

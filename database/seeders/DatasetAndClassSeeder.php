@@ -99,27 +99,75 @@ class DatasetAndClassSeeder extends Seeder
             ['Barang Hilang & Temuan', 'Pendidikan', 'basic', 10, 'Siswa sering kehilangan barang, sementara barang temuan menumpuk di ruang guru. Aplikasi ini mencatat laporan kehilangan dan temuan agar barang bisa kembali ke pemiliknya.'],
             ['Tiket Helpdesk IT', 'Operasional', 'basic', 11, 'Karyawan melapor kerusakan komputer lewat lisan sehingga banyak yang terlupakan. Aplikasi ini mencatat setiap laporan, tingkat kepentingannya, dan perkembangan penanganannya oleh tim IT.'],
 
-            // Advance & Expert
-            ['Marketplace Produk Kreatif Siswa', 'E-Commerce', 'advance', 18, 'Katalog multi-toko, keranjang belanja, manajemen pesanan, dan ulasan pembeli.'],
-            ['Sistem Ticketing & Helpdesk IT', 'Operasional', 'advance', 16, 'Pelaporan kendala berbasis prioritas, penugasan teknisi, dan pelacakan SLA.'],
-            ['Dashboard Analitik Kinerja & Prediksi Nilai', 'Analitik Data', 'expert', 24, 'Visualisasi tren capaian lintas periode dengan rekomendasi intervensi otomatis.'],
-            ['Platform Kolaborasi Proyek Real-Time', 'Kolaborasi', 'expert', 25, 'Papan kanban tim, komentar langsung, log aktivitas, dan evaluasi milestone.'],
+            // 30 Project Advance
+            ['Kasir dan Stok Toko', 'Niaga & Stok', 'advance', 16, 'Pemilik toko sering selisih antara barang terjual dan sisa stok. Aplikasi ini mencatat penjualan di kasir, mengurangi stok secara otomatis, memberi peringatan saat barang menipis, dan menyajikan laporan keuntungan. Kasir hanya melayani transaksi, sedangkan pemilik mengatur barang dan melihat laporan.'],
+            ['Booking Klinik', 'Kesehatan & Jasa', 'advance', 16, 'Pasien menumpuk karena datang di jam yang sama. Aplikasi ini membuat pasien bisa memilih dokter dan jadwal dari rumah, mencegah jadwal bentrok, dan mengatur urutan antrean. Dokter melihat daftar pasiennya serta mencatat hasil pemeriksaan.'],
+            ['Ujian Online', 'Pendidikan', 'advance', 17, 'Guru kewalahan mengoreksi ujian satu per satu. Aplikasi ini dipakai untuk membuat soal, menjalankan ujian dengan batas waktu, dan menghitung nilai pilihan ganda otomatis. Soal esai tetap diperiksa guru sebelum nilai akhir diumumkan.'],
+            ['Peminjaman Ruangan', 'Operasional', 'advance', 16, 'Dua kegiatan sering memakai ruangan yang sama di waktu yang sama. Aplikasi ini menampilkan jadwal ruangan, menerima pengajuan, dan meminta persetujuan petugas. Pengajuan yang bentrok otomatis ditolak.'],
+            ['Helpdesk IT', 'Operasional IT', 'advance', 16, 'Laporan kerusakan hanya disampaikan lisan dan sering terlupakan. Aplikasi ini menerima laporan karyawan, membagikannya ke teknisi, dan memantau sampai selesai. Atasan bisa melihat masalah yang paling sering muncul.'],
+            ['Manajemen Kos', 'Properti & Jasa', 'advance', 16, 'Pemilik kos punya banyak kamar dan sering lupa siapa yang belum bayar. Aplikasi ini membuat tagihan bulanan, mencatat bukti pembayaran yang dikonfirmasi pemilik, dan menandai yang terlambat. Penghuni juga bisa melaporkan kerusakan.'],
+            ['Absensi dan Cuti Karyawan', 'HR & Operasional', 'advance', 17, 'Rekap kehadiran akhir bulan memakan waktu berhari-hari. Aplikasi ini mencatat jam masuk dan pulang, menerima pengajuan cuti, meminta persetujuan atasan, dan menghitung sisa cuti serta rekap otomatis.'],
+            ['Uang Kas Multi Organisasi', 'Keuangan & Komunitas', 'advance', 17, 'Beberapa organisasi kampus mencatat kas dengan cara berbeda dan sulit diperiksa. Aplikasi ini memberi tiap organisasi ruangnya sendiri dengan bendahara dan anggota. Anggota melihat tagihannya, sementara pengawas memantau laporan.'],
+            ['LMS Sederhana', 'Pendidikan', 'advance', 17, 'Materi dan tugas tercecer di grup chat. Aplikasi ini menjadi tempat guru membagikan materi, menerima tugas, dan memberi nilai. Siswa bisa melihat tenggat waktu dan perkembangan belajarnya.'],
+            ['Penerimaan Siswa Baru', 'Pendidikan', 'advance', 18, 'Calon siswa harus antre hanya untuk menyerahkan berkas. Aplikasi ini menerima pendaftaran dan unggahan dokumen, lalu panitia memeriksa, menyeleksi, dan mengumumkan hasil. Pendaftar bisa memantau status kapan saja.'],
+            ['Perpustakaan Digital', 'Pendidikan', 'advance', 16, 'Petugas sulit mengatur antrean buku yang banyak peminatnya. Aplikasi ini mengelola peminjaman, pemesanan buku yang sedang dipinjam, dan menghitung denda keterlambatan yang dibayar langsung di meja petugas.'],
+            ['Pengajuan Surat Desa', 'Layanan Publik', 'advance', 17, 'Warga harus bolak-balik ke kantor desa untuk mengurus surat. Aplikasi ini menerima pengajuan dari rumah, diperiksa petugas, disetujui kepala desa, lalu surat siap dicetak dengan nomor otomatis.'],
+            ['Sistem Pemilihan Ketua OSIS', 'Pendidikan & Komunitas', 'advance', 17, 'Pemilihan dengan kertas lama dihitung dan rawan diragukan. Aplikasi ini menampilkan profil kandidat, memastikan tiap pemilih hanya memilih sekali, menjaga pilihan tetap rahasia, dan menampilkan hasil setelah pemilihan ditutup.'],
+            ['Manajemen Proyek Tim', 'Kolaborasi', 'advance', 17, 'Anggota tim tidak tahu siapa mengerjakan apa. Aplikasi ini membagi pekerjaan, menampilkan perkembangannya dalam papan tugas, menyimpan diskusi, dan mengingatkan tenggat yang sudah dekat.'],
+            ['Bimbingan Skripsi', 'Pendidikan', 'advance', 16, 'Mahasiswa dan dosen sering kehilangan catatan revisi. Aplikasi ini mengatur jadwal bimbingan, menyimpan berkas tiap revisi, dan mencatat masukan dosen sampai mahasiswa dinyatakan siap sidang.'],
+            ['Poin Pelanggaran dan Prestasi Siswa', 'Pendidikan', 'advance', 16, 'Guru BK kesulitan merekap perilaku siswa. Aplikasi ini mencatat poin pelanggaran dan prestasi, memberi peringatan saat mencapai batas tertentu, dan memungkinkan wali kelas serta orang tua memantau.'],
+            ['Inventaris dengan QR', 'Operasional', 'advance', 18, 'Pengecekan barang kantor masih dilakukan manual satu per satu. Aplikasi ini memberi tiap barang kode QR yang bisa dipindai untuk melihat riwayat, lokasi, peminjaman, dan jadwal perawatannya.'],
+            ['Antrean Layanan Publik', 'Layanan Publik', 'advance', 17, 'Orang menunggu lama tanpa tahu gilirannya. Aplikasi ini memberi nomor antrean, menampilkan panggilan di layar secara langsung, dan membagi pengunjung ke beberapa loket. Pengelola bisa melihat jam paling ramai.'],
+            ['Manajemen Bengkel', 'Jasa & Operasional', 'advance', 17, 'Bengkel sering lupa riwayat servis pelanggan. Aplikasi ini mencatat kendaraan, membagi pekerjaan ke mekanik, mengurangi stok suku cadang, membuat nota, dan mengingatkan jadwal servis berikutnya.'],
+            ['Gudang Multi Cabang', 'Logistik & Stok', 'advance', 18, 'Satu cabang kehabisan barang sementara cabang lain menumpuk. Aplikasi ini memantau stok tiap cabang, mengatur pemindahan barang dengan persetujuan, dan menyimpan riwayat keluar masuk.'],
+            ['Sistem Arisan', 'Keuangan & Komunitas', 'advance', 16, 'Pencatatan arisan di buku sering menimbulkan salah paham. Aplikasi ini mengelola kelompok, mencatat setoran yang dikonfirmasi pengurus, mengundi penerima secara adil, dan menyimpan riwayat tiap putaran.'],
+            ['Donasi dan Relawan Bencana', 'Sosial & Komunitas', 'advance', 17, 'Bantuan menumpuk di satu posko dan kurang di posko lain. Aplikasi ini mencatat kebutuhan tiap posko, bantuan barang yang masuk, penyalurannya, serta penugasan relawan.'],
+            ['Penjadwalan Pelajaran', 'Pendidikan', 'advance', 17, 'Menyusun jadwal manual sering membuat guru bentrok. Aplikasi ini membantu bagian kurikulum menyusun jadwal, menolak bentrok guru atau ruangan, dan menampilkan jadwal pribadi untuk guru dan siswa.'],
+            ['Manajemen Magang PKL', 'Pendidikan', 'advance', 18, 'Pembimbing sulit memantau banyak siswa magang. Aplikasi ini mencatat absensi dan jurnal harian, meminta persetujuan pembimbing, memberi penilaian, dan menyusun rekap akhir.'],
+            ['Pre-Order Kantin', 'Niaga & F&B', 'advance', 16, 'Siswa antre panjang saat jam istirahat. Aplikasi ini membuat siswa bisa memesan sebelumnya, penjual mengatur pesanan berdasarkan jam ambil, dan pembayaran dilakukan tunai saat makanan diambil.'],
+            ['Forum Tanya Jawab', 'Komunitas', 'advance', 16, 'Pertanyaan yang sama terus berulang di grup. Aplikasi ini menjadi tempat bertanya dan menjawab, memberi suara pada jawaban terbaik, mencari topik lama, serta dijaga oleh moderator.'],
+            ['Rental Alat Camping', 'Rental & Jasa', 'advance', 16, 'Pemilik rental sering menjanjikan tenda yang ternyata masih dipinjam. Aplikasi ini mengecek ketersediaan per tanggal, menerima pemesanan, menghitung biaya dan denda, serta mencatat kondisi alat saat kembali.'],
+            ['Posyandu Digital', 'Kesehatan & Publik', 'advance', 17, 'Kader kesulitan membaca perkembangan balita dari buku catatan. Aplikasi ini mencatat penimbangan dan imunisasi, menampilkan grafik pertumbuhan, dan mengingatkan jadwal berikutnya.'],
+            ['Reimburse Karyawan', 'HR & Keuangan', 'advance', 16, 'Pengajuan penggantian biaya sering hilang di meja atasan. Aplikasi ini menerima pengajuan beserta foto nota, meneruskannya ke atasan lalu keuangan, dan menunjukkan posisinya. Dana tetap dibayarkan secara manual.'],
+            ['Bank Sampah', 'Lingkungan & Komunitas', 'advance', 17, 'Nasabah tidak tahu berapa tabungan dari sampah yang disetor. Aplikasi ini mencatat setoran, menghitung nilainya sesuai jenis dan berat, menampilkan saldo, dan mencatat penarikan yang diserahkan petugas.'],
+
+            // 20 Project Expert (Web + Aplikasi)
+            ['Ojek Kampus', 'Transportasi · Web & App', 'expert', 24, 'Mahasiswa sering kesulitan cari tumpangan di sekitar kampus. Penumpang memesan lewat aplikasi, pengemudi terdekat menerima, dan posisinya terlihat bergerak di peta. Admin memverifikasi pengemudi dan menangani keluhan lewat web. Ongkos dibayar tunai.'],
+            ['Pesan Antar Kantin', 'Niaga & F&B · Web & App', 'expert', 24, 'Antrean kantin terlalu panjang saat istirahat. Pembeli memesan lewat aplikasi, penjual mengelola pesanan yang masuk secara langsung, dan pengantar mendapat tugas antar. Pengelola memantau semua kios lewat web. Pembayaran dilakukan di tempat.'],
+            ['Absensi Wajah dan Lokasi', 'HR & AI · Web & App', 'expert', 25, 'Perusahaan sering menemukan titip absen. Karyawan absen lewat aplikasi dengan verifikasi wajah dan lokasi, sementara HRD mengatur jadwal kerja, menyetujui cuti, dan membaca rekap lewat web.'],
+            ['Telekonsultasi Klinik', 'Kesehatan · Web & App', 'expert', 25, 'Pasien dari daerah jauh sulit datang untuk keluhan ringan. Pasien memesan jadwal, mengobrol atau video call dengan dokter, dan menerima catatan resep. Klinik mengelola dokter serta rekam medis lewat web dengan akses yang terbatas.'],
+            ['Pelacakan Bus Sekolah', 'Transportasi · Web & App', 'expert', 24, 'Orang tua cemas karena tidak tahu posisi bus. Sopir menjalankan aplikasi selama perjalanan, orang tua melihat posisinya dan mendapat pemberitahuan saat bus mendekat. Sekolah mengatur rute dan daftar penumpang lewat web.'],
+            ['Tanggap Darurat Warga', 'Layanan Publik · Web & App', 'expert', 25, 'Laporan kebakaran atau banjir sering terlambat sampai. Warga mengirim laporan berisi foto dan lokasi, petugas terdekat menerima tugas, dan pusat komando memantau semua kejadian di peta.'],
+            ['Ujian Online Anti Curang', 'Pendidikan · Web & App', 'expert', 25, 'Ujian jarak jauh mudah diakali. Siswa mengerjakan lewat aplikasi yang mencatat saat mereka keluar layar, jawaban tetap tersimpan ketika internet putus, dan pengawas memantau peserta secara langsung lewat web.'],
+            ['Pertanian Pintar', 'IoT & Analitik · Web & App', 'expert', 25, 'Petani sulit memantau kondisi lahan setiap saat. Alat sensor mengirim data kelembapan dan suhu, aplikasi memberi peringatan serta kendali penyiraman, dan web menampilkan riwayat untuk perencanaan tanam.'],
+            ['Survei Lapangan Offline', 'Operasional · Web & App', 'expert', 24, 'Petugas sensus bekerja di daerah tanpa sinyal. Data diisi lewat aplikasi lalu terkirim saat sinyal kembali, dengan penanganan data ganda. Koordinator membagi wilayah dan memeriksa hasil lewat web.'],
+            ['Parkir Cerdas', 'Smart City · Web & App', 'expert', 24, 'Pengendara berkeliling mencari tempat parkir kosong. Aplikasi menampilkan slot tersedia dan menerima pemesanan, petugas memindai tiket saat keluar masuk, dan pengelola memantau okupansi lewat web. Biaya dibayar di pos.'],
+            ['Manajemen Event dan Tiket QR', 'Event · Web & App', 'expert', 24, 'Antrean masuk acara kacau karena pengecekan manual. Peserta mendaftar dan menerima tiket QR, panitia memindai tiket meski sinyal buruk, dan penyelenggara melihat jumlah kehadiran secara langsung.'],
+            ['Rantai Distribusi Barang', 'Logistik · Web & App', 'expert', 25, 'Distributor tidak tahu posisi barang setelah keluar gudang. Gudang menyiapkan kiriman, kurir memperbarui status dan bukti terima lewat aplikasi, toko memantau pesanan, dan manajemen membaca kinerja lewat web.'],
+            ['Marketplace Barang Bekas Kampus', 'E-Commerce · Web & App', 'expert', 24, 'Jual beli barang di grup chat cepat tenggelam. Mahasiswa memasang barang, menawar lewat chat, membuat janji bertemu, dan memberi ulasan. Moderator menangani laporan penipuan lewat web. Transaksi dilakukan langsung.'],
+            ['Smart RT RW', 'Layanan Publik · Web & App', 'expert', 24, 'Urusan warga tersebar di kertas dan banyak grup. Warga mengajukan surat, melihat pengumuman, membayar iuran secara tunai yang dikonfirmasi bendahara, dan menekan tombol darurat. Pengurus mengelola semuanya lewat web.'],
+            ['Rekam Medis Posyandu Terpadu', 'Kesehatan · Web & App', 'expert', 25, 'Data balita dari banyak posyandu sulit digabungkan. Kader mencatat lewat aplikasi, orang tua melihat perkembangan anak, dan puskesmas memantau wilayah yang berisiko lewat web.'],
+            ['Platform Belajar Live', 'Pendidikan · Web & App', 'expert', 25, 'Bimbel ingin kelas daring yang rapi. Pengajar membuka kelas langsung, murid bertanya, mengerjakan kuis, dan menonton rekaman. Pengelola mengatur kelas, peserta, dan laporan belajar lewat web.'],
+            ['Perawatan Aset Pabrik', 'Industri · Web & App', 'expert', 25, 'Mesin sering rusak mendadak karena perawatan terlewat. Teknisi memindai kode mesin, mengisi daftar periksa, dan melapor kerusakan. Supervisor menjadwalkan perawatan serta menganalisis waktu henti lewat web.'],
+            ['Pencarian Barang Hilang Berbasis AI', 'AI & Komunitas · Web & App', 'expert', 25, 'Barang temuan di kampus jarang kembali ke pemiliknya. Pengguna mengunggah foto, sistem menyarankan barang yang mirip, lalu petugas memverifikasi kepemilikan sebelum diserahkan.'],
+            ['Koperasi Digital', 'Keuangan · Web & App', 'expert', 25, 'Anggota koperasi sulit mengetahui simpanan dan pinjamannya. Anggota memantau saldo dan mengajukan pinjaman lewat aplikasi, pengurus menyetujui berjenjang dan mencatat angsuran tunai, dan setiap perubahan tercatat untuk diaudit.'],
+            ['SaaS Kasir Multi Usaha', 'SaaS & Niaga · Web & App', 'expert', 26, 'Banyak usaha kecil butuh kasir tetapi tidak mampu membuat sendiri. Satu layanan dipakai banyak toko dengan data terpisah, kasir tetap bisa berjualan saat internet mati, dan pemilik memantau semua cabang lewat web.'],
         ];
 
-        $keptBasicTitles = collect($themes)
-            ->filter(fn (array $t): bool => $t[2] === 'basic')
-            ->map(fn (array $t): string => $t[0])
-            ->values()
-            ->all();
+        $keptTitlesByDifficulty = collect($themes)
+            ->groupBy(fn (array $t): string => $t[2])
+            ->map(fn ($group): array => $group->map(fn (array $t): string => $t[0])->values()->all());
 
-        $oldBasicIds = ProjectTheme::query()
-            ->where('difficulty', 'basic')
-            ->whereNotIn('title', $keptBasicTitles)
-            ->pluck('id');
+        foreach (['basic', 'advance', 'expert'] as $difficulty) {
+            $oldIds = ProjectTheme::query()
+                ->where('difficulty', $difficulty)
+                ->whereNotIn('title', $keptTitlesByDifficulty->get($difficulty, []))
+                ->pluck('id');
 
-        if ($oldBasicIds->isNotEmpty()) {
-            User::query()->whereIn('project_theme_id', $oldBasicIds)->update(['project_theme_id' => null]);
-            ProjectTheme::query()->whereIn('id', $oldBasicIds)->delete();
+            if ($oldIds->isNotEmpty()) {
+                User::query()->whereIn('project_theme_id', $oldIds)->update(['project_theme_id' => null]);
+                ProjectTheme::query()->whereIn('id', $oldIds)->delete();
+            }
         }
 
         foreach ($themes as [$title, $category, $difficulty, $weight, $description]) {

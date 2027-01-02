@@ -227,11 +227,19 @@ class MainBossController extends Controller
             ]);
 
             if ($validated['decision'] === BossEvaluation::DECISION_GOLDEN_TICKET) {
-                $student->update(['class_rank' => 'S']);
+                $student->update([
+                    'class_rank' => 'S',
+                    'project_theme_id' => null,
+                    'main_quest_title' => null,
+                ]);
             } elseif ($validated['decision'] === BossEvaluation::DECISION_CLASS_UPGRADE) {
                 $nextRank = $student->nextClassRank();
                 if ($nextRank !== null) {
-                    $student->update(['class_rank' => $nextRank]);
+                    $student->update([
+                        'class_rank' => $nextRank,
+                        'project_theme_id' => null,
+                        'main_quest_title' => null,
+                    ]);
                 }
             }
         });
