@@ -261,6 +261,71 @@ export function NormalAdminDashboard({
 
     // Dataset state
     const [datasetTab, setDatasetTab] = useState<'themes' | 'classes'>('themes');
+    const [datasetQuery, setDatasetQuery] = useState('');
+    const [themeDifficulty, setThemeDifficulty] = useState<'all' | 'basic' | 'advance' | 'expert'>('all');
+    const [themeCategory, setThemeCategory] = useState<string>('all');
+    const [datasetPage, setDatasetPage] = useState(1);
+    const THEMES_PER_PAGE = 12;
+
+    const themeCategories = useMemo(
+        () => Array.from(new Set(projectThemes.map((t) => t.category))).sort(),
+        [projectThemes],
+    );
+
+    const difficultyCounts = useMemo(
+        () => ({
+            all: projectThemes.length,
+            basic: projectThemes.filter((t) => t.difficulty === 'basic').length,
+            advance: projectThemes.filter((t) => t.difficulty === 'advance').length,
+            expert: projectThemes.filter((t) => t.difficulty === 'expert').length,
+        }),
+        [projectThemes],
+    );
+
+    const filteredThemes = useMemo(() => {
+        const q = datasetQuery.trim().toLowerCase();
+        return projectThemes.filter((theme) => {
+            if (themeDifficulty !== 'all' && theme.difficulty !== themeDifficulty) return false;
+            if (themeCategory !== 'all' && theme.category !== themeCategory) return false;
+            if (!q) return true;
+            return (
+                theme.title.toLowerCase().includes(q) ||
+                theme.category.toLowerCase().includes(q) ||
+                theme.description.toLowerCase().includes(q)
+            );
+        });
+    }, [projectThemes, datasetQuery, themeDifficulty, themeCategory]);
+
+    const totalThemePages = Math.max(1, Math.ceil(filteredThemes.length / THEMES_PER_PAGE));
+    const safeThemePage = Math.min(datasetPage, totalThemePages);
+    const pagedThemes = useMemo(() => {
+        const start = (safeThemePage - 1) * THEMES_PER_PAGE;
+        return filteredThemes.slice(start, start + THEMES_PER_PAGE);
+    }, [filteredThemes, safeThemePage]);
+
+    const filteredClassLines = useMemo(() => {
+        const q = datasetQuery.trim().toLowerCase();
+        if (!q) return classLines;
+        return classLines.filter(
+            (cls) =>
+                cls.rankCName.toLowerCase().includes(q) ||
+                cls.rankBName.toLowerCase().includes(q) ||
+                cls.rankAName.toLowerCase().includes(q) ||
+                cls.domainFocus.toLowerCase().includes(q) ||
+                cls.descriptionNormal.toLowerCase().includes(q),
+        );
+    }, [classLines, datasetQuery]);
+
+    const hasDatasetFilters =
+        datasetQuery.trim() !== '' ||
+        (datasetTab === 'themes' && (themeDifficulty !== 'all' || themeCategory !== 'all'));
+
+    const resetDatasetFilters = () => {
+        setDatasetQuery('');
+        setThemeDifficulty('all');
+        setThemeCategory('all');
+        setDatasetPage(1);
+    };
 
     const navItems: NormalDashboardNavItem<AdminTabKey>[] = useMemo(
         () => [
@@ -1723,47 +1788,213 @@ export function NormalAdminDashboard({
             {/* ==================== TAB: DATASET & TRACKS ==================== */}
             {activeTab === 'dataset' && (
                 <div className="space-y-5">
-                    <div className="nd-segmented">
-                        <button
-                            type="button"
-                            data-active={datasetTab === 'themes' ? 'true' : 'false'}
-                            onClick={() => setDatasetTab('themes')}
-                        >
-                            {isEn ? 'Project Themes' : 'Tema Proyek'} ({projectThemes.length})
-                        </button>
-                        <button
-                            type="button"
-                            data-active={datasetTab === 'classes' ? 'true' : 'false'}
-                            onClick={() => setDatasetTab('classes')}
-                        >
-                            {isEn ? 'Competency Tracks' : 'Jalur Kompetensi'} ({classLines.length})
-                        </button>
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div className="nd-segmented self-start">
+                            <button
+                                type="button"
+                                data-active={datasetTab === 'themes' ? 'true' : 'false'}
+                                onClick={() => {
+                                    setDatasetTab('themes');
+                                    setDatasetPage(1);
+                                }}
+                            >
+                                {isEn ? 'Project Themes' : 'Tema Proyek'} ({projectThemes.length})
+                            </button>
+                            <button
+                                type="button"
+                                data-active={datasetTab === 'classes' ? 'true' : 'false'}
+                                onClick={() => {
+                                    setDatasetTab('classes');
+                                    setDatasetPage(1);
+                                }}
+                            >
+                                {isEn ? 'Competency Tracks' : 'Jalur Kompetensi'} ({classLines.length})
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <div className="relative w-full sm:w-64">
+                                <Search className="h-4 w-4 text-[var(--nd-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="search"
+                                    value={datasetQuery}
+                                    onChange={(e) => {
+                                        setDatasetQuery(e.target.value);
+                                        setDatasetPage(1);
+                                    }}
+                                    placeholder={
+                                        datasetTab === 'themes'
+                                            ? isEn
+                                                ? 'Search theme or category...'
+                                                : 'Cari tema atau kategori...'
+                                            : isEn
+                                              ? 'Search track or focus...'
+                                              : 'Cari jalur atau fokus...'
+                                    }
+                                    className="nd-input !pl-9 w-full"
+                                />
+                            </div>
+
+                            {datasetTab === 'themes' && (
+                                <div className="w-full sm:w-48">
+                                    <NdSelect
+                                        value={themeCategory}
+                                        onChange={(val) => {
+                                            setThemeCategory(val);
+                                            setDatasetPage(1);
+                                        }}
+                                        options={[
+                                            {
+                                                value: 'all',
+                                                label: isEn ? 'All Categories' : 'Semua Kategori',
+                                            },
+                                            ...themeCategories.map((cat) => ({
+                                                value: cat,
+                                                label: cat,
+                                            })),
+                                        ]}
+                                    />
+                                </div>
+                            )}
+
+                            {hasDatasetFilters && (
+                                <button
+                                    type="button"
+                                    onClick={resetDatasetFilters}
+                                    className="h-9 px-3 rounded-lg border border-[var(--nd-line)] text-xs font-semibold text-[var(--nd-muted)] hover:text-[var(--nd-ink)] cursor-pointer transition-colors"
+                                >
+                                    {isEn ? 'Reset' : 'Reset'}
+                                </button>
+                            )}
+                        </div>
                     </div>
 
+                    {datasetTab === 'themes' && (
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                {(
+                                    [
+                                        { key: 'all', label: isEn ? 'All' : 'Semua' },
+                                        { key: 'basic', label: 'Basic' },
+                                        { key: 'advance', label: 'Advance' },
+                                        { key: 'expert', label: 'Expert' },
+                                    ] as const
+                                ).map((item) => {
+                                    const active = themeDifficulty === item.key;
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onClick={() => {
+                                                setThemeDifficulty(item.key);
+                                                setDatasetPage(1);
+                                            }}
+                                            className={`h-8 px-3.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                                                active
+                                                    ? 'bg-[var(--nd-accent)] border-[var(--nd-accent)] text-white'
+                                                    : 'bg-transparent border-[var(--nd-line)] text-[var(--nd-muted)] hover:text-[var(--nd-ink)]'
+                                            }`}
+                                        >
+                                            {item.label} ({difficultyCounts[item.key]})
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <span className="text-xs text-[var(--nd-subtle)]">
+                                {filteredThemes.length === 0
+                                    ? isEn
+                                        ? '0 results'
+                                        : '0 hasil'
+                                    : isEn
+                                      ? `Showing ${(safeThemePage - 1) * THEMES_PER_PAGE + 1}–${Math.min(safeThemePage * THEMES_PER_PAGE, filteredThemes.length)} of ${filteredThemes.length}`
+                                      : `Menampilkan ${(safeThemePage - 1) * THEMES_PER_PAGE + 1}–${Math.min(safeThemePage * THEMES_PER_PAGE, filteredThemes.length)} dari ${filteredThemes.length}`}
+                            </span>
+                        </div>
+                    )}
+
                     {datasetTab === 'themes' ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {projectThemes.map((theme) => (
-                                <article key={theme.id} className="nd-card space-y-2.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-subtle)]">
-                                            {theme.category}
+                        filteredThemes.length === 0 ? (
+                            <div className="nd-card text-center py-10 space-y-2">
+                                <p className="text-sm font-semibold text-[var(--nd-ink)]">
+                                    {isEn
+                                        ? 'No project themes match your filter.'
+                                        : 'Tidak ada tema proyek yang cocok dengan filter.'}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={resetDatasetFilters}
+                                    className="text-xs font-semibold text-[var(--nd-accent)] hover:underline cursor-pointer"
+                                >
+                                    {isEn ? 'Clear filters' : 'Reset filter'}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {pagedThemes.map((theme) => (
+                                        <article key={theme.id} className="nd-card space-y-2.5">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-subtle)]">
+                                                    {theme.category}
+                                                </span>
+                                                <span className="nd-badge nd-badge--accent uppercase">
+                                                    {theme.difficulty}
+                                                </span>
+                                            </div>
+                                            <h3 className="text-[15px] font-extrabold text-[var(--nd-ink)]">
+                                                {theme.title}
+                                            </h3>
+                                            <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
+                                                {theme.description}
+                                            </p>
+                                        </article>
+                                    ))}
+                                </div>
+
+                                {totalThemePages > 1 && (
+                                    <div className="flex items-center justify-center gap-3 pt-1">
+                                        <button
+                                            type="button"
+                                            disabled={safeThemePage <= 1}
+                                            onClick={() =>
+                                                setDatasetPage((prev) => Math.max(1, prev - 1))
+                                            }
+                                            aria-label={isEn ? 'Previous page' : 'Halaman sebelumnya'}
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--nd-line)] text-[var(--nd-ink)] disabled:opacity-35 disabled:cursor-default cursor-pointer"
+                                        >
+                                            <ChevronLeft className="h-4 w-4" />
+                                        </button>
+                                        <span className="text-xs font-semibold tabular-nums text-[var(--nd-muted)]">
+                                            {safeThemePage} / {totalThemePages}
                                         </span>
-                                        <span className="nd-badge nd-badge--accent uppercase">
-                                            {theme.difficulty}
-                                        </span>
+                                        <button
+                                            type="button"
+                                            disabled={safeThemePage >= totalThemePages}
+                                            onClick={() =>
+                                                setDatasetPage((prev) =>
+                                                    Math.min(totalThemePages, prev + 1),
+                                                )
+                                            }
+                                            aria-label={isEn ? 'Next page' : 'Halaman berikutnya'}
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--nd-line)] text-[var(--nd-ink)] disabled:opacity-35 disabled:cursor-default cursor-pointer"
+                                        >
+                                            <ChevronRight className="h-4 w-4" />
+                                        </button>
                                     </div>
-                                    <h3 className="text-[15px] font-extrabold text-[var(--nd-ink)]">
-                                        {theme.title}
-                                    </h3>
-                                    <p className="text-xs text-[var(--nd-muted)] leading-relaxed">
-                                        {theme.description}
-                                    </p>
-                                </article>
-                            ))}
+                                )}
+                            </div>
+                        )
+                    ) : filteredClassLines.length === 0 ? (
+                        <div className="nd-card text-center py-10 space-y-2">
+                            <p className="text-sm font-semibold text-[var(--nd-ink)]">
+                                {isEn
+                                    ? 'No competency tracks match your search.'
+                                    : 'Tidak ada jalur kompetensi yang cocok dengan pencarian.'}
+                            </p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {classLines.map((cls) => (
+                            {filteredClassLines.map((cls) => (
                                 <article key={cls.id} className="nd-card space-y-2">
                                     <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nd-accent)]">
                                         {isEn ? 'Track' : 'Jalur'} #{cls.lineNumber} · {cls.domainFocus}
