@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Quest;
+use App\Models\QuestLog;
 use App\Models\TravelerReport;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -79,6 +81,62 @@ class TravelerDemoReportSeeder extends Seeder
                     'status' => $report['status'],
                 ],
             );
+        }
+
+        // Seed demo max-Rank-C XP (500 XP = Lv. 5 MAX) for traveler.baru@cybertavern.test
+        $demoNew = User::query()
+            ->where('email', 'traveler.baru@cybertavern.test')
+            ->first();
+
+        if ($demoNew) {
+            $currentXp = (int) QuestLog::query()
+                ->where('quest_logs.user_id', $demoNew->id)
+                ->join('quests', 'quests.id', '=', 'quest_logs.quest_id')
+                ->sum('quests.xp_reward');
+
+            if ($currentXp < 500) {
+                $targetEntries = [
+                    ['code' => 'WEEKLY-MILESTONE', 'period_key' => 'demo-w01'], // +60
+                    ['code' => 'WEEKLY-MILESTONE', 'period_key' => 'demo-w02'], // +60 (120)
+                    ['code' => 'WEEKLY-MILESTONE', 'period_key' => 'demo-w03'], // +60 (180)
+                    ['code' => 'WEEKLY-SPRINT-DEMO', 'period_key' => 'demo-w01'], // +50 (230)
+                    ['code' => 'WEEKLY-SPRINT-DEMO', 'period_key' => 'demo-w02'], // +50 (280)
+                    ['code' => 'WEEKLY-SPRINT-DEMO', 'period_key' => 'demo-w03'], // +50 (330)
+                    ['code' => 'WEEKLY-MENTOR-REVIEW', 'period_key' => 'demo-w01'], // +40 (370)
+                    ['code' => 'WEEKLY-MENTOR-REVIEW', 'period_key' => 'demo-w02'], // +40 (410)
+                    ['code' => 'DAILY-PROGRESS', 'period_key' => 'demo-d01'], // +20 (430)
+                    ['code' => 'DAILY-PROGRESS', 'period_key' => 'demo-d02'], // +20 (450)
+                    ['code' => 'DAILY-LOGBOOK', 'period_key' => 'demo-d01'], // +15 (465)
+                    ['code' => 'DAILY-LOGBOOK', 'period_key' => 'demo-d02'], // +15 (480)
+                    ['code' => 'DAILY-CHECKIN', 'period_key' => 'demo-d01'], // +10 (490)
+                    ['code' => 'DAILY-CHECKIN', 'period_key' => 'demo-d02'], // +10 (500)
+                ];
+
+                $questsByCode = Quest::query()
+                    ->whereIn('code', array_unique(array_column($targetEntries, 'code')))
+                    ->get()
+                    ->keyBy('code');
+
+                foreach ($targetEntries as $idx => $entry) {
+                    $quest = $questsByCode->get($entry['code']);
+                    if (! $quest) {
+                        continue;
+                    }
+
+                    QuestLog::query()->firstOrCreate(
+                        [
+                            'quest_id' => $quest->id,
+                            'user_id' => $demoNew->id,
+                            'period_key' => $entry['period_key'],
+                        ],
+                        [
+                            'status' => 'completed',
+                            'notes' => 'Seeded demo milestone completion',
+                            'completed_at' => now()->subDays(14 - $idx),
+                        ],
+                    );
+                }
+            }
         }
     }
 }

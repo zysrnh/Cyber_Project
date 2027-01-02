@@ -184,10 +184,16 @@ class TravelerController extends Controller
             ->count();
 
         $xpPerLevel = 100;
-        $level = intdiv($totalXp, $xpPerLevel) + 1;
-        $currentLevelXp = $totalXp % $xpPerLevel;
-        $progressPercent = (int) round(($currentLevelXp / $xpPerLevel) * 100);
         $currentRank = $user->effectiveClassRank();
+        $levelCap = User::levelCapForRank($currentRank);
+        $capXp = $levelCap * $xpPerLevel;
+        $rawLevel = intdiv($totalXp, $xpPerLevel) + 1;
+        $isAtLevelCap = $totalXp >= $capXp;
+        $level = min($levelCap, $rawLevel);
+        $currentLevelXp = $isAtLevelCap ? $xpPerLevel : ($totalXp % $xpPerLevel);
+        $progressPercent = $isAtLevelCap ? 100 : (int) round(($currentLevelXp / $xpPerLevel) * 100);
+        $nextRank = $user->nextClassRank();
+        $canRankUp = $isAtLevelCap && $nextRank !== null && $classLine !== null;
 
         return Inertia::render('Traveler/Dashboard', [
             'profile' => [
@@ -247,6 +253,11 @@ class TravelerController extends Controller
             'progression' => [
                 'totalXp' => $totalXp,
                 'level' => $level,
+                'levelCap' => $levelCap,
+                'capXp' => $capXp,
+                'isAtLevelCap' => $isAtLevelCap,
+                'canRankUp' => $canRankUp,
+                'nextRank' => $nextRank,
                 'currentLevelXp' => $currentLevelXp,
                 'nextLevelXp' => $xpPerLevel,
                 'progressPercent' => $progressPercent,
@@ -631,5 +642,46 @@ class TravelerController extends Controller
         $report->delete();
 
         return back()->with('success', "Laporan \"{$title}\" berhasil dihapus.");
+    }
+
+    /**
+     * Mempromosikan class rank siswa ketika XP sudah mencapai batas maksimal level pada rank aktif.
+     */
+    public function rankUp(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->load('classLine');
+
+        $currentRank = $user->effectiveClassRank();
+        $nextRank = $user->nextClassRank();
+
+        if (! $user->classLine || $nextRank === null) {
+            return back()->with('error', 'Kamu sudah mencapai puncak Rank tertinggi.');
+        }
+
+        $xpPerLevel = 100;
+        $levelCap = User::levelCapForRank($currentRank);
+        $requiredXp = $levelCap * $xpPerLevel;
+
+        $totalXp = (int) QuestLog::query()
+            ->where('quest_logs.user_id', $user->id)
+            ->join('quests', 'quests.id', '=', 'quest_logs.quest_id')
+            ->sum('quests.xp_reward');
+
+        if ($totalXp < $requiredXp) {
+            return back()->with('error', "EXP belum penuh! Capai Lv. {$levelCap} penuh ({$requiredXp} XP) sebelum naik ke Rank {$nextRank}.");
+        }
+
+        $user->update([
+            'class_rank' => $nextRank,
+            'project_theme_id' => null,
+            'main_quest_title' => null,
+        ]);
+
+        $newClassName = $user->classLine->nameForRank($nextRank) ?? "Rank {$nextRank}";
+        $nextCap = User::levelCapForRank($nextRank);
+
+        return back()->with('success', "Ascension berhasil! Kamu resmi naik ke {$newClassName} (Rank {$nextRank}) · batas level terbuka hingga Lv. {$nextCap}.");
     }
 }

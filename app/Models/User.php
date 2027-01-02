@@ -100,6 +100,16 @@ class User extends Authenticatable
         return in_array($rank, ['C', 'B', 'A', 'S'], true) ? $rank : 'C';
     }
 
+    public static function levelCapForRank(string $rank): int
+    {
+        return match (strtoupper($rank)) {
+            'B' => 10,
+            'A' => 15,
+            'S' => 25,
+            default => 5,
+        };
+    }
+
     public function currentClassName(): ?string
     {
         return $this->classLine?->nameForRank($this->effectiveClassRank());

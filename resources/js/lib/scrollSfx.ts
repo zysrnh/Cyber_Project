@@ -124,7 +124,49 @@ export function playBookFlipSfx(): void {
 }
 
 /**
- * Plays a gentle ascending chime chord when a traveler advances in class rank.
+ * Plays a gentle rising shimmer tone as the rank-up ritual charges up.
+ */
+export function playRankUpChargeSfx(): void {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const shimmer = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        shimmer.type = 'triangle';
+
+        osc.frequency.setValueAtTime(196.0, now); // G3
+        osc.frequency.exponentialRampToValueAtTime(392.0, now + 0.52); // G4
+
+        shimmer.frequency.setValueAtTime(392.0, now);
+        shimmer.frequency.exponentialRampToValueAtTime(784.0, now + 0.52);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.36);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.56);
+
+        osc.connect(gain);
+        shimmer.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        shimmer.start(now);
+        osc.stop(now + 0.58);
+        shimmer.stop(now + 0.58);
+    } catch {
+        // Ignore audio errors on restricted devices/browsers
+    }
+}
+
+/**
+ * Plays a clear, resonant celebratory fanfare chord when a traveler promotes in rank.
  */
 export function playRankUpSfx(mode: 'rpg' | 'normal' = 'rpg'): void {
     if (typeof window === 'undefined') return;
@@ -135,30 +177,54 @@ export function playRankUpSfx(mode: 'rpg' | 'normal' = 'rpg'): void {
         if (!ctx) return;
 
         const now = ctx.currentTime;
-        // Warm medieval fifth/major triad arpeggio for RPG, clean bright triad for Normal
-        const notes =
+        // Heroic fifth-to-octave RPG arpeggio or crisp cyber major-9th chime
+        const arpeggio =
             mode === 'rpg'
-                ? [293.66, 369.99, 440.0, 587.33] // D4 - F#4 - A4 - D5
-                : [392.0, 493.88, 587.33, 783.99]; // G4 - B4 - D5 - G5
+                ? [293.66, 440.0, 587.33, 739.99, 880.0] // D4 - A4 - D5 - F#5 - A5
+                : [392.0, 493.88, 587.33, 783.99, 987.77]; // G4 - B4 - D5 - G5 - B5
 
-        notes.forEach((freq, idx) => {
+        // Warm bass foundation
+        const bass = ctx.createOscillator();
+        const bassGain = ctx.createGain();
+        bass.type = 'triangle';
+        bass.frequency.setValueAtTime(mode === 'rpg' ? 146.83 : 196.0, now);
+        bassGain.gain.setValueAtTime(0.0001, now);
+        bassGain.gain.linearRampToValueAtTime(0.14, now + 0.05);
+        bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+        bass.connect(bassGain);
+        bassGain.connect(ctx.destination);
+        bass.start(now);
+        bass.stop(now + 1.4);
+
+        // Layered harmonic fanfare notes
+        arpeggio.forEach((freq, idx) => {
             const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = mode === 'rpg' ? 'triangle' : 'sine';
 
-            const start = now + idx * 0.095;
-            const duration = idx === notes.length - 1 ? 0.95 : 0.48;
+            osc.type = mode === 'rpg' ? 'triangle' : 'sine';
+            overtone.type = 'sine';
+
+            const start = now + idx * 0.085;
+            const isFinal = idx === arpeggio.length - 1;
+            const duration = isFinal ? 1.45 : 0.65;
 
             osc.frequency.setValueAtTime(freq, start);
+            overtone.frequency.setValueAtTime(freq * 2, start);
 
+            const peak = isFinal ? 0.16 : 0.115;
             gain.gain.setValueAtTime(0.0001, start);
-            gain.gain.linearRampToValueAtTime(mode === 'rpg' ? 0.075 : 0.055, start + 0.03);
+            gain.gain.linearRampToValueAtTime(peak, start + 0.028);
             gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
             osc.connect(gain);
+            overtone.connect(gain);
             gain.connect(ctx.destination);
+
             osc.start(start);
+            overtone.start(start);
             osc.stop(start + duration + 0.04);
+            overtone.stop(start + duration + 0.04);
         });
     } catch {
         // Ignore audio errors on restricted devices/browsers

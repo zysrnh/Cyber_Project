@@ -94,6 +94,11 @@ export interface NormalQuestItem {
 export interface NormalTravelerProgression {
     totalXp: number;
     level: number;
+    levelCap?: number;
+    capXp?: number;
+    isAtLevelCap?: boolean;
+    canRankUp?: boolean;
+    nextRank?: 'B' | 'A' | 'S' | null;
     currentLevelXp: number;
     nextLevelXp: number;
     progressPercent: number;
@@ -264,16 +269,15 @@ export function NormalTravelerDashboard({
     }, [activeTab, onTabChange]);
     const [trackSubTab, setTrackSubTab] = useState<'overview' | 'lineage' | 'account'>('overview');
     const [accountMessage, setAccountMessage] = useState<string | null>(null);
+    const [rankingUp, setRankingUp] = useState(false);
     const [rankUpModal, setRankUpModal] = useState<{
         open: boolean;
         previousRank: RankCode;
         newRank: RankCode;
-        isPreview: boolean;
     }>({
         open: false,
         previousRank: 'C',
         newRank: 'B',
-        isPreview: false,
     });
 
     const getRankClassName = (rank: RankCode): string => {
@@ -284,17 +288,17 @@ export function NormalTravelerDashboard({
         return classLine.rankCName;
     };
 
-    const handlePreviewRankUp = () => {
-        const order: RankCode[] = ['C', 'B', 'A', 'S'];
-        const currentIdx = order.indexOf(progression.currentRank);
-        const prevRank: RankCode = currentIdx >= 3 ? 'A' : order[Math.max(0, currentIdx)];
-        const nextRank: RankCode = currentIdx >= 3 ? 'S' : order[Math.min(3, currentIdx + 1)];
-        setRankUpModal({
-            open: true,
-            previousRank: prevRank,
-            newRank: nextRank,
-            isPreview: true,
-        });
+    const handleTriggerRankUp = () => {
+        if (rankingUp || !progression.canRankUp) return;
+        setRankingUp(true);
+        router.post(
+            '/traveler/rank-up',
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setRankingUp(false),
+            },
+        );
     };
 
     useEffect(() => {
@@ -310,7 +314,6 @@ export function NormalTravelerDashboard({
                     open: true,
                     previousRank: saved,
                     newRank: current,
-                    isPreview: false,
                 });
             }
         }
@@ -1208,9 +1211,26 @@ export function NormalTravelerDashboard({
                                 </div>
 
                                 <p className="mt-3 text-center text-xs text-[var(--nd-muted)]">
-                                    {progression.currentLevelXp} / {progression.nextLevelXp} XP{' '}
-                                    {isEn ? 'to next level' : 'menuju level berikutnya'}
+                                    {progression.isAtLevelCap
+                                        ? isEn
+                                            ? `Level Cap Reached (Lv.${progression.level} MAX)`
+                                            : `XP Penuh · Batas Lv.${progression.level} Tercapai`
+                                        : `${progression.currentLevelXp} / ${progression.nextLevelXp} XP ${isEn ? 'to next level' : 'menuju level berikutnya'}`}
                                 </p>
+                                {progression.canRankUp && progression.nextRank && (
+                                    <button
+                                        type="button"
+                                        disabled={rankingUp}
+                                        onClick={handleTriggerRankUp}
+                                        className="mt-3 w-full rounded-lg bg-[var(--nd-accent)] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                                    >
+                                        {rankingUp
+                                            ? '...'
+                                            : isEn
+                                              ? `Promote to Rank ${progression.nextRank} (${getRankClassName(progression.nextRank)})`
+                                              : `Naik Class ke Rank ${progression.nextRank} (${getRankClassName(progression.nextRank)})`}
+                                    </button>
+                                )}
                             </div>
                         </section>
                     </div>
@@ -1844,7 +1864,9 @@ export function NormalTravelerDashboard({
                                         <div className="rounded-xl border border-[var(--nd-border)] bg-[var(--nd-soft)] p-4 space-y-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="text-xs font-bold text-[var(--nd-ink)]">
-                                                    Lv. {progression.level} · {xpPct}%
+                                                    Lv. {progression.level}
+                                                    {progression.levelCap ? `/${progression.levelCap}` : ''} · {xpPct}%
+                                                    {progression.isAtLevelCap ? ' MAX' : ''}
                                                 </span>
                                                 <span className="text-xs font-bold text-[var(--nd-muted)]">
                                                     {progression.currentLevelXp} / {progression.nextLevelXp} XP
@@ -1857,6 +1879,27 @@ export function NormalTravelerDashboard({
                                                     style={{ width: `${xpPct}%` }}
                                                 />
                                             </div>
+                                            {progression.canRankUp && progression.nextRank && (
+                                                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--nd-accent)]/40 bg-[var(--nd-sky)] px-3.5 py-2.5">
+                                                    <span className="text-xs font-semibold text-[var(--nd-ink)]">
+                                                        {isEn
+                                                            ? `EXP Full! Promote to ${getRankClassName(progression.nextRank)} to unlock higher levels.`
+                                                            : `EXP Penuh! Naik ke ${getRankClassName(progression.nextRank)} untuk lanjut ke Lv. ${progression.level + 1}.`}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        disabled={rankingUp}
+                                                        onClick={handleTriggerRankUp}
+                                                        className="rounded-lg bg-[var(--nd-accent)] px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                                                    >
+                                                        {rankingUp
+                                                            ? '...'
+                                                            : isEn
+                                                              ? `Promote → Rank ${progression.nextRank}`
+                                                              : `Naik Class → Rank ${progression.nextRank}`}
+                                                    </button>
+                                                </div>
+                                            )}
                                             <div className="grid grid-cols-3 gap-2 pt-1 text-center">
                                                 <div>
                                                     <p className="text-base font-extrabold text-[var(--nd-ink)]">
@@ -1898,13 +1941,18 @@ export function NormalTravelerDashboard({
                                                     {classLine ? `${classLine.rankCName} Lineage` : '—'}
                                                 </h3>
                                             </div>
-                                            {classLine && (
+                                            {classLine && progression.canRankUp && progression.nextRank && (
                                                 <button
                                                     type="button"
-                                                    onClick={handlePreviewRankUp}
-                                                    className="shrink-0 rounded-lg border border-[var(--nd-accent)]/40 bg-[var(--nd-sky)] px-3 py-1.5 text-[11px] font-bold text-[var(--nd-accent)] transition-opacity hover:opacity-85 cursor-pointer"
+                                                    disabled={rankingUp}
+                                                    onClick={handleTriggerRankUp}
+                                                    className="shrink-0 rounded-lg bg-[var(--nd-accent)] px-3.5 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
                                                 >
-                                                    {isEn ? 'Simulate Rank Up' : 'Simulasi Naik Tingkat'}
+                                                    {rankingUp
+                                                        ? '...'
+                                                        : isEn
+                                                          ? `Promote → Rank ${progression.nextRank}`
+                                                          : `Naik Class → Rank ${progression.nextRank}`}
                                                 </button>
                                             )}
                                         </div>
@@ -2136,7 +2184,6 @@ export function NormalTravelerDashboard({
                     classSlug={classLine.slug}
                     domainFocus={classLine.domainFocus}
                     studentName={profile.name}
-                    isPreview={rankUpModal.isPreview}
                     onClose={() => setRankUpModal((prev) => ({ ...prev, open: false }))}
                     onStartNextSurvey={() => setActiveTab('overview')}
                 />
