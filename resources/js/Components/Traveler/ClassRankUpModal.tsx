@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Award, Check, Sparkles, X } from 'lucide-react';
-import { playRankUpChargeSfx, playRankUpSfx, playScrollSfx, primeRankUpAudio } from '@/lib/scrollSfx';
+import { playRankUpSampleSfx, primeRankUpAudio } from '@/lib/scrollSfx';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
 import { classCardSrc } from '@/lib/classCard';
 
@@ -64,7 +64,7 @@ export function ClassRankUpModal({
     onStartNextSurvey,
 }: ClassRankUpModalProps) {
     const isEn = lang === 'en';
-    const [phase, setPhase] = useState<'charging' | 'flipped'>('charging');
+    const [phase, setPhase] = useState<'charging' | 'spinning' | 'flipped'>('charging');
 
     useEffect(() => {
         if (!open) {
@@ -82,18 +82,24 @@ export function ClassRankUpModal({
         }
 
         setPhase('charging');
+        let stopped = false;
+        let stopAudio: (() => void) | null = null;
         primeRankUpAudio();
-        playRankUpChargeSfx();
 
         const flipTimer = window.setTimeout(() => {
-            setPhase('flipped');
-            playScrollSfx('flip');
-        }, 720);
+            setPhase('spinning');
+            void playRankUpSampleSfx().then((stop) => {
+                if (stopped) stop?.();
+                else stopAudio = stop;
+            });
+        }, 450);
         const revealTimer = window.setTimeout(() => {
-            playRankUpSfx(mode);
-        }, mode === 'rpg' ? 1360 : 900);
+            setPhase('flipped');
+        }, 3050);
 
         return () => {
+            stopped = true;
+            stopAudio?.();
             window.clearTimeout(flipTimer);
             window.clearTimeout(revealTimer);
         };
@@ -327,7 +333,7 @@ export function ClassRankUpModal({
 
                     <div
                         className={`rankup-card-inner h-full w-full ${
-                            isFlipped ? 'is-flipped' : 'rankup-card-charging'
+                            isFlipped ? 'is-flipped' : phase === 'spinning' ? 'is-spinning' : 'rankup-card-charging'
                         }`}
                     >
                         {/* Front: Previous Rank Card */}

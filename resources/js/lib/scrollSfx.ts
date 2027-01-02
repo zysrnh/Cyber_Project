@@ -1,9 +1,49 @@
 let cachedCtx: AudioContext | null = null;
+let rankUpSample: Promise<AudioBuffer> | null = null;
 
 export function primeRankUpAudio(): void {
     const ctx = getAudioContext();
     if (ctx?.state === 'suspended') {
         void ctx.resume().catch(() => undefined);
+    }
+    if (ctx) {
+        rankUpSample ??= fetch('/landing/ui/class-level-up.mp3')
+            .then((response) => {
+                if (!response.ok) throw new Error('Rank up audio unavailable');
+                return response.arrayBuffer();
+            })
+            .then((data) => ctx.decodeAudioData(data))
+            .catch((error: unknown) => {
+                rankUpSample = null;
+                throw error;
+            });
+    }
+}
+
+export async function playRankUpSampleSfx(): Promise<(() => void) | null> {
+    const ctx = getAudioContext();
+    if (!ctx) return null;
+
+    primeRankUpAudio();
+    try {
+        const buffer = await rankUpSample;
+        if (!buffer) return null;
+        const source = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        source.buffer = buffer;
+        gain.gain.value = 0.68;
+        source.connect(gain);
+        gain.connect(ctx.destination);
+        source.start();
+        return () => {
+            try {
+                source.stop();
+            } catch {
+                // Playback has already finished.
+            }
+        };
+    } catch {
+        return null;
     }
 }
 
