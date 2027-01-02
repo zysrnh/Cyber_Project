@@ -13,12 +13,16 @@ function rewriteSubfolderAssets(basePath) {
         transform(code, id) {
             if (!basePath) return null;
             if (!id.includes('resources')) return null;
-            if (!code.includes('/landing/')) return null;
+            if (!code.includes('/landing/') && !code.includes('/images/')) return null;
             const rewritten = code
                 .replaceAll("'/landing/", `'${basePath}/landing/`)
                 .replaceAll('"/landing/', `"${basePath}/landing/`)
                 .replaceAll('`/landing/', `\`${basePath}/landing/`)
-                .replaceAll('url(/landing/', `url(${basePath}/landing/`);
+                .replaceAll('url(/landing/', `url(${basePath}/landing/`)
+                .replaceAll("'/images/", `'${basePath}/images/`)
+                .replaceAll('"/images/', `"${basePath}/images/`)
+                .replaceAll('`/images/', `\`${basePath}/images/`)
+                .replaceAll('url(/images/', `url(${basePath}/images/`);
             return rewritten === code ? null : { code: rewritten, map: null };
         },
     };
