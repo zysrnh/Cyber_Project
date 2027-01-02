@@ -6,6 +6,7 @@ use App\Enums\DivisionType;
 use App\Enums\UserRole;
 use App\Models\Guild;
 use App\Models\MentorAssignment;
+use App\Models\RpgClassLine;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,9 @@ class SuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
+        $swordsmanId = RpgClassLine::query()->where('slug', 'swordsman')->value('id');
+        $smkn1Id = Guild::query()->where('code', 'SMKN1-BDG')->value('id');
+
         $accounts = [
             [
                 'name' => 'Game Master CyberTavern',
@@ -81,9 +85,21 @@ class SuperAdminSeeder extends Seeder
                 'rpg_class_line_id' => null,
                 'class_rank' => 'C',
             ],
+            [
+                'name' => 'Traveler Demo 4',
+                'email' => 'traveler4@cybertavern.test',
+                'role' => UserRole::TRAVELER,
+                'is_active' => true,
+                'guild_id' => $smkn1Id,
+                'division' => DivisionType::PROGRAMMER,
+                'rpg_class_line_id' => $swordsmanId,
+                'class_rank' => 'C',
+            ],
         ];
 
         foreach ($accounts as $account) {
+            $existing = User::query()->where('email', $account['email'])->first();
+
             $attributes = [
                 'name' => $account['name'],
                 'password' => Hash::make('password'),
@@ -92,14 +108,19 @@ class SuperAdminSeeder extends Seeder
                 'is_active' => $account['is_active'],
             ];
 
-            if (array_key_exists('division', $account)) {
-                $attributes['division'] = $account['division'];
-            }
-            if (array_key_exists('rpg_class_line_id', $account)) {
-                $attributes['rpg_class_line_id'] = $account['rpg_class_line_id'];
-            }
-            if (array_key_exists('class_rank', $account)) {
-                $attributes['class_rank'] = $account['class_rank'];
+            if (! $existing) {
+                if (array_key_exists('division', $account)) {
+                    $attributes['division'] = $account['division'];
+                }
+                if (array_key_exists('rpg_class_line_id', $account)) {
+                    $attributes['rpg_class_line_id'] = $account['rpg_class_line_id'];
+                }
+                if (array_key_exists('class_rank', $account)) {
+                    $attributes['class_rank'] = $account['class_rank'];
+                }
+                if (array_key_exists('guild_id', $account) && $account['guild_id'] !== null) {
+                    $attributes['guild_id'] = $account['guild_id'];
+                }
             }
 
             User::query()->updateOrCreate(

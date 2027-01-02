@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checklist Testing — CyberTavern & CyberLabs</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #162033;
+            --surface-alt: #1c2840;
+            --border: #2a3958;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-ink: #ffffff;
+            --ok: #10b981;
+            --ok-bg: rgba(16, 185, 129, 0.14);
+            --warn: #f59e0b;
+            --warn-bg: rgba(245, 158, 11, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 20px 64px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        button:hover {
+            background: var(--surface-alt);
+            border-color: var(--accent);
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-ink);
+        }
+
+        button.primary:hover {
+            opacity: 0.9;
+        }
+
+        .progress-panel {
+            margin-top: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px 18px;
+        }
+
+        .progress-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--ok);
+            transition: width 0.25s ease;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .accounts-grid {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 10px;
+        }
+
+        .account-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .account-role {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+        }
+
+        .account-email {
+            font-size: 12.5px;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .account-meta {
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .account-actions {
+            margin-top: 4px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .account-actions button {
+            padding: 5px 9px;
+            font-size: 11px;
+        }
+
+        .sections {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .section-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 16px;
+            background: var(--surface-alt);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .section-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 3px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--muted);
+        }
+
+        .section-badge.done {
+            color: var(--ok);
+            border-color: var(--ok);
+            background: var(--ok-bg);
+        }
+
+        .check-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .check-item {
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .check-item:last-child {
+            border-bottom: none;
+        }
+
+        .check-item.hidden {
+            display: none;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .check-row input[type="checkbox"] {
+            margin-top: 3px;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--ok);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .check-label {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .check-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .check-item.checked .check-title {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+
+        .check-detail {
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .note-input {
+            margin-left: 29px;
+            width: calc(100% - 29px);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .note-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: var(--surface-alt);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 12.5px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 50;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Checklist Pengecekan — CyberTavern &amp; CyberLabs</h1>
+                <p class="subtitle">Alur End-to-End QA (Mode RPG &amp; Mode Normal · Database &amp; Flow Role). Progress otomatis tersimpan di browser.</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" onclick="copyReport()">Salin Ringkasan Hasil</button>
+                <button type="button" onclick="resetAll()">Reset Checklist</button>
+            </div>
+        </header>
+
+        <section class="progress-panel">
+            <div class="progress-top">
+                <span id="progressText">0 / 0 poin selesai (0%)</span>
+                <span id="bugCountText" style="color: var(--warn); font-size: 12px;">0 catatan</span>
+            </div>
+            <div class="bar-track">
+                <div class="bar-fill" id="progressBar"></div>
+            </div>
+            <div class="filters">
+                <button type="button" class="filter-btn active" data-filter="all">Semua</button>
+                <button type="button" class="filter-btn" data-filter="todo">Belum Dicek</button>
+                <button type="button" class="filter-btn" data-filter="done">Sudah Lulus</button>
+                <button type="button" class="filter-btn" data-filter="noted">Ada Catatan</button>
+            </div>
+        </section>
+
+        <section>
+            <div class="accounts-grid" id="accountsGrid"></div>
+        </section>
+
+        <main class="sections" id="sectionsContainer"></main>
+    </div>
+
+    <div class="toast" id="toast">Tersalin!</div>
+
+    <script>
+        const STORAGE_KEY = 'cybertavern_qa_checklist_v1';
+
+        const ACCOUNTS = [
+            { role: 'Traveler (Siap Sidang · 500 XP)', email: 'traveler4@cybertavern.test', pass: 'password', note: 'Programmer · Swordsman · Rank C (Lv.5 MAX)' },
+            { role: 'Main Boss (Penilai Utama)', email: 'boss@cybertavern.test', pass: 'password', note: 'ACC Class Upgrade / Golden Ticket di Kitab Sidang' },
+            { role: 'Mentor Teknis (Programmer)', email: 'trainer@cybertavern.test', pass: 'password', note: 'Cek progres & kirim catatan mentor' },
+            { role: 'Mentor Kreatif (DKV & DM)', email: 'mentor.kreatif@cybertavern.test', pass: 'password', note: 'Pengawasan divisi DKV & Digital Marketing' },
+            { role: 'Quest Master (Pembina)', email: 'questmaster@cybertavern.test', pass: 'password', note: 'Invite Token, Quest, Mentor Assignment' },
+            { role: 'Guild Leader (SMKN 1)', email: 'leader@cybertavern.test', pass: 'password', note: 'Rekap & ranking siswa per sekolah' },
+            { role: 'Super Admin (Game Master)', email: 'su@cybertavern.test', pass: 'password', note: '14 Class Lines, 100 Dataset Proyek, Guild & Akun' },
+        ];
+
+        const SECTIONS = [
+            {
+                id: 'pub',
+                title: '1. Landing Page, Gate & Onboarding',
+                items: [
+                    { id: 'pub-1', title: 'Landing Page Mode RPG & Mode Normal', detail: 'Buka "/" -> cek parallax/kartu RPG, lalu switch ke Mode Normal (pastikan scroll vertikal halus tanpa slide deck).' },
+                    { id: 'pub-2', title: 'Favicon CT Crest Konsisten', detail: 'Favicon ikon CT tampil rapi di tab browser baik Mode RPG maupun Mode Normal.' },
+                    { id: 'pub-3', title: 'Login & Register (/enter)', detail: 'Tes masuk pakai akun demo & pastikan form register menolak token invalid/nonaktif.' },
+                    { id: 'pub-4', title: 'Onboarding Pilih Divisi & Class (jika test akun baru)', detail: 'Daftar akun baru via token -> pilih Divisi -> daftar karakter tampil di gulungan (pastikan DatasetAndClassSeeder sudah jalan).' },
+                ],
+            },
+            {
+                id: 'traveler-c',
+                title: '2. Alur Siswa Sebelum ACC Boss (traveler4@cybertavern.test)',
+                items: [
+                    { id: 'tr-1', title: 'Survey 6 Langkah di Kitab Terbuka (Mode RPG)', detail: 'Di Kamar Petualang -> buka buku/survey 6 langkah -> suara flip buku halus -> tema proyek Basic terkunci.' },
+                    { id: 'tr-2', title: 'Survey & Ringkasan Mode Normal', detail: 'Switch Mode Normal -> pastikan kuesioner, kalender, kartu level & sinkronisasi tab tetap sejajar & tidak tabrakan SVG.' },
+                    { id: 'tr-3', title: 'Tulis & Hapus Laporan Harian/Mingguan', detail: 'Di Buku Jurnal / tab Laporan Progres -> buat laporan baru (+ upload gambar opsional) -> cek tersimpan & auto-complete quest harian.' },
+                    { id: 'tr-4', title: 'Status Level Mentok di Lv. 5 MAX (Rank C)', detail: 'Buka STATUS & EXP dan JALUR CLASS -> bar XP 500 XP = Lv. 5/5 (100% MAX) & muncul status Menunggu ACC Boss (tidak bisa naik class sendiri).' },
+                    { id: 'tr-5', title: 'Gulungan Kertas JALUR CLASS Stabil', detail: 'Klik pindah antara sub-tab PROFIL & XP, EVOLUSI & MILESTONE, dan AKUN -> ukuran gulungan kertas tidak gede-kecil & animasi scroll berjalan.' },
+                    { id: 'tr-6', title: 'Edit Nama & Ganti Password di Sub-tab Akun', detail: 'Tes ubah nama lalu kembalikan lagi, cek validasi password lama saat ganti password.' },
+                ],
+            },
+            {
+                id: 'staff',
+                title: '3. Mentor, Quest Master & Guild Leader',
+                items: [
+                    { id: 'st-1', title: 'Mentor Kirim Catatan (trainer@cybertavern.test)', detail: 'Login sebagai Mentor -> pilih Traveler Demo 4 -> kirim catatan arahan -> cek muncul di dashboard siswa & di Kitab Main Boss.' },
+                    { id: 'st-2', title: 'Quest Master (questmaster@cybertavern.test)', detail: 'Cek tab Invite Token, Kelola Quest, dan Penugasan Mentor (baik Mode RPG maupun Mode Normal).' },
+                    { id: 'st-3', title: 'Guild Leader (leader@cybertavern.test)', detail: 'Cek daftar siswa SMKN 1 Bandung, progres XP, & status evaluasi tampil akurat.' },
+                ],
+            },
+            {
+                id: 'boss',
+                title: '4. Sidang Penilaian Main Boss (boss@cybertavern.test)',
+                items: [
+                    { id: 'bs-1', title: '5 Kertas Papan Dinding Statistik Murni', detail: 'Di room Main Boss, hover 5 kertas di papan hanya memunculkan HUD info & tidak membuka modal detail siswa.' },
+                    { id: 'bs-2', title: 'Klik Kitab Sidang -> Buka Buku 2 Halaman', detail: 'Klik buku di meja kiri (atau menu navbar/dock) -> terbuka FantasyGrimoireBook dengan bookmark Antrian, Dinilai, Golden, Sekolah.' },
+                    { id: 'bs-3', title: 'Cari & Pilih Traveler Demo 4 -> ACC Class Upgrade', detail: 'Di halaman kiri klik Traveler Demo 4 -> di kanan isi Nilai Project/UI-UX/Presentasi, pilih Class Upgrade (C -> B), lalu Kunci Putusan Final.' },
+                    { id: 'bs-4', title: 'Cek Mode Normal Main Boss', detail: 'Switch ke Mode Normal di akun Boss -> pastikan data evaluasi & rekap sekolah juga tampil normal.' },
+                ],
+            },
+            {
+                id: 'ascend',
+                title: '5. Verifikasi Setelah ACC Boss (traveler4@cybertavern.test)',
+                items: [
+                    { id: 'as-1', title: 'Animasi Spin 900deg & Audio Ascension', detail: 'Login balik sebagai traveler4 -> otomatis muncul modal Ascension Swordsman (Rank C) -> Myrmidon (Rank B) beserta suara class-level-up.mp3.' },
+                    { id: 'as-2', title: 'Kartu Rank B & Level Cap Lv. 10 Terbuka', detail: 'Cek kartu kiri sudah berubah ke b-swordsman.webp (Myrmidon Rank B), XP 500 otomatis lanjut jadi Lv. 6/10.' },
+                    { id: 'as-3', title: 'Survey Tier Advance Terbuka Lagi', detail: 'Masuk Kamar Petualang / Ringkasan -> survey proyek baru terbuka dengan pilihan proyek tingkat Advance (30 proyek).' },
+                    { id: 'as-4', title: 'Uji Ulang Mode Normal Setelah Naik Rank', detail: 'Switch ke Mode Normal -> pastikan kartu Rank B, Lv. 6/10, dan daftar hasil evaluasi Boss muncul rapi.' },
+                ],
+            },
+            {
+                id: 'admin',
+                title: '6. Panel Super Admin & Fresh Install Check (su@cybertavern.test)',
+                items: [
+                    { id: 'ad-1', title: 'Master Data Admin', detail: 'Cek 14 Class Lines, 100 Dataset Proyek (50 Basic, 30 Advance, 20 Expert), Sekolah, Periode, Token & Akun.' },
+                    { id: 'ad-2', title: 'Cek Command Setup di Device Lain', detail: 'Pastikan jika pull di laptop teman sudah menjalankan: php artisan migrate --seed & php artisan db:seed --class=DatasetAndClassSeeder.' },
+                ],
+            },
+        ];
+
+        let state = loadState();
+        let activeFilter = 'all';
+
+        function loadState() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { checked: {}, notes: {} };
+            } catch {
+                return { checked: {}, notes: {} };
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 1500);
+        }
+
+        function copyText(text, label) {
+            navigator.clipboard?.writeText(text).then(() => showToast(`${label} disalin: ${text}`));
+        }
+
+        function renderAccounts() {
+            const grid = document.getElementById('accountsGrid');
+            grid.innerHTML = ACCOUNTS.map((acc) => `
+                <div class="account-card">
+                    <span class="account-role">${acc.role}</span>
+                    <span class="account-email">${acc.email}</span>
+                    <span class="account-meta">${acc.note}</span>
+                    <div class="account-actions">
+                        <button type="button" onclick="copyText('${acc.email}', 'Email')">Copy Email</button>
+                        <button type="button" onclick="copyText('${acc.pass}', 'Password')">Copy Pass</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSections() {
+            const container = document.getElementById('sectionsContainer');
+            container.innerHTML = SECTIONS.map((sec) => {
+                const doneCount = sec.items.filter((it) => state.checked[it.id]).length;
+                const allDone = doneCount === sec.items.length;
+
+                const itemsHtml = sec.items.map((it) => {
+                    const isChecked = !!state.checked[it.id];
+                    const note = state.notes[it.id] || '';
+                    const hide =
+                        (activeFilter === 'todo' && isChecked) ||
+                        (activeFilter === 'done' && !isChecked) ||
+                        (activeFilter === 'noted' && !note.trim());
+
+                    return `
+                        <li class="check-item ${isChecked ? 'checked' : ''} ${hide ? 'hidden' : ''}">
+                            <div class="check-row">
+                                <input type="checkbox" id="chk-${it.id}" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${it.id}', this.checked)" />
+                                <label class="check-label" for="chk-${it.id}">
+                                    <div class="check-title">${it.title}</div>
+                                    <div class="check-detail">${it.detail}</div>
+                                </label>
+                            </div>
+                            <input
+                                type="text"
+                                class="note-input"
+                                placeholder="Catatan temuan / bug (opsional)..."
+                                value="${note.replace(/"/g, '&quot;')}"
+                                oninput="updateNote('${it.id}', this.value)"
+                            />
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="section-card">
+                        <div class="section-head">
+                            <h2 class="section-title">${sec.title}</h2>
+                            <span class="section-badge ${allDone ? 'done' : ''}">${doneCount} / ${sec.items.length}</span>
+                        </div>
+                        <ul class="check-list">${itemsHtml}</ul>
+                    </section>
+                `;
+            }).join('');
+
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const allItems = SECTIONS.flatMap((s) => s.items);
+            const total = allItems.length;
+            const done = allItems.filter((it) => state.checked[it.id]).length;
+            const noted = allItems.filter((it) => (state.notes[it.id] || '').trim()).length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById('progressText').textContent = `${done} / ${total} poin selesai (${pct}%)`;
+            document.getElementById('bugCountText').textContent = `${noted} catatan`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        window.toggleCheck = function (id, val) {
+            state.checked[id] = val;
+            saveState();
+            renderSections();
+        };
+
+        window.updateNote = function (id, val) {
+            state.notes[id] = val;
+            saveState();
+            updateSummary();
+        };
+
+        window.resetAll = function () {
+            if (!confirm('Reset semua centang dan catatan checklist?')) return;
+            state = { checked: {}, notes: {} };
+            saveState();
+            renderSections();
+            showToast('Checklist direset');
+        };
+
+        window.copyReport = function () {
+            const lines = ['# Hasil Checklist Testing CyberTavern'];
+            SECTIONS.forEach((sec) => {
+                lines.push(`\n## ${sec.title}`);
+                sec.items.forEach((it) => {
+                    const mark = state.checked[it.id] ? '[x]' : '[ ]';
+                    const note = (state.notes[it.id] || '').trim();
+                    lines.push(`- ${mark} ${it.title}${note ? ` — Catatan: ${note}` : ''}`);
+                });
+            });
+            copyText(lines.join('\n'), 'Ringkasan hasil');
+        };
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeFilter = btn.dataset.filter;
+                renderSections();
+            });
+        });
+
+        renderAccounts();
+        renderSections();
+    </script>
+</body>
+</html>
