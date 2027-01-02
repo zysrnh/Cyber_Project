@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Layers, Lock, Sparkles, Star } from 'lucide-react';
+import { BookOpen, Layers, Sparkles, Star } from 'lucide-react';
 import {
     FantasyGrimoireBook,
     type GrimoireBookmarkTab,
@@ -39,7 +39,7 @@ interface GrimoireDatasetBookProps {
 }
 
 type BookChapter = 'classes' | 'themes';
-type ClassRankKey = 'C' | 'B' | 'A' | 'S';
+type ClassRankKey = 'C' | 'B' | 'A';
 
 const ROMAN_NUMERALS = [
     'I',
@@ -81,12 +81,6 @@ const RANK_META: Record<
         titleNormal: 'Tingkat Lanjut',
         subtitle: 'Terbuka setelah menaklukkan tantangan proyek kompleks & evaluasi Mentor.',
     },
-    S: {
-        stars: 4,
-        titleRpg: 'Puncak Legenda',
-        titleNormal: 'Tingkat Mahir',
-        subtitle: 'Wujud tertinggi yang ditempa melalui Boss Battle di hadapan Penilai Utama.',
-    },
 };
 
 const DIFFICULTY_INK: Record<ThemeDifficulty, { label: string; accent: string }> = {
@@ -107,8 +101,6 @@ function getRankName(line: RpgClassLineItem, rank: ClassRankKey): string {
             return line.rankBName;
         case 'A':
             return line.rankAName;
-        case 'S':
-            return line.rankSName;
     }
 }
 
@@ -239,42 +231,41 @@ export function GrimoireDatasetBook({
                     />
                 ))}
 
-                {/* LARGE FULL-WIDTH CHARACTER PORTRAIT filling the page height */}
-                <div
-                    className="relative z-10 w-full h-[90%] flex items-end justify-center overflow-hidden"
-                    style={{
-                        WebkitMaskImage:
-                            'linear-gradient(to bottom, black 0%, black 76%, transparent 95%)',
-                        maskImage:
-                            'linear-gradient(to bottom, black 0%, black 76%, transparent 95%)',
-                    }}
-                >
-                    <img
-                        src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
-                        alt={getRankName(activeLine, selectedRank)}
-                        draggable={false}
-                        className={`h-full lg:h-[138%] w-auto max-w-full lg:max-w-none lg:translate-y-[12%] object-contain object-bottom transition-all duration-300 ${
-                            selectedRank === 'C'
-                                ? 'drop-shadow-[0_12px_20px_rgba(32,16,6,0.38)]'
-                                : 'brightness-[0.14] sepia-[0.45] opacity-78'
-                        }`}
-                    />
-                </div>
-
-                {/* Sealed rank ink crest for Rank B / A / S */}
-                {selectedRank !== 'C' && (
-                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-20">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D4A15A]/85 bg-[#1F120A]/88 text-[#F6E3B0] shadow-[0_8px_20px_rgba(0,0,0,0.7)]">
-                            <Lock className="h-5 w-5" />
-                        </span>
-                        <span className="mt-2 rounded-[2px] border border-[#D4A15A]/70 bg-[#1F120A]/88 px-3 py-0.5 font-cinzel text-[10px] font-bold uppercase tracking-[0.16em] text-[#F6E3B0]">
-                            Segel Rank {selectedRank}
-                        </span>
+                {/* Character portrait (Rank C cutout) or full tarot card (Rank B / A) */}
+                {selectedRank === 'C' ? (
+                    <div
+                        className="relative z-10 w-full h-[90%] flex items-end justify-center overflow-hidden"
+                        style={{
+                            WebkitMaskImage:
+                                'linear-gradient(to bottom, black 0%, black 76%, transparent 95%)',
+                            maskImage:
+                                'linear-gradient(to bottom, black 0%, black 76%, transparent 95%)',
+                        }}
+                    >
+                        <img
+                            src={`/landing/cards/layers/${activeLine.slug}-char.webp`}
+                            alt={getRankName(activeLine, selectedRank)}
+                            draggable={false}
+                            className="h-full lg:h-[138%] w-auto max-w-full lg:max-w-none lg:translate-y-[12%] object-contain object-bottom transition-all duration-300 drop-shadow-[0_12px_20px_rgba(32,16,6,0.38)]"
+                        />
+                    </div>
+                ) : (
+                    <div className="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center py-1">
+                        <img
+                            src={`/landing/cards/ranks/${selectedRank.toLowerCase()}/${activeLine.slug}.webp`}
+                            alt={getRankName(activeLine, selectedRank)}
+                            draggable={false}
+                            className="max-h-full max-w-[82%] w-auto h-auto rounded-[6px] object-contain border border-[#8A541C]/40 shadow-[0_10px_24px_rgba(24,12,4,0.45)] transition-all duration-300"
+                        />
                     </div>
                 )}
 
-                {/* Separated Nameplate & Stars floating gently at the feathered bottom of the portrait */}
-                <div className="relative z-20 -mt-5 pb-1 flex flex-col items-center text-center">
+                {/* Separated Nameplate & Stars floating gently at the bottom of the showcase */}
+                <div
+                    className={`relative z-20 pb-1 flex flex-col items-center text-center shrink-0 ${
+                        selectedRank === 'C' ? '-mt-5' : 'mt-1.5'
+                    }`}
+                >
                     <div className="flex items-center gap-2.5">
                         <span className="h-[1px] w-7 bg-[#6E4A2E]/60" />
                         <p className="font-cinzel text-base xl:text-lg font-bold uppercase tracking-[0.18em] text-[#1E0F08] drop-shadow-[0_1px_4px_rgba(243,229,200,0.95)]">
@@ -283,7 +274,7 @@ export function GrimoireDatasetBook({
                         <span className="h-[1px] w-7 bg-[#6E4A2E]/60" />
                     </div>
                     <div className="mt-0.5 flex items-center justify-center gap-1.5 text-[#8A541C]">
-                        {Array.from({ length: 4 }).map((_, i) => (
+                        {Array.from({ length: 3 }).map((_, i) => (
                             <Star
                                 key={i}
                                 className={`h-3.5 w-3.5 ${
@@ -297,10 +288,10 @@ export function GrimoireDatasetBook({
                 </div>
             </div>
 
-            {/* Bottom Ink Rank Selector (C / B / A / S) */}
+            {/* Bottom Ink Rank Selector (C / B / A) */}
             <div className="shrink-0 border-t border-[#6E4A2E]/30 pt-2">
-                <div className="grid grid-cols-4 gap-1">
-                    {(['C', 'B', 'A', 'S'] as const).map((rank) => {
+                <div className="grid grid-cols-3 gap-1">
+                    {(['C', 'B', 'A'] as const).map((rank) => {
                         const isSelected = selectedRank === rank;
                         return (
                             <button
@@ -363,7 +354,7 @@ export function GrimoireDatasetBook({
                         {mode === 'rpg' ? 'Jenjang Evolusi Kartu' : 'Tahapan Peningkatan'}
                     </p>
                     <ol className="mt-2 space-y-1.5">
-                        {(['C', 'B', 'A', 'S'] as const).map((rank) => {
+                        {(['C', 'B', 'A'] as const).map((rank) => {
                             const name = getRankName(activeLine, rank);
                             const isCurrent = selectedRank === rank;
                             return (
