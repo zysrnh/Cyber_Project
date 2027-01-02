@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Award, Check, Sparkles, X } from 'lucide-react';
-import { playRankUpChargeSfx, playRankUpSfx } from '@/lib/scrollSfx';
+import { playRankUpChargeSfx, playRankUpSfx, playScrollSfx, primeRankUpAudio } from '@/lib/scrollSfx';
 import type { LandingLang } from '@/Pages/Landing/landingContent';
+import { classCardSrc } from '@/lib/classCard';
 
 export type RankCode = 'C' | 'B' | 'A' | 'S';
 
@@ -20,7 +21,7 @@ export interface ClassRankUpModalProps {
     onStartNextSurvey?: () => void;
 }
 
-const RANK_ORDER: RankCode[] = ['C', 'B', 'A', 'S'];
+const RANK_ORDER: RankCode[] = ['C', 'B', 'A'];
 
 function getUnlockedProjectTierLabel(rank: RankCode): string {
     if (rank === 'B') return 'Advance';
@@ -81,14 +82,21 @@ export function ClassRankUpModal({
         }
 
         setPhase('charging');
+        primeRankUpAudio();
         playRankUpChargeSfx();
 
         const flipTimer = window.setTimeout(() => {
             setPhase('flipped');
+            playScrollSfx('flip');
+        }, 720);
+        const revealTimer = window.setTimeout(() => {
             playRankUpSfx(mode);
-        }, 560);
+        }, mode === 'rpg' ? 1360 : 900);
 
-        return () => window.clearTimeout(flipTimer);
+        return () => {
+            window.clearTimeout(flipTimer);
+            window.clearTimeout(revealTimer);
+        };
     }, [open, mode]);
 
     useEffect(() => {
@@ -104,9 +112,11 @@ export function ClassRankUpModal({
 
     const unlockedTier = getUnlockedProjectTierLabel(newRank);
     const unlockedCap = getLevelCapForRank(newRank);
-    const prevIdx = RANK_ORDER.indexOf(previousRank);
-    const newIdx = RANK_ORDER.indexOf(newRank);
-    const characterSrc = `/landing/cards/character-${classSlug}.webp`;
+    const visibleRanks: RankCode[] = newRank === 'S' ? ['C', 'B', 'A', 'S'] : RANK_ORDER;
+    const prevIdx = visibleRanks.indexOf(previousRank);
+    const newIdx = visibleRanks.indexOf(newRank);
+    const previousCardSrc = classCardSrc(classSlug, previousRank);
+    const newCardSrc = classCardSrc(classSlug, newRank);
     const isFlipped = phase === 'flipped';
 
     if (mode === 'normal') {
@@ -185,8 +195,8 @@ export function ClassRankUpModal({
                         </div>
                     </div>
 
-                    <div className="relative z-10 mt-5 grid grid-cols-4 gap-2">
-                        {RANK_ORDER.map((code, idx) => {
+                    <div className="relative z-10 mt-5 grid grid-cols-3 gap-2">
+                        {visibleRanks.map((code, idx) => {
                             const isCurrent = idx === newIdx;
                             const isPassed = idx < newIdx;
                             return (
@@ -327,7 +337,7 @@ export function ClassRankUpModal({
                             </span>
                             <div className="flex flex-1 items-center justify-center py-2">
                                 <img
-                                    src={characterSrc}
+                                    src={previousCardSrc}
                                     alt={previousClassName}
                                     draggable={false}
                                     className="max-h-[172px] w-auto object-contain opacity-90 drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
@@ -357,7 +367,7 @@ export function ClassRankUpModal({
                                     className="absolute inset-3 rounded-full bg-[#F2CA7E]/25 blur-xl"
                                 />
                                 <img
-                                    src={characterSrc}
+                                    src={newCardSrc}
                                     alt={newClassName}
                                     draggable={false}
                                     className="relative max-h-[178px] w-auto object-contain drop-shadow-[0_0_20px_rgba(242,202,126,0.5)]"
@@ -391,7 +401,7 @@ export function ClassRankUpModal({
                     </p>
 
                     <div className="flex items-center justify-center gap-2 pt-1 font-cinzel text-[10px] font-bold tracking-[0.14em]">
-                        {RANK_ORDER.map((code, idx) => (
+                        {visibleRanks.map((code, idx) => (
                             <span
                                 key={code}
                                 className={`rounded-[2px] border px-2.5 py-0.5 ${

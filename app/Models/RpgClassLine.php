@@ -42,7 +42,6 @@ class RpgClassLine extends Model
         return match (strtoupper($rank)) {
             'C' => 'B',
             'B' => 'A',
-            'A' => 'S',
             default => null,
         };
     }

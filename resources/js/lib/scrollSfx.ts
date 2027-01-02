@@ -1,5 +1,12 @@
 let cachedCtx: AudioContext | null = null;
 
+export function primeRankUpAudio(): void {
+    const ctx = getAudioContext();
+    if (ctx?.state === 'suspended') {
+        void ctx.resume().catch(() => undefined);
+    }
+}
+
 function getAudioContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     const AudioCtx =
@@ -177,6 +184,30 @@ export function playRankUpSfx(mode: 'rpg' | 'normal' = 'rpg'): void {
         if (!ctx) return;
 
         const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.value = 0.55;
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -18;
+        limiter.ratio.value = 5;
+        master.connect(limiter);
+        limiter.connect(ctx.destination);
+
+        const impactBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.26), ctx.sampleRate);
+        const impactData = impactBuffer.getChannelData(0);
+        for (let i = 0; i < impactData.length; i++) {
+            impactData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.045));
+        }
+        const impact = ctx.createBufferSource();
+        impact.buffer = impactBuffer;
+        const impactFilter = ctx.createBiquadFilter();
+        impactFilter.type = 'lowpass';
+        impactFilter.frequency.value = mode === 'rpg' ? 1800 : 2800;
+        const impactGain = ctx.createGain();
+        impactGain.gain.value = 0.22;
+        impact.connect(impactFilter);
+        impactFilter.connect(impactGain);
+        impactGain.connect(master);
+        impact.start(now);
         // Heroic fifth-to-octave RPG arpeggio or crisp cyber major-9th chime
         const arpeggio =
             mode === 'rpg'
@@ -192,7 +223,7 @@ export function playRankUpSfx(mode: 'rpg' | 'normal' = 'rpg'): void {
         bassGain.gain.linearRampToValueAtTime(0.14, now + 0.05);
         bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
         bass.connect(bassGain);
-        bassGain.connect(ctx.destination);
+        bassGain.connect(master);
         bass.start(now);
         bass.stop(now + 1.4);
 
@@ -219,7 +250,7 @@ export function playRankUpSfx(mode: 'rpg' | 'normal' = 'rpg'): void {
 
             osc.connect(gain);
             overtone.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(master);
 
             osc.start(start);
             overtone.start(start);

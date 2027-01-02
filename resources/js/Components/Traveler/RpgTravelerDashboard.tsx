@@ -19,6 +19,7 @@ import {
 } from '@/Components/Traveler/TravelerQuartersBook';
 import { TavernFlashNotice } from '@/Components/ui/TavernFlashNotice';
 import { MAIN_QUEST_SURVEY_DATASET } from '@/data/mainQuestSurvey';
+import { classCardSrc } from '@/lib/classCard';
 import { runInkViewTransition } from '@/lib/inkTransition';
 import { playBookFlipSfx, playScrollSfx } from '@/lib/scrollSfx';
 import { useIndonesiaTimeMode } from '@/lib/timeOfDay';
@@ -90,7 +91,8 @@ interface TravelerProgression {
     levelCap?: number;
     capXp?: number;
     isAtLevelCap?: boolean;
-    canRankUp?: boolean;
+    awaitingBossApproval?: boolean;
+    isFinalGraduated?: boolean;
     nextRank?: 'B' | 'A' | 'S' | null;
     currentLevelXp: number;
     nextLevelXp: number;
@@ -361,7 +363,6 @@ export default function TravelerDashboard({
     const [scrollRolled, setScrollRolled] = useState(false);
     const scrollSwapTimerRef = useRef<number | null>(null);
     const [accountMessage, setAccountMessage] = useState<string | null>(null);
-    const [rankingUp, setRankingUp] = useState(false);
     const [rankUpModal, setRankUpModal] = useState<{
         open: boolean;
         previousRank: RankCode;
@@ -380,37 +381,47 @@ export default function TravelerDashboard({
         return classLine.rankCName;
     };
 
-    const handleTriggerRankUp = () => {
-        if (rankingUp || !progression.canRankUp) return;
-        setRankingUp(true);
-        router.post(
-            '/traveler/rank-up',
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => setRankingUp(false),
-            },
-        );
-    };
-
     useEffect(() => {
         if (typeof window === 'undefined' || !classLine) return;
         const order: RankCode[] = ['C', 'B', 'A', 'S'];
-        const storageKey = `ct-seen-rank-${profile.email}`;
-        const saved = window.localStorage.getItem(storageKey) as RankCode | null;
         const current = progression.currentRank;
+        const rankKey = `ct-seen-rank-${profile.email}`;
 
-        if (saved && order.includes(saved)) {
-            if (order.indexOf(current) > order.indexOf(saved)) {
+        const upgradeEvals = bossEvaluations.filter(
+            (ev) => ev.decision === 'class_upgrade' || ev.decision === 'golden_ticket',
+        );
+        const latestUpgrade = upgradeEvals[upgradeEvals.length - 1];
+
+        if (latestUpgrade) {
+            const evalSeenKey = `ct-seen-eval-${profile.email}-${latestUpgrade.id}`;
+            if (window.localStorage.getItem(evalSeenKey) !== '1') {
+                const prevFromStage: RankCode =
+                    latestUpgrade.stage === 'expert'
+                        ? 'A'
+                        : latestUpgrade.stage === 'advance'
+                          ? 'B'
+                          : 'C';
                 setRankUpModal({
                     open: true,
-                    previousRank: saved,
+                    previousRank: prevFromStage,
                     newRank: current,
                 });
+                window.localStorage.setItem(evalSeenKey, '1');
+                window.localStorage.setItem(rankKey, current);
+                return;
             }
         }
-        window.localStorage.setItem(storageKey, current);
-    }, [classLine, profile.email, progression.currentRank]);
+
+        const saved = window.localStorage.getItem(rankKey) as RankCode | null;
+        if (saved && order.includes(saved) && order.indexOf(current) > order.indexOf(saved)) {
+            setRankUpModal({
+                open: true,
+                previousRank: saved,
+                newRank: current,
+            });
+        }
+        window.localStorage.setItem(rankKey, current);
+    }, [bossEvaluations, classLine, profile.email, progression.currentRank]);
 
     const handleSwitchClassSubTab = (next: 'overview' | 'lineage' | 'account') => {
         if (next === classSubTab || scrollRolled) return;
@@ -2018,25 +2029,15 @@ export default function TravelerDashboard({
                                                                 />
                                                             </div>
 
-                                                            {progression.canRankUp && progression.nextRank && (
-                                                                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[3px] border border-[#9E5E1A]/55 bg-[#C6862C]/[0.14] px-2.5 py-1.5">
-                                                                    <span className="text-[10.5px] font-semibold text-[#3B1D0B]">
-                                                                        {isEn
-                                                                            ? 'Ascend class to unlock higher levels!'
-                                                                            : `Naik ke ${getRankClassName(progression.nextRank)} untuk lanjut ke Lv. ${progression.level + 1}!`}
-                                                                    </span>
-                                                                    <button
-                                                                        type="button"
-                                                                        disabled={rankingUp}
-                                                                        onClick={handleTriggerRankUp}
-                                                                        className="rounded-[2px] border border-[#7A2A15] bg-[#7A2A15] px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#FFF7E8] hover:bg-[#5E1F0F] disabled:opacity-60 cursor-pointer"
-                                                                    >
-                                                                        {rankingUp
-                                                                            ? '...'
-                                                                            : isEn
-                                                                              ? `Ascend → Rank ${progression.nextRank}`
-                                                                              : `Naik Class → Rank ${progression.nextRank}`}
-                                                                    </button>
+                                                            {progression.isAtLevelCap && (
+                                                                <div className="rounded-[3px] border border-[#9E5E1A]/55 bg-[#C6862C]/[0.14] px-2.5 py-1.5 text-[10.5px] font-semibold text-[#3B1D0B]">
+                                                                    {progression.isFinalGraduated
+                                                                        ? isEn
+                                                                            ? `Evaluation Complete · Held at Rank ${progression.currentRank} (Lv. ${progression.level} MAX)`
+                                                                            : `Evaluasi Selesai · Tertahan di Rank ${progression.currentRank} (Lv. ${progression.level} MAX)`
+                                                                        : isEn
+                                                                          ? `EXP Full (Lv. ${progression.level} MAX) · Awaiting Boss ACC in Judgement Day to unlock Lv. ${progression.level + 1}.`
+                                                                          : `EXP Penuh (Lv. ${progression.level} MAX) · Menunggu ACC Naik Class dari Boss di Judgement Day untuk lanjut ke Lv. ${progression.level + 1}.`}
                                                                 </div>
                                                             )}
 
@@ -2244,7 +2245,7 @@ export default function TravelerDashboard({
                                     <div className="w-full max-w-[290px] rounded-[6px] border-2 border-[#C89448]/75 bg-[#1B110B]/92 p-3 shadow-[0_22px_44px_rgba(6,3,1,0.82)]">
                                         <div className="aspect-[3/4] w-full overflow-hidden rounded-[3px] border border-[#5B3A21]">
                                             <img
-                                                src={`/landing/cards/full/${classLine?.slug ?? 'unknown'}.webp`}
+                                                src={classCardSrc(classLine?.slug ?? 'unknown', progression.currentRank)}
                                                 alt={classLine?.rankCName ?? 'Traveler Class'}
                                                 className="h-full w-full object-cover"
                                                 draggable={false}
@@ -2454,25 +2455,15 @@ export default function TravelerDashboard({
                                                                         style={{ width: `${xpPct}%` }}
                                                                     />
                                                                 </div>
-                                                                {progression.canRankUp && progression.nextRank && (
-                                                                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[3px] border border-[#9E5E1A]/55 bg-[#C6862C]/[0.18] px-2.5 py-1.5">
-                                                                        <span className="text-[10.5px] font-semibold text-[#3B1D0B]">
-                                                                            {isEn
-                                                                                ? 'EXP Full! Ascend class to unlock next levels.'
-                                                                                : `EXP Penuh! Naik Class ke ${getRankClassName(progression.nextRank)} untuk lanjut level.`}
-                                                                        </span>
-                                                                        <button
-                                                                            type="button"
-                                                                            disabled={rankingUp}
-                                                                            onClick={handleTriggerRankUp}
-                                                                            className="rounded-[2px] border border-[#7A2A15] bg-[#7A2A15] px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#FFF7E8] hover:bg-[#5E1F0F] disabled:opacity-60 cursor-pointer"
-                                                                        >
-                                                                            {rankingUp
-                                                                                ? '...'
-                                                                                : isEn
-                                                                                  ? `Ascend → Rank ${progression.nextRank}`
-                                                                                  : `Naik Class → Rank ${progression.nextRank}`}
-                                                                        </button>
+                                                                {progression.isAtLevelCap && (
+                                                                    <div className="rounded-[3px] border border-[#9E5E1A]/55 bg-[#C6862C]/[0.16] px-2.5 py-1.5 text-[10.5px] font-semibold text-[#3B1D0B]">
+                                                                        {progression.isFinalGraduated
+                                                                            ? isEn
+                                                                                ? `Evaluation Complete · Held at Rank ${progression.currentRank} (Lv. ${progression.level} MAX)`
+                                                                                : `Evaluasi Selesai · Tertahan di Rank ${progression.currentRank} (Lv. ${progression.level} MAX)`
+                                                                            : isEn
+                                                                              ? `EXP Full (Lv. ${progression.level} MAX) · Menunggu ACC Naik Class di Judgement Day.`
+                                                                              : `EXP Penuh (Lv. ${progression.level} MAX) · Menunggu ACC Naik Class dari Boss di Judgement Day.`}
                                                                     </div>
                                                                 )}
                                                                 <div className="grid grid-cols-3 gap-2 pt-0.5 text-center">
@@ -2507,43 +2498,25 @@ export default function TravelerDashboard({
 
                                                     {classSubTab === 'lineage' && classLine && (
                                                         <div key="subtab-lineage" className="parchment-unroll space-y-3.5">
-                                                            <div className="flex items-start justify-between gap-2">
-                                                                <div>
-                                                                    <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
-                                                                        {isRpg ? 'Pohon Evolusi Class' : 'Jenjang Kompetensi'}
-                                                                    </p>
-                                                                    <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
-                                                                        {classLine.rankCName} Lineage
-                                                                    </h2>
-                                                                </div>
-                                                                {progression.canRankUp && progression.nextRank && (
-                                                                    <button
-                                                                        type="button"
-                                                                        disabled={rankingUp}
-                                                                        onClick={handleTriggerRankUp}
-                                                                        className="shrink-0 scroll-subtab-btn rounded-[3px] border border-[#7A2A15] bg-[#7A2A15] px-2.5 py-1 font-cinzel text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#FFF7E8] hover:bg-[#5E1F0F] disabled:opacity-60 cursor-pointer"
-                                                                    >
-                                                                        {rankingUp
-                                                                            ? '...'
-                                                                            : isEn
-                                                                              ? `Ascend → Rank ${progression.nextRank}`
-                                                                              : `Naik Class → Rank ${progression.nextRank}`}
-                                                                    </button>
-                                                                )}
+                                                            <div>
+                                                                <p className="font-cinzel text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A3415]">
+                                                                    {isRpg ? 'Pohon Evolusi Class' : 'Jenjang Kompetensi'}
+                                                                </p>
+                                                                <h2 className="mt-0.5 font-cinzel text-lg sm:text-xl font-bold uppercase tracking-[0.06em] text-[#241108]">
+                                                                    {classLine.rankCName} Lineage
+                                                                </h2>
                                                             </div>
 
                                                             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                                                                {(['C', 'B', 'A', 'S'] as const).map((rankCode) => {
+                                                                {(['C', 'B', 'A'] as const).map((rankCode) => {
                                                                     const rankName =
-                                                                        rankCode === 'S'
-                                                                            ? classLine.rankSName
-                                                                            : rankCode === 'A'
+                                                                        rankCode === 'A'
                                                                               ? classLine.rankAName
                                                                               : rankCode === 'B'
                                                                                 ? classLine.rankBName
                                                                                 : classLine.rankCName;
-                                                                    const rankIndex = ['C', 'B', 'A', 'S'].indexOf(rankCode);
-                                                                    const currentIndex = ['C', 'B', 'A', 'S'].indexOf(progression.currentRank);
+                                                                    const rankIndex = ['C', 'B', 'A'].indexOf(rankCode);
+                                                                    const currentIndex = ['C', 'B', 'A'].indexOf(progression.currentRank);
                                                                     const isActiveRank = rankIndex === currentIndex;
                                                                     const isUnlocked = rankIndex < currentIndex;
 
